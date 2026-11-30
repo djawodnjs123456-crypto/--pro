@@ -2758,7 +2758,7 @@
         + '<div class="pk-head">'
         + '  <div>'
         + '    <div class="pk-title">🎪 행사·특강·미납금</div>'
-        + '    <div class="hint">신청·입금·출석을 한 화면에서 관리합니다' + (totalUnpaid ? ' · 전체 미납 ' + won(totalUnpaid) : '') + '</div>'
+        + '    <div class="hint" id="evUnpaidHint">신청·입금·출석을 한 화면에서 관리합니다' + (totalUnpaid ? ' · 전체 미납 ' + won(totalUnpaid) : '') + '</div>'
         + '  </div>'
         + '  <button class="pro-btn" type="button" onclick="openEventEditor(null)">+ 행사 추가</button>'
         + '</div>'
@@ -2777,6 +2777,15 @@
       if (!document.getElementById('eventList')) { renderEventsSection(); return; }
       renderEventList();
       renderEventDetail();
+      refreshUnpaidHint();
+    }
+
+    function refreshUnpaidHint() {
+      const el = document.getElementById('evUnpaidHint');
+      if (!el) return;
+      let total = 0;
+      events.forEach(function (e) { total += enrollStats(e).unpaidAmount; });
+      el.textContent = '신청·입금·출석을 한 화면에서 관리합니다' + (total ? ' · 전체 미납 ' + won(total) : '');
     }
 
     function renderEventList() {
