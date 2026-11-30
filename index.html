@@ -5208,8 +5208,9 @@
     /* =========================================================
        💳 월 회비 · 도복·용품비
          · 월 회비: tkp_tuition_v1 { 'YYYY-MM': { [studentId]: { paid, amount, paidAt, memo } } }
-         · 기본 금액·수련생별 지정: tkp_tuition_cfg_v1 { defaultFee, overrides: { id: 금액 } }
+         · 반별 회비·개별 지정: tkp_tuition_cfg_v1 { plans:[{id,name,price}], defaultPlanId, studentPlans:{id:planId}, overrides:{id:금액} }
          · 도복·용품비: tkp_gear_v1 [ { id, key, name, item, price, memo, paid, paidAt, date } ]
+         · 일할 계산기: tkp_calc_cfg_v1 { dailyRate, days, extra }
        ========================================================= */
     function monthText(month) {
       const p = String(month || '').split('-');
