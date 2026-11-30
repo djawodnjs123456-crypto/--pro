@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>픽업 v2 검증 (임시)</title>
+<style>
+  html,body{margin:0;background:#0f172a;font-family:-apple-system,"Malgun Gothic",sans-serif;color:#e2e8f0}
+  .wrap{display:flex;gap:20px;padding:10px;align-items:flex-start;flex-wrap:wrap}
+  .frame-box{background:#1e293b;border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+  .cap{font:800 12px sans-serif;padding:6px 9px;color:#93c5fd;letter-spacing:.3px}
+  iframe{border:0;display:block;background:#fff}
+  #log{white-space:pre-wrap;font:11px/1.45 monospace;padding:10px;color:#a5f3fc;margin:0;max-width:1500px}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+<pre id="log">running...</pre>
+<script>
+const HOOK = '<scr' + 'ipt>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push((e.message||"error")+" @ "+(e.filename||"").split("/").pop()+":"+(e.lineno||0));});window.addEventListener("unhandledrejection",function(e){window.__errs.push("rejection:"+((e.reason&&e.reason.message)||e.reason));});</scr' + 'ipt>';
+const SRC = './index.html';
+
+async function build(W, H) {
+  const box = document.createElement('div'); box.className = 'frame-box';
+  box.id = 'box' + W;
+  const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = 'live index.html @ ' + W + 'px';
+  const f = document.createElement('iframe'); f.width = W; f.height = H; f.id = 'frame' + W;
+  box.appendChild(cap); box.appendChild(f);
+  document.getElementById('wrap').appendChild(box);
+  f.src = 'about:blank';
+  await new Promise(r => setTimeout(r, 60));
+  localStorage.clear();
+  const html = await (await fetch(SRC, { cache: 'no-store' })).text();
+  const d = f.contentDocument;
+  d.open();
+  d.write(html.replace(/<head([^>]*)>/i, '<head$1>' + HOOK));
+  d.close();
+  await new Promise(r => { f.contentWindow.addEventListener('load', r, { once: true }); setTimeout(r, 7000); });
+  await new Promise(r => setTimeout(r, 1800));
+  return f;
+}
+
+function overflowReport(w, doc) {
+  const W = w.innerWidth;
+  const bad = [];
+  doc.querySelectorAll('body *').forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && (r.right > W + 1 || r.left < -1)) {
+      bad.push((el.id || el.className || el.tagName) + ' [' + Math.round(r.left) + '..' + Math.round(r.right) + ']');
+    }
+  });
+  const clips = [];
+  doc.querySelectorAll('#drawerBody button, #drawerBody .seg, #drawerBody .slot-card, #drawerBody .loc-block, #drawerBody .pkc-day, #drawerBody .filter-pill').forEach(el => {
+    if (el.scrollWidth > el.clientWidth + 1) clips.push((el.className || el.tagName) + ' sw=' + el.scrollWidth + ' cw=' + el.clientWidth + ' "' + el.textContent.trim().slice(0, 24) + '"');
+  });
+  return {
+    innerWidth: W,
+    docScrollW: doc.documentElement.scrollWidth,
+    docClientW: doc.documentElement.clientWidth,
+    bodyScrollW: doc.body.scrollWidth,
+    overflowCount: bad.length,
+    overflow: bad.slice(0, 10),
+    clipCount: clips.length,
+    clips: clips.slice(0, 10)
+  };
+}
+
+async function run(W) {
+  const f = await build(W, 760);
+  const w = f.contentWindow, doc = w.document;
+  const R = { width: W, steps: {}, errors: [] };
+  const step = (name, fn) => {
+    try { R.steps[name] = fn(); } catch (e) { R.steps[name] = 'THROW: ' + (e && e.message ? e.message : e); }
+  };
+  const pick = () => {
+    w.openDrawer();
+    w.switchCategory('pickup');
+  };
+  const q = sel => doc.querySelector(sel);
+  const qa = sel => Array.from(doc.querySelectorAll(sel));
+  const txt = el => (el ? el.textContent.trim() : null);
+  w.confirm = function () { return true; };
+  w.alert = function () {};
+
+  step('splashHidden', () => !!q('#splash-screen.hide'));
+  pick();
+  await new Promise(r => setTimeout(r, 250));
+
+  step('daybarCount', () => qa('.pkc-day').length);
+  step('daySelected', () => txt(q('.pkc-day.on')));
+  step('filterPills', () => qa('.pkc-filters .filter-pill').map(txt));
+  step('alarmBar', () => ({ sw: txt(q('.pkc-alarm-sw')), mini: qa('.pkc-alarmbar .pkc-mini').map(txt) }));
+  step('slotCards', () => qa('.slot-card').length);
+  step('firstSlotSub', () => txt(q('.slot-card .slot-sub')));
+  step('locNames', () => qa('.loc-name').map(txt));
+  step('stuRows', () => qa('.pkc-stu').length);
+
+  // 필터: 두 번째 시간대만 보기
+  step('filterPickSecond', () => {
+    const pills = qa('.pkc-filters .filter-pill');
+    const target = pills[2];
+    if (!target) return 'no pill';
+    target.click();
+    return { clicked: txt(target), visibleSlots: qa('.slot-card').length, onPill: qa('.pkc-filters .filter-pill.on').map(txt) };
+  });
+  step('filterBackAll', () => {
+    const all = qa('.pkc-filters .filter-pill')[0];
+    all.click();
+    return { visibleSlots: qa('.slot-card').length };
+  });
+
+  // 시간대 추가
+  step('addSlot', () => {
+    const before = qa('.slot-card').length;
+    w.openSlotEditor(null);
+    doc.getElementById('slName').value = '5시부';
+    doc.getElementById('slAlarm').value = '17:00';
+    doc.getElementById('slAlarmOn').checked = true;
+    w.saveSlot();
+    return { before: before, after: qa('.slot-card').length, saved: !!q('.slot-name') };
+  });
+  step('addedSlotTexts', () => qa('.slot-name').map(txt));
+
+  // 시간대 수정
+  step('editSlot', () => {
+    const day = w.pickupDay;
+    const slot = w.pickupSchedule[day][w.pickupSchedule[day].length - 1];
+    w.openSlotEditor(slot.id);
+    doc.getElementById('slName').value = '5시부(수정)';
+    doc.getElementById('slNote').value = '유치부';
+    w.saveSlot();
+    const cur = w.pickupSchedule[day].filter(s => s.id === slot.id)[0];
+    return { name: cur.name, note: cur.note, alarm: cur.alarm, alarmOn: cur.alarmOn, sub: txt(q('.slot-card:last-child .slot-sub')) };
+  });
+
+  // 위치 추가 + 학생 배정(명단/직접)
+  step('addLocation', () => {
+    const day = w.pickupDay;
+    const slot = w.pickupSchedule[day][w.pickupSchedule[day].length - 1];
+    w.openLocationEditor(slot.id, null);
+    doc.getElementById('lcName').value = '학교 앞';
+    doc.getElementById('lcMin').value = '20';
+    w.addLocStudentByKey('S003');
+    doc.getElementById('lcCustom').value = '직접이름';
+    w.addCustomLocStudent();
+    const assigned = qa('#lcAssigned .chip').map(txt);
+    w.saveLocation();
+    const loc = w.pickupSchedule[day].filter(s => s.id === slot.id)[0].locations.slice(-1)[0];
+    return { assignedInModal: assigned, loc: loc, rendered: qa('.loc-block').slice(-1).map(b => txt(b.querySelector('.loc-name'))) };
+  });
+
+  // 위치 수정: 학생 1명 제거
+  step('editLocationRemoveStudent', () => {
+    const day = w.pickupDay;
+    const slot = w.pickupSchedule[day][w.pickupSchedule[day].length - 1];
+    const loc = slot.locations[slot.locations.length - 1];
+    w.openLocationEditor(slot.id, loc.id);
+    const chipsBefore = qa('#lcAssigned .chip').length;
+    w.removeLocStudent(0);
+    w.saveLocation();
+    const loc2 = w.pickupSchedule[day].filter(s => s.id === slot.id)[0].locations.slice(-1)[0];
+    return { chipsBefore: chipsBefore, studentsAfter: loc2.students };
+  });
+
+  // 탑승 체크
+  step('boardCheck', () => {
+    const day = w.pickupDay;
+    const slot = w.pickupSchedule[day][w.pickupSchedule[day].length - 1];
+    const loc = slot.locations[slot.locations.length - 1];
+    const key = loc.students[0].key;
+    w.setPickupStatus(slot.id, loc.id, key, '탑승');
+    const seg = qa('.slot-card:last-child .loc-block:last-child .seg button.on').map(txt);
+    const sum = txt(q('.pkc-big'));
+    const log = JSON.parse(w.localStorage.getItem('tkp_pickup_log_v2') || '{}');
+    w.setPickupStatus(slot.id, loc.id, key, '하차');
+    const seg2 = qa('.slot-card:last-child .loc-block:last-child .seg button.on').map(txt);
+    return { seg, sum, logKeys: Object.keys(log), segAfterSecond: seg2 };
+  });
+  step('markAll', () => {
+    const day = w.pickupDay;
+    const slot = w.pickupSchedule[day][w.pickupSchedule[day].length - 1];
+    const loc = slot.locations[slot.locations.length - 1];
+    w.markLocationAll(slot.id, loc.id, false);
+    return { onCount: qa('.slot-card:last-child .loc-block:last-child .seg button.on[data-v="탑승"]').length, prog: txt(q('.slot-card:last-child .loc-block:last-child .loc-prog')) };
+  });
+  step('resetRun', () => {
+    w.resetPickupRun();
+    return { sum: txt(q('.pkc-big')), log: w.localStorage.getItem('tkp_pickup_log_v2') };
+  });
+
+  // 요일 전환 + 복사
+  step('switchDay', () => {
+    w.selectPickupDay('화');
+    return { on: txt(q('.pkc-day.on')), slots: qa('.slot-card').length, note: txt(q('.pkc-note')) ? txt(q('.pkc-note')).slice(0, 40) : null, lockedSegs: qa('.seg.locked').length };
+  });
+  step('copyFromMon', () => {
+    w.openCopyDayModal();
+    const rows = qa('.pick-list .pick-row').map(txt);
+    w.copyPickupDay('월');
+    return { rows: rows, wedSlots: qa('.slot-card').length, names: qa('.slot-name').map(txt) };
+  });
+
+  // 알람
+  step('alarmFire', () => {
+    w.selectPickupDay(w.pickupTodayWeekday() || '월');
+    const day = w.pickupDay;
+    const slot = w.pickupSchedule[day][0];
+    const d = new Date();
+    const p2 = n => String(n).padStart(2, '0');
+    slot.alarm = p2(d.getHours()) + ':' + p2(d.getMinutes());
+    slot.alarmOn = true;
+    w.localStorage.setItem('tkp_pickup_schedule_v2', JSON.stringify(w.pickupSchedule));
+    w.localStorage.setItem('tkp_pickup_alarm_fired_v1', '{}');
+    w.pickupAlarmFired = {};
+    w.checkPickupAlarms();
+    const banner1 = q('#pickupAlarmBanner');
+    const fired1 = Object.keys(JSON.parse(w.localStorage.getItem('tkp_pickup_alarm_fired_v1') || '{}'));
+    const shown1 = banner1 && banner1.classList.contains('show');
+    w.checkPickupAlarms();
+    const fired2 = Object.keys(JSON.parse(w.localStorage.getItem('tkp_pickup_alarm_fired_v1') || '{}'));
+    return { bannerShown: !!shown1, bannerText: txt(banner1), fired1: fired1.length, fired2: fired2.length, key: fired1[0] };
+  });
+  step('alarmOffToggle', () => {
+    w.togglePickupAlarm();
+    const off = txt(q('.pkc-alarm-sw'));
+    w.togglePickupAlarm();
+    const on = txt(q('.pkc-alarm-sw'));
+    return { off: off, on: on };
+  });
+  step('alarmTestButton', () => {
+    w.testPickupAlarm();
+    const b = q('#pickupAlarmBanner');
+    return { shown: b && b.classList.contains('show'), text: txt(b) };
+  });
+
+  step('layout', () => overflowReport(w, doc));
+  step('overall', () => {
+    const per = {};
+    doc.querySelectorAll('#drawerBody .pro-btn, #drawerBody .pkc-mini, #drawerBody .loc-all, #drawerBody .filter-pill, #drawerBody .pkc-day').forEach(el => {
+      const cs = w.getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 && el.scrollWidth > el.clientWidth + 1) per[txt(el)] = 'clipped';
+    });
+    return per;
+  });
+  R.errors = (w.__errs || []).slice();
+  return R;
+}
+
+(async () => {
+  const out = {};
+  try {
+    out['390'] = await run(390);
+    out['360'] = await run(360);
+  } catch (e) {
+    out.fatal = String(e && e.stack || e);
+  }
+  window.__report = out;
+  document.getElementById('log').textContent = JSON.stringify(out, null, 1);
+})();
+</script>
+</body>
+</html>

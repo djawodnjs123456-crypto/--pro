@@ -1132,20 +1132,16 @@
     .badge.b-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .badge.b-muted { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
 
-    /* ---------- 차량·도보 픽업 ---------- */
-    .pk-grid { display: grid; gap: 11px; grid-template-columns: minmax(0, 1fr); }
-    @media (min-width: 680px) {
-      .pk-grid { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); align-items: start; }
-    }
+    /* ---------- 차량·도보 픽업 (요일 · 시간대 · 위치) ---------- */
     .pk-head {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 9px;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
     .pk-title { font-size: 15.5px; font-weight: 900; letter-spacing: -0.3px; }
-    .route-card, .event-card {
+    .event-card {
       border: 1.5px solid #dbe4f0;
       border-radius: 14px;
       padding: 10px 11px;
@@ -1153,71 +1149,325 @@
       cursor: pointer;
       transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
     }
-    .route-card:hover, .event-card:hover { border-color: #bfdbfe; background: #fbfdff; }
-    .route-card.sel, .event-card.sel {
+    .event-card:hover { border-color: #bfdbfe; background: #fbfdff; }
+    .event-card.sel {
       border-color: #93c5fd;
       box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
       background: #f8fbff;
     }
-    .route-name, .event-title { font-size: 14.5px; font-weight: 900; letter-spacing: -0.3px; word-break: break-all; }
+    .event-title { font-size: 14.5px; font-weight: 900; letter-spacing: -0.3px; word-break: break-all; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 7px; flex-wrap: wrap; }
     .row-flex { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .mt6 { margin-top: 6px; }
     .mt8 { margin-top: 8px; }
     .mt12 { margin-top: 12px; }
 
-    .run-title { font-size: 16px; font-weight: 900; letter-spacing: -0.4px; }
-    .run-count { font-size: 12.5px; font-weight: 900; color: #1d4ed8; white-space: nowrap; }
-    .run-count b { font-size: 25px; letter-spacing: -1.1px; font-variant-numeric: tabular-nums; }
-    .run-count span { font-weight: 800; color: #64748b; font-size: 11px; }
-    .run-bar { height: 9px; border-radius: 999px; background: #e8eef7; overflow: hidden; margin: 9px 0 6px; }
-    .run-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563eb, #3b82f6); transition: width 0.3s ease; }
-    .run-sub { font-size: 11.5px; font-weight: 700; color: #334155; }
-    .stop-list { display: flex; flex-direction: column; gap: 8px; }
-    .stop-block { border: 1.5px solid #dbe4f0; border-radius: 13px; padding: 9px 10px; background: #fbfdff; }
-    .stop-name { font-size: 13.5px; font-weight: 900; letter-spacing: -0.2px; }
-    .stop-idx {
-      display: inline-flex;
+    /* 요일 선택 */
+    .pkc-daybar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+    .pkc-day {
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      width: 19px;
-      height: 19px;
+      gap: 1px;
+      min-width: 0;
+      padding: 7px 0 6px;
+      border: 1.5px solid #dbe4f0;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #334155;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 900;
+      line-height: 1.1;
+      cursor: pointer;
+    }
+    .pkc-day .cnt { font-size: 9.5px; font-weight: 800; color: #94a3b8; letter-spacing: -0.2px; }
+    .pkc-day.has-today { border-color: #93c5fd; box-shadow: inset 0 0 0 1px #dbeafe; }
+    .pkc-day.on { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; box-shadow: none; }
+    .pkc-day.on .cnt { color: #bfdbfe; }
+    .pkc-day:active { transform: translateY(1px); }
+
+    /* 알람 상태 바 */
+    .pkc-alarmbar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 9px; }
+    .pkc-alarm-sw {
+      flex: 1 1 118px;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #475569;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pkc-alarm-sw.on { background: #ecfdf5; border-color: #86efac; color: #047857; }
+    .pkc-alarm-sw:active { transform: translateY(1px); }
+    .pkc-mini {
+      flex: 0 0 auto;
+      padding: 8px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pkc-mini:active { transform: translateY(1px); }
+
+    /* 시간대 필터 */
+    .pkc-filters { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+
+    .pkc-toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin: 9px 0 11px; }
+    .pkc-toolbar .pro-btn { flex: 1 1 0; min-width: 0; padding: 9px 6px; font-size: 12.5px; letter-spacing: -0.3px; }
+
+    /* 오늘 운행 요약 */
+    .pkc-sum {
+      border: 1.5px solid #dbe4f0;
+      border-radius: 15px;
+      padding: 11px 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+      margin-bottom: 11px;
+    }
+    .pkc-sum-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .pkc-sum-t { font-size: 13.5px; font-weight: 900; letter-spacing: -0.3px; }
+    .pkc-big {
+      font-size: 24px;
+      font-weight: 900;
+      color: #1d4ed8;
+      letter-spacing: -1px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .pkc-big small { font-size: 11px; font-weight: 800; color: #64748b; letter-spacing: 0; }
+    .pkc-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+    .pkc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 10.5px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .pkc-chip.ride { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .pkc-chip.down { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .pkc-chip.miss { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .pkc-chip.plain { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+    .pkc-note {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 13px;
+      background: #f8fafc;
+      padding: 10px 11px;
+      margin-bottom: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+    .pkc-note b { color: #1e293b; }
+    .pkc-note .pro-btn { margin-top: 8px; }
+
+    /* 시간대 카드 */
+    .slot-list { display: flex; flex-direction: column; gap: 10px; }
+    .slot-card {
+      border: 1.5px solid #dbe4f0;
+      border-radius: 15px;
+      background: #ffffff;
+      padding: 10px 11px 11px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .slot-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .slot-title { min-width: 0; }
+    .slot-name { font-size: 16px; font-weight: 900; letter-spacing: -0.4px; word-break: keep-all; }
+    .slot-tag {
+      display: inline-block;
+      margin-left: 4px;
+      border: 1px solid;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 900;
+      vertical-align: 2px;
+      white-space: nowrap;
+    }
+    .slot-tag.veh { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .slot-tag.walk { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .slot-sub { font-size: 11.5px; font-weight: 700; color: #64748b; margin-top: 3px; word-break: keep-all; line-height: 1.45; }
+    .slot-acts { display: flex; gap: 4px; flex-shrink: 0; }
+    .slot-acts .pro-btn { padding: 5px 8px; font-size: 11px; border-radius: 8px; }
+
+    /* 위치 블록 */
+    .loc-list { display: flex; flex-direction: column; gap: 7px; margin-top: 9px; }
+    .loc-block {
+      border: 1px solid #e2e8f0;
+      border-left: 3px solid #bfdbfe;
+      border-radius: 11px;
+      background: #fbfdff;
+      padding: 8px 9px;
+    }
+    .loc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .loc-name { font-size: 13.5px; font-weight: 900; letter-spacing: -0.2px; min-width: 0; word-break: keep-all; line-height: 1.35; }
+    .loc-min {
+      display: inline-block;
       margin-right: 4px;
       border-radius: 6px;
       background: #eff6ff;
       color: #1d4ed8;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 900;
+      padding: 1px 5px;
       vertical-align: 1px;
     }
-    .stop-students { display: flex; flex-direction: column; gap: 5px; margin-top: 7px; }
-    .stu-line {
+    .loc-acts { display: flex; gap: 3px; flex-shrink: 0; }
+    .loc-acts .pro-btn { padding: 4px 7px; font-size: 10.5px; border-radius: 7px; }
+    .loc-sub { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px; }
+    .loc-prog { font-size: 10.5px; font-weight: 800; color: #475569; white-space: nowrap; }
+    .loc-all {
+      border: 0;
+      background: transparent;
+      color: #1d4ed8;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 2px 0;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .loc-all:active { transform: translateY(1px); }
+    .loc-stu { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+    .pkc-stu {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 5px 8px;
+      gap: 5px;
+      padding: 4px 6px 4px 8px;
+      border: 1px solid #e8eef7;
       border-radius: 9px;
       background: #ffffff;
-      border: 1px solid #e2e8f0;
-      flex-wrap: wrap;
     }
-    .stu-line .stu-name { font-size: 13px; font-weight: 800; }
-    .seg { display: inline-flex; border: 1.5px solid #dbe4f0; border-radius: 9px; overflow: hidden; background: #ffffff; }
+    .pkc-stu .nm { font-size: 13px; font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pkc-addloc {
+      width: 100%;
+      margin-top: 9px;
+      padding: 8px;
+      border: 1.5px dashed #bfdbfe;
+      border-radius: 10px;
+      background: #f8fbff;
+      color: #1d4ed8;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .pkc-addloc:active { transform: translateY(1px); }
+
+    .run-bar { height: 9px; border-radius: 999px; background: #e8eef7; overflow: hidden; margin: 9px 0 6px; }
+    .run-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563eb, #3b82f6); transition: width 0.3s ease; }
+
+    .seg { display: inline-flex; border: 1.5px solid #dbe4f0; border-radius: 8px; overflow: hidden; background: #ffffff; flex-shrink: 0; }
     .seg button {
       border: 0;
       background: #ffffff;
       color: #64748b;
       font-family: inherit;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
-      padding: 5px 8px;
+      padding: 5px 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .seg button + button { border-left: 1px solid #e2e8f0; }
+    .seg button.on[data-v="탑승"] { background: #dcfce7; color: #166534; }
+    .seg button.on[data-v="하차"] { background: #dbeafe; color: #1e40af; }
+    .seg button.on[data-v="미탑승"] { background: #fee2e2; color: #991b1b; }
+    .seg.locked { opacity: 0.55; }
+    .seg.locked button { cursor: default; }
+
+    .pick-row.pk-add { cursor: pointer; }
+    .pk-plus { margin-left: auto; font-size: 15px; font-weight: 900; color: #2563eb; line-height: 1; }
+    .pk-copybtn {
+      margin-left: auto;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    /* 알람 편집 (모달) */
+    .alarm-edit { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+    .alarm-edit > label:first-child { flex: 1 1 120px; min-width: 0; }
+    .alarm-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #334155;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .alarm-switch input { width: 17px; height: 17px; accent-color: #2563eb; }
+
+    /* 알람 배너 */
+    .alarm-banner {
+      position: fixed;
+      left: 50%;
+      top: calc(env(safe-area-inset-top, 0px) + 10px);
+      z-index: 500;
+      width: min(430px, calc(100% - 18px));
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+      color: #ffffff;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.35);
+      transform: translateX(-50%) translateY(-160%);
+      transition: transform 0.28s ease;
+      pointer-events: none;
+    }
+    .alarm-banner.show { transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    .alarm-banner .alarm-ico { font-size: 21px; line-height: 1; flex-shrink: 0; }
+    .alarm-banner .alarm-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .alarm-banner .alarm-txt b { font-size: 11.5px; letter-spacing: -0.2px; color: #bfdbfe; }
+    .alarm-banner .alarm-txt span { font-size: 13.5px; font-weight: 900; letter-spacing: -0.3px; word-break: keep-all; }
+    .alarm-banner .alarm-x {
+      margin-left: auto;
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 900;
       cursor: pointer;
     }
-    .seg button + button { border-left: 1px solid #dbe4f0; }
-    .seg button.on[data-v="탑승"] { background: #dcfce7; color: #166534; }
-    .seg button.on[data-v="하차"] { background: #eff6ff; color: #1e40af; }
-    .seg button.on[data-v="미탑승"] { background: #fee2e2; color: #991b1b; }
 
     /* ---------- 행사·특강·미납금 ---------- */
     .stat-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1515,7 +1765,7 @@
             <span class="hub-ico" aria-hidden="true">🚌</span>
             <span class="hub-text">
               <span class="hub-title">차량·도보 픽업</span>
-              <span class="hub-sub">정류장 출발·도착 · 탑승·하차 체크 · 노선 관리</span>
+              <span class="hub-sub">요일·시간대별 차량/도보 일정 · 탑승 체크 · 알람</span>
             </span>
             <span class="hub-arrow" aria-hidden="true">›</span>
           </button>
@@ -1575,10 +1825,16 @@
       sms: 'tkp_sms_cfg_v1',
       routes: 'tkp_routes_v1',
       pickup: 'tkp_pickup_log_v1',
+      schedule: 'tkp_pickup_schedule_v2',
+      pickupV2: 'tkp_pickup_log_v2',
+      alarmCfg: 'tkp_pickup_alarm_cfg_v1',
+      alarmFired: 'tkp_pickup_alarm_fired_v1',
       events: 'tkp_events_v1'
     };
     const WD = ['일', '월', '화', '수', '목', '금', '토'];
     const BELTS = ['흰띠', '노랑띠', '주황띠', '초록띠', '파랑띠', '보라띠', '갈색띠', '빨강띠', '품띠', '검정띠'];
+    const PICKUP_DAYS = ['월', '화', '수', '목', '금', '토'];
+    const PICKUP_STATUS = ['탑승', '하차', '미탑승'];
 
     function pad2(n) { return String(n).padStart(2, '0'); }
     function esc(v) {
@@ -1630,34 +1886,6 @@
         });
       }
       return arr;
-    }
-    function sampleRoutes() {
-      return [{
-        id: 'R1',
-        name: '1호차',
-        type: '차량',
-        memo: '오후 픽업',
-        stops: [
-          {
-            id: 'R1-S1',
-            name: '정문 앞',
-            time: '16:50',
-            students: [
-              { key: 'S003', name: '수련생3' },
-              { key: 'S004', name: '수련생4' }
-            ]
-          },
-          {
-            id: 'R1-S2',
-            name: '놀이터 입구',
-            time: '17:05',
-            students: [
-              { key: 'S005', name: '수련생5' },
-              { key: 'S006', name: '수련생6' }
-            ]
-          }
-        ]
-      }];
     }
     function sampleEvents() {
       const now = new Date();
@@ -1766,12 +1994,30 @@
       outTemplate: '[태권체크] {name} 수련생이 {time}에 하원하였습니다.'
     }, readJSON(LS_KEYS.sms, null) || {});
 
-    let routes = readJSON(LS_KEYS.routes, null);
-    if (!Array.isArray(routes)) { routes = sampleRoutes(); writeJSON(LS_KEYS.routes, routes); }
-    else routes = normalizeRoutes(routes);
+    /* 픽업: 요일·시간대 일정(v2) + 날짜별 탑승 기록(v2). 예전(v1) 노선 데이터는 자동으로 옮겨 옵니다. */
+    let pickupSchedule = readJSON(LS_KEYS.schedule, null);
+    let pickupLogV2 = readJSON(LS_KEYS.pickupV2, null);
+    if (!pickupLogV2 || typeof pickupLogV2 !== 'object' || Array.isArray(pickupLogV2)) pickupLogV2 = {};
+    if (pickupSchedule && typeof pickupSchedule === 'object' && !Array.isArray(pickupSchedule)) {
+      pickupSchedule = normalizePickupSchedule(pickupSchedule);
+      writeJSON(LS_KEYS.schedule, pickupSchedule);
+    } else {
+      const legacyRoutes = readJSON(LS_KEYS.routes, null);
+      if (Array.isArray(legacyRoutes) && legacyRoutes.length) {
+        const migrated = migratePickupV1(legacyRoutes, readJSON(LS_KEYS.pickup, null));
+        pickupSchedule = migrated.schedule;
+        if (!Object.keys(pickupLogV2).length) pickupLogV2 = migrated.log;
+      } else {
+        pickupSchedule = samplePickupSchedule();
+      }
+      writeJSON(LS_KEYS.schedule, pickupSchedule);
+      writeJSON(LS_KEYS.pickupV2, pickupLogV2);
+    }
 
-    let pickupLog = readJSON(LS_KEYS.pickup, {});
-    if (!pickupLog || typeof pickupLog !== 'object' || Array.isArray(pickupLog)) pickupLog = {};
+    let pickupAlarmCfg = readJSON(LS_KEYS.alarmCfg, null);
+    if (!pickupAlarmCfg || typeof pickupAlarmCfg !== 'object' || Array.isArray(pickupAlarmCfg)) pickupAlarmCfg = { on: true };
+    let pickupAlarmFired = readJSON(LS_KEYS.alarmFired, null);
+    if (!pickupAlarmFired || typeof pickupAlarmFired !== 'object' || Array.isArray(pickupAlarmFired)) pickupAlarmFired = {};
 
     let events = readJSON(LS_KEYS.events, null);
     if (!Array.isArray(events)) { events = sampleEvents(); writeJSON(LS_KEYS.events, events); }
@@ -1794,14 +2040,18 @@
     let todayStatusFilter = 'ALL';
     let todaySearchKeyword = '';
     let monthlyGradeFilter = 'ALL';
-    let activeRouteId = routes.length ? routes[0].id : null;
+    let pickupDay = (function () { const w = WD[new Date().getDay()]; return w === '일' ? '월' : w; })();
+    let pickupSlotFilter = 'ALL';
     let activeEventId = events.length ? events[0].id : null;
     let eventDateChoice = {};
     let eventSearchKeyword = '';
     let eventPaidFilter = 'ALL';
     let eventFilterEventId = null;
     let enrollComposing = false;
-    let routeDraft = null;
+    let slotDraft = null;
+    let locDraft = null;
+    let pickupAudioCtx = null;
+    let pickupBannerTimer = null;
     let eventDraft = null;
     let studentDraft = null;
     let lastDay = todayKey();
@@ -1831,7 +2081,8 @@
       back.classList.remove('open');
       box.innerHTML = '';
       document.body.classList.remove('modal-open');
-      routeDraft = null;
+      slotDraft = null;
+      locDraft = null;
       eventDraft = null;
       studentDraft = null;
     }
@@ -2310,7 +2561,7 @@
           + '<div class="info-card" style="margin-top:12px;">'
           + '  현재 저장된 데이터<br/>'
           + '  · 수련생 <b>' + students.length + '명</b> · 출석 기록 <b>' + storedDays + '일</b><br/>'
-          + '  · 차량·도보 노선 <b>' + routes.length + '개</b> · 픽업 기록 <b>' + Object.keys(pickupLog || {}).length + '일</b><br/>'
+          + '  · 픽업 시간대 <b>' + pickupScheduleSlotTotal() + '개</b> · 픽업 기록 <b>' + Object.keys(pickupLogV2 || {}).length + '일</b><br/>'
           + '  · 행사·특강 <b>' + events.length + '개</b>'
           + '</div>';
         return;
@@ -2523,16 +2774,18 @@
       if (!s) return;
       if (!confirm(s.name + ' 수련생을 삭제하시겠습니까?\n차량·행사 배정에서도 함께 빠집니다.')) return;
       students = students.filter(function (x) { return x.id !== id; });
-      routes.forEach(function (r) {
-        (r.stops || []).forEach(function (st) {
-          st.students = (st.students || []).filter(function (su) { return su.key !== id; });
+      PICKUP_DAYS.forEach(function (day) {
+        (pickupSchedule[day] || []).forEach(function (slot) {
+          (slot.locations || []).forEach(function (loc) {
+            loc.students = (loc.students || []).filter(function (su) { return su.key !== id; });
+          });
         });
       });
       events.forEach(function (ev) {
         ev.students = (ev.students || []).filter(function (su) { return su.key !== id; });
       });
       saveAll();
-      writeJSON(LS_KEYS.routes, routes);
+      writeJSON(LS_KEYS.schedule, pickupSchedule);
       writeJSON(LS_KEYS.events, events);
       renderStudentRowsOnly();
       showStudentToast(s.name + ' 수련생이 삭제되었습니다');
@@ -2557,334 +2810,928 @@
     /* =========================================================
        🚌 차량·도보 픽업
        ========================================================= */
-    function stopKey(stopId, stuKey) { return String(stopId) + '::' + String(stuKey); }
+    /* =========================================================
+       🚌 차량·도보 픽업 (v2: 요일 · 시간대(부) · 위치 · 탑승 체크 · 알람)
+       · 저장 키: tkp_pickup_schedule_v2 (요일별 일정)
+                 tkp_pickup_log_v2 (날짜별 탑승/하차 기록)
+                 tkp_pickup_alarm_cfg_v1 (알람 ON/OFF)
+                 tkp_pickup_alarm_fired_v1 (날짜_시간대별 알람 1회 발동 기록)
+       ========================================================= */
+    function emptyPickupSchedule() {
+      const out = {};
+      PICKUP_DAYS.forEach(function (d) { out[d] = []; });
+      return out;
+    }
 
-    function routeProgress(route) {
-      const dl = pickupLog[todayKey()] || {};
-      const log = dl[route.id] || {};
-      const stuLog = log.students || {};
-      let total = 0, ride = 0, down = 0, miss = 0;
-      (route.stops || []).forEach(function (stop) {
-        (stop.students || []).forEach(function (su) {
-          total++;
-          const rec = stuLog[stopKey(stop.id, su.key)];
+    function normalizePickupSchedule(obj) {
+      const out = emptyPickupSchedule();
+      PICKUP_DAYS.forEach(function (day) {
+        const slots = (obj && Array.isArray(obj[day])) ? obj[day] : [];
+        out[day] = slots.filter(function (s) { return s && typeof s === 'object'; }).map(function (slot, i) {
+          return {
+            id: String(slot.id || uid('SL')),
+            name: String(slot.name || '') || ((i + 1) + '부'),
+            tag: (slot.tag === '차량' || slot.tag === '도보') ? slot.tag : '',
+            note: String(slot.note || ''),
+            alarm: /^\d{2}:\d{2}$/.test(String(slot.alarm || '')) ? String(slot.alarm) : '',
+            alarmOn: slot.alarmOn !== false,
+            locations: (Array.isArray(slot.locations) ? slot.locations : []).filter(function (l) {
+              return l && typeof l === 'object';
+            }).map(function (loc) {
+              const minRaw = (loc.minutes === null || loc.minutes === undefined || loc.minutes === '') ? NaN : Number(loc.minutes);
+              return {
+                id: String(loc.id || uid('LC')),
+                minutes: isNaN(minRaw) ? null : Math.max(0, Math.round(minRaw)),
+                name: String(loc.name || ''),
+                students: (Array.isArray(loc.students) ? loc.students : []).map(function (su) {
+                  su = su || {};
+                  const nm = String(su.name || '');
+                  return { key: String(su.key || ('c:' + nm)), name: nm };
+                })
+              };
+            })
+          };
+        });
+      });
+      return out;
+    }
+
+    function samplePickupSchedule() {
+      function mkSlot(name, tag, alarm, locs) {
+        return {
+          id: uid('SL'),
+          name: name,
+          tag: tag,
+          note: '',
+          alarm: alarm || '',
+          alarmOn: true,
+          locations: locs.map(function (l) {
+            return {
+              id: uid('LC'),
+              minutes: l[0],
+              name: l[1],
+              students: (l[2] || []).map(function (x) { return { key: x[0], name: x[1] }; })
+            };
+          })
+        };
+      }
+      const sch = emptyPickupSchedule();
+      sch['월'] = [
+        mkSlot('1:30부', '차량', '13:30', [
+          [20, '정문 앞', [['S003', '수련생3'], ['S004', '수련생4']]],
+          [35, '놀이터', [['S005', '수련생5']]]
+        ]),
+        mkSlot('3시부', '도보', '15:00', [
+          [null, '돌봄1', [['S006', '수련생6']]]
+        ])
+      ];
+      sch['화'] = [
+        mkSlot('1:30부', '차량', '13:30', [
+          [20, '학교 앞', [['S003', '수련생3'], ['S005', '수련생5']]],
+          [35, '놀이터', [['S004', '수련생4']]]
+        ]),
+        mkSlot('3시부', '도보', '15:00', [
+          [null, '돌봄1', [['S006', '수련생6']]]
+        ])
+      ];
+      sch['수'] = [
+        mkSlot('1:30부', '차량', '13:30', [
+          [20, '정문 앞', [['S004', '수련생4'], ['S006', '수련생6']]],
+          [35, '놀이터', [['S003', '수련생3']]]
+        ])
+      ];
+      sch['목'] = [
+        mkSlot('1:30부', '차량', '13:30', [
+          [20, '학교 앞', [['S003', '수련생3'], ['S004', '수련생4']]],
+          [35, '놀이터', [['S005', '수련생5']]]
+        ]),
+        mkSlot('3시부', '도보', '15:00', [
+          [null, '돌봄1', [['S007', '수련생7']]]
+        ])
+      ];
+      sch['금'] = [
+        mkSlot('1:30부', '차량', '13:30', [
+          [20, '정문 앞', [['S003', '수련생3'], ['S005', '수련생5'], ['S006', '수련생6']]]
+        ]),
+        mkSlot('3시부', '도보', '15:00', [
+          [null, '돌봄1', [['S004', '수련생4']]]
+        ])
+      ];
+      sch['토'] = [
+        mkSlot('10시부', '차량', '10:00', [
+          [25, '학교 앞', [['S008', '수련생8'], ['S009', '수련생9']]]
+        ])
+      ];
+      return sch;
+    }
+
+    /* 예전(v1) 노선·정류장 데이터를 요일·시간대 구조로 옮깁니다. */
+    function migratePickupV1(legacyRoutes, legacyLog) {
+      const schedule = emptyPickupSchedule();
+      const norm = normalizeRoutes(legacyRoutes);
+      PICKUP_DAYS.forEach(function (day) {
+        schedule[day] = norm.map(function (r) {
+          return {
+            id: uid('SL'),
+            name: String(r.name || '시간대'),
+            tag: r.type === '도보' ? '도보' : '차량',
+            note: String(r.memo || ''),
+            alarm: '',
+            alarmOn: false,
+            locations: (r.stops || []).map(function (st) {
+              return {
+                id: uid('LC'),
+                minutes: null,
+                name: String(st.name || '위치'),
+                students: (st.students || []).slice()
+              };
+            })
+          };
+        });
+      });
+      const log = {};
+      if (legacyLog && typeof legacyLog === 'object' && !Array.isArray(legacyLog)) {
+        Object.keys(legacyLog).forEach(function (date) {
+          const dayRec = legacyLog[date];
+          if (!dayRec || typeof dayRec !== 'object') return;
+          let day = '월';
+          const parts = String(date).split('-');
+          if (parts.length === 3) {
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            if (!isNaN(d.getTime())) {
+              const w = WD[d.getDay()];
+              day = w === '일' ? '월' : w;
+            }
+          }
+          const slots = schedule[day] || [];
+          const out = {};
+          norm.forEach(function (r, ri) {
+            const old = dayRec[r.id];
+            const slot = slots[ri];
+            if (!old || !slot) return;
+            const stuLog = (old.students && typeof old.students === 'object') ? old.students : {};
+            Object.keys(stuLog).forEach(function (k) {
+              const rec = stuLog[k] || {};
+              if (!rec.status) return;
+              const cut = String(k).indexOf('::');
+              const oldStopId = cut >= 0 ? String(k).slice(0, cut) : String(k);
+              const stuKey = cut >= 0 ? String(k).slice(cut + 2) : '';
+              let si = -1;
+              (r.stops || []).forEach(function (st, idx) { if (si < 0 && String(st.id) === oldStopId) si = idx; });
+              const loc = (slot.locations || [])[si >= 0 ? si : 0];
+              if (!loc) return;
+              if (!out[slot.id]) out[slot.id] = { students: {} };
+              out[slot.id].students[locKey(loc.id, stuKey)] = { status: rec.status, at: rec.at || '' };
+            });
+          });
+          if (Object.keys(out).length) log[date] = out;
+        });
+      }
+      return { schedule: schedule, log: log };
+    }
+
+    function locKey(locId, suKey) { return String(locId) + '::' + String(suKey); }
+
+    function pickupTodayWeekday() {
+      const w = WD[new Date().getDay()];
+      return w === '일' ? null : w;
+    }
+    function pickupCheckReady() {
+      const today = pickupTodayWeekday();
+      return !!today && pickupDay === today;
+    }
+
+    function pickupSlotStats(slot) {
+      const stuLog = ((pickupLogV2[todayKey()] || {})[slot.id] || {}).students || {};
+      let students = 0, ride = 0, down = 0, miss = 0;
+      (slot.locations || []).forEach(function (loc) {
+        (loc.students || []).forEach(function (su) {
+          students++;
+          const rec = stuLog[locKey(loc.id, su.key)];
           const s = rec && rec.status;
           if (s === '탑승') ride++;
           else if (s === '하차') down++;
           else if (s === '미탑승') miss++;
         });
       });
-      return { total: total, ride: ride, down: down, miss: miss };
+      return { students: students, ride: ride, down: down, miss: miss, locs: (slot.locations || []).length };
+    }
+    function pickupDayStats(day) {
+      const slots = pickupSchedule[day] || [];
+      const out = { slots: slots.length, locs: 0, students: 0, ride: 0, down: 0, miss: 0 };
+      slots.forEach(function (slot) {
+        const s = pickupSlotStats(slot);
+        out.locs += s.locs;
+        out.students += s.students;
+        out.ride += s.ride;
+        out.down += s.down;
+        out.miss += s.miss;
+      });
+      return out;
     }
 
+    /* ---------- 화면 ---------- */
     function renderPickupSection() {
       const body = document.getElementById('drawerBody');
-      if (!routes.some(function (r) { return r.id === activeRouteId; })) {
-        activeRouteId = routes.length ? routes[0].id : null;
-      }
-      body.innerHTML = ''
-        + '<div class="pk-head">'
-        + '  <div>'
-        + '    <div class="pk-title">🚌 오늘의 픽업 운행</div>'
-        + '    <div class="hint">' + fmtDate(todayKey()) + ' · 노선을 누르면 운행 체크판이 열립니다</div>'
-        + '  </div>'
-        + '  <button class="pro-btn" type="button" onclick="openRouteEditor(null)">+ 노선 추가</button>'
-        + '</div>'
-        + '<div class="pk-grid">'
-        + '  <div>'
-        + '    <div class="section-label">노선 · 차량 <span class="hint">' + routes.length + '개</span></div>'
-        + '    <div id="routeList" class="stack-list"></div>'
-        + '  </div>'
-        + '  <div id="runPanel"></div>'
-        + '</div>';
-      renderRouteList();
-      renderRunPanel();
-    }
+      if (!body) return;
+      if (PICKUP_DAYS.indexOf(pickupDay) < 0) pickupDay = pickupTodayWeekday() || '월';
+      const todayDay = pickupTodayWeekday();
+      const checkReady = !!todayDay && pickupDay === todayDay;
+      const scrollTop = body.scrollTop;
 
-    function renderPickupLists() {
-      if (!document.getElementById('routeList')) { renderPickupSection(); return; }
-      renderRouteList();
-      renderRunPanel();
-    }
+      const slots = pickupSchedule[pickupDay] || [];
+      if (pickupSlotFilter !== 'ALL' && !slots.some(function (s) { return s.id === pickupSlotFilter; })) pickupSlotFilter = 'ALL';
 
-    function renderRouteList() {
-      const list = document.getElementById('routeList');
-      if (!list) return;
-      if (!routes.length) {
-        list.innerHTML = '<div class="empty-box">등록된 노선이 없습니다.<br>[+ 노선 추가]로 1호차·2호차·도보 인계를 만들어 보세요.</div>';
-        return;
-      }
-      list.innerHTML = routes.map(function (r) {
-        const p = routeProgress(r);
-        const on = r.id === activeRouteId;
-        return '<div class="route-card' + (on ? ' sel' : '') + '" onclick="selectRoute(\'' + esc(r.id) + '\')">'
-          + '<div class="row-between">'
-          + '  <div class="route-name">' + esc(r.name) + ' <span class="badge ' + (r.type === '도보' ? 'b-warn' : 'b-info') + '">' + esc(r.type || '차량') + '</span></div>'
-          + '  <div class="row-flex">'
-          + '    <button class="pro-btn ghost sm" type="button" onclick="event.stopPropagation(); openRouteEditor(\'' + esc(r.id) + '\')">편집</button>'
-          + '    <button class="pro-btn danger sm" type="button" onclick="event.stopPropagation(); deleteRoute(\'' + esc(r.id) + '\')">삭제</button>'
-          + '  </div>'
-          + '</div>'
-          + '<div class="hint mt6">정류장 ' + (r.stops || []).length + '곳 · 배정 ' + p.total + '명 · 오늘 탑승 ' + p.ride + '/' + p.total + '명</div>'
-          + '</div>';
+      const daybar = PICKUP_DAYS.map(function (d) {
+        const n = (pickupSchedule[d] || []).length;
+        return '<button type="button" class="pkc-day' + (d === pickupDay ? ' on' : '') + (d === todayDay ? ' has-today' : '') + '"'
+          + ' aria-pressed="' + (d === pickupDay ? 'true' : 'false') + '"'
+          + ' onclick="selectPickupDay(\'' + d + '\')">' + d
+          + '<span class="cnt">' + (n ? n + '개' : '비움') + '</span></button>';
       }).join('');
-    }
 
-    function renderRunPanel() {
-      const panel = document.getElementById('runPanel');
-      if (!panel) return;
-      let route = null;
-      routes.forEach(function (r) { if (r.id === activeRouteId) route = r; });
-      if (!route) {
-        panel.innerHTML = '<div class="empty-box">노선을 추가하거나 선택하면 오늘 운행 체크판이 여기에 표시됩니다.</div>';
-        return;
-      }
-      const date = todayKey();
-      const dl = pickupLog[date] || {};
-      const log = dl[route.id] || {};
-      const stuLog = log.students || {};
-      const stopLog = log.stops || {};
-      const prog = routeProgress(route);
-      const done = prog.ride + prog.down;
-      const pct = prog.total ? Math.round((done / prog.total) * 100) : 0;
-
-      const stopsHtml = (route.stops || []).length ? route.stops.map(function (stop, i) {
-        const srec = stopLog[stop.id] || {};
-        const stuHtml = (stop.students || []).length ? stop.students.map(function (su) {
-          const k = stopKey(stop.id, su.key);
-          const cur = (stuLog[k] && stuLog[k].status) || '';
-          const seg = ['탑승', '하차', '미탑승'].map(function (v) {
-            return '<button type="button" data-v="' + v + '" class="' + (cur === v ? 'on' : '') + '"'
-              + ' onclick="setPickup(\'' + esc(route.id) + '\', \'' + esc(stop.id) + '\', \'' + esc(su.key) + '\', \'' + v + '\')">' + v + '</button>';
-          }).join('');
-          return '<div class="stu-line"><span class="stu-name">' + esc(su.name) + '</span><div class="seg">' + seg + '</div></div>';
-        }).join('') : '<div class="hint">배정된 수련생이 없습니다.</div>';
-        return '<div class="stop-block">'
-          + '<div class="row-between">'
-          + '  <div class="stop-name"><span class="stop-idx">' + (i + 1) + '</span>' + esc(stop.name || '정류장') + ' <span class="hint">' + esc(stop.time || '--:--') + '</span></div>'
-          + '  <div class="row-flex">'
-          + '    <button class="pro-btn sm ' + (srec.dep ? 'ok' : 'ghost') + '" type="button" onclick="markStop(\'' + esc(route.id) + '\', \'' + esc(stop.id) + '\', \'dep\')">출발' + (srec.dep ? ' ' + esc(srec.dep) : '') + '</button>'
-          + '    <button class="pro-btn sm ' + (srec.arr ? 'ok' : 'ghost') + '" type="button" onclick="markStop(\'' + esc(route.id) + '\', \'' + esc(stop.id) + '\', \'arr\')">도착' + (srec.arr ? ' ' + esc(srec.arr) : '') + '</button>'
-          + '  </div>'
+      const filterBar = slots.length > 1
+        ? '<div class="pkc-filters">'
+          + '<button type="button" class="filter-pill' + (pickupSlotFilter === 'ALL' ? ' on' : '') + '" onclick="setPickupSlotFilter(\'ALL\')">전체</button>'
+          + slots.map(function (s) {
+              return '<button type="button" class="filter-pill' + (pickupSlotFilter === s.id ? ' on' : '') + '"'
+                + ' onclick="setPickupSlotFilter(\'' + esc(s.id) + '\')">' + esc(s.name) + '</button>';
+            }).join('')
           + '</div>'
-          + '<div class="stop-students">' + stuHtml + '</div>'
+        : '';
+
+      const stats = pickupDayStats(pickupDay);
+      let summaryHtml = '';
+      if (checkReady) {
+        const done = stats.ride + stats.down;
+        const pctValue = stats.students ? Math.round((done / stats.students) * 100) : 0;
+        summaryHtml = '<div class="pkc-sum">'
+          + '<div class="pkc-sum-top">'
+          + '  <div>'
+          + '    <div class="pkc-sum-t">🚌 ' + pickupDay + '요일 운행 체크</div>'
+          + '    <div class="hint">' + fmtDate(todayKey()) + ' · 시간대 ' + stats.slots + '개 · 배정 ' + stats.students + '명</div>'
+          + '  </div>'
+          + '  <div class="pkc-big">' + stats.ride + '<small>/' + stats.students + '명</small></div>'
+          + '</div>'
+          + '<div class="run-bar"><i style="width:' + pctValue + '%"></i></div>'
+          + '<div class="pkc-chips">'
+          + '  <span class="pkc-chip ride">탑승 ' + stats.ride + '</span>'
+          + '  <span class="pkc-chip down">하차 ' + stats.down + '</span>'
+          + '  <span class="pkc-chip miss">미탑승 ' + stats.miss + '</span>'
+          + '  <span class="pkc-chip plain">미체크 ' + Math.max(0, stats.students - stats.ride - stats.down - stats.miss) + '</span>'
+          + '</div>'
+          + '<button class="pro-btn ghost sm mt8" type="button" onclick="resetPickupRun()">오늘 기록 초기화</button>'
           + '</div>';
-      }).join('') : '<div class="empty-box">정류장이 없습니다. [정류장·학생 편집]에서 추가해 주세요.</div>';
-
-      panel.innerHTML = ''
-        + '<div class="row-between">'
-        + '  <div>'
-        + '    <div class="run-title">' + esc(route.name) + ' <span class="badge ' + (route.type === '도보' ? 'b-warn' : 'b-info') + '">' + esc(route.type || '차량') + '</span></div>'
-        + '    <div class="hint">' + fmtDate(date) + ' · ' + esc(route.memo || '오늘 운행') + '</div>'
-        + '  </div>'
-        + '  <div class="run-count"><b>' + prog.ride + '</b>/' + prog.total + '<span>명 탑승</span></div>'
-        + '</div>'
-        + '<div class="run-bar"><i style="width:' + pct + '%"></i></div>'
-        + '<div class="run-sub">탑승 ' + prog.ride + ' · 하차 ' + prog.down + ' · 미탑승 ' + prog.miss + (prog.total ? '' : ' · 배정된 수련생 없음') + '</div>'
-        + '<div class="row-flex mt12">'
-        + '  <button class="pro-btn ghost sm" type="button" onclick="resetRun(\'' + esc(route.id) + '\')">오늘 기록 초기화</button>'
-        + '  <button class="pro-btn ghost sm" type="button" onclick="openRouteEditor(\'' + esc(route.id) + '\')">정류장·학생 편집</button>'
-        + '</div>'
-        + '<div class="stop-list mt12">' + stopsHtml + '</div>'
-        + '<p class="hint mt8">‘미탑승’은 결석·탑승하지 않은 상태입니다. 같은 버튼을 다시 누르면 기록이 지워집니다.</p>';
-    }
-
-    function selectRoute(id) {
-      activeRouteId = id;
-      renderPickupLists();
-    }
-
-    function markStop(routeId, stopId, kind) {
-      const date = todayKey();
-      if (!pickupLog[date] || typeof pickupLog[date] !== 'object') pickupLog[date] = {};
-      if (!pickupLog[date][routeId]) pickupLog[date][routeId] = {};
-      const log = pickupLog[date][routeId];
-      if (!log.stops) log.stops = {};
-      const rec = log.stops[stopId] || (log.stops[stopId] = {});
-      const t = nowTime();
-      if (kind === 'dep') {
-        if (rec.dep) { delete rec.dep; delete rec.depTs; toast('출발 기록을 취소했습니다'); }
-        else { rec.dep = t; rec.depTs = Date.now(); toast('출발 기록 · ' + t); }
+      } else if (todayDay) {
+        summaryHtml = '<div class="pkc-note"><b>' + pickupDay + '요일 일정</b>을 보고 있습니다. 탑승·하차 체크는 오늘(' + todayDay + ') 운행에서만 기록됩니다.'
+          + '<br/><button class="pro-btn ghost sm" type="button" onclick="selectPickupDay(\'' + todayDay + '\')">오늘(' + todayDay + ') 일정 보기</button></div>';
       } else {
-        if (rec.arr) { delete rec.arr; delete rec.arrTs; toast('도착 기록을 취소했습니다'); }
-        else { rec.arr = t; rec.arrTs = Date.now(); toast('도착 기록 · ' + t); }
+        summaryHtml = '<div class="pkc-note">오늘은 일요일이라 픽업 운행이 없습니다. 요일을 골라 일정을 확인하거나 수정할 수 있어요.</div>';
       }
-      writeJSON(LS_KEYS.pickup, pickupLog);
-      renderPickupLists();
+
+      const visible = slots.filter(function (s) { return pickupSlotFilter === 'ALL' || s.id === pickupSlotFilter; });
+      const slotsHtml = visible.length
+        ? visible.map(function (slot) { return renderPickupSlot(slot, checkReady); }).join('')
+        : '<div class="empty-box">' + pickupDay + '요일에 등록된 시간대가 없습니다.<br/>[+ 시간대 추가]로 만들거나 [다른 요일에서 복사]로 가져와 보세요.</div>';
+
+      body.innerHTML = ''
+        + '<div class="pk-head"><div>'
+        + '  <div class="pk-title">🚌 차량·도보 픽업</div>'
+        + '  <div class="hint">요일 → 시간대(부) → 위치 순서로 확인하고 수정합니다</div>'
+        + '</div></div>'
+        + renderPickupAlarmBar()
+        + '<div class="pkc-daybar">' + daybar + '</div>'
+        + filterBar
+        + '<div class="pkc-toolbar">'
+        + '  <button class="pro-btn" type="button" onclick="openSlotEditor(null)">+ 시간대 추가</button>'
+        + '  <button class="pro-btn ghost" type="button" onclick="openCopyDayModal()">다른 요일에서 복사</button>'
+        + '</div>'
+        + summaryHtml
+        + '<div class="slot-list">' + slotsHtml + '</div>';
+
+      body.scrollTop = scrollTop;
     }
 
-    function setPickup(routeId, stopId, stuKeyValue, status) {
-      if (!status) return;
-      const date = todayKey();
-      if (!pickupLog[date] || typeof pickupLog[date] !== 'object') pickupLog[date] = {};
-      if (!pickupLog[date][routeId]) pickupLog[date][routeId] = {};
-      const log = pickupLog[date][routeId];
-      if (!log.students) log.students = {};
-      const k = stopKey(stopId, stuKeyValue);
-      const cur = log.students[k];
-      if (cur && cur.status === status) delete log.students[k];
-      else log.students[k] = { status: status, at: nowTime() };
-      writeJSON(LS_KEYS.pickup, pickupLog);
-      renderPickupLists();
+    function renderPickupSlot(slot, enabled) {
+      const st = pickupSlotStats(slot);
+      const tag = slot.tag ? '<span class="slot-tag ' + (slot.tag === '도보' ? 'walk' : 'veh') + '">' + esc(slot.tag) + '</span>' : '';
+      const alarmTag = (slot.alarm && slot.alarmOn) ? ' · 🔔 ' + esc(slot.alarm) : '';
+      const locs = (slot.locations || []).length
+        ? slot.locations.map(function (loc) { return renderPickupLocation(slot, loc, enabled); }).join('')
+        : '<div class="hint" style="margin-top:8px;">등록된 위치가 없습니다. [+ 위치 추가]로 정류 장소를 넣어 주세요.</div>';
+      return '<div class="slot-card">'
+        + '<div class="slot-head">'
+        + '  <div class="slot-title">'
+        + '    <div class="slot-name">' + esc(slot.name) + tag + '</div>'
+        + '    <div class="slot-sub">위치 ' + (slot.locations || []).length + '곳 · 배정 ' + st.students + '명'
+        + (enabled ? ' · 탑승 ' + st.ride + '/' + st.students : '') + alarmTag + (slot.note ? ' · ' + esc(slot.note) : '') + '</div>'
+        + '  </div>'
+        + '  <div class="slot-acts">'
+        + '    <button class="pro-btn ghost" type="button" onclick="openSlotEditor(\'' + esc(slot.id) + '\')">수정</button>'
+        + '    <button class="pro-btn danger" type="button" onclick="deletePickupSlot(\'' + esc(slot.id) + '\')">삭제</button>'
+        + '  </div>'
+        + '</div>'
+        + '<div class="loc-list">' + locs + '</div>'
+        + '<button class="pkc-addloc" type="button" onclick="openLocationEditor(\'' + esc(slot.id) + '\', null)">+ 위치 추가</button>'
+        + '</div>';
     }
 
-    function resetRun(routeId) {
-      let route = null;
-      routes.forEach(function (r) { if (r.id === routeId) route = r; });
-      const date = todayKey();
-      if (!window.confirm((route ? route.name : '이 노선') + '의 오늘(' + fmtDate(date) + ') 운행 기록을 모두 지울까요?')) return;
-      if (pickupLog[date] && pickupLog[date][routeId]) {
-        delete pickupLog[date][routeId];
-        if (!Object.keys(pickupLog[date]).length) delete pickupLog[date];
-      }
-      writeJSON(LS_KEYS.pickup, pickupLog);
-      renderPickupLists();
-      toast('오늘 운행 기록을 초기화했습니다');
-    }
-
-    function deleteRoute(id) {
-      let route = null;
-      routes.forEach(function (r) { if (r.id === id) route = r; });
-      if (!route) return;
-      if (!window.confirm('[' + route.name + '] 노선을 삭제할까요?\n이 노선의 오늘 운행 기록도 함께 지워집니다.')) return;
-      routes = routes.filter(function (r) { return r.id !== id; });
-      Object.keys(pickupLog).forEach(function (d) {
-        if (pickupLog[d] && pickupLog[d][id]) delete pickupLog[d][id];
+    function renderPickupLocation(slot, loc, enabled) {
+      const list = loc.students || [];
+      const stuLog = ((pickupLogV2[todayKey()] || {})[slot.id] || {}).students || {};
+      let ride = 0;
+      list.forEach(function (su) {
+        const rec = stuLog[locKey(loc.id, su.key)];
+        if (rec && rec.status === '탑승') ride++;
       });
-      writeJSON(LS_KEYS.routes, routes);
-      writeJSON(LS_KEYS.pickup, pickupLog);
-      if (activeRouteId === id) activeRouteId = routes.length ? routes[0].id : null;
+      const rows = list.map(function (su) {
+        const rec = stuLog[locKey(loc.id, su.key)];
+        const cur = (rec && rec.status) || '';
+        const seg = PICKUP_STATUS.map(function (v) {
+          const on = cur === v ? ' class="on"' : '';
+          if (!enabled) return '<button type="button" data-v="' + v + '"' + on + ' disabled>' + v + '</button>';
+          return '<button type="button" data-v="' + v + '"' + on
+            + ' onclick="setPickupStatus(\'' + esc(slot.id) + '\',\'' + esc(loc.id) + '\',\'' + esc(su.key) + '\',\'' + v + '\')">' + v + '</button>';
+        }).join('');
+        return '<div class="pkc-stu"><span class="nm">' + esc(su.name) + '</span>'
+          + '<div class="seg' + (enabled ? '' : ' locked') + '">' + seg + '</div></div>';
+      }).join('');
+      const allRide = list.length > 0 && ride === list.length;
+      const minTag = (loc.minutes === null || loc.minutes === undefined) ? '' : '<span class="loc-min">' + loc.minutes + '분</span>';
+      return '<div class="loc-block">'
+        + '<div class="loc-head">'
+        + '  <div class="loc-name">' + minTag + esc(loc.name || '위치') + '</div>'
+        + '  <div class="loc-acts">'
+        + '    <button class="pro-btn ghost" type="button" onclick="openLocationEditor(\'' + esc(slot.id) + '\',\'' + esc(loc.id) + '\')">학생·수정</button>'
+        + '    <button class="pro-btn danger" type="button" onclick="deletePickupLocation(\'' + esc(slot.id) + '\',\'' + esc(loc.id) + '\')" aria-label="위치 삭제">✕</button>'
+        + '  </div>'
+        + '</div>'
+        + '<div class="loc-sub">'
+        + '  <span class="loc-prog">' + (list.length ? (enabled ? '탑승 ' + ride + '/' + list.length + '명' : '배정 ' + list.length + '명') : '배정된 수련생 없음') + '</span>'
+        + '  ' + (enabled && list.length
+          ? '<button class="loc-all" type="button" onclick="markLocationAll(\'' + esc(slot.id) + '\',\'' + esc(loc.id) + '\',' + (allRide ? 'true' : 'false') + ')">'
+            + (allRide ? '전원 취소' : '전원 탑승') + '</button>'
+          : '')
+        + '</div>'
+        + (rows ? '<div class="loc-stu">' + rows + '</div>' : '')
+        + '</div>';
+    }
+
+    function selectPickupDay(day) {
+      if (PICKUP_DAYS.indexOf(day) < 0) return;
+      pickupDay = day;
+      pickupSlotFilter = 'ALL';
       renderPickupSection();
-      toast('노선을 삭제했습니다');
+      const body = document.getElementById('drawerBody');
+      if (body) body.scrollTop = 0;
     }
 
-    /* ---------- 노선 편집 모달 ---------- */
-    function openRouteEditor(routeId) {
-      let existing = null;
-      routes.forEach(function (r) { if (r.id === routeId) existing = r; });
-      routeDraft = existing
-        ? JSON.parse(JSON.stringify(existing))
-        : { id: uid('R'), name: '', type: '차량', memo: '', stops: [{ id: uid('ST'), name: '', time: '', students: [] }] };
-      renderRouteEditor(false);
+    function setPickupSlotFilter(id) {
+      pickupSlotFilter = (id === 'ALL') ? 'ALL' : id;
+      renderPickupSection();
     }
 
-    function syncRouteDraft() {
-      if (!routeDraft) return;
-      if (document.getElementById('rtName')) routeDraft.name = document.getElementById('rtName').value.trim();
-      if (document.getElementById('rtType')) routeDraft.type = document.getElementById('rtType').value === '도보' ? '도보' : '차량';
-      if (document.getElementById('rtMemo')) routeDraft.memo = document.getElementById('rtMemo').value.trim();
-      const blocks = document.querySelectorAll('#rtStops .stop-edit');
-      for (let i = 0; i < blocks.length; i++) {
-        if (!routeDraft.stops[i]) continue;
-        const nameInput = blocks[i].querySelector('.s-name');
-        const timeInput = blocks[i].querySelector('.s-time');
-        if (nameInput) routeDraft.stops[i].name = String(nameInput.value || '').trim();
-        if (timeInput) routeDraft.stops[i].time = String(timeInput.value || '');
+    function setPickupStatus(slotId, locId, suKey, status) {
+      if (!pickupCheckReady()) { toast('탑승 체크는 오늘 운행에서만 기록됩니다'); return; }
+      const date = todayKey();
+      if (!pickupLogV2[date] || typeof pickupLogV2[date] !== 'object') pickupLogV2[date] = {};
+      if (!pickupLogV2[date][slotId]) pickupLogV2[date][slotId] = {};
+      const rec = pickupLogV2[date][slotId];
+      if (!rec.students) rec.students = {};
+      const k = locKey(locId, suKey);
+      const cur = rec.students[k];
+      if (cur && cur.status === status) delete rec.students[k];
+      else rec.students[k] = { status: status, at: nowTime() };
+      if (!Object.keys(rec.students).length) delete pickupLogV2[date][slotId];
+      if (!Object.keys(pickupLogV2[date]).length) delete pickupLogV2[date];
+      writeJSON(LS_KEYS.pickupV2, pickupLogV2);
+      renderPickupSection();
+    }
+
+    function markLocationAll(slotId, locId, clear) {
+      if (!pickupCheckReady()) { toast('탑승 체크는 오늘 운행에서만 기록됩니다'); return; }
+      let slot = null;
+      (pickupSchedule[pickupDay] || []).forEach(function (s) { if (s.id === slotId) slot = s; });
+      let loc = null;
+      if (slot) (slot.locations || []).forEach(function (l) { if (l.id === locId) loc = l; });
+      if (!loc) return;
+      const date = todayKey();
+      if (!pickupLogV2[date]) pickupLogV2[date] = {};
+      if (!pickupLogV2[date][slotId]) pickupLogV2[date][slotId] = {};
+      const rec = pickupLogV2[date][slotId];
+      if (!rec.students) rec.students = {};
+      const t = nowTime();
+      (loc.students || []).forEach(function (su) {
+        const k = locKey(locId, su.key);
+        if (clear) delete rec.students[k];
+        else rec.students[k] = { status: '탑승', at: t };
+      });
+      if (!Object.keys(rec.students).length) delete pickupLogV2[date][slotId];
+      if (!Object.keys(pickupLogV2[date]).length) delete pickupLogV2[date];
+      writeJSON(LS_KEYS.pickupV2, pickupLogV2);
+      renderPickupSection();
+      toast(clear
+        ? (loc.name || '위치') + ' 전원 탑승을 취소했습니다'
+        : (loc.name || '위치') + ' ' + (loc.students || []).length + '명을 탑승 처리했습니다');
+    }
+
+    function resetPickupRun() {
+      const date = todayKey();
+      if (!pickupLogV2[date] || !Object.keys(pickupLogV2[date]).length) { toast('오늘 픽업 기록이 없습니다'); return; }
+      if (!window.confirm(fmtDate(date) + ' 픽업 탑승·하차 기록을 모두 지울까요?')) return;
+      delete pickupLogV2[date];
+      writeJSON(LS_KEYS.pickupV2, pickupLogV2);
+      renderPickupSection();
+      toast('오늘 픽업 기록을 초기화했습니다');
+    }
+
+    function purgePickupLog(slotId, locId) {
+      Object.keys(pickupLogV2).forEach(function (date) {
+        const dayRec = pickupLogV2[date];
+        if (!dayRec || !dayRec[slotId]) return;
+        if (!locId) {
+          delete dayRec[slotId];
+        } else {
+          const rec = dayRec[slotId];
+          if (rec.students) {
+            Object.keys(rec.students).forEach(function (k) {
+              if (String(k).indexOf(String(locId) + '::') === 0) delete rec.students[k];
+            });
+          }
+          if (!Object.keys(rec.students || {}).length) delete dayRec[slotId];
+        }
+        if (!Object.keys(dayRec).length) delete pickupLogV2[date];
+      });
+    }
+
+    /* ---------- 알람 ---------- */
+    function renderPickupAlarmBar() {
+      const on = pickupAlarmCfg.on !== false;
+      let permBtn = '';
+      try {
+        if ('Notification' in window && Notification.permission === 'default') {
+          permBtn = '<button class="pkc-mini" type="button" onclick="requestPickupAlarmPermission()">기기 알림 허용</button>';
+        }
+      } catch (e) {}
+      return '<div class="pkc-alarmbar">'
+        + '<button class="pkc-alarm-sw' + (on ? ' on' : '') + '" type="button" onclick="togglePickupAlarm()">'
+        + (on ? '🔔 알람 ON' : '🔕 알람 OFF') + '</button>'
+        + '<button class="pkc-mini" type="button" onclick="testPickupAlarm()">테스트</button>'
+        + permBtn
+        + '</div>';
+    }
+
+    function togglePickupAlarm() {
+      pickupAlarmCfg.on = !(pickupAlarmCfg.on !== false);
+      writeJSON(LS_KEYS.alarmCfg, pickupAlarmCfg);
+      renderPickupSection();
+      toast(pickupAlarmCfg.on ? '시간대 알람을 켰습니다' : '시간대 알람을 껐습니다');
+    }
+
+    function requestPickupAlarmPermission() {
+      if (!('Notification' in window)) { toast('이 브라우저는 기기 알림을 지원하지 않습니다'); return; }
+      if (Notification.permission === 'granted') { toast('기기 알림이 이미 허용되어 있습니다'); return; }
+      if (Notification.permission === 'denied') { toast('브라우저 설정에서 이 사이트 알림을 허용해야 합니다'); return; }
+      try {
+        Notification.requestPermission().then(function (p) {
+          toast(p === 'granted' ? '기기 알림을 허용했습니다' : '기기 알림이 허용되지 않았습니다');
+          renderPickupSection();
+        }).catch(function () {});
+      } catch (e) {}
+    }
+
+    function playPickupChime() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!pickupAudioCtx) pickupAudioCtx = new AC();
+        const ctx = pickupAudioCtx;
+        if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+        const t0 = ctx.currentTime;
+        [0, 0.24, 0.48].forEach(function (off) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, t0 + off);
+          osc.frequency.setValueAtTime(1174.66, t0 + off + 0.09);
+          gain.gain.setValueAtTime(0.0001, t0 + off);
+          gain.gain.exponentialRampToValueAtTime(0.3, t0 + off + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0 + off);
+          osc.stop(t0 + off + 0.22);
+        });
+      } catch (e) {}
+    }
+
+    function hidePickupAlarmBanner() {
+      const el = document.getElementById('pickupAlarmBanner');
+      if (el) el.classList.remove('show');
+      clearTimeout(pickupBannerTimer);
+    }
+
+    function showPickupAlarmBanner(msg) {
+      let el = document.getElementById('pickupAlarmBanner');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'pickupAlarmBanner';
+        el.className = 'alarm-banner';
+        el.setAttribute('role', 'alert');
+        document.body.appendChild(el);
+      }
+      el.innerHTML = '<span class="alarm-ico" aria-hidden="true">🚌</span>'
+        + '<span class="alarm-txt"><b>픽업 알람</b><span>' + esc(msg) + '</span></span>'
+        + '<button class="alarm-x" type="button" aria-label="알람 닫기" onclick="hidePickupAlarmBanner()">✕</button>';
+      el.classList.add('show');
+      clearTimeout(pickupBannerTimer);
+      pickupBannerTimer = setTimeout(hidePickupAlarmBanner, 30000);
+    }
+
+    function firePickupAlarm(slot, isTest) {
+      const label = slot ? (slot.name + (slot.tag ? ' ' + slot.tag : '')) : '';
+      const msg = label ? label + ' 출발 시간입니다' : '픽업 출발 시간입니다';
+      playPickupChime();
+      try { speak(msg); } catch (e) {}
+      try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (e) {}
+      showPickupAlarmBanner(msg);
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('🚌 픽업 알람', { body: msg, tag: 'tkp-pickup-' + (slot ? slot.id : 'test') + (isTest ? '-test' : '') });
+        }
+      } catch (e) {}
+    }
+
+    function testPickupAlarm() {
+      const slots = pickupSchedule[pickupDay] || [];
+      let slot = null;
+      slots.forEach(function (s) { if (!slot && s.alarm && s.alarmOn) slot = s; });
+      if (!slot && slots.length) slot = slots[0];
+      firePickupAlarm(slot, true);
+      toast('알람 테스트를 실행했습니다');
+    }
+
+    function prunePickupAlarmFired() {
+      const d = new Date();
+      d.setDate(d.getDate() - 14);
+      const keep = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      Object.keys(pickupAlarmFired).forEach(function (k) {
+        if (String(k).slice(0, 10) < keep) delete pickupAlarmFired[k];
+      });
+    }
+
+    /* 10초마다 오늘 요일의 시간대 알람 시각을 확인합니다. (시간대별 1일 1회) */
+    function checkPickupAlarms() {
+      if (pickupAlarmCfg.on === false) return;
+      const now = new Date();
+      const day = WD[now.getDay()];
+      if (day === '일') return;
+      const hhmm = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+      const date = todayKey();
+      const slots = pickupSchedule[day] || [];
+      let fired = false;
+      slots.forEach(function (slot) {
+        if (!slot.alarmOn || !slot.alarm) return;
+        if (String(slot.alarm) !== hhmm) return;
+        const key = date + '_' + slot.id;
+        if (pickupAlarmFired[key]) return;
+        pickupAlarmFired[key] = hhmm;
+        fired = true;
+        firePickupAlarm(slot, false);
+      });
+      if (fired) {
+        prunePickupAlarmFired();
+        writeJSON(LS_KEYS.alarmFired, pickupAlarmFired);
       }
     }
 
-    function renderRouteEditor(sync) {
-      if (!routeDraft) return;
-      if (sync) syncRouteDraft();
-      const isEdit = routes.some(function (r) { return r.id === routeDraft.id; });
-      const datalist = '<datalist id="rosterNames">' + students.map(function (s) {
-        return '<option value="' + esc(s.name) + '"></option>';
-      }).join('') + '</datalist>';
-      const stopsHtml = routeDraft.stops.map(function (stop, i) {
-        const chips = (stop.students || []).length ? stop.students.map(function (su, j) {
-          return '<span class="chip">' + esc(su.name) + '<button type="button" onclick="removeStopStudent(' + i + ', ' + j + ')" aria-label="빼기">✕</button></span>';
-        }).join('') : '<span class="hint">아직 배정된 수련생이 없습니다.</span>';
-        return '<div class="stop-edit">'
-          + '<div class="stop-edit-head"><strong>정류장 ' + (i + 1) + '</strong>'
-          + '<button class="pro-btn danger sm" type="button" onclick="removeStopRow(' + i + ')">삭제</button></div>'
-          + '<div class="row-flex" style="flex-wrap:nowrap;">'
-          + '<input class="pk-input s-name" maxlength="20" value="' + esc(stop.name) + '" placeholder="정류장 이름 (예: 정문 앞)" />'
-          + '<input class="pk-input s-time" type="time" value="' + esc(stop.time) + '" style="max-width:124px;flex-shrink:0;" />'
-          + '</div>'
-          + '<div class="chips">' + chips + '</div>'
-          + '<div class="row-flex" style="flex-wrap:nowrap;">'
-          + '<input class="pk-input s-stu" list="rosterNames" placeholder="수련생 이름 또는 직접 입력" />'
-          + '<button class="pro-btn ghost sm" type="button" onclick="addStopStudent(' + i + ')">학생 추가</button>'
-          + '</div>'
-          + '</div>';
-      }).join('');
+    /* ---------- 시간대 편집 ---------- */
+    function openSlotEditor(slotId) {
+      let existing = null;
+      (pickupSchedule[pickupDay] || []).forEach(function (s) { if (s.id === slotId) existing = s; });
+      slotDraft = existing
+        ? JSON.parse(JSON.stringify(existing))
+        : { id: uid('SL'), name: '', tag: '차량', note: '', alarm: '', alarmOn: true, locations: [] };
+      slotDraft.__day = pickupDay;
+      renderSlotEditor();
+    }
 
-      openModal('<div class="modal-head"><strong>' + (isEdit ? '노선 편집' : '노선 추가') + '</strong>'
+    function readSlotDraftInputs() {
+      if (!slotDraft) return;
+      const n = document.getElementById('slName');
+      const t = document.getElementById('slTag');
+      const m = document.getElementById('slNote');
+      const a = document.getElementById('slAlarm');
+      const ao = document.getElementById('slAlarmOn');
+      if (n) slotDraft.name = String(n.value || '').trim();
+      if (t) slotDraft.tag = (t.value === '도보' || t.value === '차량') ? t.value : '';
+      if (m) slotDraft.note = String(m.value || '').trim();
+      if (a) slotDraft.alarm = String(a.value || '');
+      if (ao) slotDraft.alarmOn = !!ao.checked;
+    }
+
+    function renderSlotEditor() {
+      if (!slotDraft) return;
+      const isEdit = (pickupSchedule[slotDraft.__day] || []).some(function (s) { return s.id === slotDraft.id; });
+      openModal('<div class="modal-head"><strong>' + (isEdit ? '시간대 수정' : '시간대 추가') + '</strong>'
         + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
         + '<div class="modal-body">'
-        + '<label><span class="field-label">노선 이름</span><input id="rtName" class="pk-input" maxlength="20" value="' + esc(routeDraft.name) + '" placeholder="예: 1호차, 2호차, 도보 인계" /></label>'
+        + '<div class="hint">' + slotDraft.__day + '요일 일정에 저장됩니다.</div>'
+        + '<label><span class="field-label">시간대(부) 이름</span>'
+        + '<input id="slName" class="pk-input" maxlength="16" value="' + esc(slotDraft.name) + '" placeholder="예: 1:30부, 3시부" /></label>'
         + '<div class="row-flex" style="flex-wrap:nowrap;align-items:flex-end;">'
-        + '<label style="flex:1;"><span class="field-label">구분</span><select id="rtType" class="pk-input"><option value="차량"' + (routeDraft.type !== '도보' ? ' selected' : '') + '>차량</option><option value="도보"' + (routeDraft.type === '도보' ? ' selected' : '') + '>도보</option></select></label>'
-        + '<label style="flex:1;"><span class="field-label">메모</span><input id="rtMemo" class="pk-input" maxlength="30" value="' + esc(routeDraft.memo || '') + '" placeholder="선택 입력" /></label>'
+        + '<label style="flex:1;min-width:0;"><span class="field-label">구분</span>'
+        + '<select id="slTag" class="pk-input">'
+        + '<option value="차량"' + (slotDraft.tag === '차량' ? ' selected' : '') + '>차량</option>'
+        + '<option value="도보"' + (slotDraft.tag === '도보' ? ' selected' : '') + '>도보</option>'
+        + '<option value=""' + (slotDraft.tag ? '' : ' selected') + '>구분 없음</option>'
+        + '</select></label>'
+        + '<label style="flex:1.4;min-width:0;"><span class="field-label">메모</span>'
+        + '<input id="slNote" class="pk-input" maxlength="20" value="' + esc(slotDraft.note) + '" placeholder="선택 입력" /></label>'
         + '</div>'
-        + '<div class="row-between mt8"><strong style="font-size:13px;">정류장</strong>'
-        + '<button class="pro-btn ghost sm" type="button" onclick="addStopRow()">+ 정류장 추가</button></div>'
-        + '<div id="rtStops" class="stop-edit-list">' + stopsHtml + '</div>'
-        + datalist
+        + '<div class="alarm-edit">'
+        + '<label><span class="field-label">알람 시각</span>'
+        + '<input id="slAlarm" class="pk-input" type="time" value="' + esc(slotDraft.alarm) + '" /></label>'
+        + '<label class="alarm-switch"><input id="slAlarmOn" type="checkbox"' + (slotDraft.alarmOn ? ' checked' : '') + ' /> 알람 사용</label>'
+        + '</div>'
+        + '<div class="hint">알람 시각이 되면 소리·진동과 함께 화면에 알람이 뜹니다. (그 요일 운행일에만)</div>'
         + '</div>'
         + '<div class="modal-actions"><button class="pro-btn ghost" type="button" onclick="closeModal()">취소</button>'
-        + '<button class="pro-btn" type="button" onclick="saveRoute()">저장</button></div>');
+        + '<button class="pro-btn" type="button" onclick="saveSlot()">저장</button></div>');
     }
 
-    function addStopRow() {
-      syncRouteDraft();
-      routeDraft.stops.push({ id: uid('ST'), name: '', time: '', students: [] });
-      renderRouteEditor(false);
-    }
-    function removeStopRow(i) {
-      syncRouteDraft();
-      if (!routeDraft || !routeDraft.stops[i]) return;
-      routeDraft.stops.splice(i, 1);
-      renderRouteEditor(false);
-    }
-    function addStopStudent(i) {
-      syncRouteDraft();
-      if (!routeDraft || !routeDraft.stops[i]) return;
-      const inputs = document.querySelectorAll('#rtStops .s-stu');
-      const input = inputs[i];
-      if (!input) return;
-      const name = String(input.value || '').trim();
-      if (!name) { toast('수련생 이름을 입력해 주세요'); input.focus(); return; }
-      let rosterStudent = null;
-      students.forEach(function (s) { if (!rosterStudent && s.name === name) rosterStudent = s; });
-      const key = rosterStudent ? rosterStudent.id : 'c:' + name;
-      const dup = routeDraft.stops[i].students.some(function (su) { return su.key === key; });
-      if (dup) { toast('이미 배정된 수련생입니다'); return; }
-      routeDraft.stops[i].students.push({ key: key, name: rosterStudent ? rosterStudent.name : name });
-      renderRouteEditor(false);
-    }
-    function removeStopStudent(i, j) {
-      syncRouteDraft();
-      if (!routeDraft || !routeDraft.stops[i]) return;
-      routeDraft.stops[i].students.splice(j, 1);
-      renderRouteEditor(false);
-    }
-    function saveRoute() {
-      syncRouteDraft();
-      if (!routeDraft) return;
-      if (!routeDraft.name) {
-        toast('노선 이름을 입력해 주세요');
-        const n = document.getElementById('rtName');
+    function saveSlot() {
+      readSlotDraftInputs();
+      if (!slotDraft) return;
+      if (!slotDraft.name) {
+        toast('시간대 이름을 입력해 주세요');
+        const n = document.getElementById('slName');
         if (n) n.focus();
         return;
       }
-      routeDraft.stops = routeDraft.stops.map(function (st) {
-        return {
-          id: st.id || uid('ST'),
-          name: String(st.name || ''),
-          time: String(st.time || ''),
-          students: (st.students || []).slice()
-        };
-      });
+      if (slotDraft.alarmOn && !slotDraft.alarm) {
+        toast('알람 시각을 넣거나 알람 사용을 꺼 주세요');
+        const a = document.getElementById('slAlarm');
+        if (a) a.focus();
+        return;
+      }
+      const day = slotDraft.__day;
+      if (!pickupSchedule[day]) pickupSchedule[day] = [];
+      const list = pickupSchedule[day];
+      const save = {
+        id: slotDraft.id,
+        name: slotDraft.name,
+        tag: slotDraft.tag,
+        note: slotDraft.note,
+        alarm: slotDraft.alarm || '',
+        alarmOn: !!slotDraft.alarmOn,
+        locations: (slotDraft.locations || []).slice()
+      };
       let idx = -1;
-      routes.forEach(function (r, i) { if (r.id === routeDraft.id) idx = i; });
-      if (idx >= 0) routes[idx] = routeDraft;
-      else routes.push(routeDraft);
-      writeJSON(LS_KEYS.routes, routes);
-      activeRouteId = routeDraft.id;
+      list.forEach(function (s, i) { if (s.id === save.id) idx = i; });
+      if (idx >= 0) list[idx] = save;
+      else list.push(save);
+      writeJSON(LS_KEYS.schedule, pickupSchedule);
       closeModal();
       renderPickupSection();
-      toast('노선을 저장했습니다');
+      toast(idx >= 0 ? '시간대를 수정했습니다' : day + '요일에 시간대를 추가했습니다');
+    }
+
+    function deletePickupSlot(slotId) {
+      const list = pickupSchedule[pickupDay] || [];
+      let slot = null;
+      list.forEach(function (s) { if (s.id === slotId) slot = s; });
+      if (!slot) return;
+      const n = pickupSlotStats(slot).students;
+      if (!window.confirm('[' + slot.name + '] 시간대를 삭제할까요?\n위치 '
+        + (slot.locations || []).length + '곳 · 배정 ' + n + '명과 이 시간대의 탑승 기록도 함께 지워집니다.')) return;
+      pickupSchedule[pickupDay] = list.filter(function (s) { return s.id !== slotId; });
+      purgePickupLog(slotId, null);
+      writeJSON(LS_KEYS.schedule, pickupSchedule);
+      writeJSON(LS_KEYS.pickupV2, pickupLogV2);
+      if (pickupSlotFilter === slotId) pickupSlotFilter = 'ALL';
+      renderPickupSection();
+      toast('시간대를 삭제했습니다');
+    }
+
+    /* ---------- 위치 편집 ---------- */
+    function openLocationEditor(slotId, locId) {
+      let slot = null;
+      (pickupSchedule[pickupDay] || []).forEach(function (s) { if (s.id === slotId) slot = s; });
+      if (!slot) return;
+      let existing = null;
+      (slot.locations || []).forEach(function (l) { if (l.id === locId) existing = l; });
+      locDraft = existing
+        ? { slotId: slotId, id: existing.id, minutes: existing.minutes, name: existing.name, students: (existing.students || []).slice() }
+        : { slotId: slotId, id: uid('LC'), minutes: null, name: '', students: [] };
+      locDraft.__day = pickupDay;
+      renderLocationEditor();
+    }
+
+    function renderLocationEditor() {
+      if (!locDraft) return;
+      let slot = null;
+      (pickupSchedule[locDraft.__day] || []).forEach(function (s) { if (s.id === locDraft.slotId) slot = s; });
+      if (!slot) { closeModal(); return; }
+      let isEdit = false;
+      (slot.locations || []).forEach(function (l) { if (l.id === locDraft.id) isEdit = true; });
+      openModal('<div class="modal-head"><strong>' + (isEdit ? '위치 수정' : '위치 추가') + '</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<div class="hint">' + esc(slot.name) + ' · ' + locDraft.__day + '요일</div>'
+        + '<label><span class="field-label">장소 이름</span>'
+        + '<input id="lcName" class="pk-input" maxlength="20" value="' + esc(locDraft.name) + '" placeholder="예: 정문 앞, 놀이터, 돌봄1" /></label>'
+        + '<label><span class="field-label">걸리는 시간</span>'
+        + '<div class="row-flex" style="flex-wrap:nowrap;">'
+        + '<input id="lcMin" class="pk-input" type="number" inputmode="numeric" min="0" max="180" step="1" style="flex:1;min-width:0;"'
+        + ' value="' + (locDraft.minutes === null || locDraft.minutes === undefined ? '' : locDraft.minutes) + '" placeholder="예: 20" />'
+        + '<span class="hint" style="flex:0 0 auto;">분</span>'
+        + '</div>'
+        + '<span class="hint" style="display:block;margin-top:3px;">입력하면 장소 이름 앞에 함께 표시됩니다. (예: 20분 · 정문 앞)</span></label>'
+        + '<div class="row-between mt6"><strong style="font-size:13px;">배정 수련생 <span class="hint" id="lcCount"></span></strong></div>'
+        + '<div class="chips" id="lcAssigned"></div>'
+        + '<input id="lcSearch" class="pk-input" placeholder="명단에서 이름·번호 검색" />'
+        + '<div class="pick-list" id="lcRoster"></div>'
+        + '<div class="row-flex" style="flex-wrap:nowrap;">'
+        + '<input id="lcCustom" class="pk-input" maxlength="12" placeholder="명단에 없으면 직접 입력" />'
+        + '<button class="pro-btn ghost sm" type="button" onclick="addCustomLocStudent()">+ 추가</button>'
+        + '</div>'
+        + '</div>'
+        + '<div class="modal-actions"><button class="pro-btn ghost" type="button" onclick="closeModal()">취소</button>'
+        + '<button class="pro-btn" type="button" onclick="saveLocation()">저장</button></div>');
+      const search = document.getElementById('lcSearch');
+      if (search) search.addEventListener('input', renderLocRoster);
+      renderLocAssigned();
+      renderLocRoster();
+    }
+
+    function renderLocAssigned() {
+      if (!locDraft) return;
+      const box = document.getElementById('lcAssigned');
+      const cnt = document.getElementById('lcCount');
+      if (cnt) cnt.textContent = locDraft.students.length + '명';
+      if (!box) return;
+      box.innerHTML = locDraft.students.length
+        ? locDraft.students.map(function (su, i) {
+            return '<span class="chip">' + esc(su.name)
+              + '<button type="button" onclick="removeLocStudent(' + i + ')" aria-label="빼기">✕</button></span>';
+          }).join('')
+        : '<span class="hint">아직 배정된 수련생이 없습니다. 아래 명단에서 눌러 추가하세요.</span>';
+    }
+
+    function renderLocRoster() {
+      if (!locDraft) return;
+      const box = document.getElementById('lcRoster');
+      if (!box) return;
+      const inp = document.getElementById('lcSearch');
+      const q = String(inp ? inp.value : '').trim().toLowerCase();
+      const assigned = {};
+      locDraft.students.forEach(function (su) { assigned[su.key] = true; });
+      const rows = students.filter(function (s) {
+        if (assigned[s.id]) return false;
+        if (!q) return true;
+        return (String(s.name || '') + ' ' + String(s.grade || '') + ' ' + String(s.d4 || '')).toLowerCase().indexOf(q) >= 0;
+      });
+      box.innerHTML = rows.length
+        ? rows.map(function (s) {
+            return '<div class="pick-row pk-add" onclick="addLocStudentByKey(\'' + esc(s.id) + '\')">'
+              + '<span class="pick-name">' + esc(s.name) + '</span>'
+              + '<span class="hint">' + esc(s.grade || '-') + ' · ' + esc(s.d4 || '-') + '</span>'
+              + '<span class="pk-plus" aria-hidden="true">＋</span></div>';
+          }).join('')
+        : '<div class="hint" style="padding:6px 2px;">추가할 수련생이 없습니다. 아래에서 이름을 직접 입력할 수 있어요.</div>';
+    }
+
+    function addLocStudentByKey(key) {
+      if (!locDraft) return;
+      let st = null;
+      students.forEach(function (s) { if (s.id === key) st = s; });
+      if (!st) return;
+      if (locDraft.students.some(function (x) { return x.key === st.id; })) { toast('이미 배정된 수련생입니다'); return; }
+      locDraft.students.push({ key: st.id, name: st.name });
+      renderLocAssigned();
+      renderLocRoster();
+    }
+
+    function addCustomLocStudent() {
+      if (!locDraft) return;
+      const el = document.getElementById('lcCustom');
+      const name = String(el ? el.value : '').trim();
+      if (!name) { toast('이름을 입력해 주세요'); if (el) el.focus(); return; }
+      let roster = null;
+      students.forEach(function (s) { if (!roster && s.name === name) roster = s; });
+      const key = roster ? roster.id : ('c:' + name);
+      if (locDraft.students.some(function (x) { return x.key === key || x.name === name; })) { toast('이미 배정된 이름입니다'); return; }
+      locDraft.students.push({ key: key, name: roster ? roster.name : name });
+      if (el) el.value = '';
+      renderLocAssigned();
+      renderLocRoster();
+    }
+
+    function removeLocStudent(i) {
+      if (!locDraft || !locDraft.students[i]) return;
+      locDraft.students.splice(i, 1);
+      renderLocAssigned();
+      renderLocRoster();
+    }
+
+    function saveLocation() {
+      if (!locDraft) return;
+      const nameEl = document.getElementById('lcName');
+      const minEl = document.getElementById('lcMin');
+      const name = String(nameEl ? nameEl.value : '').trim();
+      if (!name) { toast('장소 이름을 입력해 주세요'); if (nameEl) nameEl.focus(); return; }
+      let minutes = null;
+      const minRaw = String(minEl ? minEl.value : '').trim();
+      if (minRaw !== '') {
+        const n = Number(minRaw);
+        if (isNaN(n) || n < 0) { toast('걸리는 시간은 숫자(분)로 입력해 주세요'); if (minEl) minEl.focus(); return; }
+        minutes = Math.round(n);
+      }
+      let slot = null;
+      (pickupSchedule[locDraft.__day] || []).forEach(function (s) { if (s.id === locDraft.slotId) slot = s; });
+      if (!slot) { closeModal(); return; }
+      if (!Array.isArray(slot.locations)) slot.locations = [];
+      const save = { id: locDraft.id, minutes: minutes, name: name, students: locDraft.students.slice() };
+      let idx = -1;
+      slot.locations.forEach(function (l, i) { if (l.id === save.id) idx = i; });
+      if (idx >= 0) slot.locations[idx] = save;
+      else slot.locations.push(save);
+      writeJSON(LS_KEYS.schedule, pickupSchedule);
+      closeModal();
+      renderPickupSection();
+      toast(idx >= 0 ? '위치를 수정했습니다' : '위치를 추가했습니다');
+    }
+
+    function deletePickupLocation(slotId, locId) {
+      let slot = null;
+      (pickupSchedule[pickupDay] || []).forEach(function (s) { if (s.id === slotId) slot = s; });
+      let loc = null;
+      if (slot) (slot.locations || []).forEach(function (l) { if (l.id === locId) loc = l; });
+      if (!slot || !loc) return;
+      if (!window.confirm('[' + (loc.name || '위치') + '] 위치를 삭제할까요?\n배정된 수련생 '
+        + (loc.students || []).length + '명과 이 위치의 탑승 기록도 함께 지워집니다.')) return;
+      slot.locations = (slot.locations || []).filter(function (l) { return l.id !== locId; });
+      purgePickupLog(slotId, locId);
+      writeJSON(LS_KEYS.schedule, pickupSchedule);
+      writeJSON(LS_KEYS.pickupV2, pickupLogV2);
+      renderPickupSection();
+      toast('위치를 삭제했습니다');
+    }
+
+    /* ---------- 다른 요일에서 복사 ---------- */
+    function openCopyDayModal() {
+      const target = pickupDay;
+      const rows = PICKUP_DAYS.filter(function (d) { return d !== target; }).map(function (d) {
+        const st = pickupDayStats(d);
+        return '<div class="pick-row pk-add" onclick="copyPickupDay(\'' + d + '\')">'
+          + '<span class="pick-name">' + d + '요일</span>'
+          + '<span class="hint">시간대 ' + st.slots + '개 · 배정 ' + st.students + '명</span>'
+          + '<span class="pk-copybtn">복사</span></div>';
+      }).join('');
+      openModal('<div class="modal-head"><strong>다른 요일에서 복사</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<div class="hint">가져온 일정으로 <b>' + target + '요일</b> 전체(시간대·위치·수련생)를 바꿉니다.</div>'
+        + '<div class="pick-list">' + rows + '</div>'
+        + '</div>'
+        + '<div class="modal-actions"><button class="pro-btn ghost" type="button" onclick="closeModal()">취소</button></div>');
+    }
+
+    function copyPickupDay(src) {
+      if (PICKUP_DAYS.indexOf(src) < 0) return;
+      const target = pickupDay;
+      const srcSlots = pickupSchedule[src] || [];
+      if (!srcSlots.length) { toast(src + '요일에는 복사할 시간대가 없습니다'); return; }
+      const cur = pickupSchedule[target] || [];
+      if (cur.length && !window.confirm(target + '요일에 이미 시간대 ' + cur.length + '개가 있습니다.\n'
+        + src + '요일 일정으로 바꿀까요? 지금 ' + target + '요일 내용은 지워집니다.')) return;
+      pickupSchedule[target] = JSON.parse(JSON.stringify(srcSlots)).map(function (slot) {
+        slot.id = uid('SL');
+        slot.locations = (slot.locations || []).map(function (loc) {
+          loc.id = uid('LC');
+          loc.students = (loc.students || []).slice();
+          return loc;
+        });
+        return slot;
+      });
+      const today = pickupTodayWeekday();
+      if (today === target && pickupLogV2[todayKey()]) {
+        delete pickupLogV2[todayKey()];
+        writeJSON(LS_KEYS.pickupV2, pickupLogV2);
+      }
+      writeJSON(LS_KEYS.schedule, pickupSchedule);
+      pickupSlotFilter = 'ALL';
+      closeModal();
+      renderPickupSection();
+      toast(src + '요일 일정을 ' + target + '요일에 복사했습니다');
+    }
+
+    function pickupScheduleSlotTotal(sch) {
+      const src = sch || pickupSchedule;
+      let n = 0;
+      PICKUP_DAYS.forEach(function (d) { n += ((src[d] || []).length); });
+      return n;
     }
 
     /* =========================================================
@@ -3372,9 +4219,11 @@
     function refreshAssignedNames() {
       const byId = {};
       students.forEach(function (s) { byId[s.id] = s.name; });
-      routes.forEach(function (r) {
-        (r.stops || []).forEach(function (st) {
-          (st.students || []).forEach(function (su) { if (byId[su.key]) su.name = byId[su.key]; });
+      PICKUP_DAYS.forEach(function (day) {
+        (pickupSchedule[day] || []).forEach(function (slot) {
+          (slot.locations || []).forEach(function (loc) {
+            (loc.students || []).forEach(function (su) { if (byId[su.key]) su.name = byId[su.key]; });
+          });
         });
       });
       events.forEach(function (ev) {
@@ -3391,8 +4240,8 @@
           students: students,
           attendanceLog: attendanceLog,
           smsConfig: smsConfig,
-          routes: routes,
-          pickupLog: pickupLog,
+          pickupSchedule: pickupSchedule,
+          pickupLogV2: pickupLogV2,
           events: events
         }
       };
@@ -3439,24 +4288,31 @@
       if (!cleanedStudents.length) { toast('가져올 수련생 명단이 비어 있습니다'); return; }
 
       const source = (obj && obj.app === 'taekwoncheck-pro') ? '태권체크 PRO 백업'
-        : (data && (Array.isArray(data.routes) || Array.isArray(data.events))) ? 'PRO 형식 백업'
+        : (data && (data.pickupSchedule || Array.isArray(data.routes) || Array.isArray(data.events))) ? 'PRO 형식 백업'
           : (data && data.smsConfig) ? '기존 태권체크 백업'
             : '수련생 명단 파일';
 
       const lines = ['수련생 ' + cleanedStudents.length + '명'];
-      if (data && Array.isArray(data.routes)) lines.push('차량·도보 노선 ' + data.routes.length + '개');
+      if (data && data.pickupSchedule) lines.push('픽업 일정 ' + pickupScheduleSlotTotal(data.pickupSchedule) + '시간대');
+      else if (data && Array.isArray(data.routes)) lines.push('차량·도보 노선 ' + data.routes.length + '개 (시간대로 변환)');
       if (data && Array.isArray(data.events)) lines.push('행사·특강 ' + data.events.length + '개');
       if (data && data.attendanceLog) lines.push('출석 기록 ' + Object.keys(data.attendanceLog || {}).length + '일');
-      if (data && data.pickupLog) lines.push('픽업 기록 ' + Object.keys(data.pickupLog || {}).length + '일');
+      if (data && data.pickupLogV2) lines.push('픽업 기록 ' + Object.keys(data.pickupLogV2 || {}).length + '일');
 
       if (!window.confirm('[' + source + ']을(를) 가져옵니다.\n\n· ' + lines.join('\n· ') +
         '\n\n이 기기에 저장된 데이터를 덮어씁니다. 계속할까요?')) return;
 
       students = cleanedStudents;
-      if (data && Array.isArray(data.routes)) routes = normalizeRoutes(data.routes);
       if (data && Array.isArray(data.events)) events = normalizeEvents(data.events);
       if (data && data.attendanceLog && typeof data.attendanceLog === 'object' && !Array.isArray(data.attendanceLog)) attendanceLog = data.attendanceLog;
-      if (data && data.pickupLog && typeof data.pickupLog === 'object' && !Array.isArray(data.pickupLog)) pickupLog = data.pickupLog;
+      if (data && data.pickupSchedule && typeof data.pickupSchedule === 'object' && !Array.isArray(data.pickupSchedule)) {
+        pickupSchedule = normalizePickupSchedule(data.pickupSchedule);
+        pickupLogV2 = (data.pickupLogV2 && typeof data.pickupLogV2 === 'object' && !Array.isArray(data.pickupLogV2)) ? data.pickupLogV2 : {};
+      } else if (data && Array.isArray(data.routes)) {
+        const migrated = migratePickupV1(data.routes, data.pickupLog);
+        pickupSchedule = migrated.schedule;
+        pickupLogV2 = migrated.log;
+      }
       if (data && data.smsConfig && typeof data.smsConfig === 'object') {
         smsConfig = Object.assign(smsConfig, data.smsConfig);
       }
@@ -3464,14 +4320,13 @@
       writeJSON(LS_KEYS.students, students);
       writeJSON(LS_KEYS.attendance, attendanceLog);
       writeJSON(LS_KEYS.sms, smsConfig);
-      writeJSON(LS_KEYS.routes, routes);
-      writeJSON(LS_KEYS.pickup, pickupLog);
+      writeJSON(LS_KEYS.schedule, pickupSchedule);
+      writeJSON(LS_KEYS.pickupV2, pickupLogV2);
       writeJSON(LS_KEYS.events, events);
 
-      activeRouteId = routes.length ? routes[0].id : null;
       activeEventId = events.length ? events[0].id : null;
       refreshAssignedNames();
-      writeJSON(LS_KEYS.routes, routes);
+      writeJSON(LS_KEYS.schedule, pickupSchedule);
       writeJSON(LS_KEYS.events, events);
 
       currentPin = '';
@@ -3512,10 +4367,15 @@
       const now = todayKey();
       if (now !== lastDay) {
         lastDay = now;
+        pickupDay = pickupTodayWeekday() || '월';
+        pickupSlotFilter = 'ALL';
         renderPin();
         if (document.getElementById('drawerBackdrop').classList.contains('open') && drawerLevelOpen && activeCategory !== 'attend') renderDrawer();
       }
     }, 1000);
+
+    /* 픽업 시간대 알람: 10초마다 오늘 요일의 알람 시각과 대조합니다 (시간대별 1일 1회). */
+    setInterval(checkPickupAlarms, 10000);
 
     updateClock();
     syncDateUI();
