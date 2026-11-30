@@ -1039,26 +1039,40 @@
     .back-btn:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
     .back-btn:active { transform: translateY(1px); }
 
-    /* ---------- 출석체크 6개 서브탭: 3×2 그리드 ---------- */
+    /* ---------- 출석체크 6개 서브탭: 넓은 화면 3×2 그리드 ---------- */
     #drawerTabs.tab-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
+      gap: 8px;
       margin: 10px 0;
     }
     #drawerTabs.tab-grid .tab-btn {
-      padding: 8px 5px;
+      padding: 12px 8px;
       border-radius: 11px;
-      font-size: 11.5px;
+      font-size: 14.5px;
+      font-weight: 800;
       line-height: 1.25;
       letter-spacing: -0.3px;
-      white-space: normal;
+      white-space: nowrap;
       word-break: keep-all;
-      min-height: 44px;
+      min-height: 48px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
+    }
+    /* 모바일: 한 줄에 글자가 잘리지 않도록 2×3 그리드 */
+    @media (max-width: 700px) {
+      #drawerTabs.tab-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+      }
+      #drawerTabs.tab-grid .tab-btn {
+        padding: 14px 6px;
+        font-size: 15px;
+        min-height: 52px;
+        border-radius: 12px;
+      }
     }
     #drawerTabs.hidden { display: none; }
     .section-label {
@@ -1388,8 +1402,8 @@
       .level-title { font-size: 13.5px; }
       .back-btn { font-size: 11.5px; padding: 6px 8px; border-radius: 9px; }
       .drawer-header .small-btn { font-size: 11.5px; padding: 6px 9px; }
-      #drawerTabs.tab-grid { gap: 6px; }
-      #drawerTabs.tab-grid .tab-btn { font-size: 10.5px; padding: 7px 4px; min-height: 42px; border-radius: 10px; }
+      #drawerTabs.tab-grid { gap: 8px; }
+      #drawerTabs.tab-grid .tab-btn { font-size: 15px; padding: 14px 4px; min-height: 52px; border-radius: 12px; letter-spacing: -0.5px; }
     }
   </style>
 </head>
