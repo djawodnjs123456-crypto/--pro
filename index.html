@@ -1998,7 +1998,7 @@
         const unattendedStudents = activeStudents.filter(function (s) { return !todayRec[s.id]; });
 
         body.innerHTML = ''
-          + '<div class="stat-grid">'
+          + '<div class="stat-grid four">'
           + '  <div class="stat-box"><div class="stat-num">' + checkedIds.length + '명</div><div class="stat-lbl">오늘 등원</div></div>'
           + '  <div class="stat-box"><div class="stat-num" style="color:#dc2626;">' + unattendedStudents.length + '명</div><div class="stat-lbl">미등원</div></div>'
           + '  <div class="stat-box"><div class="stat-num">' + outCount + '명</div><div class="stat-lbl">하원 완료</div></div>'
