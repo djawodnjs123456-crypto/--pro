@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>태권체크 PRO · 회비 화면 모바일 검증</title>
+<style>
+  body { margin: 0; background: #0b1220; font: 12px/1.45 monospace; color: #e2e8f0; }
+  #bar { padding: 6px 8px; white-space: pre-wrap; }
+  .frames { display: flex; gap: 14px; padding: 8px; align-items: flex-start; }
+  .cell { flex: 0 0 auto; }
+  .cap { color: #93c5fd; font-weight: 700; padding: 2px 0 4px; }
+  iframe { border: 0; display: block; background: #fff; }
+</style>
+</head>
+<body>
+<div id="bar">loading…</div>
+<div class="frames">
+  <div class="cell"><div class="cap">360×780</div><iframe id="f360" src="index.html?w=360" width="360" height="780"></iframe></div>
+  <div class="cell"><div class="cap">390×844</div><iframe id="f390" src="index.html?w=390" width="390" height="844"></iframe></div>
+  <div class="cell"><div class="cap">412×900</div><iframe id="f412" src="index.html?w=412" width="412" height="900"></iframe></div>
+</div>
+<script>
+  function frame(id) { return document.getElementById(id); }
+  function measure(f) {
+    var w = f.contentWindow, d = w.document;
+    var de = d.documentElement;
+    var over = [];
+    var all = d.querySelectorAll('body *');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      var r = el.getBoundingClientRect();
+      if (r.width > 0 && r.right > de.clientWidth + 1.5) {
+        over.push((el.tagName || '') + '.' + (el.className || '').toString().slice(0, 40) + ' right=' + Math.round(r.right));
+        if (over.length > 6) break;
+      }
+    }
+    return {
+      innerW: w.innerWidth,
+      clientW: de.clientWidth,
+      scrollW: de.scrollWidth,
+      overflowX: de.scrollWidth > de.clientWidth,
+      offenders: over,
+      errs: (w.__tkpErrors || []).slice(),
+      section: (typeof w.activeCategory === 'string' ? w.activeCategory : null),
+      feeTab: (typeof w.feeTab === 'string' ? w.feeTab : null)
+    };
+  }
+  window.__measure = measure;
+  window.__report = function () {
+    var out = {};
+    ['f360', 'f390', 'f412'].forEach(function (id) { out[id] = measure(frame(id)); });
+    return out;
+  };
+  window.__ready = false;
+  var pending = 3;
+  ['f360', 'f390', 'f412'].forEach(function (id) {
+    var f = frame(id);
+    f.addEventListener('load', function () {
+      pending -= 1;
+      if (pending === 0) {
+        window.__ready = true;
+        document.getElementById('bar').textContent = 'ready · window.__report()';
+      }
+    });
+  });
+</script>
+</body>
+</html>
