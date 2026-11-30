@@ -1610,8 +1610,8 @@
     /* ---------- 월 회비 · 도복·용품비 ---------- */
     .fee-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
       padding: 4px;
       margin-bottom: 10px;
       background: #eef2f8;
@@ -1620,12 +1620,12 @@
     .fee-tab {
       border: 0;
       border-radius: 10px;
-      padding: 9px 4px;
+      padding: 9px 2px;
       min-height: 40px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 900;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.4px;
       color: #475569;
       background: transparent;
       cursor: pointer;
@@ -1723,6 +1723,42 @@
     .plan-row .pk-input { padding: 7px 8px; font-size: 13px; }
     .plan-row .plan-price { text-align: right; }
     .plan-row .pro-btn { padding: 7px 0; width: 30px; font-size: 11px; }
+
+    /* ---------- 일할 계산기 ---------- */
+    .calc-result {
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 13px 12px;
+      margin-bottom: 11px;
+      text-align: center;
+    }
+    .calc-result-label { font-size: 11.5px; font-weight: 900; color: #1e40af; letter-spacing: 0.2px; }
+    .calc-result-num {
+      font-size: 29px;
+      font-weight: 900;
+      color: #1d4ed8;
+      letter-spacing: -1.1px;
+      line-height: 1.15;
+      margin: 3px 0 4px;
+      word-break: break-all;
+    }
+    .calc-result-sub { font-size: 11.5px; font-weight: 700; color: #475569; word-break: keep-all; }
+    .calc-field {
+      background: #ffffff;
+      border: 1.5px solid #dbe4f0;
+      border-radius: 13px;
+      padding: 9px 11px;
+      margin-bottom: 9px;
+    }
+    .calc-label { display: block; font-size: 12px; font-weight: 900; color: #334155; margin-bottom: 5px; }
+    .calc-input-row { display: flex; align-items: center; gap: 4px; }
+    .calc-input-row .pk-input { flex: 1 1 auto; min-width: 0; font-size: 16px; font-weight: 800; text-align: right; }
+    .calc-input-row .unit { font-size: 12px; font-weight: 800; color: #64748b; }
+    .calc-field .hint { display: block; margin-top: 5px; font-size: 10.5px; }
+    .calc-days { display: flex; align-items: center; gap: 6px; }
+    .calc-days .pk-input { flex: 1 1 auto; min-width: 0; font-size: 19px; font-weight: 900; text-align: center; }
+    .calc-days .unit { font-size: 12px; font-weight: 800; color: #64748b; }
     /* ---------- 입력 · 모달 ---------- */
     .field-label { display: block; font-size: 11.5px; font-weight: 800; color: #334155; margin-bottom: 3px; }
     .pk-input {
@@ -2037,7 +2073,8 @@
       events: 'tkp_events_v1',
       tuition: 'tkp_tuition_v1',
       tuitionCfg: 'tkp_tuition_cfg_v1',
-      gearFees: 'tkp_gear_v1'
+      gearFees: 'tkp_gear_v1',
+      calcCfg: 'tkp_calc_cfg_v1'
     };
     const WD = ['일', '월', '화', '수', '목', '금', '토'];
     const BELTS = ['흰띠', '노랑띠', '주황띠', '초록띠', '파랑띠', '보라띠', '갈색띠', '빨강띠', '품띠', '검정띠'];
@@ -2257,6 +2294,24 @@
       }
       return cfg;
     }
+    /* 일할 계산기 설정: 1일 금액 · 나오는 날수 · 추가/할인 금액 */
+    function normalizeCalcCfg(obj) {
+      const cfg = { dailyRate: 10000, days: 0, extra: 0 };
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return cfg;
+      if (obj.dailyRate !== null && obj.dailyRate !== undefined && obj.dailyRate !== '') {
+        const r = Math.round(Number(obj.dailyRate));
+        if (isFinite(r) && r >= 0) cfg.dailyRate = r;
+      }
+      if (obj.days !== null && obj.days !== undefined && obj.days !== '') {
+        const d = Math.round(Number(obj.days));
+        if (isFinite(d) && d >= 0) cfg.days = Math.min(31, d);
+      }
+      if (obj.extra !== null && obj.extra !== undefined && obj.extra !== '') {
+        const e = Math.round(Number(obj.extra));
+        if (isFinite(e)) cfg.extra = e;
+      }
+      return cfg;
+    }
     function normalizeGearFees(arr) {
       return (Array.isArray(arr) ? arr : []).filter(function (g) { return g && typeof g === 'object'; }).map(function (g, i) {
         const nm = String(g.name || '').trim();
@@ -2326,6 +2381,8 @@
     let tuitionCfg = normalizeTuitionCfg(readJSON(LS_KEYS.tuitionCfg, null));
     /* 도복·용품비: 건별 { id, key, name, item, price, memo, paid, paidAt, date } */
     let gearFees = normalizeGearFees(readJSON(LS_KEYS.gearFees, null));
+    /* 일할 계산기: 1일 금액·일수·추가/할인 금액을 기억합니다. */
+    let calcCfg = normalizeCalcCfg(readJSON(LS_KEYS.calcCfg, null));
 
     let activeDate = todayKey();
     let lastKnownTodayKey = todayKey();
@@ -3005,7 +3062,8 @@
           + '  · 수련생 <b>' + students.length + '명</b> · 출석 기록 <b>' + storedDays + '일</b><br/>'
           + '  · 픽업 시간대 <b>' + pickupScheduleSlotTotal() + '개</b> · 픽업 기록 <b>' + pickupLogDayCount() + '일</b><br/>'
           + '  · 행사·특강 <b>' + events.length + '개</b> · 월 회비 <b>' + Object.keys(tuition).length + '개월</b><br/>'
-          + '  · 도복·용품비 <b>' + gearFees.length + '건</b> (미납 ' + gearStats().unpaidCnt + '건) · 반별 회비 <b>' + (tuitionCfg.plans || []).length + '개 반</b>'
+          + '  · 도복·용품비 <b>' + gearFees.length + '건</b> (미납 ' + gearStats().unpaidCnt + '건) · 반별 회비 <b>' + (tuitionCfg.plans || []).length + '개 반</b><br/>'
+          + '  · 일할 계산 <b>' + won(calcRateValue()) + '/일</b>'
           + '</div>';
         return;
       }
@@ -5773,9 +5831,124 @@
       toast(name + ' · ' + item + ' ' + won(price) + (isNew ? ' 추가했습니다' : ' 저장했습니다'));
     }
 
+    /* ---------- 🧮 일할 계산기 ---------- */
+    function calcRateValue() { return Math.max(0, Math.round(Number(calcCfg.dailyRate) || 0)); }
+    function calcDaysValue() { return Math.min(31, Math.max(0, Math.round(Number(calcCfg.days) || 0))); }
+    function calcExtraValue() { return Math.round(Number(calcCfg.extra) || 0); }
+    function calcTotal() { return Math.max(0, calcRateValue() * calcDaysValue() + calcExtraValue()); }
+    function saveCalcCfg() { writeJSON(LS_KEYS.calcCfg, calcCfg); }
+    function paintCalcResult() {
+      const num = document.getElementById('calcTotalText');
+      if (!num) return;
+      const rate = calcRateValue(), days = calcDaysValue(), extra = calcExtraValue();
+      num.textContent = won(calcTotal());
+      const sub = document.getElementById('calcFormulaText');
+      if (sub) {
+        let f = won(rate) + ' × ' + days + '일';
+        if (extra > 0) f += ' + ' + won(extra) + '(추가)';
+        else if (extra < 0) f += ' − ' + won(Math.abs(extra)) + '(할인)';
+        sub.textContent = f;
+      }
+    }
+    function setCalcRate(v) {
+      const n = Math.round(Number(v));
+      calcCfg.dailyRate = (isFinite(n) && n >= 0) ? n : 0;
+      saveCalcCfg();
+      paintCalcResult();
+    }
+    function setCalcDays(v) {
+      let n = Math.round(Number(v));
+      if (!isFinite(n)) n = 0;
+      calcCfg.days = Math.min(31, Math.max(0, n));
+      saveCalcCfg();
+      paintCalcResult();
+    }
+    function setCalcExtra(v) {
+      const n = Math.round(Number(v));
+      calcCfg.extra = isFinite(n) ? n : 0;
+      saveCalcCfg();
+      paintCalcResult();
+    }
+    function calcStepDays(delta) {
+      const next = Math.min(31, Math.max(0, calcDaysValue() + delta));
+      calcCfg.days = next;
+      const input = document.getElementById('calcDays');
+      if (input) input.value = String(next);
+      saveCalcCfg();
+      paintCalcResult();
+    }
+    function pickCalcDays(n) {
+      calcCfg.days = Math.min(31, Math.max(0, Math.round(Number(n) || 0)));
+      const input = document.getElementById('calcDays');
+      if (input) input.value = String(calcCfg.days);
+      saveCalcCfg();
+      paintCalcResult();
+    }
+    function resetCalcDays() {
+      calcCfg.days = 0;
+      calcCfg.extra = 0;
+      saveCalcCfg();
+      const days = document.getElementById('calcDays');
+      if (days) days.value = '0';
+      const extra = document.getElementById('calcExtra');
+      if (extra) extra.value = '0';
+      paintCalcResult();
+      toast('일수와 추가·할인 금액을 지웠습니다 (1일 금액은 그대로)');
+    }
+    function renderCalcTab() {
+      const pane = document.getElementById('feePane');
+      if (!pane) return;
+      const presets = [5, 10, 15, 20].map(function (d) {
+        return '<button class="filter-pill" type="button" onclick="pickCalcDays(' + d + ')">' + d + '일</button>';
+      }).join('');
+      pane.innerHTML = '<div class="calc-result">'
+        + '<div class="calc-result-label">총 금액</div>'
+        + '<div class="calc-result-num" id="calcTotalText" role="status" aria-live="polite">' + won(calcTotal()) + '</div>'
+        + '<div class="calc-result-sub" id="calcFormulaText"></div>'
+        + '</div>'
+        + '<div class="calc-field">'
+        + '<label class="calc-label" for="calcRate">1일 금액</label>'
+        + '<div class="calc-input-row"><input id="calcRate" class="pk-input" type="number" min="0" step="1000" inputmode="numeric" value="' + calcRateValue() + '" aria-label="1일 금액" /><span class="unit">원</span></div>'
+        + '<div class="hint">도장의 하루 수련비를 한 번 정해 두면 다음에 열어도 그대로 남습니다.</div>'
+        + '</div>'
+        + '<div class="calc-field">'
+        + '<label class="calc-label" for="calcDays">나오는 날수</label>'
+        + '<div class="calc-days">'
+        + '<button class="month-btn" type="button" onclick="calcStepDays(-1)" aria-label="하루 줄이기">−</button>'
+        + '<input id="calcDays" class="pk-input" type="number" min="0" max="31" inputmode="numeric" value="' + calcDaysValue() + '" aria-label="나오는 날수" />'
+        + '<button class="month-btn" type="button" onclick="calcStepDays(1)" aria-label="하루 늘리기">+</button>'
+        + '<span class="unit">일</span>'
+        + '</div>'
+        + '<div class="row-flex mt6">' + presets + '</div>'
+        + '</div>'
+        + '<div class="calc-field">'
+        + '<label class="calc-label" for="calcExtra">추가 · 할인 금액 (선택)</label>'
+        + '<div class="calc-input-row"><input id="calcExtra" class="pk-input" type="number" step="1000" inputmode="numeric" value="' + calcExtraValue() + '" aria-label="추가 또는 할인 금액" /><span class="unit">원</span></div>'
+        + '<div class="hint">도복비 등 더할 금액은 +, 할인은 −로 넣으세요. 없으면 0원 그대로 두면 됩니다.</div>'
+        + '</div>'
+        + '<button class="pro-btn ghost sm" type="button" onclick="resetCalcDays()">일수·추가금 지우기</button>';
+      const rate = document.getElementById('calcRate');
+      if (rate) {
+        rate.addEventListener('input', function () { setCalcRate(rate.value); });
+        rate.addEventListener('change', function () { rate.value = String(calcRateValue()); });
+      }
+      const days = document.getElementById('calcDays');
+      if (days) {
+        days.addEventListener('input', function () { setCalcDays(days.value); });
+        days.addEventListener('change', function () { days.value = String(calcDaysValue()); });
+      }
+      const extra = document.getElementById('calcExtra');
+      if (extra) {
+        extra.addEventListener('input', function () { setCalcExtra(extra.value); });
+        extra.addEventListener('change', function () { extra.value = String(calcExtraValue()); });
+      }
+      paintCalcResult();
+      paintFeeHeadHint();
+    }
+
     /* ---------- 💳 월 회비·도복비 관리 (분류 화면) ---------- */
     function switchFeeTab(tab) {
-      feeTab = (tab === 'gear') ? 'gear' : 'tuition';
+      feeTab = (tab === 'gear' || tab === 'calc') ? tab : 'tuition';
       const body = document.getElementById('drawerBody');
       if (body) body.scrollTop = 0;
       renderFeesSection();
@@ -5789,9 +5962,11 @@
         + '<div class="fee-tabs" role="tablist" aria-label="회비 관리 구분">'
         + '<button class="fee-tab' + (feeTab === 'tuition' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (feeTab === 'tuition' ? 'true' : 'false') + '" onclick="switchFeeTab(\'tuition\')">월 회비</button>'
         + '<button class="fee-tab' + (feeTab === 'gear' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (feeTab === 'gear' ? 'true' : 'false') + '" onclick="switchFeeTab(\'gear\')">도복·용품비</button>'
+        + '<button class="fee-tab' + (feeTab === 'calc' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (feeTab === 'calc' ? 'true' : 'false') + '" onclick="switchFeeTab(\'calc\')">🧮 일할 계산기</button>'
         + '</div>'
         + '<div id="feePane"></div>';
       if (feeTab === 'gear') renderGearTab();
+      else if (feeTab === 'calc') renderCalcTab();
       else renderTuitionTab();
     }
 
@@ -5848,7 +6023,8 @@
           events: events,
           tuition: tuition,
           tuitionConfig: tuitionCfg,
-          gearFees: gearFees
+          gearFees: gearFees,
+          calcCfg: calcCfg
         }
       };
       try {
@@ -5906,6 +6082,7 @@
       if (data && data.pickupLogV2) lines.push('픽업 기록 ' + pickupLogDayCount(data.pickupLogV2) + '일');
       if (data && data.tuition) lines.push('월 회비 ' + Object.keys(normalizeTuitionStore(data.tuition)).length + '개월');
       if (data && Array.isArray(data.gearFees)) lines.push('도복·용품비 ' + normalizeGearFees(data.gearFees).length + '건');
+      if (data && data.calcCfg) lines.push('일할 계산 설정 (1일 ' + won(normalizeCalcCfg(data.calcCfg).dailyRate) + ')');
 
       if (!window.confirm('[' + source + ']을(를) 가져옵니다.\n\n· ' + lines.join('\n· ') +
         '\n\n이 기기에 저장된 데이터를 덮어씁니다. 계속할까요?')) return;
@@ -5933,6 +6110,9 @@
       if (data && Array.isArray(data.gearFees)) {
         gearFees = normalizeGearFees(data.gearFees);
       }
+      if (data && data.calcCfg && typeof data.calcCfg === 'object' && !Array.isArray(data.calcCfg)) {
+        calcCfg = normalizeCalcCfg(data.calcCfg);
+      }
 
       writeJSON(LS_KEYS.students, students);
       writeJSON(LS_KEYS.attendance, attendanceLog);
@@ -5943,6 +6123,7 @@
       writeJSON(LS_KEYS.tuition, tuition);
       writeJSON(LS_KEYS.tuitionCfg, tuitionCfg);
       writeJSON(LS_KEYS.gearFees, gearFees);
+      writeJSON(LS_KEYS.calcCfg, calcCfg);
 
       activeEventId = events.length ? events[0].id : null;
       refreshAssignedNames();
