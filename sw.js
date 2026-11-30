@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tkpro-v5';
+const CACHE_NAME = 'tkpro-v6';
 const ASSETS = ['./', './index.html', './install.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -24,5 +24,19 @@ self.addEventListener('fetch', (e) => {
         return res;
       })
       .catch(() => caches.match(e.request))
+  );
+});
+
+/* 알림을 누르면 앱 창으로 돌아옵니다. (이미 열린 창이 있으면 그 창을 앞으로) */
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (let i = 0; i < list.length; i++) {
+        const c = list[i];
+        if (c && 'focus' in c) return c.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow('./');
+    })
   );
 });

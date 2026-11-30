@@ -3357,6 +3357,75 @@
       pickupBannerTimer = setTimeout(hidePickupAlarmBanner, 30000);
     }
 
+    /* 시간대(부) 하나를 제목 한 줄 + 위치·수련생 묶음 본문으로 만듭니다. */
+    function buildPickupAlarmNotice(slot) {
+      const st = slot ? pickupSlotStats(slot) : { students: 0 };
+      const walk = !!slot && slot.tag === '도보';
+      const name = (slot && slot.name) ? slot.name : '픽업';
+      const tagTxt = (slot && slot.tag) ? ' ' + slot.tag : '';
+      const title = (walk ? '🚶 ' : '🚌 ') + name + tagTxt + ' 출발 (총 ' + st.students + '명)';
+      const lines = [];
+      (slot && slot.locations ? slot.locations : []).forEach(function (loc) {
+        const names = (loc.students || []).map(function (su) { return String(su.name || '').trim(); }).filter(function (n) { return !!n; });
+        const minTxt = (loc.minutes === null || loc.minutes === undefined) ? '' : loc.minutes + '분 ';
+        const head = (minTxt + (loc.name || '위치')).trim();
+        lines.push(head + ': ' + (names.length ? names.join(', ') : '배정 없음'));
+      });
+      let body = lines.length ? lines.join('\n') : '등록된 위치가 없습니다';
+      const MAX_BODY = 800;
+      if (body.length > MAX_BODY) {
+        const out = [];
+        let len = 0;
+        for (let i = 0; i < lines.length; i++) {
+          if (len + lines[i].length + 1 > MAX_BODY - 24) { out.push('외 ' + (lines.length - i) + '곳 더'); break; }
+          out.push(lines[i]);
+          len += lines[i].length + 1;
+        }
+        body = out.join('\n');
+      }
+      return { title: title, body: body, total: st.students };
+    }
+
+    /* 안드로이드 크롬·PWA 잠금화면 알림은 서비스 워커의 showNotification으로만 표시됩니다. */
+    function fallbackPickupNotification(title, options) {
+      try { if ('Notification' in window) new Notification(title, options); } catch (e) {}
+    }
+
+    function showPickupNotification(slot, isTest) {
+      try {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+      } catch (e) { return false; }
+      const notice = buildPickupAlarmNotice(slot);
+      const options = {
+        body: notice.body,
+        tag: 'tkpro-pickup-' + (slot ? slot.id : 'test'),
+        renotify: true,
+        vibrate: [250, 120, 250],
+        icon: './icon-192.png',
+        badge: './icon-192.png',
+        lang: 'ko-KR',
+        data: { url: './', slotId: slot ? slot.id : '', test: !!isTest }
+      };
+      try {
+        if ('serviceWorker' in navigator && navigator.serviceWorker && navigator.serviceWorker.ready) {
+          navigator.serviceWorker.ready.then(function (reg) {
+            if (!reg || typeof reg.showNotification !== 'function') { fallbackPickupNotification(notice.title, options); return; }
+            reg.showNotification(notice.title, options).catch(function () {
+              fallbackPickupNotification(notice.title, options);
+            });
+          }).catch(function () {
+            fallbackPickupNotification(notice.title, options);
+          });
+          return true;
+        }
+        fallbackPickupNotification(notice.title, options);
+        return true;
+      } catch (e) {
+        fallbackPickupNotification(notice.title, options);
+        return true;
+      }
+    }
+
     function firePickupAlarm(slot, isTest) {
       const label = slot ? (slot.name + (slot.tag ? ' ' + slot.tag : '')) : '';
       const msg = label ? label + ' 출발 시간입니다' : '픽업 출발 시간입니다';
@@ -3364,11 +3433,17 @@
       try { speak(msg); } catch (e) {}
       try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (e) {}
       showPickupAlarmBanner(msg);
-      try {
-        if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification('🚌 픽업 알람', { body: msg, tag: 'tkp-pickup-' + (slot ? slot.id : 'test') + (isTest ? '-test' : '') });
-        }
-      } catch (e) {}
+      showPickupNotification(slot, isTest);
+    }
+
+    /* 테스트용 시간대: 등록된 시간대가 없을 때도 잠금화면 알림 모양을 확인할 수 있게 합니다. */
+    function samplePickupAlarmSlot() {
+      return {
+        id: 'TEST', name: '3시부', tag: '차량', locations: [
+          { id: 'TEST-L1', name: '정문 앞', minutes: 20, students: [{ key: 'T1', name: '수련생1' }, { key: 'T2', name: '수련생2' }] },
+          { id: 'TEST-L2', name: '놀이터', minutes: 35, students: [{ key: 'T3', name: '수련생3' }, { key: 'T4', name: '수련생4' }] }
+        ]
+      };
     }
 
     function testPickupAlarm() {
@@ -3376,8 +3451,21 @@
       let slot = null;
       slots.forEach(function (s) { if (!slot && s.alarm && s.alarmOn) slot = s; });
       if (!slot && slots.length) slot = slots[0];
-      firePickupAlarm(slot, true);
-      toast('알람 테스트를 실행했습니다');
+      if (!slot) slot = samplePickupAlarmSlot();
+      const run = function (permNote) {
+        firePickupAlarm(slot, true);
+        toast(permNote || ('테스트 알림을 보냈습니다 · ' + slot.name + ' 기준'));
+      };
+      try {
+        if ('Notification' in window && Notification.permission === 'default' && Notification.requestPermission) {
+          Notification.requestPermission().then(function (p) {
+            renderPickupSection();
+            run(p === 'granted' ? '테스트 알림을 보냈습니다. 잠금화면을 확인해 보세요' : '기기 알림이 허용되지 않아 화면 알람만 실행했습니다');
+          }).catch(function () { run(); });
+          return;
+        }
+      } catch (e) {}
+      run();
     }
 
     function prunePickupAlarmFired() {
