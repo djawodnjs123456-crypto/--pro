@@ -1605,6 +1605,15 @@
     }
     .chip button { border: 0; background: transparent; color: #1e40af; font-weight: 900; cursor: pointer; font-size: 10.5px; padding: 0 1px; }
     .pick-list { display: flex; flex-direction: column; gap: 2px; max-height: 280px; overflow-y: auto; }
+    .pick-list.roster { max-height: 152px; }
+    #modalBox .modal-actions.sticky {
+      position: sticky;
+      bottom: -13px;
+      z-index: 2;
+      margin-top: 10px;
+      padding: 8px 0 3px;
+      background: #ffffff;
+    }
     .pick-row {
       display: flex;
       align-items: center;
@@ -3115,7 +3124,7 @@
     function renderPickupSlot(slot, enabled) {
       const st = pickupSlotStats(slot);
       const tag = slot.tag ? '<span class="slot-tag ' + (slot.tag === '도보' ? 'walk' : 'veh') + '">' + esc(slot.tag) + '</span>' : '';
-      const alarmTag = (slot.alarm && slot.alarmOn) ? ' · 🔔 ' + esc(slot.alarm) : '';
+      const alarmTag = (slot.alarm && slot.alarmOn) ? ' · 알람 ' + esc(slot.alarm) : '';
       const locs = (slot.locations || []).length
         ? slot.locations.map(function (loc) { return renderPickupLocation(slot, loc, enabled); }).join('')
         : '<div class="hint" style="margin-top:8px;">등록된 위치가 없습니다. [+ 위치 추가]로 정류 장소를 넣어 주세요.</div>';
@@ -3551,13 +3560,13 @@
         + '<div class="row-between mt6"><strong style="font-size:13px;">배정 수련생 <span class="hint" id="lcCount"></span></strong></div>'
         + '<div class="chips" id="lcAssigned"></div>'
         + '<input id="lcSearch" class="pk-input" placeholder="명단에서 이름·번호 검색" />'
-        + '<div class="pick-list" id="lcRoster"></div>'
+        + '<div class="pick-list roster" id="lcRoster"></div>'
         + '<div class="row-flex" style="flex-wrap:nowrap;">'
         + '<input id="lcCustom" class="pk-input" maxlength="12" placeholder="명단에 없으면 직접 입력" />'
         + '<button class="pro-btn ghost sm" type="button" onclick="addCustomLocStudent()">+ 추가</button>'
         + '</div>'
         + '</div>'
-        + '<div class="modal-actions"><button class="pro-btn ghost" type="button" onclick="closeModal()">취소</button>'
+        + '<div class="modal-actions sticky"><button class="pro-btn ghost" type="button" onclick="closeModal()">취소</button>'
         + '<button class="pro-btn" type="button" onclick="saveLocation()">저장</button></div>');
       const search = document.getElementById('lcSearch');
       if (search) search.addEventListener('input', renderLocRoster);
