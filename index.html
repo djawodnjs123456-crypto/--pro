@@ -1666,6 +1666,31 @@
     .fee-cfg-input { flex: 0 0 auto; display: flex; align-items: center; gap: 3px; }
     .fee-cfg-input .pk-input { width: 104px; padding: 6px 8px; font-size: 13px; font-weight: 800; text-align: right; }
     .fee-cfg-input .unit { font-size: 11.5px; font-weight: 800; color: #64748b; }
+    /* ---------- 🗑️ 도복·용품비 선택 삭제 · 전체 삭제 ---------- */
+    .gear-del-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .gear-del-row .pro-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      border-radius: 10px;
+    }
+    .gear-del-row .gear-sel-hint {
+      flex: 1 1 60px;
+      min-width: 0;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #64748b;
+      letter-spacing: -0.3px;
+    }
+    .gear-del-row[hidden] { display: none; }
+    .fee-row.sel-mode { cursor: pointer; }
+    .fee-row.sel-mode.picked { border-color: #1d4ed8; background: #eff6ff; }
+    .fee-row.sel-mode.picked .fee-name { color: #1d4ed8; }
+    .gear-sel-box { flex: 0 0 auto; width: 21px; height: 21px; margin: 0; accent-color: #1d4ed8; cursor: pointer; }
+
     .fee-list { display: flex; flex-direction: column; gap: 5px; }
     .fee-row {
       display: flex;
@@ -2547,6 +2572,8 @@
     let gearComposing = false;
     let gearDraft = null;
     let gearPickSel = {};   /* 항목 추가(다중 선택): 수련생 id → true */
+    let gearSelMode = false;   /* 도복·용품비 목록: 선택 삭제 모드 */
+    let gearSelIds = {};       /* 선택 삭제: 항목 id → true */
     let planDraft = null;
     let siblingDraft = null;
     let siblingPickQuery = '';
@@ -6085,6 +6112,15 @@
       if (g.paid && g.paidAt) meta.push(esc(g.paidAt) + ' 입금');
       else if (!g.paid && g.date) meta.push(esc(g.date) + ' 등록');
       if (g.memo) meta.push(esc(g.memo));
+      /* 선택 삭제 모드: 행 전체를 누르면 체크되는 체크박스 행 */
+      if (gearSelMode) {
+        const on = !!gearSelIds[g.id];
+        return '<label class="fee-row sel-mode' + (g.paid ? ' paid' : '') + (on ? ' picked' : '') + '">'
+          + '<input class="gear-sel-box" type="checkbox" value="' + esc(g.id) + '"' + (on ? ' checked' : '')
+          + ' onchange="toggleGearSel(\'' + esc(g.id) + '\', this.checked)" aria-label="' + esc(g.name) + ' ' + esc(g.item) + ' 항목 선택" />'
+          + '<div class="fee-who"><span class="fee-name">' + esc(g.name) + '</span>'
+          + '<span class="hint">' + meta.join(' · ') + '</span></div></label>';
+      }
       return '<div class="fee-row' + (g.paid ? ' paid' : '') + '">'
         + '<div class="fee-who"><span class="fee-name">' + esc(g.name) + '</span>'
         + '<span class="hint">' + meta.join(' · ') + '</span></div>'
@@ -6126,7 +6162,77 @@
         hint.textContent = hasQuery ? rows.length + '건 표시 / 전체 ' + st.total + '건' : '';
       }
       paintGearFilterPills(st);
+      paintGearDelRow();
       paintFeeHeadHint();
+    }
+    /* 선택 삭제 · 전체 삭제 버튼 줄 */
+    function gearSelCount() {
+      return Object.keys(gearSelIds).filter(function (k) { return !!gearSelIds[k]; }).length;
+    }
+    function paintGearDelRow() {
+      const row = document.getElementById('gearDelRow');
+      if (!row) return;
+      if (!gearFees.length) { row.hidden = true; row.innerHTML = ''; return; }
+      row.hidden = false;
+      if (!gearSelMode) {
+        row.innerHTML = '<button class="pro-btn ghost" type="button" onclick="enterGearSelMode()">선택 삭제</button>'
+          + '<button class="pro-btn danger" type="button" onclick="deleteAllGearFees()">전체 삭제</button>';
+        return;
+      }
+      const n = gearSelCount();
+      row.innerHTML = (n
+        ? '<button class="pro-btn danger" type="button" id="gearSelDeleteBtn" onclick="deleteGearSelected()">선택 ' + n + '건 삭제</button>'
+        : '<span class="gear-sel-hint">삭제할 항목을 선택하세요</span>')
+        + '<button class="pro-btn ghost" type="button" onclick="exitGearSelMode()">취소</button>';
+    }
+    function enterGearSelMode() {
+      gearSelMode = true;
+      gearSelIds = {};
+      paintGearView();
+    }
+    function exitGearSelMode() {
+      gearSelMode = false;
+      gearSelIds = {};
+      paintGearView();
+    }
+    function toggleGearSel(id, on) {
+      if (!id) return;
+      if (on) gearSelIds[id] = true;
+      else delete gearSelIds[id];
+      const box = document.querySelector('#gearList .gear-sel-box[value="' + String(id).replace(/"/g, '') + '"]');
+      if (box && box.closest) {
+        const row = box.closest('.fee-row');
+        if (row) row.classList.toggle('picked', !!on);
+      }
+      paintGearDelRow();
+    }
+    function deleteGearSelected() {
+      const ids = Object.keys(gearSelIds).filter(function (k) { return !!gearSelIds[k]; });
+      if (!ids.length) return;
+      if (!window.confirm('선택한 도복·용품비 ' + ids.length + '건을 삭제할까요?')) return;
+      const n = ids.length;
+      gearFees = gearFees.filter(function (g) { return ids.indexOf(g.id) < 0; });
+      writeJSON(LS_KEYS.gearFees, gearFees);
+      gearSelMode = false;
+      gearSelIds = {};
+      paintGearView();
+      toast('도복·용품비 ' + n + '건을 삭제했습니다');
+    }
+    function deleteAllGearFees() {
+      const n = gearFees.length;
+      if (!n) { toast('삭제할 도복·용품비 내역이 없습니다'); return; }
+      if (!window.confirm('도복·용품비 내역 ' + n + '건을 모두 삭제할까요?')) return;
+      gearFees = [];
+      writeJSON(LS_KEYS.gearFees, gearFees);
+      gearSelMode = false;
+      gearSelIds = {};
+      gearSearchKeyword = '';
+      gearFilter = 'ALL';
+      const input = document.getElementById('gearSearch');
+      if (input) input.value = '';
+      paintGearView();
+      paintFeeHeadHint();
+      toast('도복·용품비 내역 ' + n + '건을 모두 삭제했습니다');
     }
     function bindGearSearch() {
       gearComposing = false;
@@ -6160,6 +6266,9 @@
     function renderGearTab() {
       const pane = document.getElementById('feePane');
       if (!pane) return;
+      /* 탭을 다시 열면 선택 삭제 모드는 닫합니다. */
+      gearSelMode = false;
+      gearSelIds = {};
       pane.innerHTML = '<div class="pk-head" style="margin-bottom:8px;">'
         + '<div><div class="pk-title" style="font-size:14px;">도복·용품비</div><div class="hint">도복·띠·보호대 등 용품비를 건별로 기록합니다</div></div>'
         + '<button class="pro-btn" type="button" onclick="openGearEditor(null)">+ 항목 추가</button>'
@@ -6174,6 +6283,7 @@
         + '<button class="filter-pill unpaid" type="button" data-ge-filter="unpaid" onclick="setGearFilter(\'unpaid\')">미납</button>'
         + '<button class="filter-pill paid" type="button" data-ge-filter="paid" onclick="setGearFilter(\'paid\')">납부완료</button>'
         + '</div>'
+        + '<div class="gear-del-row" id="gearDelRow" hidden></div>'
         + '<div class="hint mt6" id="gearCountHint" hidden></div>'
         + '<div class="fee-list mt8" id="gearList"></div>';
       bindGearSearch();
