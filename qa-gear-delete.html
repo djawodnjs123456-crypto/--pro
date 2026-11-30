@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도복·용품비 선택 삭제 — 모바일 QA</title>
+<style>
+  html, body { margin: 0; background: #0b1220; color: #e2e8f0; font: 12px/1.4 -apple-system, "Malgun Gothic", sans-serif; }
+  #wrap { padding: 10px; }
+  #meta { font: 700 12px/1.5 monospace; padding: 4px 2px 8px; white-space: pre-wrap; }
+  iframe { width: 100%; border: 1px solid #475569; background: #fff; display: block; }
+  #box { width: 390px; max-width: 100%; }
+  .ok { color: #86efac; } .bad { color: #fca5a5; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="meta">loading…</div>
+  <div id="box"></div>
+</div>
+<script>
+(function () {
+  const qs = new URLSearchParams(location.search);
+  const W = Number(qs.get('w') || 390);
+  const H = Number(qs.get('h') || 860);
+  const AUTO = qs.get('auto') !== '0';
+  const SEED = [
+    { id: 'G1', key: 'S001', name: '김태권', item: '도복', price: 45000, memo: '품새용', paid: false, paidAt: null, date: '2026-11-10' },
+    { id: 'G2', key: 'S002', name: '이도복', item: '띠', price: 8000, memo: '', paid: true, paidAt: '2026-11-20', date: '2026-11-10' },
+    { id: 'G3', key: 'S003', name: '박보호', item: '보호대', price: 32000, memo: '발목', paid: false, paidAt: null, date: '2026-11-18' },
+    { id: 'G4', key: 'S004', name: '최용품', item: '도복', price: 45000, memo: '', paid: false, paidAt: null, date: '2026-11-25' }
+  ];
+  const HOOK = '<scr' + 'ipt>window.__qaErr=[];window.addEventListener("error",function(e){window.__qaErr.push((e.message||"error")+" @"+(e.filename||"").split("/").pop()+":"+(e.lineno||0));});window.addEventListener("unhandledrejection",function(e){window.__qaErr.push("rejection: "+((e.reason&&e.reason.message)||e.reason));});</scr' + 'ipt>';
+
+  const box = document.getElementById('box');
+  box.style.width = W + 'px';
+  const f = document.createElement('iframe');
+  f.style.height = H + 'px';
+  f.id = 'app';
+  box.appendChild(f);
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  async function boot() {
+    // 같은 오리진 저장소에 샘플 도복·용품비를 심어 둡니다.
+    localStorage.setItem('tkp_gear_v1', JSON.stringify(SEED));
+    const res = await fetch('./index.html?v=' + Date.now(), { cache: 'no-store' });
+    const html = await res.text();
+    const injected = html.replace(/<head([^>]*)>/i, '<head$1><base href="' + location.origin + '/--pro/">' + HOOK);
+    const d = f.contentDocument;
+    d.open(); d.write(injected); d.close();
+    await new Promise((r) => { f.contentWindow.addEventListener('load', r, { once: true }); setTimeout(r, 8000); });
+    await wait(900);
+    embed(html);
+    if (AUTO) await autoNav();
+    report(html);
+  }
+
+  async function autoNav() {
+    const w = f.contentWindow;
+    try { w.openDrawer(); } catch (e) {}
+    await wait(350);
+    try { w.switchCategory('fees'); } catch (e) { try { w.switchFeeTab('gear'); } catch (e2) {} }
+    await wait(450);
+    try { if (typeof w.switchFeeTab === 'function') w.switchFeeTab('gear'); } catch (e) {}
+    await wait(450);
+  }
+
+  // 앱이 캐시된 (예전) index.html 을 쓰고 있으면 md5 로 알려 줍니다.
+  function embed(src) {
+    let h = 0;
+    for (let i = 0; i < src.length; i++) h = (h * 31 + src.charCodeAt(i)) >>> 0;
+    window.__qaSrc = { len: src.length, hash: h };
+  }
+
+  function report(src) {
+    const w = f.contentWindow, doc = w.document;
+    const de = doc.documentElement;
+    const overflow = [];
+    doc.querySelectorAll('body *').forEach(function (el) {
+      const r = el.getBoundingClientRect();
+      if (r.width && (r.right > de.clientWidth + 0.5 || r.left < -0.5)) {
+        overflow.push((el.id ? '#' + el.id : el.className ? '.' + String(el.className).split(' ')[0] : el.tagName) + ' ' + Math.round(r.left) + '~' + Math.round(r.right));
+      }
+    });
+    const nav = window.__navState || {};
+    document.getElementById('meta').textContent = JSON.stringify({
+      width: W, innerWidth: w.innerWidth, docClientWidth: de.clientWidth, docScrollWidth: de.scrollWidth,
+      bodyScrollWidth: doc.body.scrollWidth, horizScroll: de.scrollWidth > de.clientWidth,
+      overflow: overflow.slice(0, 6), overflowCount: overflow.length,
+      errors: (w.__qaErr || []).slice(0, 6), srcLen: src.length,
+      gearTabVisible: !!doc.querySelector('#gearDelRow'),
+      drawerOpen: doc.getElementById('drawerBackdrop') ? doc.getElementById('drawerBackdrop').classList.contains('open') : null
+    }, null, 1);
+    window.__qaReport = { width: W, overflow: overflow, errors: (w.__qaErr || []).slice() };
+  }
+
+  window.__app = () => f.contentWindow;
+  boot();
+})();
+</script>
+</body>
+</html>
