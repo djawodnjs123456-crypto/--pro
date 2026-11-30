@@ -1747,6 +1747,48 @@
       overflow-wrap: anywhere;
     }
     .sib-badge b { font-weight: 900; }
+
+    /* ---------- 🥋 도복·용품 미납 합산 ---------- */
+    .gear-badge {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 3px;
+      max-width: 100%;
+      margin-top: 3px;
+      padding: 2px 7px;
+      border-radius: 8px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.45;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .gear-badge b { font-weight: 900; }
+    .fee-row .gear-combined,
+    .fee-row .gear-pay {
+      flex: 1 1 100%;
+      width: 100%;
+      min-width: 0;
+      margin-top: 2px;
+      padding: 8px 10px;
+      font-size: 12px;
+      border-radius: 9px;
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      letter-spacing: -0.3px;
+    }
+    .fee-row .gear-combined {
+      background: linear-gradient(180deg, #4338ca 0%, #3730a3 100%);
+      color: #ffffff;
+      border: 1.5px solid #3730a3;
+      box-shadow: 0 2px 8px rgba(67, 56, 202, 0.22);
+    }
+    .fee-row .gear-pay { font-size: 11.5px; padding: 7px 10px; }
     .sib-card {
       display: flex;
       flex-direction: column;
@@ -5431,6 +5473,34 @@
       });
       return rows;
     }
+    /* ---------- 🥋 도복·용품 미납 합산 ----------
+       월 회비 명단에서 수련생별 미납 도복·용품비를 함께 보여 주고 한 번에 납부합니다.
+       · 수련생에게 속한 항목: 명단에서 고른 항목(key = 수련생 id) 또는 직접 입력한 이름이 정확히 같은 항목
+       · 납부 처리 시 paid/paidAt만 바꾸고, 원래 등록일(date)·메모는 그대로 둡니다. */
+    function studentUnpaidGear(sid) {
+      const s = studentById(sid);
+      if (!s) return [];
+      const name = String(s.name || '').trim();
+      return gearFees.filter(function (g) {
+        if (!g || g.paid) return false;
+        if (String(g.key) === sid) return true;
+        if (String(g.key).indexOf('c:') === 0 && name) return String(g.key).slice(2).trim() === name;
+        return false;
+      });
+    }
+    function gearListSum(list) {
+      return (list || []).reduce(function (n, g) {
+        return n + Math.max(0, Math.round(Number(g && g.price) || 0));
+      }, 0);
+    }
+    /* 형제 묶음에서 이번에 함께 납부완료될 회비 합계(이미 납부한 형제는 빼고) */
+    function siblingUnpaidTuitionSum(group) {
+      return siblingActiveIds(group).reduce(function (n, id) {
+        const rec = tuitionRecord(id, tuitionMonth);
+        if (rec && rec.paid) return n;
+        return n + tuitionEffectiveFee(id);
+      }, 0);
+    }
     function tuitionRowHtml(row) {
       const s = row.s;
       const plan = tuitionStudentPlan(s.id);
@@ -5448,15 +5518,29 @@
       const sibBadge = isSib
         ? '<span class="sib-badge">👨‍👧‍👦 형제 (' + esc(siblingNamesText(group)) + ' · 합계 <b>' + won(siblingGroupSum(group)) + '</b>)</span>'
         : '';
+      /* 🥋 이 수련생의 미납 도복·용품비 */
+      const gearUnpaid = studentUnpaidGear(s.id);
+      const gearCnt = gearUnpaid.length;
+      const gearAmt = gearListSum(gearUnpaid);
+      const gearBadge = gearCnt
+        ? '<span class="gear-badge">🥋 도복·용품 미납 ' + gearCnt + '건 ' + won(gearAmt)
+          + (row.paid ? ' · 회비는 납부완료' : ' · 합산 총 <b>' + won(row.amount + gearAmt) + '</b>') + '</span>'
+        : '';
+      const gearBtn = gearCnt
+        ? (row.paid
+          ? '<button class="pro-btn sm warn gear-pay" type="button" onclick="payGearOnly(\'' + esc(s.id) + '\')">🥋 도복·용품만 납부 (' + won(gearAmt) + ')</button>'
+          : '<button class="pro-btn sm gear-combined" type="button" onclick="payTuitionWithGear(\'' + esc(s.id) + '\')">도복 포함 납부 ('
+            + (isSib ? '형제 포함 ' : '') + won((isSib ? siblingUnpaidTuitionSum(group) : row.amount) + gearAmt) + ')</button>')
+        : '';
       return '<div class="fee-row' + (row.paid ? ' paid' : '') + (isSib ? ' sib' : '') + '">'
         + '<div class="fee-who"><span class="fee-name">' + esc(s.name) + '</span>'
         + '<span class="hint">' + meta.join(' · ') + '</span>'
-        + sibBadge + '</div>'
+        + sibBadge + gearBadge + '</div>'
         + '<div class="fee-acts">'
         + '<select class="plan-sel" aria-label="' + esc(s.name) + ' 반 선택" onchange="setStudentPlan(\'' + esc(s.id) + '\', this.value)">' + planOpts + '</select>'
         + '<button class="fee-amt' + (hasTuitionOverride(s.id) ? ' override' : '') + '" type="button" onclick="openTuitionAmountEditor(\'' + esc(s.id) + '\')" aria-label="' + esc(s.name) + ' 회비 금액 변경">' + won(row.amount) + '</button>'
         + '<button class="pro-btn sm ' + (row.paid ? 'ok' : 'warn') + '" type="button" aria-pressed="' + (row.paid ? 'true' : 'false') + '" onclick="toggleTuitionPaid(\'' + esc(s.id) + '\')">' + (row.paid ? '납부완료' : '미납') + '</button>'
-        + '</div></div>';
+        + '</div>' + gearBtn + '</div>';
     }
     /* 수련생의 반 배정 — 달이 바뀌어도 그대로 유지됩니다. */
     function setStudentPlan(sid, planId) {
@@ -5584,6 +5668,56 @@
       }
       writeJSON(LS_KEYS.tuition, tuition);
       paintTuitionView();
+    }
+    /* ---------- 🥋 회비 + 도복·용품 한 번에 납부 ---------- */
+    function payTuitionWithGear(sid) {
+      const s = studentById(sid);
+      if (!s) return;
+      const month = tuitionMonth;
+      const day = todayKey();
+      const gearItems = studentUnpaidGear(sid);
+      if (!gearItems.length) { toast('미납 도복·용품 항목이 없습니다'); return; }
+      if (!tuition[month] || typeof tuition[month] !== 'object') tuition[month] = {};
+      /* 형제 묶음은 기존 규칙대로 그 달 형제 전원의 회비를 함께 납부완료로 맞춥니다.
+         (이미 납부한 형제의 기록 금액은 그대로 둡니다) */
+      const group = siblingGroupOf(sid);
+      const groupIds = siblingActiveIds(group);
+      const ids = groupIds.length >= 2 ? groupIds : [sid];
+      let tuitionCnt = 0, tuitionSum = 0;
+      ids.forEach(function (id) {
+        const cur = tuition[month][id] || null;
+        if (cur && cur.paid) return;
+        const amt = tuitionEffectiveFee(id);
+        tuition[month][id] = { paid: true, amount: amt, paidAt: day, memo: String((cur && cur.memo) || '') };
+        tuitionCnt += 1;
+        tuitionSum += amt;
+      });
+      /* 도복·용품은 누른 수련생의 미납 항목만 납부완료 (원래 등록일·메모는 그대로) */
+      let gearCnt = 0;
+      gearItems.forEach(function (g) {
+        g.paid = true;
+        g.paidAt = day;
+        gearCnt += 1;
+      });
+      const gearAmt = gearListSum(gearItems);
+      writeJSON(LS_KEYS.tuition, tuition);
+      writeJSON(LS_KEYS.gearFees, gearFees);
+      paintTuitionView();
+      const who = ids.length > 1 ? (s.name + ' 외 ' + (ids.length - 1) + '명 형제') : s.name;
+      toast(who + ' · ' + monthText(month) + ' 회비 ' + tuitionCnt + '건 ' + won(tuitionSum)
+        + ' + 도복·용품 ' + gearCnt + '건 ' + won(gearAmt) + ' = ' + won(tuitionSum + gearAmt) + ' 납부완료');
+    }
+    /* 회비는 이미 납부된 수련생의 도복·용품만 납부완료 처리합니다. */
+    function payGearOnly(sid) {
+      const s = studentById(sid);
+      if (!s) return;
+      const gearItems = studentUnpaidGear(sid);
+      if (!gearItems.length) { toast('미납 도복·용품 항목이 없습니다'); return; }
+      const day = todayKey();
+      gearItems.forEach(function (g) { g.paid = true; g.paidAt = day; });
+      writeJSON(LS_KEYS.gearFees, gearFees);
+      paintTuitionView();
+      toast(s.name + ' · 도복·용품 ' + gearItems.length + '건 ' + won(gearListSum(gearItems)) + ' 납부완료');
     }
     function saveTuitionDefaultFee(value) {
       const n = Math.round(Number(value));
