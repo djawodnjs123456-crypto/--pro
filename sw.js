@@ -1,5 +1,5 @@
-const CACHE_NAME = 'tkpro-v9';
-const ASSETS = ['./', './index.html', './install.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'tkpro-v10';
+const ASSETS = ['./', './index.html', './install.html', './manifest.json', './icon.svg?v=pro1', './icon-192.png?v=pro1', './icon-512.png?v=pro1'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
