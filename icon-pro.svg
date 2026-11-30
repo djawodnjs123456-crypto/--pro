@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="proGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+    <filter id="badgeShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#020617" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bgGrad)"/>
+  <rect x="24" y="24" width="464" height="464" rx="100" fill="none" stroke="#334155" stroke-width="4"/>
+  <g filter="url(#shadow)">
+    <path d="M148 135 L68 205 L108 252 L162 206 Z" fill="#ffffff"/>
+    <path d="M364 135 L444 205 L404 252 L350 206 Z" fill="#f8fafc"/>
+    <path d="M148 135 L208 112 L256 175 L304 112 L364 135 L354 388 L158 388 Z" fill="#ffffff"/>
+    <path d="M256 175 L220 295 L292 295 Z" fill="#f1f5f9"/>
+  </g>
+  <path d="M204 112 L256 232 L308 112 L326 120 L256 276 L186 120 Z" fill="#0f172a"/>
+  <path d="M212 116 L282 288" stroke="#0f172a" stroke-width="16" stroke-linecap="round"/>
+  <path d="M300 116 L246 244" stroke="#0f172a" stroke-width="16" stroke-linecap="round"/>
+  <rect x="152" y="286" width="208" height="30" rx="6" fill="#0f172a"/>
+  <path d="M242 310 L206 392 L234 402 L262 318 Z" fill="#0f172a"/>
+  <path d="M270 310 L306 392 L278 402 L250 318 Z" fill="#1e293b"/>
+  <rect x="234" y="280" width="44" height="42" rx="10" fill="#020617" stroke="#334155" stroke-width="3"/>
+  <!-- PRO 배지: 앱 헤더 .pro-badge 와 같은 파란 알약(#1d4ed8→#3b82f6, 흰 글씨).
+       오른쪽·위 가장자리에서 14% 안쪽 → Android 적응형 아이콘(삼성 OneUI 스퀘어클) 안전영역. -->
+  <g filter="url(#badgeShadow)">
+    <rect x="298.71" y="66.5" width="146.79" height="64" rx="32" fill="#0f172a"/>
+  </g>
+  <rect x="304.21" y="72" width="135.79" height="53" rx="26.5" fill="url(#proGrad)"/>
+  <g transform="translate(318.71 114.5)">
+    <path d="M29.43 -21.87Q29.43 -18.78 28.03 -16.35Q26.62 -13.92 23.99 -12.59Q21.37 -11.26 17.76 -11.26H9.81V0H3.11V-32H17.49Q23.23 -32 26.33 -29.35Q29.43 -26.71 29.43 -21.87ZM22.69 -21.76Q22.69 -26.8 16.74 -26.8H9.81V-16.42H16.92Q19.69 -16.42 21.19 -17.79Q22.69 -19.17 22.69 -21.76Z M59.12 0 51.69 -12.15H43.83V0H37.13V-32H53.12Q58.85 -32 61.96 -29.54Q65.07 -27.07 65.07 -22.46Q65.07 -19.1 63.16 -16.66Q61.25 -14.22 58.01 -13.44L66.66 0ZM58.32 -22.19Q58.32 -26.8 52.42 -26.8H43.83V-17.35H52.6Q55.42 -17.35 56.87 -18.62Q58.32 -19.89 58.32 -22.19Z M104.84 -16.15Q104.84 -11.15 102.86 -7.36Q100.89 -3.57 97.21 -1.56Q93.53 0.45 88.62 0.45Q81.08 0.45 76.8 -3.99Q72.52 -8.43 72.52 -16.15Q72.52 -23.85 76.79 -28.16Q81.06 -32.48 88.67 -32.48Q96.28 -32.48 100.56 -28.12Q104.84 -23.76 104.84 -16.15ZM98 -16.15Q98 -21.33 95.55 -24.27Q93.1 -27.21 88.67 -27.21Q84.17 -27.21 81.72 -24.29Q79.27 -21.37 79.27 -16.15Q79.27 -10.88 81.78 -7.85Q84.29 -4.81 88.62 -4.81Q93.12 -4.81 95.56 -7.77Q98 -10.72 98 -16.15Z" fill="#ffffff" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+  </g>
+</svg>
