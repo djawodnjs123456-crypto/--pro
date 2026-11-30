@@ -2134,6 +2134,132 @@
     let lastDay = todayKey();
 
     /* =========================================================
+       뒤로가기(안드로이드·브라우저 백) 단계 관리
+         root(기본 화면) → hub(관리 메뉴) → section(분류 상세) → modal(하위 창)
+       · 화면이 한 단계 올라갈 때마다 히스토리 항목을 하나 쌓습니다.
+       · 뒤로가기는 popstate 로 받아 화면만 한 단계 내립니다. (앱이 꺼지지 않음)
+       · 화면의 닫기 버튼도 같은 히스토리 항목을 함께 정리합니다.
+       ========================================================= */
+    const TKP_SESSION = 'tkp' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+    function tkpLevelOf(st) {
+      const lv = st && st.tkpLevel;
+      if (lv === 'hub' || lv === 'section' || lv === 'modal') return lv;
+      return 'root';
+    }
+    function tkpCurrentLevel() {
+      const st = history.state;
+      return (st && st.tkpToken === TKP_SESSION) ? tkpLevelOf(st) : 'root';
+    }
+    function tkpCurrentDepth() {
+      const d = history.state && history.state.tkpDepth;
+      return (typeof d === 'number' && d > 0) ? d : 0;
+    }
+    function tkpTargetDepth(level) {
+      if (level === 'hub') return 1;
+      if (level === 'section') return 2;
+      if (level === 'modal') return tkpCurrentDepth() + 1;
+      return 0;
+    }
+    /* 화면은 이미 바뀐 상태에서 호출합니다. 히스토리만 단계에 맞춰 정리합니다.
+       · 윗 단계로 갈 때: 항목을 하나 쌓습니다 (pushState)
+       · 같은 단계: 현재 항목만 덮어씁니다 (replaceState)
+       · 아랫 단계로 갈 때: 쌓인 항목을 되돌립니다 (history.go) → popstate 가 화면을 맞춥니다 */
+    function tkpGo(level, extra) {
+      const target = tkpTargetDepth(level);
+      const cur = tkpCurrentDepth();
+      const st = Object.assign({ tkpLevel: level, tkpDepth: target, tkpToken: TKP_SESSION }, extra || {});
+      try {
+        if (target > cur) history.pushState(st, '', location.href);
+        else if (target === cur) history.replaceState(st, '', location.href);
+        else history.go(target - cur);
+      } catch (e) {}
+    }
+    function tkpIsModalOpen() {
+      const b = document.getElementById('modalBackdrop');
+      return !!(b && b.classList.contains('open'));
+    }
+    function tkpIsDrawerOpen() {
+      const b = document.getElementById('drawerBackdrop');
+      return !!(b && b.classList.contains('open'));
+    }
+    function tkpOpenDrawerDom() {
+      const b = document.getElementById('drawerBackdrop');
+      if (b) b.classList.add('open');
+    }
+    function tkpCloseDrawerDom() {
+      const b = document.getElementById('drawerBackdrop');
+      if (b) b.classList.remove('open');
+      tkpShowHubDom();
+    }
+    function tkpShowHubDom() {
+      drawerLevelOpen = false;
+      const hub = document.getElementById('drawerHub');
+      const level = document.getElementById('drawerLevel');
+      if (hub) hub.hidden = false;
+      if (level) level.hidden = true;
+      const hubBody = document.getElementById('drawerHubBody');
+      if (hubBody) hubBody.scrollTop = 0;
+    }
+    function tkpShowSectionDom(cat) {
+      activeCategory = DRAWER_CATEGORY_TITLES[cat] ? cat : 'attend';
+      drawerLevelOpen = true;
+      const hub = document.getElementById('drawerHub');
+      const level = document.getElementById('drawerLevel');
+      if (hub) hub.hidden = true;
+      if (level) level.hidden = false;
+      const titleEl = document.getElementById('drawerLevelTitle');
+      if (titleEl) titleEl.textContent = DRAWER_CATEGORY_TITLES[activeCategory];
+      const tabs = document.getElementById('drawerTabs');
+      if (tabs) tabs.classList.toggle('hidden', activeCategory !== 'attend');
+      syncTabButtons();
+      renderDrawer();
+      const body = document.getElementById('drawerBody');
+      if (body) body.scrollTop = 0;
+    }
+    /* 모달을 닫았을 때 돌아갈 단계 */
+    function tkpReturnLevel() {
+      if (!tkpIsDrawerOpen()) return 'root';
+      return drawerLevelOpen ? 'section' : 'hub';
+    }
+    /* 히스토리 상태에 맞춰 화면을 맞춥니다 (뒤로가기·앞으로가기 공통, 여러 번 호출해도 안전) */
+    function tkpSyncToState() {
+      const st = history.state;
+      const level = (st && st.tkpToken === TKP_SESSION) ? tkpLevelOf(st) : 'root';
+      if (tkpIsModalOpen() && level !== 'modal') tkpCloseModalDom();
+      if (level === 'root') {
+        if (tkpIsDrawerOpen()) tkpCloseDrawerDom();
+        return;
+      }
+      if (!tkpIsDrawerOpen()) tkpOpenDrawerDom();
+      if (level === 'hub') {
+        if (drawerLevelOpen) tkpShowHubDom();
+        return;
+      }
+      if (level === 'section') {
+        const sec = (st && DRAWER_CATEGORY_TITLES[st.section]) ? st.section : 'attend';
+        if (!drawerLevelOpen || activeCategory !== sec) tkpShowSectionDom(sec);
+        return;
+      }
+      /* level === 'modal': 앞으로가기로 돌아온 경우 — 창 내용은 복원하지 않고 그대로 둡니다. */
+    }
+    function tkpEnsureRootState() {
+      try {
+        const st = history.state;
+        if (!st || st.tkpLevel !== 'root' || st.tkpToken !== TKP_SESSION) {
+          history.replaceState({ tkpLevel: 'root', tkpDepth: 0, tkpToken: TKP_SESSION }, '', location.href);
+        }
+      } catch (e) {}
+    }
+    window.addEventListener('popstate', function () {
+      const st = history.state;
+      if (!st || st.tkpToken !== TKP_SESSION) {
+        try { history.replaceState({ tkpLevel: 'root', tkpDepth: 0, tkpToken: TKP_SESSION }, '', location.href); } catch (e) {}
+      }
+      tkpSyncToState();
+    });
+
+    /* =========================================================
        토스트 · 모달
        ========================================================= */
     let toastTimer = null;
@@ -2148,21 +2274,33 @@
     function openModal(html) {
       const box = document.getElementById('modalBox');
       const back = document.getElementById('modalBackdrop');
+      const wasOpen = !!(back && back.classList.contains('open'));
       box.innerHTML = html;
       back.classList.add('open');
       document.body.classList.add('modal-open');
+      /* 이미 열린 창을 다시 그리는 경우(명단 갱신 등)에는 새 항목을 쌓지 않습니다. */
+      if (!wasOpen) tkpGo('modal');
     }
-    function closeModal() {
+    function tkpCloseModalDom() {
       const box = document.getElementById('modalBox');
       const back = document.getElementById('modalBackdrop');
-      back.classList.remove('open');
-      box.innerHTML = '';
+      if (back) back.classList.remove('open');
+      if (box) box.innerHTML = '';
       document.body.classList.remove('modal-open');
       slotDraft = null;
       locDraft = null;
       extraDraft = null;
       eventDraft = null;
       studentDraft = null;
+    }
+    function closeModal() {
+      const wasOpen = tkpIsModalOpen();
+      tkpCloseModalDom();
+      /* 닫기 버튼으로 닫은 경우에도 히스토리 항목을 함께 정리합니다 (씁힌 항목이 남지 않도록) */
+      if (wasOpen) {
+        const level = tkpReturnLevel();
+        tkpGo(level, level === 'section' ? { section: activeCategory } : null);
+      }
     }
 
     /* =========================================================
@@ -2396,21 +2534,17 @@
       events: '🎪 행사·특강·미납금'
     };
     function openDrawer() {
-      goDrawerHub();
-      document.getElementById('drawerBackdrop').classList.add('open');
+      tkpShowHubDom();
+      tkpOpenDrawerDom();
+      tkpGo('hub');
     }
     function closeDrawer() {
-      document.getElementById('drawerBackdrop').classList.remove('open');
-      goDrawerHub();
+      tkpCloseDrawerDom();
+      tkpGo('root');
     }
     function goDrawerHub() {
-      drawerLevelOpen = false;
-      const hub = document.getElementById('drawerHub');
-      const level = document.getElementById('drawerLevel');
-      if (hub) hub.hidden = false;
-      if (level) level.hidden = true;
-      const hubBody = document.getElementById('drawerHubBody');
-      if (hubBody) hubBody.scrollTop = 0;
+      tkpShowHubDom();
+      tkpGo('hub');
     }
     function syncTabButtons() {
       document.querySelectorAll('#drawerTabs .tab-btn').forEach(function (b) {
@@ -2418,20 +2552,8 @@
       });
     }
     function switchCategory(cat) {
-      activeCategory = DRAWER_CATEGORY_TITLES[cat] ? cat : 'attend';
-      drawerLevelOpen = true;
-      const hub = document.getElementById('drawerHub');
-      const level = document.getElementById('drawerLevel');
-      if (hub) hub.hidden = true;
-      if (level) level.hidden = false;
-      const titleEl = document.getElementById('drawerLevelTitle');
-      if (titleEl) titleEl.textContent = DRAWER_CATEGORY_TITLES[activeCategory];
-      const tabs = document.getElementById('drawerTabs');
-      if (tabs) tabs.classList.toggle('hidden', activeCategory !== 'attend');
-      syncTabButtons();
-      renderDrawer();
-      const body = document.getElementById('drawerBody');
-      if (body) body.scrollTop = 0;
+      tkpShowSectionDom(cat);
+      tkpGo('section', { section: activeCategory });
     }
     function switchTab(tab, el) {
       activeTab = tab;
@@ -4968,6 +5090,7 @@
     updateClock();
     syncDateUI();
     renderPin();
+    tkpEnsureRootState();
   </script>
 </body>
 </html>
