@@ -976,6 +976,7 @@
     }
     .hub-card.pickup .hub-ico { background: #ecfdf5; }
     .hub-card.events .hub-ico { background: #fef3c7; }
+    .hub-card.fees .hub-ico { background: #f5f3ff; }
     .hub-text { min-width: 0; }
     .hub-title {
       display: block;
@@ -1605,6 +1606,123 @@
     .filter-pill.on { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
     .filter-pill.paid.on { background: #166534; border-color: #166534; }
     .filter-pill.unpaid.on { background: #92400e; border-color: #92400e; }
+
+    /* ---------- 월 회비 · 도복·용품비 ---------- */
+    .fee-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      padding: 4px;
+      margin-bottom: 10px;
+      background: #eef2f8;
+      border-radius: 13px;
+    }
+    .fee-tab {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 4px;
+      min-height: 40px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      color: #475569;
+      background: transparent;
+      cursor: pointer;
+    }
+    .fee-tab.on { background: #ffffff; color: #1d4ed8; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1); }
+    .month-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+    .month-btn {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      border: 1.5px solid #dbe4f0;
+      border-radius: 11px;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-family: inherit;
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .month-btn:active { transform: translateY(1px); }
+    .month-info { flex: 1 1 auto; min-width: 0; text-align: center; }
+    .month-info strong { display: block; font-size: 16px; font-weight: 900; letter-spacing: -0.4px; color: #0f172a; }
+    .month-info .hint { display: block; font-size: 10.5px; margin-top: 1px; }
+    .fee-cfg {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      border: 1.5px solid #dbe4f0;
+      border-radius: 12px;
+    }
+    .fee-cfg-text { flex: 1 1 auto; min-width: 0; }
+    .fee-cfg-title { font-size: 12px; font-weight: 900; color: #334155; }
+    .fee-cfg-text .hint { display: block; font-size: 10.5px; line-height: 1.4; }
+    .fee-cfg-input { flex: 0 0 auto; display: flex; align-items: center; gap: 3px; }
+    .fee-cfg-input .pk-input { width: 104px; padding: 6px 8px; font-size: 13px; font-weight: 800; text-align: right; }
+    .fee-cfg-input .unit { font-size: 11.5px; font-weight: 800; color: #64748b; }
+    .fee-list { display: flex; flex-direction: column; gap: 5px; }
+    .fee-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 9px;
+      border: 1.5px solid #dbe4f0;
+      border-radius: 11px;
+      background: #ffffff;
+      flex-wrap: wrap;
+    }
+    .fee-row.paid { background: #f7fdf9; border-color: #bbf7d0; }
+    .fee-who { flex: 1 1 120px; min-width: 0; }
+    .fee-name { font-size: 13.5px; font-weight: 900; word-break: break-all; }
+    .fee-who .hint { display: block; font-size: 10.5px; line-height: 1.4; margin-top: 1px; }
+    .fee-acts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+    .fee-amt {
+      flex: 0 0 auto;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #334155;
+      padding: 5px 8px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .fee-amt.override { border-style: solid; border-color: #bfdbfe; background: #eff6ff; color: #1d4ed8; }
+    .fee-amt:active { transform: translateY(1px); }
+    .plan-sel {
+      flex: 0 0 auto;
+      max-width: 92px;
+      border: 1.5px solid #dbe4f0;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #334155;
+      padding: 5px 4px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .plan-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 96px 30px;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+    }
+    .plan-head span:nth-child(2) { text-align: right; }
+    .plan-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px 30px; gap: 6px; align-items: center; }
+    .plan-row .pk-input { padding: 7px 8px; font-size: 13px; }
+    .plan-row .plan-price { text-align: right; }
+    .plan-row .pro-btn { padding: 7px 0; width: 30px; font-size: 11px; }
     /* ---------- 입력 · 모달 ---------- */
     .field-label { display: block; font-size: 11.5px; font-weight: 800; color: #334155; margin-bottom: 3px; }
     .pk-input {
@@ -1696,6 +1814,7 @@
     }
     .pick-row:hover { background: #f8fbff; }
     .pick-row input { width: 17px; height: 17px; accent-color: #2563eb; flex-shrink: 0; }
+    .pick-row .pick-name { min-width: 0; overflow-wrap: anywhere; }
     .pick-name { font-weight: 900; }
     .pick-row .hint { margin-left: auto; }
     .toast {
@@ -1855,6 +1974,14 @@
             </span>
             <span class="hub-arrow" aria-hidden="true">›</span>
           </button>
+          <button class="hub-card fees" type="button" onclick="switchCategory('fees')">
+            <span class="hub-ico" aria-hidden="true">💳</span>
+            <span class="hub-text">
+              <span class="hub-title">월 회비·도복비 관리</span>
+              <span class="hub-sub">월별 수련비 입금·미납 · 도복·용품비 관리 · 이름 검색</span>
+            </span>
+            <span class="hub-arrow" aria-hidden="true">›</span>
+          </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
         </div>
       </div>
@@ -1885,7 +2012,7 @@
     /* =========================================================
        태권체크 PRO — 단독 앱 (v1)
        · 기본 화면: v10 키오스크 그대로 (4자리 번호 · 음성 · 날짜 · = 메뉴)
-       · = 메뉴: 📋 출석체크 / 🚌 차량·도보 픽업 / 🎪 행사·특강·미납금
+       · = 메뉴: 📋 출석체크 / 🚌 차량·도보 픽업 / 🎪 행사·특강·미납금 / 💳 월 회비·도복비 관리
        · 저장 키: tkp_* (원본 태권체크 앱과 절대 겹치지 않음)
        · 샘플 데이터만 포함 (실제 수련생 정보·연락처 없음)
        ========================================================= */
@@ -1907,7 +2034,10 @@
       pickupV2: 'tkp_pickup_log_v2',
       alarmCfg: 'tkp_pickup_alarm_cfg_v1',
       alarmFired: 'tkp_pickup_alarm_fired_v1',
-      events: 'tkp_events_v1'
+      events: 'tkp_events_v1',
+      tuition: 'tkp_tuition_v1',
+      tuitionCfg: 'tkp_tuition_cfg_v1',
+      gearFees: 'tkp_gear_v1'
     };
     const WD = ['일', '월', '화', '수', '목', '금', '토'];
     const BELTS = ['흰띠', '노랑띠', '주황띠', '초록띠', '파랑띠', '보라띠', '갈색띠', '빨강띠', '품띠', '검정띠'];
@@ -2057,6 +2187,90 @@
       });
     }
 
+    function normalizeTuitionStore(obj) {
+      const out = {};
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+      Object.keys(obj).forEach(function (month) {
+        if (!/^\d{4}-\d{2}$/.test(month)) return;
+        const bucket = obj[month];
+        if (!bucket || typeof bucket !== 'object' || Array.isArray(bucket)) return;
+        const clean = {};
+        Object.keys(bucket).forEach(function (sid) {
+          const r = bucket[sid];
+          if (!r || typeof r !== 'object' || Array.isArray(r)) return;
+          clean[String(sid)] = {
+            paid: !!r.paid,
+            amount: Math.max(0, Math.round(Number(r.amount) || 0)),
+            paidAt: r.paidAt ? String(r.paidAt) : null,
+            memo: String(r.memo || '')
+          };
+        });
+        out[month] = clean;
+      });
+      return out;
+    }
+    function normalizeTuitionCfg(obj) {
+      const src = (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+      const cfg = { defaultFee: 150000, plans: [], defaultPlanId: '', studentPlans: {}, overrides: {} };
+      if (src.defaultFee !== null && src.defaultFee !== undefined && src.defaultFee !== '') {
+        const fee = Math.round(Number(src.defaultFee));
+        if (isFinite(fee) && fee >= 0) cfg.defaultFee = fee;
+      }
+      if (Array.isArray(src.plans)) {
+        const usedIds = {};
+        src.plans.forEach(function (p, i) {
+          if (!p || typeof p !== 'object') return;
+          const nm = String(p.name || '').trim();
+          const price = Math.round(Number(p.price));
+          if (!nm || !isFinite(price) || price < 0) return;
+          let pid = String(p.id || ('P' + (i + 1)));
+          if (usedIds[pid]) pid = pid + '-' + (i + 1);
+          usedIds[pid] = true;
+          cfg.plans.push({ id: pid, name: nm, price: price });
+        });
+      }
+      if (!cfg.plans.length) {
+        cfg.plans = [
+          { id: 'P5', name: '5일반', price: cfg.defaultFee },
+          { id: 'P3', name: '3일반', price: Math.round(cfg.defaultFee * 0.8 / 1000) * 1000 }
+        ];
+      }
+      const ids = cfg.plans.map(function (p) { return p.id; });
+      cfg.defaultPlanId = (src.defaultPlanId && ids.indexOf(String(src.defaultPlanId)) >= 0)
+        ? String(src.defaultPlanId) : cfg.plans[0].id;
+      const sp = src.studentPlans;
+      if (sp && typeof sp === 'object' && !Array.isArray(sp)) {
+        Object.keys(sp).forEach(function (k) {
+          const pid = String(sp[k] || '');
+          if (ids.indexOf(pid) >= 0) cfg.studentPlans[String(k)] = pid;
+        });
+      }
+      const ov = src.overrides;
+      if (ov && typeof ov === 'object' && !Array.isArray(ov)) {
+        Object.keys(ov).forEach(function (k) {
+          const n = Math.round(Number(ov[k]));
+          if (isFinite(n) && n >= 0) cfg.overrides[String(k)] = n;
+        });
+      }
+      return cfg;
+    }
+    function normalizeGearFees(arr) {
+      return (Array.isArray(arr) ? arr : []).filter(function (g) { return g && typeof g === 'object'; }).map(function (g, i) {
+        const nm = String(g.name || '').trim();
+        return {
+          id: String(g.id || ('G' + (i + 1))),
+          key: String(g.key || ('c:' + (nm || '이름없음'))),
+          name: nm || '이름없음',
+          item: String(g.item || '용품').trim() || '용품',
+          price: Math.max(0, Math.round(Number(g.price) || 0)),
+          memo: String(g.memo || ''),
+          paid: !!g.paid,
+          paidAt: g.paidAt ? String(g.paidAt) : null,
+          date: String(g.date || todayKey())
+        };
+      });
+    }
+
     /* =========================================================
        상태
        ========================================================= */
@@ -2104,6 +2318,12 @@
     if (!Array.isArray(events)) { events = sampleEvents(); writeJSON(LS_KEYS.events, events); }
     else events = normalizeEvents(events);
 
+    /* 월 회비: { 'YYYY-MM': { [studentId]: { paid, amount, paidAt, memo } } } + 기본 금액·수련생별 지정 금액 설정 */
+    let tuition = normalizeTuitionStore(readJSON(LS_KEYS.tuition, null));
+    let tuitionCfg = normalizeTuitionCfg(readJSON(LS_KEYS.tuitionCfg, null));
+    /* 도복·용품비: 건별 { id, key, name, item, price, memo, paid, paidAt, date } */
+    let gearFees = normalizeGearFees(readJSON(LS_KEYS.gearFees, null));
+
     let activeDate = todayKey();
     let lastKnownTodayKey = todayKey();
     let isManualDateOverride = false;
@@ -2129,6 +2349,19 @@
     let eventPaidFilter = 'ALL';
     let eventFilterEventId = null;
     let enrollComposing = false;
+    let feeTab = 'tuition';
+    let tuitionMonth = (function () {
+      const d = new Date();
+      return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+    })();
+    let tuitionSearchKeyword = '';
+    let tuitionFilter = 'ALL';
+    let tuitionComposing = false;
+    let gearSearchKeyword = '';
+    let gearFilter = 'ALL';
+    let gearComposing = false;
+    let gearDraft = null;
+    let planDraft = null;
     let slotDraft = null;
     let locDraft = null;
     let pickupAudioCtx = null;
@@ -2535,7 +2768,8 @@
     const DRAWER_CATEGORY_TITLES = {
       attend: '📋 출석체크',
       pickup: '🚌 차량·도보 픽업',
-      events: '🎪 행사·특강·미납금'
+      events: '🎪 행사·특강·미납금',
+      fees: '💳 월 회비·도복비 관리'
     };
     function openDrawer() {
       tkpShowHubDom();
@@ -2571,6 +2805,7 @@
       if (!drawerLevelOpen) return;
       if (activeCategory === 'pickup') renderPickupSection();
       else if (activeCategory === 'events') renderEventsSection();
+      else if (activeCategory === 'fees') renderFeesSection();
       else renderAttendBody();
     }
 
@@ -2766,7 +3001,8 @@
           + '  현재 저장된 데이터<br/>'
           + '  · 수련생 <b>' + students.length + '명</b> · 출석 기록 <b>' + storedDays + '일</b><br/>'
           + '  · 픽업 시간대 <b>' + pickupScheduleSlotTotal() + '개</b> · 픽업 기록 <b>' + pickupLogDayCount() + '일</b><br/>'
-          + '  · 행사·특강 <b>' + events.length + '개</b>'
+          + '  · 행사·특강 <b>' + events.length + '개</b> · 월 회비 <b>' + Object.keys(tuition).length + '개월</b><br/>'
+          + '  · 도복·용품비 <b>' + gearFees.length + '건</b> (미납 ' + gearStats().unpaidCnt + '건) · 반별 회비 <b>' + (tuitionCfg.plans || []).length + '개 반</b>'
           + '</div>';
         return;
       }
@@ -4909,6 +5145,654 @@
     }
 
     /* =========================================================
+       💳 월 회비 · 도복·용품비
+         · 월 회비: tkp_tuition_v1 { 'YYYY-MM': { [studentId]: { paid, amount, paidAt, memo } } }
+         · 기본 금액·수련생별 지정: tkp_tuition_cfg_v1 { defaultFee, overrides: { id: 금액 } }
+         · 도복·용품비: tkp_gear_v1 [ { id, key, name, item, price, memo, paid, paidAt, date } ]
+       ========================================================= */
+    function monthText(month) {
+      const p = String(month || '').split('-');
+      if (p.length !== 2) return String(month || '');
+      return p[0] + '년 ' + Number(p[1]) + '월';
+    }
+    function shiftTuitionMonth(delta) {
+      const p = String(tuitionMonth || '').split('-');
+      let year = Number(p[0]);
+      let mon = Number(p[1]);
+      if (!year || !mon) { const d = new Date(); year = d.getFullYear(); mon = d.getMonth() + 1; }
+      mon += delta;
+      while (mon < 1) { mon += 12; year -= 1; }
+      while (mon > 12) { mon -= 12; year += 1; }
+      tuitionMonth = year + '-' + pad2(mon);
+      renderTuitionTab();
+      paintFeeHeadHint();
+    }
+    function tuitionPlanById(id) {
+      let found = null;
+      (tuitionCfg.plans || []).forEach(function (p) { if (p.id === id) found = p; });
+      return found;
+    }
+    function tuitionDefaultPlan() {
+      return tuitionPlanById(tuitionCfg.defaultPlanId) || (tuitionCfg.plans || [])[0] || null;
+    }
+    function tuitionStudentPlan(sid) {
+      const pid = (tuitionCfg.studentPlans && tuitionCfg.studentPlans[sid]) || tuitionCfg.defaultPlanId;
+      return tuitionPlanById(pid) || tuitionDefaultPlan();
+    }
+    /* 회비 = 수련생별 지정 금액 > 수련생이 배정된 반 금액 > 기본 반 금액 */
+    function tuitionEffectiveFee(sid) {
+      const ov = tuitionCfg.overrides ? tuitionCfg.overrides[sid] : null;
+      if (ov !== null && ov !== undefined && ov !== '') {
+        const n = Number(ov);
+        if (isFinite(n) && n >= 0) return Math.round(n);
+      }
+      const plan = tuitionStudentPlan(sid);
+      if (plan) return Math.round(plan.price);
+      return Math.max(0, Math.round(Number(tuitionCfg.defaultFee) || 0));
+    }
+    function tuitionPlansSummary() {
+      return (tuitionCfg.plans || []).map(function (p) {
+        return p.name + ' ' + won(p.price);
+      }).join(' · ');
+    }
+    function hasTuitionOverride(sid) {
+      const ov = tuitionCfg.overrides ? tuitionCfg.overrides[sid] : null;
+      return ov !== null && ov !== undefined && ov !== '';
+    }
+    function tuitionRecord(sid, month) {
+      const bucket = tuition[month || tuitionMonth];
+      return (bucket && bucket[sid]) ? bucket[sid] : null;
+    }
+    function tuitionRowAmount(sid) {
+      const rec = tuitionRecord(sid, tuitionMonth);
+      if (rec && rec.paid && typeof rec.amount === 'number' && rec.amount >= 0) return Math.round(rec.amount);
+      return tuitionEffectiveFee(sid);
+    }
+    function tuitionStats(month) {
+      const bucket = tuition[month || tuitionMonth] || {};
+      let total = 0, paidCnt = 0, paidAmt = 0, unpaidCnt = 0, unpaidAmt = 0;
+      students.forEach(function (s) {
+        if (isPausedStudent(s)) return;
+        total += 1;
+        const rec = bucket[s.id];
+        if (rec && rec.paid) {
+          paidCnt += 1;
+          paidAmt += (typeof rec.amount === 'number' && rec.amount >= 0) ? Math.round(rec.amount) : tuitionEffectiveFee(s.id);
+        } else {
+          unpaidCnt += 1;
+          unpaidAmt += tuitionEffectiveFee(s.id);
+        }
+      });
+      return { total: total, paidCnt: paidCnt, paidAmt: paidAmt, unpaidCnt: unpaidCnt, unpaidAmt: unpaidAmt };
+    }
+    function tuitionFilteredRows() {
+      const bucket = tuition[tuitionMonth] || {};
+      const q = String(tuitionSearchKeyword || '').toLowerCase().replace(/\s+/g, '');
+      const rows = [];
+      students.forEach(function (s) {
+        if (isPausedStudent(s)) return;
+        const rec = bucket[s.id] || null;
+        const paid = !!(rec && rec.paid);
+        if (tuitionFilter === 'unpaid' && paid) return;
+        if (tuitionFilter === 'paid' && !paid) return;
+        if (q) {
+          const hay = (String(s.name || '') + String(s.grade || '') + String(s.belt || '') + String(s.d4 || '')).toLowerCase().replace(/\s+/g, '');
+          if (hay.indexOf(q) < 0) return;
+        }
+        rows.push({ s: s, rec: rec, paid: paid, amount: tuitionRowAmount(s.id) });
+      });
+      return rows;
+    }
+    function tuitionRowHtml(row) {
+      const s = row.s;
+      const plan = tuitionStudentPlan(s.id);
+      const planId = plan ? plan.id : '';
+      const planOpts = (tuitionCfg.plans || []).map(function (p) {
+        return '<option value="' + esc(p.id) + '"' + (p.id === planId ? ' selected' : '') + '>' + esc(p.name) + '</option>';
+      }).join('');
+      const meta = [];
+      if (s.grade) meta.push(esc(s.grade));
+      if (row.paid && row.rec && row.rec.paidAt) meta.push(esc(row.rec.paidAt) + ' 입금');
+      if (hasTuitionOverride(s.id)) meta.push('개별 금액');
+      return '<div class="fee-row' + (row.paid ? ' paid' : '') + '">'
+        + '<div class="fee-who"><span class="fee-name">' + esc(s.name) + '</span>'
+        + '<span class="hint">' + meta.join(' · ') + '</span></div>'
+        + '<div class="fee-acts">'
+        + '<select class="plan-sel" aria-label="' + esc(s.name) + ' 반 선택" onchange="setStudentPlan(\'' + esc(s.id) + '\', this.value)">' + planOpts + '</select>'
+        + '<button class="fee-amt' + (hasTuitionOverride(s.id) ? ' override' : '') + '" type="button" onclick="openTuitionAmountEditor(\'' + esc(s.id) + '\')" aria-label="' + esc(s.name) + ' 회비 금액 변경">' + won(row.amount) + '</button>'
+        + '<button class="pro-btn sm ' + (row.paid ? 'ok' : 'warn') + '" type="button" aria-pressed="' + (row.paid ? 'true' : 'false') + '" onclick="toggleTuitionPaid(\'' + esc(s.id) + '\')">' + (row.paid ? '납부완료' : '미납') + '</button>'
+        + '</div></div>';
+    }
+    /* 수련생의 반 배정 — 달이 바뀌어도 그대로 유지됩니다. */
+    function setStudentPlan(sid, planId) {
+      const s = students.find(function (x) { return x.id === sid; });
+      const plan = tuitionPlanById(String(planId || ''));
+      if (!s || !plan) return;
+      if (!tuitionCfg.studentPlans || typeof tuitionCfg.studentPlans !== 'object') tuitionCfg.studentPlans = {};
+      tuitionCfg.studentPlans[sid] = plan.id;
+      writeJSON(LS_KEYS.tuitionCfg, tuitionCfg);
+      paintTuitionView();
+      toast(s.name + ' · ' + plan.name + ' (' + won(plan.price) + ')로 배정했습니다');
+    }
+    function tuitionEmptyHtml(st) {
+      if (!st.total) return '<div class="empty-box">재원 수련생이 없습니다.<br>[출석체크 → 수련생·번호·휴관]에서 명단을 먼저 등록해 주세요.</div>';
+      return '<div class="empty-box">조건에 맞는 수련생이 없습니다.<br>검색어를 지우거나 [초기화]를 눌러 주세요.</div>';
+    }
+    function paintTuitionFilterPills(st) {
+      Array.prototype.forEach.call(document.querySelectorAll('#tuitionFilters [data-tu-filter]'), function (b) {
+        const key = b.getAttribute('data-tu-filter');
+        const on = key === tuitionFilter;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        const label = key === 'unpaid' ? '미납' : key === 'paid' ? '납부완료' : '전체';
+        const n = key === 'unpaid' ? st.unpaidCnt : key === 'paid' ? st.paidCnt : st.total;
+        b.textContent = label + ' (' + n + ')';
+      });
+    }
+    function paintFeeHeadHint() {
+      const el = document.getElementById('feeHeadHint');
+      if (!el) return;
+      const st = tuitionStats(tuitionMonth);
+      let gearUnpaidCnt = 0, gearUnpaidAmt = 0;
+      gearFees.forEach(function (g) { if (!g.paid) { gearUnpaidCnt += 1; gearUnpaidAmt += g.price; } });
+      el.textContent = monthText(tuitionMonth) + ' 회비 미납 ' + st.unpaidCnt + '명 ' + won(st.unpaidAmt)
+        + ' · 용품비 미납 ' + gearUnpaidCnt + '건 ' + won(gearUnpaidAmt);
+    }
+    function paintTuitionView() {
+      const statEl = document.getElementById('tuitionStatGrid');
+      const listEl = document.getElementById('tuitionList');
+      if (!statEl || !listEl) return;
+      const st = tuitionStats(tuitionMonth);
+      statEl.innerHTML = '<div class="stat-box"><div class="stat-num">' + st.total + '명</div><div class="stat-lbl">대상 인원</div></div>'
+        + '<div class="stat-box ok"><div class="stat-num">' + won(st.paidAmt) + '</div><div class="stat-lbl">입금 완료 합계</div></div>'
+        + '<div class="stat-box warn"><div class="stat-num">' + st.unpaidCnt + '명</div><div class="stat-lbl">미납 인원</div></div>'
+        + '<div class="stat-box warn"><div class="stat-num">' + won(st.unpaidAmt) + '</div><div class="stat-lbl">미납 금액</div></div>';
+      const rows = tuitionFilteredRows();
+      listEl.innerHTML = rows.length ? rows.map(tuitionRowHtml).join('') : tuitionEmptyHtml(st);
+      const hasQuery = !!String(tuitionSearchKeyword || '').trim() || tuitionFilter !== 'ALL';
+      const hint = document.getElementById('tuitionCountHint');
+      if (hint) {
+        hint.hidden = !hasQuery;
+        hint.textContent = hasQuery ? rows.length + '명 표시 / 전체 ' + st.total + '명' : '';
+      }
+      paintTuitionFilterPills(st);
+      paintFeeHeadHint();
+    }
+    function bindTuitionSearch() {
+      tuitionComposing = false;
+      const input = document.getElementById('tuitionSearch');
+      if (!input) return;
+      input.addEventListener('compositionstart', function () { tuitionComposing = true; });
+      input.addEventListener('compositionend', function () {
+        tuitionComposing = false;
+        tuitionSearchKeyword = input.value;
+        paintTuitionView();
+      });
+      input.addEventListener('input', function (e) {
+        if (tuitionComposing || (e && e.isComposing)) return;
+        tuitionSearchKeyword = input.value;
+        paintTuitionView();
+      });
+    }
+    function setTuitionFilter(key) {
+      tuitionFilter = (key === 'unpaid' || key === 'paid') ? key : 'ALL';
+      paintTuitionView();
+    }
+    function resetTuitionFilter() {
+      tuitionSearchKeyword = '';
+      tuitionFilter = 'ALL';
+      tuitionComposing = false;
+      const input = document.getElementById('tuitionSearch');
+      if (input) input.value = '';
+      paintTuitionView();
+      if (input && typeof input.focus === 'function') input.focus();
+    }
+    function toggleTuitionPaid(sid) {
+      const s = students.find(function (x) { return x.id === sid; });
+      if (!s) return;
+      const month = tuitionMonth;
+      if (!tuition[month] || typeof tuition[month] !== 'object') tuition[month] = {};
+      const cur = tuition[month][sid] || null;
+      if (cur && cur.paid) {
+        tuition[month][sid] = { paid: false, amount: Math.round(Number(cur.amount) || tuitionEffectiveFee(sid)), paidAt: null, memo: String(cur.memo || '') };
+        toast(s.name + ' · ' + monthText(month) + ' 미납으로 되돌렸습니다');
+      } else {
+        tuition[month][sid] = { paid: true, amount: tuitionEffectiveFee(sid), paidAt: todayKey(), memo: String((cur && cur.memo) || '') };
+        toast(s.name + ' · ' + monthText(month) + ' 회비 납부완료 (' + won(tuitionEffectiveFee(sid)) + ')');
+      }
+      writeJSON(LS_KEYS.tuition, tuition);
+      paintTuitionView();
+    }
+    function saveTuitionDefaultFee(value) {
+      const n = Math.round(Number(value));
+      if (!isFinite(n) || n < 0) { toast('기본 회비를 숫자로 입력해 주세요'); renderTuitionTab(); return; }
+      const plan = tuitionDefaultPlan();
+      if (plan) plan.price = n;
+      tuitionCfg.defaultFee = n;
+      writeJSON(LS_KEYS.tuitionCfg, tuitionCfg);
+      renderTuitionTab();
+      toast((plan ? plan.name : '기본 반') + ' 회비를 ' + won(n) + '로 저장했습니다');
+    }
+
+    /* ---------- 반별 회비 설정 (반 추가·이름·금액·삭제) ---------- */
+    function openTuitionPlanEditor() {
+      planDraft = (tuitionCfg.plans || []).map(function (p) { return { id: p.id, name: p.name, price: p.price }; });
+      if (!planDraft.length) planDraft = [{ id: '', name: '', price: 0 }];
+      openModal('<div class="modal-head"><strong>반별 회비 설정</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<div class="hint">수련생마다 반을 지정하면 그 반 금액으로 이번 달 회비·미납이 자동 계산됩니다. 금액을 바꾸면 그 반 수련생의 미납 금액도 바로 바뀝니다.</div>'
+        + '<div class="plan-head"><span>반 이름</span><span>월 회비(원)</span><span></span></div>'
+        + '<div id="planEditList" class="stack-list"></div>'
+        + '<div><button class="pro-btn ghost sm" type="button" onclick="addPlanDraft()">+ 반 추가</button></div>'
+        + '<div class="hint">맨 위 반이 기본 반입니다. 반이 지정되지 않은 수련생은 기본 반 금액이 적용됩니다.</div>'
+        + '</div>'
+        + '<div class="modal-actions"><button class="pro-btn ghost" type="button" onclick="closeModal()">취소</button>'
+        + '<button class="pro-btn" type="button" onclick="saveTuitionPlans()">저장</button></div>');
+      paintPlanEditList();
+    }
+    function paintPlanEditList() {
+      const box = document.getElementById('planEditList');
+      if (!box || !planDraft) return;
+      box.innerHTML = planDraft.map(function (p, i) {
+        return '<div class="plan-row">'
+          + '<input class="pk-input plan-name" data-idx="' + i + '" maxlength="12" value="' + esc(p.name) + '" placeholder="예: 2일반" aria-label="' + (i + 1) + '번째 반 이름" />'
+          + '<input class="pk-input plan-price" data-idx="' + i + '" type="number" min="0" step="1000" inputmode="numeric" value="' + (Math.round(Number(p.price) || 0)) + '" aria-label="' + (i + 1) + '번째 반 월 회비" />'
+          + '<button class="pro-btn danger sm" type="button" onclick="removePlanDraft(' + i + ')" aria-label="' + (i + 1) + '번째 반 삭제">✕</button>'
+          + '</div>';
+      }).join('');
+    }
+    function syncPlanDraftFromDom() {
+      if (!planDraft) return;
+      const names = document.querySelectorAll('#planEditList .plan-name');
+      const prices = document.querySelectorAll('#planEditList .plan-price');
+      for (let i = 0; i < names.length; i++) {
+        const idx = Number(names[i].getAttribute('data-idx'));
+        if (!planDraft[idx]) continue;
+        planDraft[idx].name = names[i].value;
+        planDraft[idx].price = prices[i] ? prices[i].value : planDraft[idx].price;
+      }
+    }
+    function addPlanDraft() {
+      syncPlanDraftFromDom();
+      if (planDraft.length >= 8) { toast('반은 최대 8개까지 만들 수 있습니다'); return; }
+      planDraft.push({ id: '', name: '', price: 0 });
+      paintPlanEditList();
+      const names = document.querySelectorAll('#planEditList .plan-name');
+      const last = names[names.length - 1];
+      if (last && typeof last.focus === 'function') last.focus();
+    }
+    function removePlanDraft(i) {
+      syncPlanDraftFromDom();
+      if (planDraft.length <= 1) { toast('반을 하나 이상 남겨 주세요'); return; }
+      planDraft.splice(i, 1);
+      paintPlanEditList();
+    }
+    function saveTuitionPlans() {
+      syncPlanDraftFromDom();
+      const clean = [];
+      const seen = {};
+      for (let i = 0; i < planDraft.length; i++) {
+        const nm = String(planDraft[i].name || '').trim();
+        const price = Math.round(Number(planDraft[i].price));
+        if (!nm) { toast((i + 1) + '번째 반 이름을 입력해 주세요'); return; }
+        if (!isFinite(price) || price < 0) { toast(nm + ' 반 회비를 숫자로 입력해 주세요'); return; }
+        if (seen[nm]) { toast('같은 이름의 반이 있습니다: ' + nm); return; }
+        seen[nm] = true;
+        clean.push({ id: planDraft[i].id || uid('P'), name: nm, price: price });
+      }
+      const ids = clean.map(function (p) { return p.id; });
+      tuitionCfg.plans = clean;
+      if (ids.indexOf(tuitionCfg.defaultPlanId) < 0) tuitionCfg.defaultPlanId = clean[0].id;
+      const defPlan = tuitionPlanById(tuitionCfg.defaultPlanId);
+      if (defPlan) tuitionCfg.defaultFee = defPlan.price;
+      if (!tuitionCfg.studentPlans || typeof tuitionCfg.studentPlans !== 'object') tuitionCfg.studentPlans = {};
+      Object.keys(tuitionCfg.studentPlans).forEach(function (k) {
+        if (ids.indexOf(tuitionCfg.studentPlans[k]) < 0) delete tuitionCfg.studentPlans[k];
+      });
+      writeJSON(LS_KEYS.tuitionCfg, tuitionCfg);
+      planDraft = null;
+      closeModal();
+      renderTuitionTab();
+      toast('반별 회비를 저장했습니다 (' + clean.length + '개 반)');
+    }
+    function openTuitionAmountEditor(sid) {
+      const s = students.find(function (x) { return x.id === sid; });
+      if (!s) return;
+      const eff = tuitionEffectiveFee(sid);
+      const plan = tuitionStudentPlan(sid);
+      openModal('<div class="modal-head"><strong>' + esc(s.name) + ' 회비 금액</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<div class="hint">이 수련생에게만 적용할 월 회비입니다. 배정된 반(' + esc(plan ? plan.name : '기본') + ') 금액은 ' + won(plan ? plan.price : tuitionCfg.defaultFee) + '입니다.</div>'
+        + '<label><span class="field-label">월 회비 금액(원)</span><input id="tuitionAmtInput" class="pk-input" type="number" min="0" step="1000" inputmode="numeric" value="' + eff + '" /></label>'
+        + '<div class="hint">형제 할인·장학 등으로 반 금액과 다르게 받을 때만 입력하세요. 저장하면 미납 금액과 앞으로의 달 계산에 적용되고, 이미 납부 처리한 달의 기록 금액은 그대로 둡니다.</div>'
+        + '</div>'
+        + '<div class="modal-actions">'
+        + (hasTuitionOverride(sid) ? '<button class="pro-btn ghost" type="button" onclick="clearTuitionOverride(\'' + esc(sid) + '\')">반 금액으로</button>' : '')
+        + '<button class="pro-btn ghost" type="button" onclick="closeModal()">취소</button>'
+        + '<button class="pro-btn" type="button" onclick="saveTuitionOverride(\'' + esc(sid) + '\')">저장</button>'
+        + '</div>');
+    }
+    function saveTuitionOverride(sid) {
+      const input = document.getElementById('tuitionAmtInput');
+      const n = Math.round(Number(input ? input.value : ''));
+      if (!isFinite(n) || n < 0 || !String(input ? input.value : '').trim()) {
+        toast('금액을 숫자로 입력해 주세요');
+        if (input) input.focus();
+        return;
+      }
+      if (!tuitionCfg.overrides || typeof tuitionCfg.overrides !== 'object') tuitionCfg.overrides = {};
+      const plan = tuitionStudentPlan(sid);
+      if (plan && n === Math.round(plan.price)) delete tuitionCfg.overrides[sid];
+      else tuitionCfg.overrides[sid] = n;
+      writeJSON(LS_KEYS.tuitionCfg, tuitionCfg);
+      closeModal();
+      paintTuitionView();
+      const s = students.find(function (x) { return x.id === sid; });
+      toast((s ? s.name : '수련생') + ' 회비를 ' + won(n) + '로 저장했습니다');
+    }
+    function clearTuitionOverride(sid) {
+      if (tuitionCfg.overrides) delete tuitionCfg.overrides[sid];
+      writeJSON(LS_KEYS.tuitionCfg, tuitionCfg);
+      closeModal();
+      paintTuitionView();
+      const plan = tuitionStudentPlan(sid);
+      toast((plan ? plan.name : '반') + ' 금액(' + won(plan ? plan.price : tuitionCfg.defaultFee) + ')을 사용합니다');
+    }
+    function renderTuitionTab() {
+      const pane = document.getElementById('feePane');
+      if (!pane) return;
+      const dplan = tuitionDefaultPlan();
+      pane.innerHTML = '<div class="month-nav">'
+        + '<button class="month-btn" type="button" onclick="shiftTuitionMonth(-1)" aria-label="이전 달">‹</button>'
+        + '<div class="month-info"><strong id="tuitionMonthLabel">' + monthText(tuitionMonth) + '</strong><span class="hint">월 회비 입금·미납 현황</span></div>'
+        + '<button class="month-btn" type="button" onclick="shiftTuitionMonth(1)" aria-label="다음 달">›</button>'
+        + '</div>'
+        + '<div class="fee-cfg">'
+        + '<div class="fee-cfg-text"><div class="fee-cfg-title">기본 회비 · ' + esc(dplan ? dplan.name : '기본 반') + '</div><div class="hint">' + esc(tuitionPlansSummary()) + '</div></div>'
+        + '<div class="fee-cfg-input"><input id="tuitionDefaultFee" class="pk-input" type="number" min="0" step="1000" inputmode="numeric" value="' + Math.round(Number(dplan ? dplan.price : tuitionCfg.defaultFee) || 0) + '" onchange="saveTuitionDefaultFee(this.value)" aria-label="기본 반 월 회비" /><span class="unit">원</span></div>'
+        + '</div>'
+        + '<div class="row-flex" style="margin-bottom:9px;gap:6px;">'
+        + '<button class="pro-btn ghost sm" type="button" onclick="openTuitionPlanEditor()">⚙ 반별 회비 설정</button>'
+        + '<span class="hint">수련생 행에서 반을 바꾸면 이번 달부터 적용됩니다</span>'
+        + '</div>'
+        + '<div class="stat-grid four" id="tuitionStatGrid"></div>'
+        + '<div class="enroll-search mt8">'
+        + '<input id="tuitionSearch" class="pk-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="이름 검색..." aria-label="월 회비 명단 이름 검색" value="' + esc(tuitionSearchKeyword) + '" />'
+        + '<button class="pro-btn ghost sm" type="button" onclick="resetTuitionFilter()">초기화</button>'
+        + '</div>'
+        + '<div class="enroll-filters mt8" id="tuitionFilters" role="group" aria-label="납부 상태 필터">'
+        + '<button class="filter-pill all" type="button" data-tu-filter="ALL" onclick="setTuitionFilter(\'ALL\')">전체</button>'
+        + '<button class="filter-pill unpaid" type="button" data-tu-filter="unpaid" onclick="setTuitionFilter(\'unpaid\')">미납</button>'
+        + '<button class="filter-pill paid" type="button" data-tu-filter="paid" onclick="setTuitionFilter(\'paid\')">납부완료</button>'
+        + '</div>'
+        + '<div class="hint mt6" id="tuitionCountHint" hidden></div>'
+        + '<div class="fee-list mt8" id="tuitionList"></div>';
+      bindTuitionSearch();
+      paintTuitionView();
+    }
+
+    /* ---------- 도복·용품비 ---------- */
+    function gearStats() {
+      let paidAmt = 0, paidCnt = 0, unpaidCnt = 0, unpaidAmt = 0;
+      gearFees.forEach(function (g) {
+        if (g.paid) { paidCnt += 1; paidAmt += g.price; }
+        else { unpaidCnt += 1; unpaidAmt += g.price; }
+      });
+      return { total: gearFees.length, paidCnt: paidCnt, paidAmt: paidAmt, unpaidCnt: unpaidCnt, unpaidAmt: unpaidAmt };
+    }
+    function gearFilteredRows() {
+      const q = String(gearSearchKeyword || '').toLowerCase().replace(/\s+/g, '');
+      return gearFees.filter(function (g) {
+        if (gearFilter === 'unpaid' && g.paid) return false;
+        if (gearFilter === 'paid' && !g.paid) return false;
+        if (!q) return true;
+        const hay = (String(g.name || '') + String(g.item || '') + String(g.memo || '')).toLowerCase().replace(/\s+/g, '');
+        return hay.indexOf(q) >= 0;
+      });
+    }
+    function gearRowHtml(g) {
+      const meta = [esc(g.item), won(g.price)];
+      if (g.paid && g.paidAt) meta.push(esc(g.paidAt) + ' 입금');
+      else if (!g.paid && g.date) meta.push(esc(g.date) + ' 등록');
+      if (g.memo) meta.push(esc(g.memo));
+      return '<div class="fee-row' + (g.paid ? ' paid' : '') + '">'
+        + '<div class="fee-who"><span class="fee-name">' + esc(g.name) + '</span>'
+        + '<span class="hint">' + meta.join(' · ') + '</span></div>'
+        + '<div class="fee-acts">'
+        + '<button class="pro-btn sm ' + (g.paid ? 'ok' : 'warn') + '" type="button" aria-pressed="' + (g.paid ? 'true' : 'false') + '" onclick="toggleGearPaid(\'' + esc(g.id) + '\')">' + (g.paid ? '납부완료' : '미납') + '</button>'
+        + '<button class="pro-btn ghost sm" type="button" onclick="openGearEditor(\'' + esc(g.id) + '\')">편집</button>'
+        + '<button class="pro-btn danger sm" type="button" onclick="deleteGearFee(\'' + esc(g.id) + '\')" aria-label="' + esc(g.name) + ' ' + esc(g.item) + ' 항목 삭제">✕</button>'
+        + '</div></div>';
+    }
+    function paintGearFilterPills(st) {
+      Array.prototype.forEach.call(document.querySelectorAll('#gearFilters [data-ge-filter]'), function (b) {
+        const key = b.getAttribute('data-ge-filter');
+        const on = key === gearFilter;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        const label = key === 'unpaid' ? '미납' : key === 'paid' ? '납부완료' : '전체';
+        const n = key === 'unpaid' ? st.unpaidCnt : key === 'paid' ? st.paidCnt : st.total;
+        b.textContent = label + ' (' + n + ')';
+      });
+    }
+    function paintGearView() {
+      const statEl = document.getElementById('gearStatGrid');
+      const listEl = document.getElementById('gearList');
+      if (!statEl || !listEl) return;
+      const st = gearStats();
+      statEl.innerHTML = '<div class="stat-box"><div class="stat-num">' + st.total + '건</div><div class="stat-lbl">총 건수</div></div>'
+        + '<div class="stat-box ok"><div class="stat-num">' + won(st.paidAmt) + '</div><div class="stat-lbl">입금 완료 합계</div></div>'
+        + '<div class="stat-box warn"><div class="stat-num">' + st.unpaidCnt + '건</div><div class="stat-lbl">미납 건수</div></div>'
+        + '<div class="stat-box warn"><div class="stat-num">' + won(st.unpaidAmt) + '</div><div class="stat-lbl">미납 금액</div></div>';
+      const rows = gearFilteredRows();
+      listEl.innerHTML = rows.length
+        ? rows.map(gearRowHtml).join('')
+        : (st.total ? '<div class="empty-box">조건에 맞는 항목이 없습니다.<br>검색어를 지우거나 [초기화]를 눌러 주세요.</div>'
+          : '<div class="empty-box">등록된 도복·용품비 항목이 없습니다.<br>[+ 항목 추가]로 도복·보호대 등 용품비를 기록해 보세요.</div>');
+      const hasQuery = !!String(gearSearchKeyword || '').trim() || gearFilter !== 'ALL';
+      const hint = document.getElementById('gearCountHint');
+      if (hint) {
+        hint.hidden = !hasQuery;
+        hint.textContent = hasQuery ? rows.length + '건 표시 / 전체 ' + st.total + '건' : '';
+      }
+      paintGearFilterPills(st);
+      paintFeeHeadHint();
+    }
+    function bindGearSearch() {
+      gearComposing = false;
+      const input = document.getElementById('gearSearch');
+      if (!input) return;
+      input.addEventListener('compositionstart', function () { gearComposing = true; });
+      input.addEventListener('compositionend', function () {
+        gearComposing = false;
+        gearSearchKeyword = input.value;
+        paintGearView();
+      });
+      input.addEventListener('input', function (e) {
+        if (gearComposing || (e && e.isComposing)) return;
+        gearSearchKeyword = input.value;
+        paintGearView();
+      });
+    }
+    function setGearFilter(key) {
+      gearFilter = (key === 'unpaid' || key === 'paid') ? key : 'ALL';
+      paintGearView();
+    }
+    function resetGearFilter() {
+      gearSearchKeyword = '';
+      gearFilter = 'ALL';
+      gearComposing = false;
+      const input = document.getElementById('gearSearch');
+      if (input) input.value = '';
+      paintGearView();
+      if (input && typeof input.focus === 'function') input.focus();
+    }
+    function renderGearTab() {
+      const pane = document.getElementById('feePane');
+      if (!pane) return;
+      pane.innerHTML = '<div class="pk-head" style="margin-bottom:8px;">'
+        + '<div><div class="pk-title" style="font-size:14px;">도복·용품비</div><div class="hint">도복·띠·보호대 등 용품비를 건별로 기록합니다</div></div>'
+        + '<button class="pro-btn" type="button" onclick="openGearEditor(null)">+ 항목 추가</button>'
+        + '</div>'
+        + '<div class="stat-grid four" id="gearStatGrid"></div>'
+        + '<div class="enroll-search mt8">'
+        + '<input id="gearSearch" class="pk-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="이름·항목 검색..." aria-label="도복·용품비 이름 검색" value="' + esc(gearSearchKeyword) + '" />'
+        + '<button class="pro-btn ghost sm" type="button" onclick="resetGearFilter()">초기화</button>'
+        + '</div>'
+        + '<div class="enroll-filters mt8" id="gearFilters" role="group" aria-label="납부 상태 필터">'
+        + '<button class="filter-pill all" type="button" data-ge-filter="ALL" onclick="setGearFilter(\'ALL\')">전체</button>'
+        + '<button class="filter-pill unpaid" type="button" data-ge-filter="unpaid" onclick="setGearFilter(\'unpaid\')">미납</button>'
+        + '<button class="filter-pill paid" type="button" data-ge-filter="paid" onclick="setGearFilter(\'paid\')">납부완료</button>'
+        + '</div>'
+        + '<div class="hint mt6" id="gearCountHint" hidden></div>'
+        + '<div class="fee-list mt8" id="gearList"></div>';
+      bindGearSearch();
+      paintGearView();
+    }
+    function toggleGearPaid(id) {
+      let target = null;
+      gearFees.forEach(function (g) { if (g.id === id) target = g; });
+      if (!target) return;
+      target.paid = !target.paid;
+      target.paidAt = target.paid ? todayKey() : null;
+      writeJSON(LS_KEYS.gearFees, gearFees);
+      paintGearView();
+      toast(target.name + ' · ' + target.item + ' ' + (target.paid ? '납부완료' : '미납') + ' 처리했습니다');
+    }
+    function deleteGearFee(id) {
+      let target = null;
+      gearFees.forEach(function (g) { if (g.id === id) target = g; });
+      if (!target) return;
+      if (!window.confirm(target.name + ' · ' + target.item + ' (' + won(target.price) + ') 항목을 삭제할까요?')) return;
+      gearFees = gearFees.filter(function (g) { return g.id !== id; });
+      writeJSON(LS_KEYS.gearFees, gearFees);
+      paintGearView();
+      toast('항목을 삭제했습니다');
+    }
+    function gearPickRows(list, preKey) {
+      if (!list.length) return '<div class="empty-box">명단에 수련생이 없습니다.<br>아래에 이름을 직접 입력해 주세요.</div>';
+      return list.map(function (s) {
+        return '<label class="pick-row"><input type="radio" name="gearPick" value="' + esc(s.id) + '"'
+          + (s.id === preKey ? ' checked' : '') + ' onchange="gearPickChanged(this.value)" />'
+          + '<span class="pick-name">' + esc(s.name) + '</span>'
+          + '<span class="hint">' + esc(s.grade || '') + (isPausedStudent(s) ? ' · 휴관중' : '') + '</span></label>';
+      }).join('');
+    }
+    function gearPickChanged(value) {
+      if (gearDraft) gearDraft.key = String(value || '');
+    }
+    function openGearEditor(id) {
+      let existing = null;
+      gearFees.forEach(function (g) { if (g.id === id) existing = g; });
+      gearDraft = existing
+        ? JSON.parse(JSON.stringify(existing))
+        : { id: uid('G'), key: '', name: '', item: '도복', price: 0, memo: '', paid: false, paidAt: null, date: todayKey() };
+      const preKey = String(gearDraft.key || '');
+      const sorted = students.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ko'); });
+      const custom = preKey.indexOf('c:') === 0 ? preKey.slice(2) : '';
+      openModal('<div class="modal-head"><strong>' + (existing ? '도복·용품비 편집' : '도복·용품비 항목 추가') + '</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<div class="hint">명단에서 수련생을 고르면 이름이 자동으로 들어갑니다. 명단에 없으면 아래에 이름을 직접 입력하세요.</div>'
+        + '<input id="gearPickSearch" class="pk-input" type="text" autocomplete="off" spellcheck="false" placeholder="수련생 이름 검색" aria-label="수련생 검색" />'
+        + '<div id="gearPickList" class="pick-list">' + gearPickRows(sorted, preKey) + '</div>'
+        + '<input id="gearCustomName" class="pk-input" maxlength="20" value="' + esc(custom) + '" placeholder="명단에 없는 이름 직접 입력 (선택)" aria-label="명단에 없는 이름" />'
+        + '<div class="row-flex" style="flex-wrap:nowrap;align-items:flex-end;">'
+        + '<label style="flex:1;min-width:0;"><span class="field-label">항목</span><input id="gearItem" class="pk-input" maxlength="20" value="' + esc(gearDraft.item || '도복') + '" placeholder="도복 · 용품" /></label>'
+        + '<label style="flex:1;min-width:0;"><span class="field-label">금액(원)</span><input id="gearPrice" class="pk-input" type="number" min="0" step="1000" inputmode="numeric" value="' + (Math.round(Number(gearDraft.price) || 0)) + '" /></label>'
+        + '</div>'
+        + '<label><span class="field-label">메모 (선택)</span><input id="gearMemo" class="pk-input" maxlength="60" value="' + esc(gearDraft.memo || '') + '" placeholder="예: 170호 · 검정" /></label>'
+        + '<label class="pick-row" style="border:1.5px solid #dbe4f0;"><input type="checkbox" id="gearPaid"' + (gearDraft.paid ? ' checked' : '') + ' />'
+        + '<span class="pick-name">입금 완료로 기록</span><span class="hint">' + esc(gearDraft.paid && gearDraft.paidAt ? gearDraft.paidAt : todayKey()) + '</span></label>'
+        + '</div>'
+        + '<div class="modal-actions"><button class="pro-btn ghost" type="button" onclick="closeModal()">취소</button>'
+        + '<button class="pro-btn" type="button" onclick="saveGearFee()">저장</button></div>');
+      const search = document.getElementById('gearPickSearch');
+      if (search) {
+        search.addEventListener('input', function () {
+          const q = String(search.value || '').toLowerCase().replace(/\s+/g, '');
+          const filtered = sorted.filter(function (s) {
+            return !q || (String(s.name || '') + String(s.grade || '') + String(s.belt || '')).toLowerCase().replace(/\s+/g, '').indexOf(q) >= 0;
+          });
+          const box = document.getElementById('gearPickList');
+          if (box) box.innerHTML = gearPickRows(filtered, String((gearDraft && gearDraft.key) || ''));
+        });
+      }
+    }
+    function saveGearFee() {
+      if (!gearDraft) return;
+      const checked = document.querySelector('#gearPickList input[name="gearPick"]:checked');
+      const customInput = document.getElementById('gearCustomName');
+      const custom = String(customInput ? customInput.value : '').trim();
+      let key = '';
+      let name = '';
+      if (checked) {
+        const s = students.find(function (x) { return x.id === checked.value; });
+        if (s) { key = s.id; name = s.name; }
+      }
+      if (!key && custom) { key = 'c:' + custom; name = custom; }
+      if (!key && gearDraft.key) {
+        const s2 = students.find(function (x) { return x.id === gearDraft.key; });
+        if (s2) { key = s2.id; name = s2.name; }
+        else if (String(gearDraft.key).indexOf('c:') === 0) { key = String(gearDraft.key); name = key.slice(2); }
+      }
+      if (!key || !name) { toast('수련생을 고르거나 이름을 입력해 주세요'); return; }
+      const itemInput = document.getElementById('gearItem');
+      const priceInput = document.getElementById('gearPrice');
+      const memoInput = document.getElementById('gearMemo');
+      const paidInput = document.getElementById('gearPaid');
+      const item = String(itemInput ? itemInput.value : '').trim() || '용품';
+      const price = Math.max(0, Math.round(Number(priceInput ? priceInput.value : 0) || 0));
+      const memo = String(memoInput ? memoInput.value : '').trim();
+      const paidNow = !!(paidInput && paidInput.checked);
+      const rec = {
+        id: gearDraft.id,
+        key: key,
+        name: name,
+        item: item,
+        price: price,
+        memo: memo,
+        paid: paidNow,
+        paidAt: paidNow ? (gearDraft.paid && gearDraft.paidAt ? gearDraft.paidAt : todayKey()) : null,
+        date: gearDraft.date || todayKey()
+      };
+      let idx = -1;
+      gearFees.forEach(function (g, i) { if (g.id === rec.id) idx = i; });
+      const isNew = idx < 0;
+      if (isNew) gearFees.unshift(rec);
+      else gearFees[idx] = rec;
+      writeJSON(LS_KEYS.gearFees, gearFees);
+      gearDraft = null;
+      closeModal();
+      paintGearView();
+      toast(name + ' · ' + item + ' ' + won(price) + (isNew ? ' 추가했습니다' : ' 저장했습니다'));
+    }
+
+    /* ---------- 💳 월 회비·도복비 관리 (분류 화면) ---------- */
+    function switchFeeTab(tab) {
+      feeTab = (tab === 'gear') ? 'gear' : 'tuition';
+      const body = document.getElementById('drawerBody');
+      if (body) body.scrollTop = 0;
+      renderFeesSection();
+    }
+    function renderFeesSection() {
+      const body = document.getElementById('drawerBody');
+      if (!body) return;
+      body.innerHTML = '<div class="pk-head">'
+        + '<div><div class="pk-title">월 회비·도복·용품비</div><div class="hint" id="feeHeadHint"></div></div>'
+        + '</div>'
+        + '<div class="fee-tabs" role="tablist" aria-label="회비 관리 구분">'
+        + '<button class="fee-tab' + (feeTab === 'tuition' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (feeTab === 'tuition' ? 'true' : 'false') + '" onclick="switchFeeTab(\'tuition\')">월 회비</button>'
+        + '<button class="fee-tab' + (feeTab === 'gear' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (feeTab === 'gear' ? 'true' : 'false') + '" onclick="switchFeeTab(\'gear\')">도복·용품비</button>'
+        + '</div>'
+        + '<div id="feePane"></div>';
+      if (feeTab === 'gear') renderGearTab();
+      else renderTuitionTab();
+    }
+
+    /* =========================================================
        백업 · 복원 (PRO 형식 + 기존 태권체크 형식 모두)
        ========================================================= */
     function refreshAssignedNames() {
@@ -4924,6 +5808,9 @@
       events.forEach(function (ev) {
         (ev.students || []).forEach(function (su) { if (byId[su.key]) su.name = byId[su.key]; });
       });
+      /* 도복·용품비 항목의 이름도 명단 변경을 따라갑니다. (직접 입력한 이름은 그대로) */
+      gearFees.forEach(function (g) { if (byId[g.key]) g.name = byId[g.key]; });
+      writeJSON(LS_KEYS.gearFees, gearFees);
       /* 오늘만 추가 명단의 이름도 명단 변경을 따라갑니다. */
       const extraStore = pickupLogV2[PICKUP_EXTRA_KEY];
       if (extraStore && typeof extraStore === 'object') {
@@ -4955,7 +5842,10 @@
           smsConfig: smsConfig,
           pickupSchedule: pickupSchedule,
           pickupLogV2: pickupLogV2,
-          events: events
+          events: events,
+          tuition: tuition,
+          tuitionConfig: tuitionCfg,
+          gearFees: gearFees
         }
       };
       try {
@@ -5011,6 +5901,8 @@
       if (data && Array.isArray(data.events)) lines.push('행사·특강 ' + data.events.length + '개');
       if (data && data.attendanceLog) lines.push('출석 기록 ' + Object.keys(data.attendanceLog || {}).length + '일');
       if (data && data.pickupLogV2) lines.push('픽업 기록 ' + pickupLogDayCount(data.pickupLogV2) + '일');
+      if (data && data.tuition) lines.push('월 회비 ' + Object.keys(normalizeTuitionStore(data.tuition)).length + '개월');
+      if (data && Array.isArray(data.gearFees)) lines.push('도복·용품비 ' + normalizeGearFees(data.gearFees).length + '건');
 
       if (!window.confirm('[' + source + ']을(를) 가져옵니다.\n\n· ' + lines.join('\n· ') +
         '\n\n이 기기에 저장된 데이터를 덮어씁니다. 계속할까요?')) return;
@@ -5029,6 +5921,15 @@
       if (data && data.smsConfig && typeof data.smsConfig === 'object') {
         smsConfig = Object.assign(smsConfig, data.smsConfig);
       }
+      if (data && data.tuition && typeof data.tuition === 'object' && !Array.isArray(data.tuition)) {
+        tuition = normalizeTuitionStore(data.tuition);
+      }
+      if (data && data.tuitionConfig && typeof data.tuitionConfig === 'object' && !Array.isArray(data.tuitionConfig)) {
+        tuitionCfg = normalizeTuitionCfg(data.tuitionConfig);
+      }
+      if (data && Array.isArray(data.gearFees)) {
+        gearFees = normalizeGearFees(data.gearFees);
+      }
 
       writeJSON(LS_KEYS.students, students);
       writeJSON(LS_KEYS.attendance, attendanceLog);
@@ -5036,6 +5937,9 @@
       writeJSON(LS_KEYS.schedule, pickupSchedule);
       writeJSON(LS_KEYS.pickupV2, pickupLogV2);
       writeJSON(LS_KEYS.events, events);
+      writeJSON(LS_KEYS.tuition, tuition);
+      writeJSON(LS_KEYS.tuitionCfg, tuitionCfg);
+      writeJSON(LS_KEYS.gearFees, gearFees);
 
       activeEventId = events.length ? events[0].id : null;
       refreshAssignedNames();
