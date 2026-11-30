@@ -3454,7 +3454,15 @@
       if (!slot) slot = samplePickupAlarmSlot();
       const run = function (permNote) {
         firePickupAlarm(slot, true);
-        toast(permNote || ('테스트 알림을 보냈습니다 · ' + slot.name + ' 기준'));
+        let perm = 'unsupported';
+        try { perm = ('Notification' in window) ? Notification.permission : 'unsupported'; } catch (e) {}
+        let note = permNote;
+        if (!note) {
+          if (perm === 'granted') note = '테스트 알림을 보냈습니다 · ' + slot.name + ' 기준';
+          else if (perm === 'denied') note = '기기 알림이 차단되어 화면 알람만 실행했습니다 (브라우저 설정에서 알림 허용)';
+          else note = '화면 알람만 실행했습니다 · 기기 알림을 허용하면 잠금화면에도 표시됩니다';
+        }
+        toast(note);
       };
       try {
         if ('Notification' in window && Notification.permission === 'default' && Notification.requestPermission) {
