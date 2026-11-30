@@ -20,16 +20,16 @@
 const HOOK = '<scr' + 'ipt>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push((e.message||"error")+" @ "+(e.filename||"").split("/").pop()+":"+(e.lineno||0));});window.addEventListener("unhandledrejection",function(e){window.__errs.push("rejection:"+((e.reason&&e.reason.message)||e.reason));});</scr' + 'ipt>';
 const SRC = './index.html';
 
-async function build(W, H) {
+async function build(W, H, seed) {
   const box = document.createElement('div'); box.className = 'frame-box';
-  box.id = 'box' + W;
-  const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = 'live index.html @ ' + W + 'px';
-  const f = document.createElement('iframe'); f.width = W; f.height = H; f.id = 'frame' + W;
+  const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = 'live index.html @ ' + W + 'px' + (seed ? ' (v1 데이터)' : '');
+  const f = document.createElement('iframe'); f.width = W; f.height = H; f.id = 'frame' + W + (seed ? 'seed' : '');
   box.appendChild(cap); box.appendChild(f);
   document.getElementById('wrap').appendChild(box);
   f.src = 'about:blank';
   await new Promise(r => setTimeout(r, 60));
   localStorage.clear();
+  if (seed) Object.keys(seed).forEach(k => localStorage.setItem(k, seed[k]));
   const html = await (await fetch(SRC, { cache: 'no-store' })).text();
   const d = f.contentDocument;
   d.open();
@@ -45,204 +45,236 @@ function overflowReport(w, doc) {
   const bad = [];
   doc.querySelectorAll('body *').forEach(el => {
     const r = el.getBoundingClientRect();
-    if (r.width > 0 && (r.right > W + 1 || r.left < -1)) {
-      bad.push((el.id || el.className || el.tagName) + ' [' + Math.round(r.left) + '..' + Math.round(r.right) + ']');
-    }
+    if (r.width > 0 && (r.right > W + 1 || r.left < -1)) bad.push((el.id || el.className || el.tagName) + ' [' + Math.round(r.left) + '..' + Math.round(r.right) + ']');
   });
   const clips = [];
-  doc.querySelectorAll('#drawerBody button, #drawerBody .seg, #drawerBody .slot-card, #drawerBody .loc-block, #drawerBody .pkc-day, #drawerBody .filter-pill').forEach(el => {
-    if (el.scrollWidth > el.clientWidth + 1) clips.push((el.className || el.tagName) + ' sw=' + el.scrollWidth + ' cw=' + el.clientWidth + ' "' + el.textContent.trim().slice(0, 24) + '"');
+  doc.querySelectorAll('#drawerBody button, #drawerBody .seg, #drawerBody .slot-card, #drawerBody .loc-block, #drawerBody .pkc-day, #drawerBody .filter-pill, #drawerBody .pkc-stu').forEach(el => {
+    if (el.scrollWidth > el.clientWidth + 1) clips.push((el.className || el.tagName) + ' sw=' + el.scrollWidth + ' cw=' + el.clientWidth + ' "' + el.textContent.trim().slice(0, 22) + '"');
   });
-  return {
-    innerWidth: W,
-    docScrollW: doc.documentElement.scrollWidth,
-    docClientW: doc.documentElement.clientWidth,
-    bodyScrollW: doc.body.scrollWidth,
-    overflowCount: bad.length,
-    overflow: bad.slice(0, 10),
-    clipCount: clips.length,
-    clips: clips.slice(0, 10)
-  };
+  return { innerWidth: W, docScrollW: doc.documentElement.scrollWidth, docClientW: doc.documentElement.clientWidth, overflowCount: bad.length, overflow: bad.slice(0, 8), clipCount: clips.length, clips: clips.slice(0, 8) };
 }
 
 async function run(W) {
-  const f = await build(W, 760);
+  const f = await build(W, 820);
   const w = f.contentWindow, doc = w.document;
   const R = { width: W, steps: {}, errors: [] };
-  const step = (name, fn) => {
-    try { R.steps[name] = fn(); } catch (e) { R.steps[name] = 'THROW: ' + (e && e.message ? e.message : e); }
-  };
-  const pick = () => {
-    w.openDrawer();
-    w.switchCategory('pickup');
-  };
+  const step = (name, fn) => { try { R.steps[name] = fn(); } catch (e) { R.steps[name] = 'THROW: ' + (e && e.message ? e.message : e); } };
+  const stepA = async (name, fn) => { try { R.steps[name] = await fn(); } catch (e) { R.steps[name] = 'THROW: ' + (e && e.message ? e.message : e); } };
+  const day = () => w.eval('pickupDay');
+  const sched = () => w.eval('pickupSchedule');
   const q = sel => doc.querySelector(sel);
-  const qa = sel => Array.from(doc.querySelectorAll(sel));
+  const qa = doc.querySelectorAll.bind(doc);
   const txt = el => (el ? el.textContent.trim() : null);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
   w.confirm = function () { return true; };
   w.alert = function () {};
+  const click = sel => { const el = q(sel); if (!el) throw new Error('no element ' + sel); el.click(); return txt(el); };
+
+  w.openDrawer();
+  w.switchCategory('pickup');
+  await wait(250);
 
   step('splashHidden', () => !!q('#splash-screen.hide'));
-  pick();
-  await new Promise(r => setTimeout(r, 250));
-
-  step('daybarCount', () => qa('.pkc-day').length);
+  step('daybar', () => qa('.pkc-day').length);
   step('daySelected', () => txt(q('.pkc-day.on')));
-  step('filterPills', () => qa('.pkc-filters .filter-pill').map(txt));
-  step('alarmBar', () => ({ sw: txt(q('.pkc-alarm-sw')), mini: qa('.pkc-alarmbar .pkc-mini').map(txt) }));
-  step('slotCards', () => qa('.slot-card').length);
+  step('filterPills', () => Array.from(qa('.pkc-filters .filter-pill')).map(txt));
+  step('alarmBar', () => ({ sw: txt(q('.pkc-alarm-sw')), mini: Array.from(qa('.pkc-alarmbar .pkc-mini')).map(txt) }));
+  step('slots', () => Array.from(qa('.slot-card .slot-name')).map(txt));
   step('firstSlotSub', () => txt(q('.slot-card .slot-sub')));
-  step('locNames', () => qa('.loc-name').map(txt));
+  step('locNames', () => Array.from(qa('.loc-name')).map(txt));
   step('stuRows', () => qa('.pkc-stu').length);
 
-  // 필터: 두 번째 시간대만 보기
-  step('filterPickSecond', () => {
-    const pills = qa('.pkc-filters .filter-pill');
-    const target = pills[2];
-    if (!target) return 'no pill';
-    target.click();
-    return { clicked: txt(target), visibleSlots: qa('.slot-card').length, onPill: qa('.pkc-filters .filter-pill.on').map(txt) };
+  step('filterSecond', () => {
+    click('.pkc-filters .filter-pill:nth-child(3)');
+    return { visible: qa('.slot-card').length, on: Array.from(qa('.pkc-filters .filter-pill.on')).map(txt) };
   });
-  step('filterBackAll', () => {
-    const all = qa('.pkc-filters .filter-pill')[0];
-    all.click();
-    return { visibleSlots: qa('.slot-card').length };
-  });
+  step('filterAll', () => { click('.pkc-filters .filter-pill'); return { visible: qa('.slot-card').length }; });
 
-  // 시간대 추가
+  // 시간대 추가 (UI)
   step('addSlot', () => {
     const before = qa('.slot-card').length;
-    w.openSlotEditor(null);
+    click('.pkc-toolbar .pro-btn');
     doc.getElementById('slName').value = '5시부';
     doc.getElementById('slAlarm').value = '17:00';
     doc.getElementById('slAlarmOn').checked = true;
     w.saveSlot();
-    return { before: before, after: qa('.slot-card').length, saved: !!q('.slot-name') };
+    const s = sched()[day()].slice(-1)[0];
+    return { before: before, after: qa('.slot-card').length, saved: { name: s.name, alarm: s.alarm, alarmOn: s.alarmOn, tag: s.tag }, pills: Array.from(qa('.pkc-filters .filter-pill')).map(txt) };
   });
-  step('addedSlotTexts', () => qa('.slot-name').map(txt));
-
-  // 시간대 수정
+  // 시간대 수정 (UI)
   step('editSlot', () => {
-    const day = w.pickupDay;
-    const slot = w.pickupSchedule[day][w.pickupSchedule[day].length - 1];
-    w.openSlotEditor(slot.id);
-    doc.getElementById('slName').value = '5시부(수정)';
+    const list = sched()[day()];
+    const id = list[list.length - 1].id;
+    w.openSlotEditor(id);
+    doc.getElementById('slName').value = '5시부';
     doc.getElementById('slNote').value = '유치부';
     w.saveSlot();
-    const cur = w.pickupSchedule[day].filter(s => s.id === slot.id)[0];
-    return { name: cur.name, note: cur.note, alarm: cur.alarm, alarmOn: cur.alarmOn, sub: txt(q('.slot-card:last-child .slot-sub')) };
+    const s = sched()[day()].filter(x => x.id === id)[0];
+    return { name: s.name, note: s.note, sub: txt(q('.slot-card:last-child .slot-sub')) };
   });
 
-  // 위치 추가 + 학생 배정(명단/직접)
+  // 위치 추가 + 학생 배정 (UI)
   step('addLocation', () => {
-    const day = w.pickupDay;
-    const slot = w.pickupSchedule[day][w.pickupSchedule[day].length - 1];
-    w.openLocationEditor(slot.id, null);
+    const list = sched()[day()];
+    const slotId = list[list.length - 1].id;
+    w.openLocationEditor(slotId, null);
     doc.getElementById('lcName').value = '학교 앞';
     doc.getElementById('lcMin').value = '20';
     w.addLocStudentByKey('S003');
     doc.getElementById('lcCustom').value = '직접이름';
     w.addCustomLocStudent();
-    const assigned = qa('#lcAssigned .chip').map(txt);
+    const chips = Array.from(qa('#lcAssigned .chip')).map(txt);
+    const rosterRows = qa('#lcRoster .pick-row').length;
     w.saveLocation();
-    const loc = w.pickupSchedule[day].filter(s => s.id === slot.id)[0].locations.slice(-1)[0];
-    return { assignedInModal: assigned, loc: loc, rendered: qa('.loc-block').slice(-1).map(b => txt(b.querySelector('.loc-name'))) };
+    const loc = sched()[day()].filter(x => x.id === slotId)[0].locations.slice(-1)[0];
+    return { chips: chips, rosterRows: rosterRows, savedLoc: { name: loc.name, minutes: loc.minutes, students: loc.students.map(s => s.name) }, rendered: txt(q('.slot-card:last-child .loc-block:last-child .loc-name')), prog: txt(q('.slot-card:last-child .loc-block:last-child .loc-prog')) };
   });
-
-  // 위치 수정: 학생 1명 제거
-  step('editLocationRemoveStudent', () => {
-    const day = w.pickupDay;
-    const slot = w.pickupSchedule[day][w.pickupSchedule[day].length - 1];
+  // 위치 수정: 학생 빼기
+  step('editLocationRemove', () => {
+    const list = sched()[day()];
+    const slot = list[list.length - 1];
     const loc = slot.locations[slot.locations.length - 1];
     w.openLocationEditor(slot.id, loc.id);
-    const chipsBefore = qa('#lcAssigned .chip').length;
-    w.removeLocStudent(0);
+    const before = qa('#lcAssigned .chip').length;
+    w.removeLocStudent(qa('#lcAssigned .chip button').length ? 0 : 0);
     w.saveLocation();
-    const loc2 = w.pickupSchedule[day].filter(s => s.id === slot.id)[0].locations.slice(-1)[0];
-    return { chipsBefore: chipsBefore, studentsAfter: loc2.students };
+    const loc2 = sched()[day()].filter(x => x.id === slot.id)[0].locations.slice(-1)[0];
+    return { before: before, after: loc2.students.map(s => s.name) };
   });
 
-  // 탑승 체크
+  // 탑승 체크 (DOM 클릭)
   step('boardCheck', () => {
-    const day = w.pickupDay;
-    const slot = w.pickupSchedule[day][w.pickupSchedule[day].length - 1];
+    const list = sched()[day()];
+    const slot = list[list.length - 1];
     const loc = slot.locations[slot.locations.length - 1];
-    const key = loc.students[0].key;
-    w.setPickupStatus(slot.id, loc.id, key, '탑승');
-    const seg = qa('.slot-card:last-child .loc-block:last-child .seg button.on').map(txt);
-    const sum = txt(q('.pkc-big'));
-    const log = JSON.parse(w.localStorage.getItem('tkp_pickup_log_v2') || '{}');
-    w.setPickupStatus(slot.id, loc.id, key, '하차');
-    const seg2 = qa('.slot-card:last-child .loc-block:last-child .seg button.on').map(txt);
-    return { seg, sum, logKeys: Object.keys(log), segAfterSecond: seg2 };
+    click('.slot-card:last-child .loc-block:last-child .pkc-stu:first-child .seg button[data-v="탑승"]');
+    const on1 = Array.from(qa('.slot-card:last-child .loc-block:last-child .seg button.on')).map(txt);
+    const big1 = txt(q('.pkc-big'));
+    const log1 = JSON.parse(w.localStorage.getItem('tkp_pickup_log_v2') || '{}');
+    const locProg = txt(q('.slot-card:last-child .loc-block:last-child .loc-prog'));
+    click('.slot-card:last-child .loc-block:last-child .pkc-stu:first-child .seg button[data-v="탑승"]');
+    const on2 = Array.from(qa('.slot-card:last-child .loc-block:last-child .seg button.on')).map(txt);
+    return { on1: on1, big1: big1, locProg: locProg, logDays: Object.keys(log1), onAfterRetap: on2 };
   });
   step('markAll', () => {
-    const day = w.pickupDay;
-    const slot = w.pickupSchedule[day][w.pickupSchedule[day].length - 1];
-    const loc = slot.locations[slot.locations.length - 1];
-    w.markLocationAll(slot.id, loc.id, false);
-    return { onCount: qa('.slot-card:last-child .loc-block:last-child .seg button.on[data-v="탑승"]').length, prog: txt(q('.slot-card:last-child .loc-block:last-child .loc-prog')) };
+    click('.slot-card:last-child .loc-block:last-child .loc-all');
+    return { prog: txt(q('.slot-card:last-child .loc-block:last-child .loc-prog')), big: txt(q('.pkc-big')), btn: txt(q('.slot-card:last-child .loc-block:last-child .loc-all')) };
   });
   step('resetRun', () => {
-    w.resetPickupRun();
-    return { sum: txt(q('.pkc-big')), log: w.localStorage.getItem('tkp_pickup_log_v2') };
+    click('.pkc-sum .pro-btn');
+    return { big: txt(q('.pkc-big')), log: w.localStorage.getItem('tkp_pickup_log_v2') };
   });
 
-  // 요일 전환 + 복사
+  // 요일 전환 / 복사
   step('switchDay', () => {
     w.selectPickupDay('화');
-    return { on: txt(q('.pkc-day.on')), slots: qa('.slot-card').length, note: txt(q('.pkc-note')) ? txt(q('.pkc-note')).slice(0, 40) : null, lockedSegs: qa('.seg.locked').length };
+    return { on: txt(q('.pkc-day.on')), slots: Array.from(qa('.slot-name')).map(txt), note: txt(q('.pkc-note')), locked: qa('.seg.locked').length, todayBtn: txt(q('.pkc-note .pro-btn')) };
   });
   step('copyFromMon', () => {
-    w.openCopyDayModal();
-    const rows = qa('.pick-list .pick-row').map(txt);
+    click('.pkc-toolbar .pro-btn.ghost');
+    const rows = Array.from(qa('.pick-list .pick-row')).map(txt);
     w.copyPickupDay('월');
-    return { rows: rows, wedSlots: qa('.slot-card').length, names: qa('.slot-name').map(txt) };
+    return { rows: rows, slots: Array.from(qa('.slot-name')).map(txt), stored: sched()['화'].length };
   });
+  step('backToToday', () => { w.selectPickupDay(w.eval('pickupTodayWeekday ? pickupTodayWeekday() : pickupDay') || '월'); return { on: txt(q('.pkc-day.on')), locked: qa('.seg.locked').length }; });
 
-  // 알람
-  step('alarmFire', () => {
-    w.selectPickupDay(w.pickupTodayWeekday() || '월');
-    const day = w.pickupDay;
-    const slot = w.pickupSchedule[day][0];
+  // 알람 발동
+  await stepA('alarmFire', async () => {
+    w.selectPickupDay(w.eval("(function(){var d=WD[new Date().getDay()];return d==='일'?'월':d;})()"));
+    const list = sched()[day()];
+    const slotId = list[0].id;
     const d = new Date();
     const p2 = n => String(n).padStart(2, '0');
-    slot.alarm = p2(d.getHours()) + ':' + p2(d.getMinutes());
-    slot.alarmOn = true;
-    w.localStorage.setItem('tkp_pickup_schedule_v2', JSON.stringify(w.pickupSchedule));
-    w.localStorage.setItem('tkp_pickup_alarm_fired_v1', '{}');
-    w.pickupAlarmFired = {};
+    const nowHM = p2(d.getHours()) + ':' + p2(d.getMinutes());
+    w.openSlotEditor(slotId);
+    doc.getElementById('slAlarm').value = nowHM;
+    doc.getElementById('slAlarmOn').checked = true;
+    w.saveSlot();
     w.checkPickupAlarms();
-    const banner1 = q('#pickupAlarmBanner');
+    await wait(150);
+    const b1 = q('#pickupAlarmBanner');
     const fired1 = Object.keys(JSON.parse(w.localStorage.getItem('tkp_pickup_alarm_fired_v1') || '{}'));
-    const shown1 = banner1 && banner1.classList.contains('show');
+    const shown1 = !!(b1 && b1.classList.contains('show'));
+    const text1 = txt(b1);
     w.checkPickupAlarms();
+    await wait(80);
     const fired2 = Object.keys(JSON.parse(w.localStorage.getItem('tkp_pickup_alarm_fired_v1') || '{}'));
-    return { bannerShown: !!shown1, bannerText: txt(banner1), fired1: fired1.length, fired2: fired2.length, key: fired1[0] };
+    return { nowHM: nowHM, bannerShown: shown1, bannerText: text1, firedCount1: fired1.length, firedKey: fired1[0], firedCount2: fired2.length, noteTag: txt(q('.slot-card:first-child .slot-sub')) };
   });
-  step('alarmOffToggle', () => {
+  step('alarmDistinctSlotSecond', () => {
+    const before = Object.keys(JSON.parse(w.localStorage.getItem('tkp_pickup_alarm_fired_v1') || '{}')).length;
+    w.checkPickupAlarms();
+    const after = Object.keys(JSON.parse(w.localStorage.getItem('tkp_pickup_alarm_fired_v1') || '{}')).length;
+    return { before: before, after: after };
+  });
+  step('alarmToggleOff', () => {
     w.togglePickupAlarm();
     const off = txt(q('.pkc-alarm-sw'));
+    const before = Object.keys(JSON.parse(w.localStorage.getItem('tkp_pickup_alarm_fired_v1') || '{}')).length;
+    w.checkPickupAlarms();
+    const after = Object.keys(JSON.parse(w.localStorage.getItem('tkp_pickup_alarm_fired_v1') || '{}')).length;
     w.togglePickupAlarm();
-    const on = txt(q('.pkc-alarm-sw'));
-    return { off: off, on: on };
+    return { off: off, on: txt(q('.pkc-alarm-sw')), firedBefore: before, firedAfter: after };
   });
-  step('alarmTestButton', () => {
+  step('alarmTest', () => {
+    doc.querySelector('#pickupAlarmBanner') && w.hidePickupAlarmBanner();
     w.testPickupAlarm();
     const b = q('#pickupAlarmBanner');
     return { shown: b && b.classList.contains('show'), text: txt(b) };
   });
 
-  step('layout', () => overflowReport(w, doc));
-  step('overall', () => {
-    const per = {};
-    doc.querySelectorAll('#drawerBody .pro-btn, #drawerBody .pkc-mini, #drawerBody .loc-all, #drawerBody .filter-pill, #drawerBody .pkc-day').forEach(el => {
-      const cs = w.getComputedStyle(el);
-      const r = el.getBoundingClientRect();
-      if (r.height > 0 && el.scrollWidth > el.clientWidth + 1) per[txt(el)] = 'clipped';
-    });
-    return per;
+  // 삭제 (confirm true)
+  step('deleteLocation', () => {
+    const list = sched()[day()];
+    const slot = list[0];
+    const before = slot.locations.length;
+    w.deletePickupLocation(slot.id, slot.locations[slot.locations.length - 1].id);
+    return { before: before, after: sched()[day()].filter(x => x.id === slot.id)[0].locations.length, domLocs: qa('.slot-card:first-child .loc-block').length };
   });
+  step('deleteSlot', () => {
+    const before = sched()[day()].length;
+    const id = sched()[day()][before - 1].id;
+    w.deletePickupSlot(id);
+    return { before: before, after: sched()[day()].length, domSlots: qa('.slot-card').length };
+  });
+
+  step('alarmCfgStored', () => w.localStorage.getItem('tkp_pickup_alarm_cfg_v1'));
+  step('scheduleStored', () => Object.keys(JSON.parse(w.localStorage.getItem('tkp_pickup_schedule_v2') || '{}')));
+  step('layout', () => overflowReport(w, doc));
+  step('modalOverflowCheck', () => {
+    w.openSlotEditor(null);
+    const o = overflowReport(w, doc);
+    const modal = q('#modalBox');
+    const m = modal ? { w: Math.round(modal.getBoundingClientRect().width), scrollW: modal.scrollWidth, clientW: modal.clientWidth } : null;
+    w.closeModal();
+    return { page: o, modal: m };
+  });
+  R.errors = (w.__errs || []).slice();
+  return R;
+}
+
+async function migrationRun() {
+  const routes = [{ id: 'R1', name: '1호차', type: '차량', memo: '오후', stops: [
+    { id: 'R1-S1', name: '정문 앞', time: '16:50', students: [{ key: 'S003', name: '수련생3' }] },
+    { id: 'R1-S2', name: '놀이터', time: '17:05', students: [{ key: 'S004', name: '수련생4' }] }
+  ] }];
+  const log = { '2026-11-30': { R1: { students: { 'R1-S1::S003': { status: '탑승', at: '16:52' } } } } };
+  const f = await build(390, 700, { tkp_routes_v1: JSON.stringify(routes), tkp_pickup_log_v1: JSON.stringify(log) });
+  const w = f.contentWindow;
+  const R = {};
+  try {
+    const sch = JSON.parse(w.localStorage.getItem('tkp_pickup_schedule_v2') || '{}');
+    const lg = JSON.parse(w.localStorage.getItem('tkp_pickup_log_v2') || '{}');
+    R.days = Object.keys(sch);
+    R.mondaySlots = (sch['월'] || []).map(s => ({ name: s.name, tag: s.tag, locs: (s.locations || []).map(l => l.name) }));
+    R.legacyKept = !!w.localStorage.getItem('tkp_routes_v1');
+    R.logKeys = Object.keys(lg);
+    R.logFirst = lg['2026-11-30'] ? JSON.stringify(lg['2026-11-30']).slice(0, 220) : null;
+    w.openDrawer(); w.switchCategory('pickup');
+    await new Promise(r => setTimeout(r, 200));
+    R.renderedSlots = Array.from(w.document.querySelectorAll('.slot-card .slot-name')).map(e => e.textContent.trim());
+    R.renderedLocs = Array.from(w.document.querySelectorAll('.loc-name')).map(e => e.textContent.trim());
+  } catch (e) { R.error = String(e); }
   R.errors = (w.__errs || []).slice();
   return R;
 }
@@ -252,8 +284,9 @@ async function run(W) {
   try {
     out['390'] = await run(390);
     out['360'] = await run(360);
+    out['migration'] = await migrationRun();
   } catch (e) {
-    out.fatal = String(e && e.stack || e);
+    out.fatal = String((e && e.stack) || e);
   }
   window.__report = out;
   document.getElementById('log').textContent = JSON.stringify(out, null, 1);
