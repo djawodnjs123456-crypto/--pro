@@ -19,7 +19,7 @@
 | `index.html` | 앱 본체 (단일 파일, 서버·로그인 불필요) |
 | `install.html` | 홈 화면/바탕화면 설치 안내 페이지 |
 | `manifest.json` | PWA 매니페스트 (`태권체크 PRO`, `start_url: ./`, `scope: ./`) |
-| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v7'`) |
+| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v9'`) |
 | `icon.svg`, `icon-192.png`, `icon-512.png` | 앱 아이콘 |
 
 ## 데이터
