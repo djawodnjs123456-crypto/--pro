@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모바일 폭 검증 (임시)</title>
+<style>
+  html,body{margin:0;background:#0f172a;font-family:-apple-system,"Malgun Gothic",sans-serif;color:#e2e8f0}
+  .wrap{display:flex;gap:20px;padding:10px;align-items:flex-start}
+  .frame-box{background:#1e293b;border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+  .cap{font:800 12px sans-serif;padding:6px 9px;color:#93c5fd;letter-spacing:.3px}
+  iframe{border:0;display:block;background:#fff}
+  #log{white-space:pre-wrap;font:11px/1.45 monospace;padding:10px;color:#a5f3fc;margin:0}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+<pre id="log">running...</pre>
+<script>
+const HOOK = '<scr' + 'ipt>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push((e.message||"error")+" @"+(e.filename||"").split("/").pop()+":"+(e.lineno||0));});window.addEventListener("unhandledrejection",function(e){window.__errs.push("rejection:"+((e.reason&&e.reason.message)||e.reason));});</scr' + 'ipt>';
+const SRC = './index.html';
+
+async function build(W, H) {
+  const box = document.createElement('div'); box.className = 'frame-box';
+  const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = 'live index.html @ ' + W + 'px';
+  const f = document.createElement('iframe'); f.width = W; f.height = H;
+  box.appendChild(cap); box.appendChild(f);
+  document.getElementById('wrap').appendChild(box);
+  f.src = 'about:blank';
+  await new Promise(r => setTimeout(r, 60));
+  const html = await (await fetch(SRC, { cache: 'no-store' })).text();
+  const d = f.contentDocument;
+  d.open();
+  d.write(html.replace(/<head([^>]*)>/i, '<head$1>' + HOOK));
+  d.close();
+  await new Promise(r => { f.contentWindow.addEventListener('load', r, { once: true }); setTimeout(r, 6000); });
+  await new Promise(r => setTimeout(r, 800));
+  return f;
+}
+
+window.__report = null;
+(async () => {
+  const out = {};
+  for (const W of [360, 390]) {
+    const f = await build(W, 748);
+    const w = f.contentWindow, doc = w.document;
+    let openErr = null;
+    try { w.openDrawer(); w.switchCategory('attend'); } catch (e) { openErr = String(e); }
+    await new Promise(r => setTimeout(r, 400));
+    const tabs = doc.getElementById('drawerTabs');
+    const csT = w.getComputedStyle(tabs);
+    const o = {
+      innerWidth: w.innerWidth,
+      drawerW: +doc.querySelector('.drawer').getBoundingClientRect().width.toFixed(1),
+      cols: csT.gridTemplateColumns,
+      tabsScrollW: tabs.scrollWidth, tabsClientW: tabs.clientWidth,
+      docScrollW: doc.documentElement.scrollWidth, docClientW: doc.documentElement.clientWidth,
+      hOverflowCount: 0, hOverflow: [], tabs: [], errors: []
+    };
+    doc.querySelectorAll('#drawerTabs .tab-btn').forEach(b => {
+      const cs = w.getComputedStyle(b), r = b.getBoundingClientRect();
+      const rg = doc.createRange(); rg.selectNodeContents(b);
+      const lines = new Set(Array.from(rg.getClientRects()).filter(x => x.width > 0).map(x => Math.round(x.top / 5))).size;
+      o.tabs.push({
+        t: b.textContent.trim(), fs: cs.fontSize, fw: cs.fontWeight,
+        box: Math.round(r.width) + 'x' + Math.round(r.height),
+        sw: b.scrollWidth, cw: b.clientWidth, sh: b.scrollHeight, ch: b.clientHeight,
+        lines: lines,
+        clipped: b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1,
+        right: Math.round(r.right)
+      });
+    });
+    const bad = [];
+    doc.querySelectorAll('body *').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && (r.right > w.innerWidth + 1 || r.left < -1)) bad.push((el.id || el.className || el.tagName) + ':' + Math.round(r.left) + '..' + Math.round(r.right));
+    });
+    o.hOverflowCount = bad.length; o.hOverflow = bad.slice(0, 8);
+    o.errors = (w.__errs || []).slice(); o.openErr = openErr;
+    out[W] = o;
+  }
+  window.__report = out;
+  document.getElementById('log').textContent = JSON.stringify(out, null, 1);
+})();
+</script>
+</body>
+</html>
