@@ -1913,6 +1913,27 @@
     .chip button { border: 0; background: transparent; color: #1e40af; font-weight: 900; cursor: pointer; font-size: 10.5px; padding: 0 1px; }
     .pick-list { display: flex; flex-direction: column; gap: 2px; max-height: 280px; overflow-y: auto; }
     .pick-list.roster { max-height: 152px; }
+    /* 도복·용품비 항목 추가: 여러 명 동시 선택 */
+    .gear-pick-head { display: flex; align-items: center; gap: 8px; margin: 1px 0 3px; }
+    .gear-pick-count {
+      position: sticky;
+      left: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .gear-pick-count.on { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+    .gear-pick-head .pro-btn { margin-left: auto; flex-shrink: 0; }
+    .gear-pick-head .pro-btn[hidden] { display: none; }
+    .pick-row.picked { background: #eff6ff; border-color: #bfdbfe; }
     #modalBox .modal-actions.sticky {
       position: sticky;
       bottom: -13px;
@@ -2525,6 +2546,7 @@
     let gearFilter = 'ALL';
     let gearComposing = false;
     let gearDraft = null;
+    let gearPickSel = {};   /* 항목 추가(다중 선택): 수련생 id → true */
     let planDraft = null;
     let siblingDraft = null;
     let siblingPickQuery = '';
@@ -6189,6 +6211,57 @@
     function gearPickChanged(value) {
       if (gearDraft) gearDraft.key = String(value || '');
     }
+    /* 항목 추가: 체크박스 여러 명 동시 선택 (검색해도 체크 유지) */
+    function gearMultiRows(list, picked) {
+      if (!list.length) return '<div class="empty-box">명단에 수련생이 없습니다.<br>아래에 이름을 직접 입력해 주세요.</div>';
+      return list.map(function (s) {
+        const on = !!(picked && picked[s.id]);
+        return '<label class="pick-row' + (on ? ' picked' : '') + '"><input type="checkbox" name="gearPickM" value="' + esc(s.id) + '"'
+          + (on ? ' checked' : '') + ' onchange="gearMultiPickChanged(this.value, this.checked, this)" />'
+          + '<span class="pick-name">' + esc(s.name) + '</span>'
+          + '<span class="hint">' + esc(s.grade || '') + (isPausedStudent(s) ? ' · 휴관중' : '') + '</span></label>';
+      }).join('');
+    }
+    function gearMultiPickChanged(id, on, el) {
+      if (!gearPickSel) gearPickSel = {};
+      if (on) gearPickSel[id] = true;
+      else delete gearPickSel[id];
+      if (el && el.closest) {
+        const row = el.closest('.pick-row');
+        if (row) row.classList.toggle('picked', !!on);
+      }
+      paintGearPickCount();
+    }
+    function gearPickedCount() {
+      if (!gearPickSel) return 0;
+      return Object.keys(gearPickSel).filter(function (k) { return !!gearPickSel[k]; }).length;
+    }
+    function paintGearPickCount() {
+      const n = gearPickedCount();
+      const el = document.getElementById('gearPickCount');
+      const btn = document.getElementById('gearPickClearBtn');
+      if (el) {
+        el.textContent = '선택됨 ' + n + '명';
+        el.classList.toggle('on', n > 0);
+      }
+      if (btn) btn.hidden = n === 0;
+    }
+    function gearPickCandidates(q) {
+      const sorted = students.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ko'); });
+      if (!q) return sorted;
+      return sorted.filter(function (s) {
+        return (String(s.name || '') + String(s.grade || '') + String(s.belt || '')).toLowerCase().replace(/\s+/g, '').indexOf(q) >= 0;
+      });
+    }
+    function clearGearPicks() {
+      gearPickSel = {};
+      const search = document.getElementById('gearPickSearch');
+      const q = String(search ? search.value : '').toLowerCase().replace(/\s+/g, '');
+      const box = document.getElementById('gearPickList');
+      if (box) box.innerHTML = gearMultiRows(gearPickCandidates(q), gearPickSel);
+      paintGearPickCount();
+      if (search && typeof search.focus === 'function') search.focus();
+    }
     function openGearEditor(id) {
       let existing = null;
       gearFees.forEach(function (g) { if (g.id === id) existing = g; });
@@ -6198,12 +6271,22 @@
       const preKey = String(gearDraft.key || '');
       const sorted = students.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ko'); });
       const custom = preKey.indexOf('c:') === 0 ? preKey.slice(2) : '';
-      openModal('<div class="modal-head"><strong>' + (existing ? '도복·용품비 편집' : '도복·용품비 항목 추가') + '</strong>'
+      gearPickSel = {};
+      const pickBlock = existing
+        ? '<div class="hint">명단에서 수련생을 고르면 이름이 자동으로 들어갑니다. 명단에 없으면 아래에 이름을 직접 입력하세요.</div>'
+          + '<input id="gearPickSearch" class="pk-input" type="text" autocomplete="off" spellcheck="false" placeholder="수련생 이름 검색" aria-label="수련생 검색" />'
+          + '<div id="gearPickList" class="pick-list">' + gearPickRows(sorted, preKey) + '</div>'
+        : '<div class="hint">명단에서 수련생을 <b>여러 명</b> 체크하면 한 번에 같은 항목을 추가합니다. 명단에 없으면 아래에 이름을 직접 입력하세요.</div>'
+          + '<div class="gear-pick-head">'
+          + '<span class="gear-pick-count" id="gearPickCount" aria-live="polite">선택됨 0명</span>'
+          + '<button class="pro-btn ghost sm" type="button" id="gearPickClearBtn" onclick="clearGearPicks()" hidden>선택 해제</button>'
+          + '</div>'
+          + '<input id="gearPickSearch" class="pk-input" type="text" autocomplete="off" spellcheck="false" placeholder="수련생 이름·급수 검색" aria-label="수련생 검색" />'
+          + '<div id="gearPickList" class="pick-list">' + gearMultiRows(sorted, gearPickSel) + '</div>';
+      openModal('<div class="modal-head"><strong>' + (existing ? '도복·용품비 항목 수정' : '도복·용품비 항목 추가') + '</strong>'
         + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
         + '<div class="modal-body">'
-        + '<div class="hint">명단에서 수련생을 고르면 이름이 자동으로 들어갑니다. 명단에 없으면 아래에 이름을 직접 입력하세요.</div>'
-        + '<input id="gearPickSearch" class="pk-input" type="text" autocomplete="off" spellcheck="false" placeholder="수련생 이름 검색" aria-label="수련생 검색" />'
-        + '<div id="gearPickList" class="pick-list">' + gearPickRows(sorted, preKey) + '</div>'
+        + pickBlock
         + '<input id="gearCustomName" class="pk-input" maxlength="20" value="' + esc(custom) + '" placeholder="명단에 없는 이름 직접 입력 (선택)" aria-label="명단에 없는 이름" />'
         + '<div class="row-flex" style="flex-wrap:nowrap;align-items:flex-end;">'
         + '<label style="flex:1;min-width:0;"><span class="field-label">항목</span><input id="gearItem" class="pk-input" maxlength="20" value="' + esc(gearDraft.item || '도복') + '" placeholder="도복 · 용품" /></label>'
@@ -6217,34 +6300,31 @@
         + '<button class="pro-btn" type="button" onclick="saveGearFee()">저장</button></div>');
       const search = document.getElementById('gearPickSearch');
       if (search) {
-        search.addEventListener('input', function () {
+        const rerender = function () {
           const q = String(search.value || '').toLowerCase().replace(/\s+/g, '');
-          const filtered = sorted.filter(function (s) {
-            return !q || (String(s.name || '') + String(s.grade || '') + String(s.belt || '')).toLowerCase().replace(/\s+/g, '').indexOf(q) >= 0;
-          });
           const box = document.getElementById('gearPickList');
-          if (box) box.innerHTML = gearPickRows(filtered, String((gearDraft && gearDraft.key) || ''));
+          if (!box) return;
+          if (existing) {
+            const filtered = sorted.filter(function (s) {
+              return !q || (String(s.name || '') + String(s.grade || '') + String(s.belt || '')).toLowerCase().replace(/\s+/g, '').indexOf(q) >= 0;
+            });
+            box.innerHTML = gearPickRows(filtered, String((gearDraft && gearDraft.key) || ''));
+          } else {
+            box.innerHTML = gearMultiRows(gearPickCandidates(q), gearPickSel);
+          }
+        };
+        let composing = false;
+        search.addEventListener('compositionstart', function () { composing = true; });
+        search.addEventListener('compositionend', function () { composing = false; rerender(); });
+        search.addEventListener('input', function (e) {
+          if (composing || (e && e.isComposing)) return;
+          rerender();
         });
       }
+      paintGearPickCount();
     }
     function saveGearFee() {
       if (!gearDraft) return;
-      const checked = document.querySelector('#gearPickList input[name="gearPick"]:checked');
-      const customInput = document.getElementById('gearCustomName');
-      const custom = String(customInput ? customInput.value : '').trim();
-      let key = '';
-      let name = '';
-      if (checked) {
-        const s = students.find(function (x) { return x.id === checked.value; });
-        if (s) { key = s.id; name = s.name; }
-      }
-      if (!key && custom) { key = 'c:' + custom; name = custom; }
-      if (!key && gearDraft.key) {
-        const s2 = students.find(function (x) { return x.id === gearDraft.key; });
-        if (s2) { key = s2.id; name = s2.name; }
-        else if (String(gearDraft.key).indexOf('c:') === 0) { key = String(gearDraft.key); name = key.slice(2); }
-      }
-      if (!key || !name) { toast('수련생을 고르거나 이름을 입력해 주세요'); return; }
       const itemInput = document.getElementById('gearItem');
       const priceInput = document.getElementById('gearPrice');
       const memoInput = document.getElementById('gearMemo');
@@ -6253,27 +6333,76 @@
       const price = Math.max(0, Math.round(Number(priceInput ? priceInput.value : 0) || 0));
       const memo = String(memoInput ? memoInput.value : '').trim();
       const paidNow = !!(paidInput && paidInput.checked);
-      const rec = {
-        id: gearDraft.id,
-        key: key,
-        name: name,
-        item: item,
-        price: price,
-        memo: memo,
-        paid: paidNow,
-        paidAt: paidNow ? (gearDraft.paid && gearDraft.paidAt ? gearDraft.paidAt : todayKey()) : null,
-        date: gearDraft.date || todayKey()
-      };
+      const customInput = document.getElementById('gearCustomName');
+      const custom = String(customInput ? customInput.value : '').trim();
+      const today = todayKey();
+      const paidAt = paidNow ? (gearDraft.paid && gearDraft.paidAt ? gearDraft.paidAt : today) : null;
       let idx = -1;
-      gearFees.forEach(function (g, i) { if (g.id === rec.id) idx = i; });
-      const isNew = idx < 0;
-      if (isNew) gearFees.unshift(rec);
-      else gearFees[idx] = rec;
+      gearFees.forEach(function (g, i) { if (g.id === gearDraft.id) idx = i; });
+
+      /* ---- 수정: 한 건만 저장 ---- */
+      if (idx >= 0) {
+        const checked = document.querySelector('#gearPickList input[name="gearPick"]:checked');
+        let key = '';
+        let name = '';
+        if (checked) {
+          const s = students.find(function (x) { return x.id === checked.value; });
+          if (s) { key = s.id; name = s.name; }
+        }
+        if (!key && custom) { key = 'c:' + custom; name = custom; }
+        if (!key && gearDraft.key) {
+          const s2 = students.find(function (x) { return x.id === gearDraft.key; });
+          if (s2) { key = s2.id; name = s2.name; }
+          else if (String(gearDraft.key).indexOf('c:') === 0) { key = String(gearDraft.key); name = key.slice(2); }
+        }
+        if (!key || !name) { toast('수련생을 고르거나 이름을 입력해 주세요'); return; }
+        gearFees[idx] = {
+          id: gearDraft.id,
+          key: key,
+          name: name,
+          item: item,
+          price: price,
+          memo: memo,
+          paid: paidNow,
+          paidAt: paidAt,
+          date: gearDraft.date || today
+        };
+        writeJSON(LS_KEYS.gearFees, gearFees);
+        gearDraft = null;
+        closeModal();
+        paintGearView();
+        toast(name + ' · ' + item + ' ' + won(price) + ' 저장했습니다');
+        return;
+      }
+
+      /* ---- 추가: 체크한 수련생 전원 + 직접 입력 이름 ---- */
+      const sel = gearPickSel || {};
+      const picks = [];
+      students.forEach(function (s) { if (sel[s.id]) picks.push({ key: s.id, name: s.name }); });
+      if (custom) picks.push({ key: 'c:' + custom, name: custom });
+      if (!picks.length) { toast('수련생을 고르거나 이름을 입력해 주세요'); return; }
+      const recs = picks.map(function (p) {
+        return {
+          id: uid('G'),
+          key: p.key,
+          name: p.name,
+          item: item,
+          price: price,
+          memo: memo,
+          paid: paidNow,
+          paidAt: paidAt,
+          date: today
+        };
+      });
+      for (let i = recs.length - 1; i >= 0; i--) gearFees.unshift(recs[i]);
       writeJSON(LS_KEYS.gearFees, gearFees);
+      gearPickSel = {};
       gearDraft = null;
       closeModal();
       paintGearView();
-      toast(name + ' · ' + item + ' ' + won(price) + (isNew ? ' 추가했습니다' : ' 저장했습니다'));
+      toast(recs.length === 1
+        ? recs[0].name + ' · ' + item + ' ' + won(price) + ' 추가했습니다'
+        : item + ' 항목 ' + recs.length + '건 추가했습니다');
     }
 
     /* ---------- 🧮 일할 계산기 ---------- */
