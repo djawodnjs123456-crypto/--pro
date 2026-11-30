@@ -2881,6 +2881,16 @@
       const day = activeDate || todayKey();
       if (attendanceLog[day] && attendanceLog[day][id]) {
         delete attendanceLog[day][id];
+        const st = students.find(function (s) { return s.id === id; });
+        if (st && st.lastDate === day) {
+          let latest = '';
+          Object.keys(attendanceLog || {}).forEach(function (dayStr) {
+            if (attendanceLog[dayStr] && attendanceLog[dayStr][id]) {
+              if (!latest || dayStr > latest) latest = dayStr;
+            }
+          });
+          st.lastDate = latest;
+        }
         saveAll();
         renderPin();
       }
@@ -3242,7 +3252,9 @@
       return '기타';
     }
     function getLatestAttendDate(s) {
-      let latest = s.lastDate || '';
+      const today = todayKey();
+      let latest = (s.lastDate && !(s.lastDate >= today && !(attendanceLog[s.lastDate] && attendanceLog[s.lastDate][s.id])))
+        ? s.lastDate : '';
       Object.keys(attendanceLog || {}).forEach(function (dayStr) {
         if (attendanceLog[dayStr] && attendanceLog[dayStr][s.id]) {
           if (!latest || dayStr > latest) latest = dayStr;
