@@ -1724,6 +1724,48 @@
     .plan-row .plan-price { text-align: right; }
     .plan-row .pro-btn { padding: 7px 0; width: 30px; font-size: 11px; }
 
+    /* ---------- 👨‍👧‍👦 형제 묶기 ---------- */
+    .fee-tool-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .fee-tool-row .pro-btn { width: 100%; min-width: 0; padding: 7px 4px; font-size: 11.5px; letter-spacing: -0.4px; }
+    .fee-row.sib { border-left: 3px solid #c4b5fd; }
+    .sib-badge {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 3px;
+      max-width: 100%;
+      margin-top: 3px;
+      padding: 2px 7px;
+      border-radius: 8px;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      color: #6d28d9;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.45;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .sib-badge b { font-weight: 900; }
+    .sib-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 10px;
+      border: 1.5px solid #ddd6fe;
+      border-radius: 13px;
+      background: #fcfbff;
+    }
+    .sib-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px; }
+    .sib-card-head strong { font-size: 13px; font-weight: 900; color: #4c1d95; overflow-wrap: anywhere; }
+    .sib-card-head .hint { font-size: 10.5px; }
+    .sib-card .chips { margin: 0; }
+    .sib-card-acts { display: flex; gap: 6px; }
+    .sib-card-acts .pro-btn { flex: 1 1 0; min-width: 0; }
+    .sib-pick-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
+    .sib-pick-meta strong { font-size: 12px; font-weight: 900; color: #4c1d95; }
+    .pick-row.off { opacity: 0.55; }
+
     /* ---------- 일할 계산기 ---------- */
     .calc-result {
       background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
@@ -2246,9 +2288,27 @@
       });
       return out;
     }
+    /* 👨‍👧‍👦 형제 묶음: [{ id, memberIds: [studentId, ...] }] — 2명 이상만 인정, 한 수련생은 한 묶음에만 */
+    function normalizeSiblingGroups(arr) {
+      const out = [];
+      const used = {};
+      (Array.isArray(arr) ? arr : []).forEach(function (g, i) {
+        if (!g || typeof g !== 'object') return;
+        const ids = [];
+        (Array.isArray(g.memberIds) ? g.memberIds : []).forEach(function (id) {
+          const sid = String(id || '');
+          if (!sid || used[sid] || ids.indexOf(sid) >= 0) return;
+          ids.push(sid);
+        });
+        if (ids.length < 2) return;
+        ids.forEach(function (sid) { used[sid] = true; });
+        out.push({ id: String(g.id || ('SG' + (i + 1))), memberIds: ids });
+      });
+      return out;
+    }
     function normalizeTuitionCfg(obj) {
       const src = (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
-      const cfg = { defaultFee: 180000, plans: [], defaultPlanId: '', studentPlans: {}, overrides: {} };
+      const cfg = { defaultFee: 180000, plans: [], defaultPlanId: '', studentPlans: {}, overrides: {}, siblingGroups: [] };
       if (src.defaultFee !== null && src.defaultFee !== undefined && src.defaultFee !== '') {
         const fee = Math.round(Number(src.defaultFee));
         if (isFinite(fee) && fee >= 0) cfg.defaultFee = fee;
@@ -2292,6 +2352,8 @@
           if (isFinite(n) && n >= 0) cfg.overrides[String(k)] = n;
         });
       }
+      /* 형제 묶음은 달이 바뀌어도, 백업·복원을 거쳐도 그대로 유지됩니다. */
+      cfg.siblingGroups = normalizeSiblingGroups(src.siblingGroups);
       return cfg;
     }
     /* 일할 계산기 설정: 1일 금액 · 나오는 날수 · 추가/할인 금액 */
@@ -2422,6 +2484,8 @@
     let gearComposing = false;
     let gearDraft = null;
     let planDraft = null;
+    let siblingDraft = null;
+    let siblingPickQuery = '';
     let slotDraft = null;
     let locDraft = null;
     let pickupAudioCtx = null;
@@ -3306,6 +3370,9 @@
         });
         if (!Object.keys(extraStore).length) delete pickupLogV2[PICKUP_EXTRA_KEY];
       }
+      /* 형제 묶음에서도 빠집니다. 남은 형제가 2명 미만이면 묶음을 해제합니다. */
+      pruneSiblingGroups();
+      writeJSON(LS_KEYS.tuitionCfg, tuitionCfg);
       saveAll();
       writeJSON(LS_KEYS.schedule, pickupSchedule);
       writeJSON(LS_KEYS.events, events);
@@ -5208,7 +5275,7 @@
     /* =========================================================
        💳 월 회비 · 도복·용품비
          · 월 회비: tkp_tuition_v1 { 'YYYY-MM': { [studentId]: { paid, amount, paidAt, memo } } }
-         · 반별 회비·개별 지정: tkp_tuition_cfg_v1 { plans:[{id,name,price}], defaultPlanId, studentPlans:{id:planId}, overrides:{id:금액} }
+         · 반별 회비·개별 지정: tkp_tuition_cfg_v1 { plans:[{id,name,price}], defaultPlanId, studentPlans:{id:planId}, overrides:{id:금액}, siblingGroups:[{id,memberIds:[수련생id,...]}] }
          · 도복·용품비: tkp_gear_v1 [ { id, key, name, item, price, memo, paid, paidAt, date } ]
          · 일할 계산기: tkp_calc_cfg_v1 { dailyRate, days, extra }
        ========================================================= */
@@ -5270,6 +5337,53 @@
       if (rec && rec.paid && typeof rec.amount === 'number' && rec.amount >= 0) return Math.round(rec.amount);
       return tuitionEffectiveFee(sid);
     }
+
+    /* ---------- 👨‍👧‍👦 형제 묶음 ---------- */
+    function siblingGroups() {
+      if (!Array.isArray(tuitionCfg.siblingGroups)) tuitionCfg.siblingGroups = [];
+      return tuitionCfg.siblingGroups;
+    }
+    function siblingGroupOf(sid) {
+      const groups = siblingGroups();
+      for (let i = 0; i < groups.length; i++) {
+        if ((groups[i].memberIds || []).indexOf(sid) >= 0) return groups[i];
+      }
+      return null;
+    }
+    function studentById(sid) {
+      return students.find(function (x) { return x.id === sid; }) || null;
+    }
+    /* 회비 명단에 실제로 보이는(=재원·휴관중이 아닌) 형제만 함께 처리합니다. */
+    function siblingActiveIds(group) {
+      if (!group) return [];
+      return (group.memberIds || []).filter(function (id) {
+        const s = studentById(id);
+        return !!s && !isPausedStudent(s);
+      });
+    }
+    function siblingGroupSum(group) {
+      return siblingActiveIds(group).reduce(function (n, id) { return n + tuitionRowAmount(id); }, 0);
+    }
+    function siblingNamesText(group, skipId) {
+      const names = [];
+      (group && group.memberIds || []).forEach(function (id) {
+        if (skipId && id === skipId) return;
+        const s = studentById(id);
+        if (s) names.push(s.name);
+      });
+      return names.join('·');
+    }
+    /* 명단에서 빠진 수련생은 묶음에서 빼고, 2명이 안 되면 묶음을 해제합니다. */
+    function pruneSiblingGroups() {
+      const alive = {};
+      students.forEach(function (s) { alive[s.id] = true; });
+      const next = [];
+      siblingGroups().forEach(function (g) {
+        const kept = (g.memberIds || []).filter(function (id) { return alive[id]; });
+        if (kept.length >= 2) next.push({ id: g.id, memberIds: kept });
+      });
+      tuitionCfg.siblingGroups = next;
+    }
     function tuitionStats(month) {
       const bucket = tuition[month || tuitionMonth] || {};
       let total = 0, paidCnt = 0, paidAmt = 0, unpaidCnt = 0, unpaidAmt = 0;
@@ -5316,9 +5430,16 @@
       if (s.grade) meta.push(esc(s.grade));
       if (row.paid && row.rec && row.rec.paidAt) meta.push(esc(row.rec.paidAt) + ' 입금');
       if (hasTuitionOverride(s.id)) meta.push('개별 금액');
-      return '<div class="fee-row' + (row.paid ? ' paid' : '') + '">'
+      const group = siblingGroupOf(s.id);
+      const groupIds = siblingActiveIds(group);
+      const isSib = !!(group && groupIds.length >= 2);
+      const sibBadge = isSib
+        ? '<span class="sib-badge">👨‍👧‍👦 형제 (' + esc(siblingNamesText(group)) + ' · 합계 <b>' + won(siblingGroupSum(group)) + '</b>)</span>'
+        : '';
+      return '<div class="fee-row' + (row.paid ? ' paid' : '') + (isSib ? ' sib' : '') + '">'
         + '<div class="fee-who"><span class="fee-name">' + esc(s.name) + '</span>'
-        + '<span class="hint">' + meta.join(' · ') + '</span></div>'
+        + '<span class="hint">' + meta.join(' · ') + '</span>'
+        + sibBadge + '</div>'
         + '<div class="fee-acts">'
         + '<select class="plan-sel" aria-label="' + esc(s.name) + ' 반 선택" onchange="setStudentPlan(\'' + esc(s.id) + '\', this.value)">' + planOpts + '</select>'
         + '<button class="fee-amt' + (hasTuitionOverride(s.id) ? ' override' : '') + '" type="button" onclick="openTuitionAmountEditor(\'' + esc(s.id) + '\')" aria-label="' + esc(s.name) + ' 회비 금액 변경">' + won(row.amount) + '</button>'
@@ -5410,10 +5531,37 @@
       if (input && typeof input.focus === 'function') input.focus();
     }
     function toggleTuitionPaid(sid) {
-      const s = students.find(function (x) { return x.id === sid; });
+      const s = studentById(sid);
       if (!s) return;
       const month = tuitionMonth;
       if (!tuition[month] || typeof tuition[month] !== 'object') tuition[month] = {};
+      /* 형제 묶음: 한 명을 누르면 그 달 형제 전원이 함께 바뀝니다. */
+      const group = siblingGroupOf(sid);
+      const groupIds = siblingActiveIds(group);
+      if (groupIds.length >= 2) {
+        const toPaid = groupIds.some(function (id) {
+          const r = tuition[month][id];
+          return !(r && r.paid);
+        });
+        let sum = 0;
+        groupIds.forEach(function (id) {
+          const cur = tuition[month][id] || null;
+          if (toPaid) {
+            const amt = tuitionEffectiveFee(id);
+            sum += amt;
+            tuition[month][id] = { paid: true, amount: amt, paidAt: todayKey(), memo: String((cur && cur.memo) || '') };
+          } else {
+            const amt = Math.round(Number(cur && cur.amount) || tuitionEffectiveFee(id));
+            tuition[month][id] = { paid: false, amount: amt, paidAt: null, memo: String((cur && cur.memo) || '') };
+          }
+        });
+        writeJSON(LS_KEYS.tuition, tuition);
+        paintTuitionView();
+        const others = groupIds.length - 1;
+        toast(s.name + ' 외 ' + others + '명 형제 함께 '
+          + (toPaid ? '납부완료 처리되었습니다 · 합계 ' + won(sum) : '미납으로 되돌렸습니다'));
+        return;
+      }
       const cur = tuition[month][sid] || null;
       if (cur && cur.paid) {
         tuition[month][sid] = { paid: false, amount: Math.round(Number(cur.amount) || tuitionEffectiveFee(sid)), paidAt: null, memo: String(cur.memo || '') };
@@ -5518,6 +5666,155 @@
       renderTuitionTab();
       toast('반별 회비를 저장했습니다 (' + clean.length + '개 반)');
     }
+    /* ---------- 👨‍👧‍👦 형제 묶기 (묶음 목록 · 새 묶음 고르기) ---------- */
+    function openSiblingGroupEditor() {
+      siblingDraft = null;
+      siblingPickQuery = '';
+      paintSiblingGroupModal();
+    }
+    function siblingGroupLabel(group) {
+      return (group && group.memberIds || []).map(function (id) {
+        const s = studentById(id);
+        return s ? s.name : '';
+      }).filter(function (n) { return !!n; }).join(' · ');
+    }
+    function paintSiblingGroupModal() {
+      siblingDraft = null;
+      const cards = siblingGroups().map(function (g) {
+        const chips = (g.memberIds || []).map(function (id) {
+          const st = studentById(id);
+          if (!st) return '';
+          return '<span class="chip">' + esc(st.name)
+            + (isPausedStudent(st) ? ' <span style="font-size:9.5px;font-weight:800;">휴관</span>' : '') + '</span>';
+        }).join('');
+        return '<div class="sib-card">'
+          + '<div class="sib-card-head"><strong>👨‍👧‍👦 ' + esc(siblingGroupLabel(g)) + '</strong>'
+          + '<span class="hint">' + siblingActiveIds(g).length + '명 · ' + monthText(tuitionMonth) + ' 합계 '
+          + won(siblingGroupSum(g)) + '</span></div>'
+          + '<div class="chips">' + chips + '</div>'
+          + '<div class="sib-card-acts">'
+          + '<button class="pro-btn ghost sm" type="button" onclick="startSiblingDraft(\'' + esc(g.id) + '\')">✏️ 수정</button>'
+          + '<button class="pro-btn danger sm" type="button" onclick="unlinkSiblingGroup(\'' + esc(g.id) + '\')">해제</button>'
+          + '</div></div>';
+      }).join('');
+      openModal('<div class="modal-head"><strong>👨‍👧‍👦 형제 묶기</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<div class="hint">형제·자매를 묶으면 월 회비 명단에서 [미납 ↔ 납부완료]를 한 번에 처리할 수 있습니다. 달이 바뀌어도 묶은 상태는 유지됩니다.</div>'
+        + '<div id="sibGroupList" class="stack-list">'
+        + (cards || '<div class="empty-box">아직 묶은 형제가 없습니다.<br>아래 버튼으로 2명 이상을 골라 묶어 보세요.</div>')
+        + '</div>'
+        + '<div><button class="pro-btn ghost sm" type="button" onclick="startSiblingDraft(null)">+ 새 형제 묶음 만들기</button></div>'
+        + '</div>'
+        + '<div class="modal-actions"><button class="pro-btn ghost" type="button" onclick="closeModal()">닫기</button></div>');
+    }
+    function startSiblingDraft(gid) {
+      const g = gid ? siblingGroups().filter(function (x) { return x.id === gid; })[0] : null;
+      siblingDraft = { id: g ? g.id : '', memberIds: g ? g.memberIds.slice() : [] };
+      siblingPickQuery = '';
+      paintSiblingPickModal();
+    }
+    function paintSiblingPickModal() {
+      const draft = siblingDraft || { id: '', memberIds: [] };
+      const rows = students.map(function (st) {
+        const g = siblingGroupOf(st.id);
+        const other = !!(g && g.id !== draft.id);
+        const checked = draft.memberIds.indexOf(st.id) >= 0;
+        const info = [];
+        if (st.num) info.push(st.num + '번');
+        if (isPausedStudent(st)) info.push('휴관중');
+        else { const pl = tuitionStudentPlan(st.id); if (pl) info.push(pl.name); }
+        if (other) info.push('다른 묶음에 있음');
+        return '<label class="pick-row' + (other ? ' off' : '') + '" data-name="'
+          + esc((String(st.name || '') + ' ' + String(st.num || '') + ' ' + String(st.belt || '')).toLowerCase()) + '">'
+          + '<input type="checkbox" value="' + esc(st.id) + '"' + (checked ? ' checked' : '') + (other ? ' disabled' : '')
+          + ' onchange="toggleSiblingDraftMember(this)" />'
+          + '<span class="pick-name">' + esc(st.name) + '</span>'
+          + '<span class="hint">' + esc(info.join(' · ')) + '</span>'
+          + '</label>';
+      }).join('');
+      openModal('<div class="modal-head"><strong>' + (draft.id ? '형제 묶음 수정' : '새 형제 묶음') + '</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<div class="hint">2명 이상을 고르세요. 이미 다른 묶음에 있는 수련생은 그 묶음을 먼저 해제해야 합니다.</div>'
+        + '<input id="sibPickSearch" class="pk-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="이름·번호 검색..." aria-label="형제로 묶을 수련생 검색" oninput="filterSiblingPickList(this.value)" />'
+        + '<div class="sib-pick-meta"><strong id="sibPickCount"></strong><span class="hint">한 수련생은 한 묶음에만</span></div>'
+        + '<div class="pick-list" id="sibPickList">'
+        + (rows || '<div class="empty-box">명단이 비어 있습니다.<br>[출석체크 → 수련생·번호·휴관]에서 명단을 먼저 등록해 주세요.</div>')
+        + '</div>'
+        + '</div>'
+        + '<div class="modal-actions">'
+        + '<button class="pro-btn ghost" type="button" onclick="paintSiblingGroupModal()">← 목록</button>'
+        + '<button class="pro-btn" type="button" onclick="saveSiblingDraft()">저장</button>'
+        + '</div>');
+      updateSiblingPickCount();
+    }
+    function toggleSiblingDraftMember(el) {
+      if (!siblingDraft || !el) return;
+      const sid = String(el.value || '');
+      if (!sid) return;
+      const i = siblingDraft.memberIds.indexOf(sid);
+      if (el.checked && i < 0) siblingDraft.memberIds.push(sid);
+      else if (!el.checked && i >= 0) siblingDraft.memberIds.splice(i, 1);
+      updateSiblingPickCount();
+    }
+    function updateSiblingPickCount() {
+      const el = document.getElementById('sibPickCount');
+      if (!el) return;
+      const n = siblingDraft ? siblingDraft.memberIds.length : 0;
+      el.textContent = n ? n + '명 선택됨' : '아직 선택 없음';
+    }
+    function filterSiblingPickList(q) {
+      siblingPickQuery = String(q || '');
+      const box = document.getElementById('sibPickList');
+      if (!box) return;
+      const key = siblingPickQuery.toLowerCase().replace(/\s+/g, '');
+      Array.prototype.forEach.call(box.querySelectorAll('.pick-row'), function (row) {
+        const hay = String(row.getAttribute('data-name') || '').replace(/\s+/g, '');
+        row.style.display = (!key || hay.indexOf(key) >= 0) ? '' : 'none';
+      });
+    }
+    function saveSiblingDraft() {
+      if (!siblingDraft) return;
+      const box = document.getElementById('sibPickList');
+      const ids = [];
+      if (box) {
+        Array.prototype.forEach.call(box.querySelectorAll('input[type="checkbox"]'), function (cb) {
+          if (!cb.checked || cb.disabled) return;
+          const sid = String(cb.value || '');
+          if (sid && ids.indexOf(sid) < 0) ids.push(sid);
+        });
+      }
+      if (ids.length < 2) { toast('형제는 2명 이상 골라 주세요'); return; }
+      const groups = siblingGroups();
+      let target = siblingDraft.id ? (groups.filter(function (g) { return g.id === siblingDraft.id; })[0] || null) : null;
+      /* 다른 묶음에 들어 있던 수련생은 그 묶음에서 빼고 이 묶음으로 옮깁니다. */
+      groups.forEach(function (g) {
+        if (target && g.id === target.id) return;
+        g.memberIds = (g.memberIds || []).filter(function (id) { return ids.indexOf(id) < 0; });
+      });
+      if (target) target.memberIds = ids.slice();
+      else { target = { id: uid('SG'), memberIds: ids.slice() }; groups.push(target); }
+      tuitionCfg.siblingGroups = normalizeSiblingGroups(groups);
+      writeJSON(LS_KEYS.tuitionCfg, tuitionCfg);
+      siblingDraft = null;
+      siblingPickQuery = '';
+      paintSiblingGroupModal();
+      paintTuitionView();
+      toast(ids.length + '명을 형제로 묶었습니다 · 한 번에 납부 처리할 수 있습니다');
+    }
+    function unlinkSiblingGroup(gid) {
+      const groups = siblingGroups();
+      const g = groups.filter(function (x) { return x.id === gid; })[0];
+      if (!g) return;
+      if (!window.confirm(siblingGroupLabel(g) + ' 형제 묶음을 해제할까요?\n납부 기록은 그대로 남습니다.')) return;
+      tuitionCfg.siblingGroups = groups.filter(function (x) { return x.id !== gid; });
+      writeJSON(LS_KEYS.tuitionCfg, tuitionCfg);
+      siblingDraft = null;
+      paintSiblingGroupModal();
+      paintTuitionView();
+      toast('형제 묶음을 해제했습니다');
+    }
     function openTuitionAmountEditor(sid) {
       const s = students.find(function (x) { return x.id === sid; });
       if (!s) return;
@@ -5575,10 +5872,11 @@
         + '<div class="fee-cfg-text"><div class="fee-cfg-title">기본 회비 · ' + esc(dplan ? dplan.name : '기본 반') + '</div><div class="hint">' + esc(tuitionPlansSummary()) + '</div></div>'
         + '<div class="fee-cfg-input"><input id="tuitionDefaultFee" class="pk-input" type="number" min="0" step="1000" inputmode="numeric" value="' + Math.round(Number(dplan ? dplan.price : tuitionCfg.defaultFee) || 0) + '" onchange="saveTuitionDefaultFee(this.value)" aria-label="기본 반 월 회비" /><span class="unit">원</span></div>'
         + '</div>'
-        + '<div class="row-flex" style="margin-bottom:9px;gap:6px;">'
+        + '<div class="fee-tool-row" style="margin-bottom:6px;">'
         + '<button class="pro-btn ghost sm" type="button" onclick="openTuitionPlanEditor()">⚙ 반별 회비 설정</button>'
-        + '<span class="hint">수련생 행에서 반을 바꾸면 이번 달부터 적용됩니다</span>'
+        + '<button class="pro-btn ghost sm" type="button" onclick="openSiblingGroupEditor()">👨‍👧‍👦 형제 묶기</button>'
         + '</div>'
+        + '<div class="hint" style="margin-bottom:9px;">수련생 행에서 반을 바꾸면 이번 달부터 적용됩니다</div>'
         + '<div class="stat-grid four" id="tuitionStatGrid"></div>'
         + '<div class="enroll-search mt8">'
         + '<input id="tuitionSearch" class="pk-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="이름 검색..." aria-label="월 회비 명단 이름 검색" value="' + esc(tuitionSearchKeyword) + '" />'
@@ -6084,6 +6382,10 @@
       if (data && data.tuition) lines.push('월 회비 ' + Object.keys(normalizeTuitionStore(data.tuition)).length + '개월');
       if (data && Array.isArray(data.gearFees)) lines.push('도복·용품비 ' + normalizeGearFees(data.gearFees).length + '건');
       if (data && data.calcCfg) lines.push('일할 계산 설정 (1일 ' + won(normalizeCalcCfg(data.calcCfg).dailyRate) + ')');
+      if (data && data.tuitionConfig && Array.isArray(data.tuitionConfig.siblingGroups)) {
+        const sgCnt = normalizeSiblingGroups(data.tuitionConfig.siblingGroups).length;
+        if (sgCnt) lines.push('형제 묶음 ' + sgCnt + '개');
+      }
 
       if (!window.confirm('[' + source + ']을(를) 가져옵니다.\n\n· ' + lines.join('\n· ') +
         '\n\n이 기기에 저장된 데이터를 덮어씁니다. 계속할까요?')) return;
@@ -6114,6 +6416,8 @@
       if (data && data.calcCfg && typeof data.calcCfg === 'object' && !Array.isArray(data.calcCfg)) {
         calcCfg = normalizeCalcCfg(data.calcCfg);
       }
+      /* 명단에 없는 수련생의 형제 묶음은 가져온 명단 기준으로 정리합니다. */
+      pruneSiblingGroups();
 
       writeJSON(LS_KEYS.students, students);
       writeJSON(LS_KEYS.attendance, attendanceLog);
