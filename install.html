@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>태권체크 PRO 설치 안내</title>
+  <meta name="description" content="출석·차량·도보 픽업·행사/방학특강 통합 관리 앱 태권체크 PRO를 홈 화면·바탕화면에 설치하는 방법 안내" />
+  <meta name="application-name" content="태권체크 PRO" />
+  <meta name="apple-mobile-web-app-title" content="태권체크 PRO" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#f4f7fb" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --bg-soft: #eef3f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-bright: #3b82f6;
+      --primary-dark: #1d4ed8;
+      --text: #0f172a;
+      --text-sub: #334155;
+      --muted: #64748b;
+      --border: #dbe4f0;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+      --warn-bg: #fef3c7;
+      --warn-fg: #92400e;
+      --info-bg: #eff6ff;
+      --info-fg: #1e40af;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      line-height: 1.55;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      min-height: 100dvh;
+      background: linear-gradient(180deg, #f9fbff 0%, #f1f5fb 100%);
+      padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 22px 18px 48px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .topbar img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      flex-shrink: 0;
+    }
+    .topbar .name {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+    }
+    .topbar .name b {
+      display: inline-block;
+      margin-left: 3px;
+      padding: 1px 6px 2px;
+      border-radius: 7px;
+      background: linear-gradient(90deg, #1d4ed8, #3b82f6);
+      color: #fff;
+      font-size: 12px;
+      letter-spacing: 1px;
+      vertical-align: 2px;
+    }
+    .topbar .tag {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      background: var(--info-bg);
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 4px 11px;
+      white-space: nowrap;
+    }
+
+    .hero {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 30px 22px 24px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+    .hero-icon {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.18);
+      display: block;
+      margin: 0 auto 16px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.8px;
+      color: var(--text);
+    }
+    .hero p {
+      margin: 0 auto;
+      max-width: 460px;
+      font-size: 15px;
+      color: var(--text-sub);
+      font-weight: 500;
+      word-break: keep-all;
+    }
+    .hero p strong {
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .status {
+      margin: 18px auto 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      text-align: left;
+      max-width: 520px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      word-break: keep-all;
+    }
+    .status .dot {
+      flex-shrink: 0;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-top: 6px;
+      background: #94a3b8;
+    }
+    .status[data-tone="ready"] { background: var(--info-bg); border-color: #93c5fd; color: var(--info-fg); }
+    .status[data-tone="ready"] .dot { background: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.18); }
+    .status[data-tone="ok"] { background: var(--ok-bg); border-color: #86efac; color: var(--ok-fg); }
+    .status[data-tone="ok"] .dot { background: #16a34a; }
+    .status[data-tone="warn"] { background: var(--warn-bg); border-color: #fcd34d; color: var(--warn-fg); }
+    .status[data-tone="warn"] .dot { background: #d97706; }
+
+    .actions {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .btn-primary {
+      position: relative;
+      width: 100%;
+      min-height: 58px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.26);
+      transition: transform 0.12s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .btn-primary:hover { background: linear-gradient(90deg, #1e40af 0%, #1d4ed8 100%); }
+    .btn-primary:active { transform: translateY(2px); box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24); }
+    .btn-primary.ready {
+      background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.18), 0 8px 20px rgba(37, 99, 235, 0.34);
+    }
+    .btn-primary .ico { font-size: 21px; line-height: 1; }
+    .btn-primary:disabled {
+      background: #cbd5e1;
+      color: #f8fafc;
+      box-shadow: none;
+      cursor: default;
+      transform: none;
+    }
+    .btn-secondary {
+      width: 100%;
+      min-height: 52px;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 15px;
+      background: #ffffff;
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-secondary:hover { background: var(--info-bg); border-color: #93c5fd; }
+    .btn-hint {
+      margin: 2px 0 0;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .section-head {
+      margin: 34px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+    }
+    .section-head .bar {
+      width: 4px;
+      height: 18px;
+      border-radius: 3px;
+      background: var(--primary);
+    }
+    .section-head .sub {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .step-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.045);
+    }
+    .step-card.highlight { border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(59,130,246,0.12), 0 6px 18px rgba(15, 23, 42, 0.05); }
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .step-ico {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: var(--info-bg);
+      border: 1px solid #dbeafe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .step-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+    }
+    .step-title small {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0;
+      margin-top: 2px;
+    }
+    ol.flow {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    ol.flow li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      word-break: keep-all;
+    }
+    ol.flow li .num {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--info-bg);
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .kbd {
+      display: inline-block;
+      padding: 1px 7px;
+      margin: 0 1px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .tip {
+      margin-top: 11px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      word-break: keep-all;
+    }
+
+    .privacy {
+      margin-top: 26px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 16px 17px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+    }
+    .privacy .lock {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+    }
+    .privacy p {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      word-break: keep-all;
+    }
+    .privacy p span { display: block; margin-top: 3px; font-size: 12px; font-weight: 600; color: var(--muted); }
+
+    footer {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    @media (min-width: 640px) {
+      .wrap { padding: 30px 24px 60px; }
+      .hero { padding: 38px 32px 30px; }
+      .hero h1 { font-size: 32px; }
+      .hero p { font-size: 16px; }
+      .steps { gap: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <img src="./icon-192.png" alt="태권체크 PRO 아이콘" width="34" height="34" />
+      <span class="name">태권체크 <b>PRO</b></span>
+      <span class="tag">설치 안내</span>
+    </div>
+
+    <section class="hero">
+      <img class="hero-icon" src="./icon-192.png" alt="태권체크 PRO 앱 아이콘" width="96" height="96" />
+      <h1>태권체크 PRO 설치</h1>
+      <p>
+        출석체크에 <strong>차량·도보 픽업</strong>과 <strong>행사·방학특강·미납금</strong> 관리를 더한
+        태권도장 통합 관리 앱입니다. 로그인도 서버도 필요 없고, 명단·출석·픽업·행사 기록이
+        이 기기에 바로 저장됩니다. 한 번 설치해 두면 홈 화면에서 앱처럼 바로 열립니다.
+      </p>
+
+      <div class="status" id="installStatus" data-tone="info" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="installStatusText">설치 환경을 확인하고 있습니다…</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary pending" id="installBtn" type="button">
+          <span class="ico" aria-hidden="true">⬇️</span>
+          <span id="installBtnLabel">홈 화면 / 바탕화면에 설치하기</span>
+        </button>
+        <a class="btn-secondary" href="./index.html">
+          설치 없이 바로 열기
+          <span aria-hidden="true">→</span>
+        </a>
+        <p class="btn-hint">설치하지 않아도 브라우저에서 바로 사용할 수 있습니다.</p>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <span class="bar" aria-hidden="true"></span>
+      직접 설치하는 방법
+      <span class="sub">기기에 맞는 항목만 보세요</span>
+    </div>
+
+    <div class="steps">
+      <section class="step-card" id="stepPc">
+        <div class="step-head">
+          <div class="step-ico" aria-hidden="true">🖥️</div>
+          <div class="step-title">PC (크롬 · 엣지)<small>윈도우 · 맥 컴퓨터</small></div>
+        </div>
+        <ol class="flow">
+          <li><span class="num">1</span><span>주소창 오른쪽의 <strong>설치 아이콘</strong>(모니터에 화살표가 있는 모양)을 클릭합니다.</span></li>
+          <li><span class="num">2</span><span><span class="kbd">설치</span>를 누르면 <strong>바탕화면과 시작 메뉴</strong>에 태권체크 PRO가 바로 추가됩니다.</span></li>
+          <li><span class="num">3</span><span>바탕화면의 아이콘을 두 번 눌러 앱처럼 실행하세요.</span></li>
+        </ol>
+        <div class="tip">💡 설치 아이콘이 보이지 않으면 주소창 오른쪽 <span class="kbd">⋮</span> 메뉴 → <span class="kbd">저장 및 공유</span> → <span class="kbd">앱 설치</span>를 선택하세요.</div>
+      </section>
+
+      <section class="step-card" id="stepAndroid">
+        <div class="step-head">
+          <div class="step-ico" aria-hidden="true">📱</div>
+          <div class="step-title">안드로이드 (크롬 · 삼성 인터넷)<small>갤럭시 등 안드로이드 폰 · 태블릿</small></div>
+        </div>
+        <ol class="flow">
+          <li><span class="num">1</span><span>화면 <strong>오른쪽 위</strong>의 <span class="kbd">⋮</span>(크롬) 또는 <span class="kbd">≡</span>(삼성 인터넷) 버튼을 누릅니다.</span></li>
+          <li><span class="num">2</span><span>메뉴에서 <span class="kbd">앱 설치</span> 또는 <span class="kbd">홈 화면에 추가</span>를 선택합니다.</span></li>
+          <li><span class="num">3</span><span><span class="kbd">설치</span> / <span class="kbd">추가</span>를 누르면 홈 화면에 태권체크 PRO 아이콘이 생깁니다.</span></li>
+        </ol>
+        <div class="tip">💡 삼성 인터넷은 메뉴가 <strong>오른쪽 아래</strong> <span class="kbd">≡</span>에 있을 수 있습니다.</div>
+      </section>
+
+      <section class="step-card" id="stepIos">
+        <div class="step-head">
+          <div class="step-ico" aria-hidden="true">🍎</div>
+          <div class="step-title">아이폰 · 아이패드 (사파리)<small>iOS · iPadOS</small></div>
+        </div>
+        <ol class="flow">
+          <li><span class="num">1</span><span>화면 <strong>하단 가운데</strong>의 공유 버튼 <span class="kbd">□↑</span>을 누릅니다.</span></li>
+          <li><span class="num">2</span><span>목록을 아래로 내려 <span class="kbd">홈 화면에 추가</span>를 선택합니다.</span></li>
+          <li><span class="num">3</span><span>오른쪽 위 <span class="kbd">추가</span>를 누르면 홈 화면에 태권체크 PRO 아이콘이 생깁니다.</span></li>
+        </ol>
+        <div class="tip">💡 아이폰·아이패드는 <strong>사파리(Safari)</strong>에서만 홈 화면 추가가 됩니다. 크롬 앱에서는 메뉴에 항목이 없습니다.</div>
+      </section>
+    </div>
+
+    <div class="privacy">
+      <div class="lock" aria-hidden="true">🔒</div>
+      <p>
+        수련생 명단·출석·차량 픽업·행사 기록은 설치한 기기·브라우저에만 안전하게 저장됩니다.
+        <span>서버로 보내지 않으므로 다른 사람과 공유되지 않습니다. 기본 태권체크 앱과는 저장 공간이 분리되어 서로 섞이지 않고, 기기를 바꾸실 때는 관리 메뉴 [📋 출석체크 → 백업·복원]으로 옮겨 주세요. 기존 태권체크 백업 파일도 그대로 가져올 수 있습니다.</span>
+      </p>
+    </div>
+
+    <footer>태권체크 PRO · 출석 · 차량 픽업 · 행사/미납 통합 관리</footer>
+  </div>
+
+  <script>
+    (function () {
+      var installBtn = document.getElementById('installBtn');
+      var installBtnLabel = document.getElementById('installBtnLabel');
+      var statusBox = document.getElementById('installStatus');
+      var statusText = document.getElementById('installStatusText');
+      var deferredPrompt = null;
+      var isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+                         window.navigator.standalone === true;
+      var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      function setStatus(msg, tone) {
+        statusText.textContent = msg;
+        statusBox.setAttribute('data-tone', tone || 'info');
+      }
+
+      function markStep(which) {
+        ['stepPc', 'stepAndroid', 'stepIos'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.classList.toggle('highlight', id === which);
+        });
+      }
+
+      if (isStandalone) {
+        setStatus('이미 설치된 앱(홈 화면)에서 열려 있습니다. 바로 출석체크를 시작하세요.', 'ok');
+        installBtnLabel.textContent = '앱으로 실행 중';
+        installBtn.disabled = true;
+        installBtn.classList.remove('pending');
+      } else {
+        setStatus('설치 환경을 확인하고 있습니다…', 'info');
+      }
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.disabled = false;
+        installBtn.classList.remove('pending');
+        installBtn.classList.add('ready');
+        installBtnLabel.textContent = '홈 화면 / 바탕화면에 설치하기';
+        setStatus('설치 준비가 끝났습니다! 아래 버튼을 누르면 바로 설치할 수 있어요.', 'ready');
+        markStep('');
+      });
+
+      window.addEventListener('appinstalled', function () {
+        deferredPrompt = null;
+        installBtn.classList.remove('ready');
+        installBtn.classList.add('pending');
+        installBtn.disabled = true;
+        installBtnLabel.textContent = '설치 완료';
+        setStatus('설치가 완료되었습니다. 홈 화면(바탕화면)의 태권체크 PRO 아이콘으로 실행하세요.', 'ok');
+      });
+
+      installBtn.addEventListener('click', function () {
+        if (deferredPrompt) {
+          var promptEvent = deferredPrompt;
+          deferredPrompt = null;
+          installBtn.classList.remove('ready');
+          promptEvent.prompt();
+          var settled = false;
+          var done = function (choice) {
+            if (settled) return;
+            settled = true;
+            if (choice && choice.outcome === 'accepted') {
+              setStatus('설치가 진행 중입니다. 홈 화면(바탕화면)에 아이콘이 생기면 바로 실행할 수 있어요.', 'ok');
+              installBtnLabel.textContent = '설치 완료';
+              installBtn.disabled = true;
+              installBtn.classList.add('pending');
+            } else {
+              setStatus('설치를 취소하셨습니다. 아래 단계를 따라 직접 추가하거나, [설치 없이 바로 열기]로 바로 사용하실 수 있어요.', 'warn');
+              markStep(isIOS ? 'stepIos' : 'stepAndroid');
+            }
+          };
+          if (promptEvent.userChoice && typeof promptEvent.userChoice.then === 'function') {
+            promptEvent.userChoice.then(done).catch(function () { done(null); });
+          } else {
+            setTimeout(function () { done(null); }, 1500);
+          }
+          return;
+        }
+
+        if (isIOS) {
+          setStatus('아이폰·아이패드는 사파리 하단 공유 버튼(□↑) → "홈 화면에 추가"로 설치합니다. 아래 아이폰 안내를 따라 해 주세요.', 'warn');
+          markStep('stepIos');
+        } else {
+          setStatus('이 브라우저에서는 자동 설치 창이 뜨지 않습니다. 아래 기기별 단계를 따라 직접 추가해 주세요.', 'warn');
+          markStep('stepAndroid');
+        }
+      });
+
+      if (!isStandalone) {
+        setTimeout(function () {
+          if (!deferredPrompt) {
+            installBtn.classList.remove('pending');
+            if (isIOS) {
+              setStatus('사파리 하단 공유 버튼(□↑) → "홈 화면에 추가"로 설치할 수 있습니다. 아래 아이폰 안내를 참고하세요.', 'warn');
+              markStep('stepIos');
+            } else {
+              setStatus('자동 설치 안내가 표시되지 않는 브라우저입니다. 아래 단계를 따라 홈 화면(바탕화면)에 직접 추가해 주세요.', 'warn');
+              markStep('stepPc');
+            }
+          }
+        }, 2500);
+      }
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
