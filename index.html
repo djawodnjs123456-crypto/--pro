@@ -923,54 +923,143 @@
       vertical-align: 2px;
     }
     .drawer { width: min(880px, 97vw); }
-    .drawer-cat {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
-      margin: 10px 0 8px;
+
+    /* ---------- 1단계: 허브(3개 큰 메뉴) ---------- */
+    .drawer-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    .drawer-view[hidden] { display: none; }
+    .hub-body { padding: 14px 0 0; }
+    .hub-lead {
+      margin: 0 2px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #64748b;
+      letter-spacing: -0.2px;
     }
-    .cat-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 1px;
-      padding: 9px 11px;
-      border-radius: 13px;
-      border: 1.5px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
+    .hub-card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      margin: 0 0 11px;
+      padding: 16px 15px;
+      border: 1.5px solid #dbe4f0;
+      border-radius: 17px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      color: #0f172a;
       font-family: inherit;
       text-align: left;
       cursor: pointer;
-      min-width: 0;
-      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
     }
-    .cat-btn:hover { border-color: #93c5fd; background: #f8fbff; }
-    .cat-btn .cat-title {
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: -0.3px;
+    .hub-card:hover {
+      border-color: #93c5fd;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.14);
+      transform: translateY(-1px);
+    }
+    .hub-card:active { transform: translateY(0); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); }
+    .hub-ico {
       display: flex;
       align-items: center;
-      gap: 4px;
-      white-space: nowrap;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: #eff6ff;
+      font-size: 23px;
+      line-height: 1;
     }
-    .cat-btn .cat-sub {
-      font-size: 10.5px;
+    .hub-card.pickup .hub-ico { background: #ecfdf5; }
+    .hub-card.events .hub-ico { background: #fef3c7; }
+    .hub-text { min-width: 0; }
+    .hub-title {
+      display: block;
+      font-size: 16.5px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      line-height: 1.2;
+    }
+    .hub-sub {
+      display: block;
+      margin-top: 4px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #64748b;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+    .hub-arrow { font-size: 21px; font-weight: 900; color: #94a3b8; line-height: 1; }
+    .hub-hint {
+      margin: 5px 2px 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+    @media (min-width: 760px) {
+      .hub-body > .hub-card { max-width: 680px; margin-left: auto; margin-right: auto; }
+      .hub-body > .hub-lead, .hub-body > .hub-hint { max-width: 660px; margin-left: auto; margin-right: auto; }
+    }
+
+    /* ---------- 2단계: 분류 화면 헤더 ---------- */
+    .level-header {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+    }
+    .level-title {
+      font-size: 15.5px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 100%;
     }
-    .cat-btn.active {
-      background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%);
-      border-color: transparent;
-      color: #ffffff;
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 7px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #1e293b;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
     }
-    .cat-btn.active .cat-sub { color: #dbeafe; }
+    .back-btn:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .back-btn:active { transform: translateY(1px); }
+
+    /* ---------- 출석체크 6개 서브탭: 3×2 그리드 ---------- */
+    #drawerTabs.tab-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin: 10px 0;
+    }
+    #drawerTabs.tab-grid .tab-btn {
+      padding: 8px 5px;
+      border-radius: 11px;
+      font-size: 11.5px;
+      line-height: 1.25;
+      letter-spacing: -0.3px;
+      white-space: normal;
+      word-break: keep-all;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
     #drawerTabs.hidden { display: none; }
     .section-label {
       display: flex;
@@ -1282,9 +1371,18 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     @media (max-width: 430px) {
-      .cat-btn { padding: 8px 9px; }
-      .cat-btn .cat-title { font-size: 12.5px; }
-      .cat-btn .cat-sub { display: none; }
+      .hub-card { padding: 14px 12px; gap: 10px; border-radius: 15px; margin-bottom: 9px; }
+      .hub-ico { width: 40px; height: 40px; border-radius: 12px; font-size: 20px; }
+      .hub-title { font-size: 15.5px; }
+      .hub-sub { font-size: 11px; margin-top: 3px; }
+      .hub-arrow { font-size: 19px; }
+      .hub-lead { font-size: 12px; margin-bottom: 10px; }
+      .level-header { gap: 6px; }
+      .level-title { font-size: 13.5px; }
+      .back-btn { font-size: 11.5px; padding: 6px 8px; border-radius: 9px; }
+      .drawer-header .small-btn { font-size: 11.5px; padding: 6px 9px; }
+      #drawerTabs.tab-grid { gap: 6px; }
+      #drawerTabs.tab-grid .tab-btn { font-size: 10.5px; padding: 7px 4px; min-height: 42px; border-radius: 10px; }
     }
   </style>
 </head>
@@ -1376,33 +1474,58 @@
   </div>
   <div class="drawer-backdrop" id="drawerBackdrop" onclick="if(event.target===this) closeDrawer()">
     <div class="drawer" role="dialog" aria-modal="true" aria-label="태권체크 PRO 관리 메뉴">
-      <div class="drawer-header">
-        <strong style="font-size:17px;">태권체크<span class="pro-badge">PRO</span> 관리 메뉴</strong>
-        <button class="small-btn gray" type="button" onclick="closeDrawer()">닫기 ✕</button>
+      <!-- 1단계: 허브 -->
+      <div class="drawer-view" id="drawerHub">
+        <div class="drawer-header">
+          <strong style="font-size:17px;">태권체크<span class="pro-badge">PRO</span> 관리 메뉴</strong>
+          <button class="small-btn gray" type="button" onclick="closeDrawer()">닫기 ✕</button>
+        </div>
+        <div class="drawer-body hub-body" id="drawerHubBody">
+          <p class="hub-lead">정리할 업무를 선택하세요</p>
+          <button class="hub-card attend" type="button" onclick="switchCategory('attend')">
+            <span class="hub-ico" aria-hidden="true">📋</span>
+            <span class="hub-text">
+              <span class="hub-title">출석체크</span>
+              <span class="hub-sub">오늘 등·하원 · 월별 현황 · 수련생·휴관 · 문자 · 장기결석 · 백업</span>
+            </span>
+            <span class="hub-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="hub-card pickup" type="button" onclick="switchCategory('pickup')">
+            <span class="hub-ico" aria-hidden="true">🚌</span>
+            <span class="hub-text">
+              <span class="hub-title">차량·도보 픽업</span>
+              <span class="hub-sub">정류장 출발·도착 · 탑승·하차 체크 · 노선 관리</span>
+            </span>
+            <span class="hub-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="hub-card events" type="button" onclick="switchCategory('events')">
+            <span class="hub-ico" aria-hidden="true">🎪</span>
+            <span class="hub-text">
+              <span class="hub-title">행사·특강·미납금</span>
+              <span class="hub-sub">신청 명단 · 입금·미납 집계 · 특강 출석 · 안내 문자</span>
+            </span>
+            <span class="hub-arrow" aria-hidden="true">›</span>
+          </button>
+          <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
+        </div>
       </div>
-      <div class="drawer-cat" role="tablist" aria-label="관리 메뉴 분류">
-        <button class="cat-btn active" type="button" data-cat="attend" role="tab" aria-selected="true" onclick="switchCategory('attend', this)">
-          <span class="cat-title">📋 출석체크</span>
-          <span class="cat-sub">등·하원·명단·백업</span>
-        </button>
-        <button class="cat-btn" type="button" data-cat="pickup" role="tab" aria-selected="false" onclick="switchCategory('pickup', this)">
-          <span class="cat-title">🚌 차량·도보 픽업</span>
-          <span class="cat-sub">노선·탑승·하차 체크</span>
-        </button>
-        <button class="cat-btn" type="button" data-cat="events" role="tab" aria-selected="false" onclick="switchCategory('events', this)">
-          <span class="cat-title">🎪 행사·특강·미납금</span>
-          <span class="cat-sub">입금·미납·출석 관리</span>
-        </button>
+      <!-- 2단계: 선택한 분류의 상세 -->
+      <div class="drawer-view" id="drawerLevel" hidden>
+        <div class="drawer-header level-header">
+          <button class="back-btn" type="button" onclick="goDrawerHub()">← 전체 메뉴</button>
+          <strong class="level-title" id="drawerLevelTitle">📋 출석체크</strong>
+          <button class="small-btn gray" type="button" onclick="closeDrawer()">닫기 ✕</button>
+        </div>
+        <div class="drawer-tabs tab-grid" id="drawerTabs">
+          <button class="tab-btn active" type="button" data-tab="today" onclick="switchTab('today', this)">오늘 등·하원</button>
+          <button class="tab-btn" type="button" data-tab="monthly" onclick="switchTab('monthly', this)">월별 출석현황·저장</button>
+          <button class="tab-btn" type="button" data-tab="students" onclick="switchTab('students', this)">수련생·번호·휴관</button>
+          <button class="tab-btn" type="button" data-tab="sms" onclick="switchTab('sms', this)">보호자 문자 연동</button>
+          <button class="tab-btn" type="button" data-tab="absent" onclick="switchTab('absent', this)">장기 결석자</button>
+          <button class="tab-btn" type="button" data-tab="backup" onclick="switchTab('backup', this)">백업·복원</button>
+        </div>
+        <div class="drawer-body" id="drawerBody"></div>
       </div>
-      <div class="drawer-tabs" id="drawerTabs">
-        <button class="tab-btn active" type="button" onclick="switchTab('today', this)">오늘 등·하원</button>
-        <button class="tab-btn" type="button" onclick="switchTab('monthly', this)">월별 출석현황·저장</button>
-        <button class="tab-btn" type="button" onclick="switchTab('students', this)">수련생·번호·휴관</button>
-        <button class="tab-btn" type="button" onclick="switchTab('sms', this)">보호자 문자 연동</button>
-        <button class="tab-btn" type="button" onclick="switchTab('absent', this)">장기 결석자</button>
-        <button class="tab-btn" type="button" onclick="switchTab('backup', this)">백업·복원</button>
-      </div>
-      <div class="drawer-body" id="drawerBody"></div>
     </div>
   </div>
   <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
@@ -1642,6 +1765,7 @@
     let searchKeyword = '';
     let activeTab = 'today';
     let activeCategory = 'attend';
+    let drawerLevelOpen = false;
     let selectedMonth = (function () {
       const d = new Date();
       return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
@@ -1719,7 +1843,7 @@
           isManualDateOverride = false;
           activeDate = tKey;
           renderPin();
-          if (document.getElementById('drawerBackdrop').classList.contains('open') && activeCategory === 'attend') renderDrawer();
+          if (document.getElementById('drawerBackdrop').classList.contains('open') && drawerLevelOpen && activeCategory === 'attend') renderDrawer();
         }
       }
       const el = document.getElementById('todayDateText');
@@ -1737,7 +1861,7 @@
       isManualDateOverride = (activeDate !== tKey);
       syncDateUI();
       renderPin();
-      if (document.getElementById('drawerBackdrop').classList.contains('open') && activeCategory === 'attend') renderDrawer();
+      if (document.getElementById('drawerBackdrop').classList.contains('open') && drawerLevelOpen && activeCategory === 'attend') renderDrawer();
     }
     function resetActiveDateToToday() {
       isManualDateOverride = false;
@@ -1910,39 +2034,61 @@
     }
 
     /* =========================================================
-       관리 메뉴 (3개 상위 분류)
+       관리 메뉴 (2단계 드릴다운: 허브 → 분류 상세)
        ========================================================= */
+    const DRAWER_CATEGORY_TITLES = {
+      attend: '📋 출석체크',
+      pickup: '🚌 차량·도보 픽업',
+      events: '🎪 행사·특강·미납금'
+    };
     function openDrawer() {
-      activeCategory = 'attend';
-      syncCategoryButtons();
+      goDrawerHub();
       document.getElementById('drawerBackdrop').classList.add('open');
-      renderDrawer();
     }
     function closeDrawer() {
       document.getElementById('drawerBackdrop').classList.remove('open');
+      goDrawerHub();
     }
-    function syncCategoryButtons() {
-      document.querySelectorAll('.cat-btn').forEach(function (b) {
-        const on = b.getAttribute('data-cat') === activeCategory;
-        b.classList.toggle('active', on);
-        b.setAttribute('aria-selected', on ? 'true' : 'false');
+    function goDrawerHub() {
+      drawerLevelOpen = false;
+      const hub = document.getElementById('drawerHub');
+      const level = document.getElementById('drawerLevel');
+      if (hub) hub.hidden = false;
+      if (level) level.hidden = true;
+      const hubBody = document.getElementById('drawerHubBody');
+      if (hubBody) hubBody.scrollTop = 0;
+    }
+    function syncTabButtons() {
+      document.querySelectorAll('#drawerTabs .tab-btn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-tab') === activeTab);
       });
+    }
+    function switchCategory(cat) {
+      activeCategory = DRAWER_CATEGORY_TITLES[cat] ? cat : 'attend';
+      drawerLevelOpen = true;
+      const hub = document.getElementById('drawerHub');
+      const level = document.getElementById('drawerLevel');
+      if (hub) hub.hidden = true;
+      if (level) level.hidden = false;
+      const titleEl = document.getElementById('drawerLevelTitle');
+      if (titleEl) titleEl.textContent = DRAWER_CATEGORY_TITLES[activeCategory];
       const tabs = document.getElementById('drawerTabs');
       if (tabs) tabs.classList.toggle('hidden', activeCategory !== 'attend');
-    }
-    function switchCategory(cat, el) {
-      activeCategory = cat;
-      syncCategoryButtons();
-      document.getElementById('drawerBody').scrollTop = 0;
+      syncTabButtons();
       renderDrawer();
+      const body = document.getElementById('drawerBody');
+      if (body) body.scrollTop = 0;
     }
     function switchTab(tab, el) {
       activeTab = tab;
-      document.querySelectorAll('#drawerTabs .tab-btn').forEach(function (b) { b.classList.remove('active'); });
+      syncTabButtons();
       if (el) el.classList.add('active');
       renderDrawer();
+      const body = document.getElementById('drawerBody');
+      if (body) body.scrollTop = 0;
     }
     function renderDrawer() {
+      if (!drawerLevelOpen) return;
       if (activeCategory === 'pickup') renderPickupSection();
       else if (activeCategory === 'events') renderEventsSection();
       else renderAttendBody();
@@ -2757,7 +2903,7 @@
       body.innerHTML = ''
         + '<div class="pk-head">'
         + '  <div>'
-        + '    <div class="pk-title">🎪 행사·특강·미납금</div>'
+        + '    <div class="pk-title">행사·특강 운영 현황</div>'
         + '    <div class="hint" id="evUnpaidHint">신청·입금·출석을 한 화면에서 관리합니다' + (totalUnpaid ? ' · 전체 미납 ' + won(totalUnpaid) : '') + '</div>'
         + '  </div>'
         + '  <button class="pro-btn" type="button" onclick="openEventEditor(null)">+ 행사 추가</button>'
@@ -3285,7 +3431,7 @@
       if (now !== lastDay) {
         lastDay = now;
         renderPin();
-        if (document.getElementById('drawerBackdrop').classList.contains('open') && activeCategory !== 'attend') renderDrawer();
+        if (document.getElementById('drawerBackdrop').classList.contains('open') && drawerLevelOpen && activeCategory !== 'attend') renderDrawer();
       }
     }, 1000);
 
