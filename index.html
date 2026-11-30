@@ -1238,33 +1238,6 @@
     }
     .pkc-sum-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .pkc-sum-t { font-size: 13.5px; font-weight: 900; letter-spacing: -0.3px; }
-    .pkc-big {
-      font-size: 24px;
-      font-weight: 900;
-      color: #1d4ed8;
-      letter-spacing: -1px;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-    .pkc-big small { font-size: 11px; font-weight: 800; color: #64748b; letter-spacing: 0; }
-    .pkc-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-    .pkc-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      border: 1px solid transparent;
-      border-radius: 999px;
-      padding: 3px 8px;
-      font-size: 10.5px;
-      font-weight: 900;
-      white-space: nowrap;
-    }
-    .pkc-chip.ride { background: #dcfce7; color: #166534; border-color: #86efac; }
-    .pkc-chip.down { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
-    .pkc-chip.miss { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
-    .pkc-chip.plain { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
     .pkc-note {
       border: 1.5px dashed #cbd5e1;
       border-radius: 13px;
@@ -1279,6 +1252,60 @@
     }
     .pkc-note b { color: #1e293b; }
     .pkc-note .pro-btn { margin-top: 8px; }
+
+    /* 오늘 요약 3칸 (실제 픽업 예정 · 미탑승 · 오늘만) */
+    .pkc-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 9px; }
+    .pkc-stat {
+      min-width: 0;
+      padding: 7px 3px 6px;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      background: #ffffff;
+      text-align: center;
+    }
+    .pkc-stat .lb {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      color: #64748b;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pkc-stat .vl {
+      display: block;
+      margin-top: 1px;
+      font-size: 21px;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.8px;
+      color: #1e293b;
+      font-variant-numeric: tabular-nums;
+    }
+    .pkc-stat .vl small { font-size: 10.5px; font-weight: 800; letter-spacing: 0; color: #64748b; }
+    .pkc-stat.go { background: #eff6ff; border-color: #bfdbfe; }
+    .pkc-stat.go .vl { color: #1d4ed8; }
+    .pkc-stat.miss { background: #fef2f2; border-color: #fecaca; }
+    .pkc-stat.miss .vl { color: #b91c1c; }
+    .pkc-stat.only { background: #eef2ff; border-color: #c7d2fe; }
+    .pkc-stat.only .vl { color: #4338ca; }
+    .pkc-sum-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; }
+    .pkc-sum-foot .hint { font-size: 10.5px; }
+    .pkc-reset {
+      flex: 0 0 auto;
+      border: 1.5px solid #dbe4f0;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #475569;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 6px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pkc-reset:active { transform: translateY(1px); }
 
     /* 시간대 카드 */
     .slot-list { display: flex; flex-direction: column; gap: 10px; }
@@ -1359,6 +1386,66 @@
       background: #ffffff;
     }
     .pkc-stu .nm { font-size: 13px; font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pkc-stu.miss { background: #fff7f6; border-color: #fecaca; }
+    .pkc-stu.miss .nm { color: #b91c1c; opacity: 0.72; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+    .pkc-stu.only { background: #f5f7ff; border-color: #c7d2fe; }
+    .pkc-missbtn {
+      flex: 0 0 auto;
+      border: 1.5px solid #fecaca;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #b91c1c;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pkc-missbtn.on { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+    .pkc-missbtn:disabled { border-color: #e2e8f0; background: #f8fafc; color: #cbd5e1; cursor: default; }
+    .pkc-missbtn:active { transform: translateY(1px); }
+    .badge-only {
+      display: inline-block;
+      margin-left: 4px;
+      border: 1px solid #a5b4fc;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 1px 6px;
+      vertical-align: 1px;
+      white-space: nowrap;
+    }
+    .pkc-only-x {
+      flex: 0 0 auto;
+      border: 0;
+      border-radius: 7px;
+      background: #eef2ff;
+      color: #4338ca;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 8px;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .pkc-only-x:active { transform: translateY(1px); }
+    .loc-addonly {
+      flex: 0 0 auto;
+      border: 1.5px dashed #a5b4fc;
+      border-radius: 8px;
+      background: #f5f7ff;
+      color: #4338ca;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 4px 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .loc-addonly:active { transform: translateY(1px); }
     .pkc-addloc {
       width: 100%;
       margin-top: 9px;
@@ -1373,28 +1460,6 @@
       cursor: pointer;
     }
     .pkc-addloc:active { transform: translateY(1px); }
-
-    .run-bar { height: 9px; border-radius: 999px; background: #e8eef7; overflow: hidden; margin: 9px 0 6px; }
-    .run-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563eb, #3b82f6); transition: width 0.3s ease; }
-
-    .seg { display: inline-flex; border: 1.5px solid #dbe4f0; border-radius: 8px; overflow: hidden; background: #ffffff; flex-shrink: 0; }
-    .seg button {
-      border: 0;
-      background: #ffffff;
-      color: #64748b;
-      font-family: inherit;
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 5px 7px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .seg button + button { border-left: 1px solid #e2e8f0; }
-    .seg button.on[data-v="탑승"] { background: #dcfce7; color: #166534; }
-    .seg button.on[data-v="하차"] { background: #dbeafe; color: #1e40af; }
-    .seg button.on[data-v="미탑승"] { background: #fee2e2; color: #991b1b; }
-    .seg.locked { opacity: 0.55; }
-    .seg.locked button { cursor: default; }
 
     .pick-row.pk-add { cursor: pointer; }
     .pk-plus { margin-left: auto; font-size: 15px; font-weight: 900; color: #2563eb; line-height: 1; }
@@ -1774,7 +1839,7 @@
             <span class="hub-ico" aria-hidden="true">🚌</span>
             <span class="hub-text">
               <span class="hub-title">차량·도보 픽업</span>
-              <span class="hub-sub">요일·시간대별 차량/도보 일정 · 탑승 체크 · 알람</span>
+              <span class="hub-sub">요일·시간대별 차량/도보 일정 · 미탑승 체크 · 오늘만 추가 · 알람</span>
             </span>
             <span class="hub-arrow" aria-hidden="true">›</span>
           </button>
@@ -1843,7 +1908,8 @@
     const WD = ['일', '월', '화', '수', '목', '금', '토'];
     const BELTS = ['흰띠', '노랑띠', '주황띠', '초록띠', '파랑띠', '보라띠', '갈색띠', '빨강띠', '품띠', '검정띠'];
     const PICKUP_DAYS = ['월', '화', '수', '목', '금', '토'];
-    const PICKUP_STATUS = ['탑승', '하차', '미탑승'];
+    /* tkp_pickup_log_v2 안에서 '오늘만 추가' 수련생을 보관하는 자리 (날짜 키와 구분) */
+    const PICKUP_EXTRA_KEY = 'extraByDate';
 
     function pad2(n) { return String(n).padStart(2, '0'); }
     function esc(v) {
@@ -2003,10 +2069,12 @@
       outTemplate: '[태권체크] {name} 수련생이 {time}에 하원하였습니다.'
     }, readJSON(LS_KEYS.sms, null) || {});
 
-    /* 픽업: 요일·시간대 일정(v2) + 날짜별 탑승 기록(v2). 예전(v1) 노선 데이터는 자동으로 옮겨 옵니다. */
+    /* 픽업: 요일·시간대 일정(v2) + 날짜별 미탑승·오늘만 기록(v2). 예전(v1) 노선 데이터는 자동으로 옮겨 옵니다. */
     let pickupSchedule = readJSON(LS_KEYS.schedule, null);
     let pickupLogV2 = readJSON(LS_KEYS.pickupV2, null);
     if (!pickupLogV2 || typeof pickupLogV2 !== 'object' || Array.isArray(pickupLogV2)) pickupLogV2 = {};
+    pickupLogV2 = normalizePickupLog(pickupLogV2);
+    prunePickupExtras();
     if (pickupSchedule && typeof pickupSchedule === 'object' && !Array.isArray(pickupSchedule)) {
       pickupSchedule = normalizePickupSchedule(pickupSchedule);
       writeJSON(LS_KEYS.schedule, pickupSchedule);
@@ -2015,7 +2083,7 @@
       if (Array.isArray(legacyRoutes) && legacyRoutes.length) {
         const migrated = migratePickupV1(legacyRoutes, readJSON(LS_KEYS.pickup, null));
         pickupSchedule = migrated.schedule;
-        if (!Object.keys(pickupLogV2).length) pickupLogV2 = migrated.log;
+        if (!pickupLogDayCount(pickupLogV2)) pickupLogV2 = normalizePickupLog(migrated.log);
       } else {
         pickupSchedule = samplePickupSchedule();
       }
@@ -2092,6 +2160,7 @@
       document.body.classList.remove('modal-open');
       slotDraft = null;
       locDraft = null;
+      extraDraft = null;
       eventDraft = null;
       studentDraft = null;
     }
@@ -2570,7 +2639,7 @@
           + '<div class="info-card" style="margin-top:12px;">'
           + '  현재 저장된 데이터<br/>'
           + '  · 수련생 <b>' + students.length + '명</b> · 출석 기록 <b>' + storedDays + '일</b><br/>'
-          + '  · 픽업 시간대 <b>' + pickupScheduleSlotTotal() + '개</b> · 픽업 기록 <b>' + Object.keys(pickupLogV2 || {}).length + '일</b><br/>'
+          + '  · 픽업 시간대 <b>' + pickupScheduleSlotTotal() + '개</b> · 픽업 기록 <b>' + pickupLogDayCount() + '일</b><br/>'
           + '  · 행사·특강 <b>' + events.length + '개</b>'
           + '</div>';
         return;
@@ -2793,9 +2862,31 @@
       events.forEach(function (ev) {
         ev.students = (ev.students || []).filter(function (su) { return su.key !== id; });
       });
+      /* 오늘만 추가 명단에서도 빠지게 합니다. */
+      const extraStore = pickupLogV2[PICKUP_EXTRA_KEY];
+      if (extraStore && typeof extraStore === 'object') {
+        Object.keys(extraStore).forEach(function (date) {
+          const dayRec = extraStore[date];
+          if (!dayRec || typeof dayRec !== 'object') return;
+          Object.keys(dayRec).forEach(function (slotId) {
+            const slotRec = dayRec[slotId];
+            if (!slotRec || typeof slotRec !== 'object') return;
+            Object.keys(slotRec).forEach(function (locId) {
+              const list = Array.isArray(slotRec[locId]) ? slotRec[locId] : [];
+              const next = list.filter(function (x) { return String((x || {}).key || '') !== id; });
+              if (next.length) slotRec[locId] = next;
+              else delete slotRec[locId];
+            });
+            if (!Object.keys(slotRec).length) delete dayRec[slotId];
+          });
+          if (!Object.keys(dayRec).length) delete extraStore[date];
+        });
+        if (!Object.keys(extraStore).length) delete pickupLogV2[PICKUP_EXTRA_KEY];
+      }
       saveAll();
       writeJSON(LS_KEYS.schedule, pickupSchedule);
       writeJSON(LS_KEYS.events, events);
+      writeJSON(LS_KEYS.pickupV2, pickupLogV2);
       renderStudentRowsOnly();
       showStudentToast(s.name + ' 수련생이 삭제되었습니다');
     }
@@ -2820,9 +2911,9 @@
        🚌 차량·도보 픽업
        ========================================================= */
     /* =========================================================
-       🚌 차량·도보 픽업 (v2: 요일 · 시간대(부) · 위치 · 탑승 체크 · 알람)
+       🚌 차량·도보 픽업 (v3: 요일 · 시간대(부) · 위치 · 미탑승 체크 · 오늘만 추가 · 알람)
        · 저장 키: tkp_pickup_schedule_v2 (요일별 일정)
-                 tkp_pickup_log_v2 (날짜별 탑승/하차 기록)
+                 tkp_pickup_log_v2 (날짜별 미탑승 기록 + extraByDate(날짜·시간대·위치별 오늘만 추가))
                  tkp_pickup_alarm_cfg_v1 (알람 ON/OFF)
                  tkp_pickup_alarm_fired_v1 (날짜_시간대별 알람 1회 발동 기록)
        ========================================================= */
@@ -3001,6 +3092,144 @@
 
     function locKey(locId, suKey) { return String(locId) + '::' + String(suKey); }
 
+    /* ---------- 날짜별 기록 · 오늘만 추가 도우미 ---------- */
+    /* tkp_pickup_log_v2 = { 'YYYY-MM-DD': { slotId: { students: { locKey: {status, at} } } },
+                            extraByDate: { 'YYYY-MM-DD': { slotId: { locId: [ {key, name, at} ] } } } }
+       오늘만 추가는 날짜 아래에만 저장되므로 다음 날 일정(tkp_pickup_schedule_v2)은 건드리지 않습니다. */
+    function pickupLogDayCount(log) {
+      const src = log || pickupLogV2 || {};
+      let n = 0;
+      Object.keys(src).forEach(function (k) {
+        if (k === PICKUP_EXTRA_KEY) return;
+        const rec = src[k];
+        if (rec && typeof rec === 'object' && !Array.isArray(rec)) n++;
+      });
+      return n;
+    }
+
+    function pickupExtrasFor(date, slotId) {
+      const out = {};
+      const byDate = pickupLogV2[PICKUP_EXTRA_KEY];
+      if (!byDate || typeof byDate !== 'object' || Array.isArray(byDate)) return out;
+      const dayRec = byDate[date];
+      if (!dayRec || typeof dayRec !== 'object' || Array.isArray(dayRec)) return out;
+      const slotRec = slotId ? dayRec[String(slotId)] : null;
+      if (!slotRec || typeof slotRec !== 'object' || Array.isArray(slotRec)) return out;
+      Object.keys(slotRec).forEach(function (locId) {
+        const arr = Array.isArray(slotRec[locId]) ? slotRec[locId] : [];
+        const list = [];
+        arr.forEach(function (x) {
+          x = x || {};
+          const nm = String(x.name || '').trim();
+          if (!nm) return;
+          list.push({ key: String(x.key || ('c:' + nm)), name: nm, at: String(x.at || '') });
+        });
+        out[locId] = list;
+      });
+      return out;
+    }
+
+    function pickupExtraTotal(date, slotId) {
+      const byLoc = pickupExtrasFor(date, slotId);
+      let n = 0;
+      Object.keys(byLoc).forEach(function (locId) { n += byLoc[locId].length; });
+      return n;
+    }
+
+    function pickupExtraCountForDate(date) {
+      const byDate = pickupLogV2[PICKUP_EXTRA_KEY];
+      if (!byDate || typeof byDate !== 'object' || Array.isArray(byDate)) return 0;
+      const dayRec = byDate[date];
+      if (!dayRec || typeof dayRec !== 'object' || Array.isArray(dayRec)) return 0;
+      let n = 0;
+      Object.keys(dayRec).forEach(function (slotId) {
+        const slotRec = dayRec[slotId];
+        if (!slotRec || typeof slotRec !== 'object' || Array.isArray(slotRec)) return;
+        Object.keys(slotRec).forEach(function (locId) { n += (Array.isArray(slotRec[locId]) ? slotRec[locId].length : 0); });
+      });
+      return n;
+    }
+
+    function pickupExtraSlotStore(date, slotId, create) {
+      let byDate = pickupLogV2[PICKUP_EXTRA_KEY];
+      if (!byDate || typeof byDate !== 'object' || Array.isArray(byDate)) {
+        if (!create) return null;
+        byDate = {};
+        pickupLogV2[PICKUP_EXTRA_KEY] = byDate;
+      }
+      let dayRec = byDate[date];
+      if (!dayRec || typeof dayRec !== 'object' || Array.isArray(dayRec)) {
+        if (!create) return null;
+        dayRec = {};
+        byDate[date] = dayRec;
+      }
+      let slotRec = dayRec[slotId];
+      if (!slotRec || typeof slotRec !== 'object' || Array.isArray(slotRec)) {
+        if (!create) return null;
+        slotRec = {};
+        dayRec[slotId] = slotRec;
+      }
+      return slotRec;
+    }
+
+    /* 오늘만 추가한 수련생을 지우고, 빈 자리를 정리합니다. (다른 날짜 기록은 그대로) */
+    function tidyPickupExtras(date, slotId) {
+      const byDate = pickupLogV2[PICKUP_EXTRA_KEY];
+      if (!byDate || typeof byDate !== 'object') { delete pickupLogV2[PICKUP_EXTRA_KEY]; return; }
+      const dayRec = byDate[date];
+      if (!dayRec || typeof dayRec !== 'object') return;
+      const slotRec = dayRec[slotId];
+      if (slotRec && typeof slotRec === 'object') {
+        Object.keys(slotRec).forEach(function (locId) {
+          const list = Array.isArray(slotRec[locId]) ? slotRec[locId] : [];
+          if (!list.length) delete slotRec[locId];
+        });
+        if (!Object.keys(slotRec).length) delete dayRec[slotId];
+      }
+      if (!Object.keys(dayRec).length) delete byDate[date];
+      if (!Object.keys(byDate).length) delete pickupLogV2[PICKUP_EXTRA_KEY];
+    }
+
+    function prunePickupExtras() {
+      const byDate = pickupLogV2[PICKUP_EXTRA_KEY];
+      if (!byDate || typeof byDate !== 'object') return;
+      const d = new Date();
+      d.setDate(d.getDate() - 45);
+      const keep = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      Object.keys(byDate).forEach(function (k) {
+        if (String(k) < keep) delete byDate[k];
+      });
+      if (!Object.keys(byDate).length) delete pickupLogV2[PICKUP_EXTRA_KEY];
+    }
+
+    /* 백업·복원으로 들어온 기록이 어떤 모양이든 오늘만 추가 자리만 정리해 둡니다. */
+    function normalizePickupLog(log) {
+      const src = (log && typeof log === 'object' && !Array.isArray(log)) ? log : {};
+      const byDate = src[PICKUP_EXTRA_KEY];
+      if (!byDate || typeof byDate !== 'object' || Array.isArray(byDate)) { delete src[PICKUP_EXTRA_KEY]; return src; }
+      Object.keys(byDate).forEach(function (date) {
+        const dayRec = byDate[date];
+        if (!dayRec || typeof dayRec !== 'object' || Array.isArray(dayRec)) { delete byDate[date]; return; }
+        Object.keys(dayRec).forEach(function (slotId) {
+          const slotRec = dayRec[slotId];
+          if (!slotRec || typeof slotRec !== 'object' || Array.isArray(slotRec)) { delete dayRec[slotId]; return; }
+          Object.keys(slotRec).forEach(function (locId) {
+            const list = Array.isArray(slotRec[locId]) ? slotRec[locId] : [];
+            const clean = list.filter(function (x) { return x && String(x.name || '').trim(); }).map(function (x) {
+              const nm = String(x.name || '').trim();
+              return { key: String(x.key || ('c:' + nm)), name: nm, at: String(x.at || '') };
+            });
+            if (clean.length) slotRec[locId] = clean;
+            else delete slotRec[locId];
+          });
+          if (!Object.keys(slotRec).length) delete dayRec[slotId];
+        });
+        if (!Object.keys(dayRec).length) delete byDate[date];
+      });
+      if (!Object.keys(byDate).length) delete src[PICKUP_EXTRA_KEY];
+      return src;
+    }
+
     function pickupTodayWeekday() {
       const w = WD[new Date().getDay()];
       return w === '일' ? null : w;
@@ -3010,31 +3239,41 @@
       return !!today && pickupDay === today;
     }
 
+    /* 고정 명단은 기본이 '탑승'입니다. 오늘 미탑승으로 표시한 인원 + 오늘만 추가 인원만 계산합니다. */
     function pickupSlotStats(slot) {
-      const stuLog = ((pickupLogV2[todayKey()] || {})[slot.id] || {}).students || {};
-      let students = 0, ride = 0, down = 0, miss = 0;
+      if (!slot) return { students: 0, miss: 0, extra: 0, planned: 0, locs: 0, extras: {} };
+      const date = todayKey();
+      const trackToday = pickupCheckReady();
+      const stuLog = ((pickupLogV2[date] || {})[slot.id] || {}).students || {};
+      const extras = trackToday ? pickupExtrasFor(date, slot.id) : {};
+      let students = 0, miss = 0, extra = 0;
       (slot.locations || []).forEach(function (loc) {
         (loc.students || []).forEach(function (su) {
           students++;
           const rec = stuLog[locKey(loc.id, su.key)];
-          const s = rec && rec.status;
-          if (s === '탑승') ride++;
-          else if (s === '하차') down++;
-          else if (s === '미탑승') miss++;
+          if (rec && rec.status === '미탑승') miss++;
         });
+        extra += (extras[loc.id] || []).length;
       });
-      return { students: students, ride: ride, down: down, miss: miss, locs: (slot.locations || []).length };
+      return {
+        students: students,
+        miss: miss,
+        extra: extra,
+        planned: Math.max(0, students - miss) + extra,
+        locs: (slot.locations || []).length,
+        extras: extras
+      };
     }
     function pickupDayStats(day) {
       const slots = pickupSchedule[day] || [];
-      const out = { slots: slots.length, locs: 0, students: 0, ride: 0, down: 0, miss: 0 };
+      const out = { slots: slots.length, locs: 0, students: 0, miss: 0, extra: 0, planned: 0 };
       slots.forEach(function (slot) {
         const s = pickupSlotStats(slot);
         out.locs += s.locs;
         out.students += s.students;
-        out.ride += s.ride;
-        out.down += s.down;
         out.miss += s.miss;
+        out.extra += s.extra;
+        out.planned += s.planned;
       });
       return out;
     }
@@ -3072,27 +3311,25 @@
       const stats = pickupDayStats(pickupDay);
       let summaryHtml = '';
       if (checkReady) {
-        const done = stats.ride + stats.down;
-        const pctValue = stats.students ? Math.round((done / stats.students) * 100) : 0;
         summaryHtml = '<div class="pkc-sum">'
           + '<div class="pkc-sum-top">'
           + '  <div>'
-          + '    <div class="pkc-sum-t">🚌 ' + pickupDay + '요일 운행 체크</div>'
-          + '    <div class="hint">' + fmtDate(todayKey()) + ' · 시간대 ' + stats.slots + '개 · 배정 ' + stats.students + '명</div>'
+          + '    <div class="pkc-sum-t">🚌 ' + pickupDay + '요일 픽업 현황</div>'
+          + '    <div class="hint">' + fmtDate(todayKey()) + ' · 시간대 ' + stats.slots + '개 · 고정 배정 ' + stats.students + '명</div>'
           + '  </div>'
-          + '  <div class="pkc-big">' + stats.ride + '<small>/' + stats.students + '명</small></div>'
           + '</div>'
-          + '<div class="run-bar"><i style="width:' + pctValue + '%"></i></div>'
-          + '<div class="pkc-chips">'
-          + '  <span class="pkc-chip ride">탑승 ' + stats.ride + '</span>'
-          + '  <span class="pkc-chip down">하차 ' + stats.down + '</span>'
-          + '  <span class="pkc-chip miss">미탑승 ' + stats.miss + '</span>'
-          + '  <span class="pkc-chip plain">미체크 ' + Math.max(0, stats.students - stats.ride - stats.down - stats.miss) + '</span>'
+          + '<div class="pkc-stats">'
+          + '  <div class="pkc-stat go"><span class="lb">실제 픽업 예정</span><span class="vl">' + stats.planned + '<small>명</small></span></div>'
+          + '  <div class="pkc-stat miss"><span class="lb">미탑승</span><span class="vl">' + stats.miss + '<small>명</small></span></div>'
+          + '  <div class="pkc-stat only"><span class="lb">오늘만 추가</span><span class="vl">' + stats.extra + '<small>명</small></span></div>'
           + '</div>'
-          + '<button class="pro-btn ghost sm mt8" type="button" onclick="resetPickupRun()">오늘 기록 초기화</button>'
+          + '<div class="pkc-sum-foot">'
+          + '  <span class="hint">' + (stats.miss ? '미탑승 ' + stats.miss + '명은 기다리지 않습니다' : '고정 명단은 모두 탑승 예정입니다') + '</span>'
+          + '  <button class="pkc-reset" type="button" onclick="resetPickupRun()">오늘 기록 초기화</button>'
+          + '</div>'
           + '</div>';
       } else if (todayDay) {
-        summaryHtml = '<div class="pkc-note"><b>' + pickupDay + '요일 일정</b>을 보고 있습니다. 탑승·하차 체크는 오늘(' + todayDay + ') 운행에서만 기록됩니다.'
+        summaryHtml = '<div class="pkc-note"><b>' + pickupDay + '요일 일정</b>을 보고 있습니다. 미탑승 표시와 오늘만 추가는 오늘(' + todayDay + ') 운행에서만 됩니다.'
           + '<br/><button class="pro-btn ghost sm" type="button" onclick="selectPickupDay(\'' + todayDay + '\')">오늘(' + todayDay + ') 일정 보기</button></div>';
       } else {
         summaryHtml = '<div class="pkc-note">오늘은 일요일이라 픽업 운행이 없습니다. 요일을 골라 일정을 확인하거나 수정할 수 있어요.</div>';
@@ -3128,12 +3365,15 @@
       const locs = (slot.locations || []).length
         ? slot.locations.map(function (loc) { return renderPickupLocation(slot, loc, enabled); }).join('')
         : '<div class="hint" style="margin-top:8px;">등록된 위치가 없습니다. [+ 위치 추가]로 정류 장소를 넣어 주세요.</div>';
+      const sub = ['위치 ' + (slot.locations || []).length + '곳'];
+      sub.push(enabled ? '픽업 ' + st.planned + '명' : '배정 ' + st.students + '명');
+      if (enabled && st.extra) sub.push('오늘만 +' + st.extra);
+      if (enabled && st.miss) sub.push('미탑승 ' + st.miss);
       return '<div class="slot-card">'
         + '<div class="slot-head">'
         + '  <div class="slot-title">'
         + '    <div class="slot-name">' + esc(slot.name) + tag + '</div>'
-        + '    <div class="slot-sub">위치 ' + (slot.locations || []).length + '곳 · 배정 ' + st.students + '명'
-        + (enabled ? ' · 탑승 ' + st.ride + '/' + st.students : '') + alarmTag + (slot.note ? ' · ' + esc(slot.note) : '') + '</div>'
+        + '    <div class="slot-sub">' + sub.join(' · ') + alarmTag + (slot.note ? ' · ' + esc(slot.note) : '') + '</div>'
         + '  </div>'
         + '  <div class="slot-acts">'
         + '    <button class="pro-btn ghost" type="button" onclick="openSlotEditor(\'' + esc(slot.id) + '\')">수정</button>'
@@ -3145,27 +3385,40 @@
         + '</div>';
     }
 
+    /* 고정 수련생은 기본이 탑승입니다. [미탑승]만 켜고 끄고, 오늘만 추가 인원은 파란 배지와 ✕로 보입니다. */
     function renderPickupLocation(slot, loc, enabled) {
       const list = loc.students || [];
-      const stuLog = ((pickupLogV2[todayKey()] || {})[slot.id] || {}).students || {};
-      let ride = 0;
-      list.forEach(function (su) {
-        const rec = stuLog[locKey(loc.id, su.key)];
-        if (rec && rec.status === '탑승') ride++;
-      });
+      const date = todayKey();
+      const stuLog = ((pickupLogV2[date] || {})[slot.id] || {}).students || {};
+      const extras = enabled ? (pickupExtrasFor(date, slot.id)[loc.id] || []) : [];
+      let miss = 0;
       const rows = list.map(function (su) {
         const rec = stuLog[locKey(loc.id, su.key)];
-        const cur = (rec && rec.status) || '';
-        const seg = PICKUP_STATUS.map(function (v) {
-          const on = cur === v ? ' class="on"' : '';
-          if (!enabled) return '<button type="button" data-v="' + v + '"' + on + ' disabled>' + v + '</button>';
-          return '<button type="button" data-v="' + v + '"' + on
-            + ' onclick="setPickupStatus(\'' + esc(slot.id) + '\',\'' + esc(loc.id) + '\',\'' + esc(su.key) + '\',\'' + v + '\')">' + v + '</button>';
-        }).join('');
-        return '<div class="pkc-stu"><span class="nm">' + esc(su.name) + '</span>'
-          + '<div class="seg' + (enabled ? '' : ' locked') + '">' + seg + '</div></div>';
+        const isMiss = !!(rec && rec.status === '미탑승');
+        if (isMiss) miss++;
+        const btn = '<button type="button" class="pkc-missbtn' + (isMiss ? ' on' : '') + '"'
+          + ' aria-pressed="' + (isMiss ? 'true' : 'false') + '"'
+          + (enabled
+            ? ' onclick="togglePickupMiss(\'' + esc(slot.id) + '\',\'' + esc(loc.id) + '\',\'' + esc(su.key) + '\')"'
+            : ' disabled title="오늘 운행에서만 표시할 수 있습니다"')
+          + '>' + (isMiss ? '✓ 미탑승' : '미탑승') + '</button>';
+        return '<div class="pkc-stu' + (isMiss ? ' miss' : '') + '"><span class="nm">' + esc(su.name) + '</span>' + btn + '</div>';
       }).join('');
-      const allRide = list.length > 0 && ride === list.length;
+      const extraRows = extras.map(function (x) {
+        return '<div class="pkc-stu only"><span class="nm">' + esc(x.name) + '<span class="badge-only">오늘만</span></span>'
+          + '<button class="pkc-only-x" type="button" aria-label="' + esc(x.name) + ' 오늘만 추가 취소"'
+          + ' onclick="removePickupExtra(\'' + esc(slot.id) + '\',\'' + esc(loc.id) + '\',\'' + esc(x.key) + '\')">✕</button></div>';
+      }).join('');
+      const total = list.length + extras.length;
+      const planned = Math.max(0, list.length - miss) + extras.length;
+      let prog;
+      if (!total) prog = '배정된 수련생 없음';
+      else if (!enabled) prog = '배정 ' + total + '명';
+      else {
+        prog = '픽업 ' + planned + '명';
+        if (miss) prog += ' · 미탑승 ' + miss;
+        if (extras.length) prog += ' · 오늘만 ' + extras.length;
+      }
       const minTag = (loc.minutes === null || loc.minutes === undefined) ? '' : '<span class="loc-min">' + loc.minutes + '분</span>';
       return '<div class="loc-block">'
         + '<div class="loc-head">'
@@ -3176,13 +3429,12 @@
         + '  </div>'
         + '</div>'
         + '<div class="loc-sub">'
-        + '  <span class="loc-prog">' + (list.length ? (enabled ? '탑승 ' + ride + '/' + list.length + '명' : '배정 ' + list.length + '명') : '배정된 수련생 없음') + '</span>'
-        + '  ' + (enabled && list.length
-          ? '<button class="loc-all" type="button" onclick="markLocationAll(\'' + esc(slot.id) + '\',\'' + esc(loc.id) + '\',' + (allRide ? 'true' : 'false') + ')">'
-            + (allRide ? '전원 취소' : '전원 탑승') + '</button>'
+        + '  <span class="loc-prog">' + prog + '</span>'
+        + '  ' + (enabled
+          ? '<button class="loc-addonly" type="button" onclick="openExtraPicker(\'' + esc(slot.id) + '\',\'' + esc(loc.id) + '\')">+ 오늘만 추가</button>'
           : '')
         + '</div>'
-        + (rows ? '<div class="loc-stu">' + rows + '</div>' : '')
+        + (rows || extraRows ? '<div class="loc-stu">' + rows + extraRows + '</div>' : '')
         + '</div>';
     }
 
@@ -3200,8 +3452,9 @@
       renderPickupSection();
     }
 
-    function setPickupStatus(slotId, locId, suKey, status) {
-      if (!pickupCheckReady()) { toast('탑승 체크는 오늘 운행에서만 기록됩니다'); return; }
+    /* 미탑승 표시는 '오늘 이 수련생은 기다리지 않는다'는 뜻입니다. 다시 누르면 풀립니다. */
+    function togglePickupMiss(slotId, locId, suKey) {
+      if (!pickupCheckReady()) { toast('미탑승 표시는 오늘 운행에서만 됩니다'); return; }
       const date = todayKey();
       if (!pickupLogV2[date] || typeof pickupLogV2[date] !== 'object') pickupLogV2[date] = {};
       if (!pickupLogV2[date][slotId]) pickupLogV2[date][slotId] = {};
@@ -3209,46 +3462,208 @@
       if (!rec.students) rec.students = {};
       const k = locKey(locId, suKey);
       const cur = rec.students[k];
-      if (cur && cur.status === status) delete rec.students[k];
-      else rec.students[k] = { status: status, at: nowTime() };
+      let marked = false;
+      if (cur && cur.status === '미탑승') {
+        delete rec.students[k];
+      } else {
+        rec.students[k] = { status: '미탑승', at: nowTime() };
+        marked = true;
+      }
       if (!Object.keys(rec.students).length) delete pickupLogV2[date][slotId];
       if (!Object.keys(pickupLogV2[date]).length) delete pickupLogV2[date];
       writeJSON(LS_KEYS.pickupV2, pickupLogV2);
       renderPickupSection();
+      if (marked) { try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {} }
     }
 
-    function markLocationAll(slotId, locId, clear) {
-      if (!pickupCheckReady()) { toast('탑승 체크는 오늘 운행에서만 기록됩니다'); return; }
-      let slot = null;
-      (pickupSchedule[pickupDay] || []).forEach(function (s) { if (s.id === slotId) slot = s; });
-      let loc = null;
-      if (slot) (slot.locations || []).forEach(function (l) { if (l.id === locId) loc = l; });
-      if (!loc) return;
-      const date = todayKey();
-      if (!pickupLogV2[date]) pickupLogV2[date] = {};
-      if (!pickupLogV2[date][slotId]) pickupLogV2[date][slotId] = {};
-      const rec = pickupLogV2[date][slotId];
-      if (!rec.students) rec.students = {};
-      const t = nowTime();
-      (loc.students || []).forEach(function (su) {
-        const k = locKey(locId, su.key);
-        if (clear) delete rec.students[k];
-        else rec.students[k] = { status: '탑승', at: t };
+    /* ---------- + 오늘만 추가 (오늘 날짜에만 저장, 고정 일정은 그대로) ---------- */
+    let extraDraft = null;
+
+    function openExtraPicker(slotId, locId) {
+      if (!pickupCheckReady()) { toast('오늘만 추가는 오늘 운행에서만 됩니다'); return; }
+      let slot = null, loc = null;
+      (pickupSchedule[pickupDay] || []).forEach(function (s) {
+        if (s.id !== slotId) return;
+        slot = s;
+        (s.locations || []).forEach(function (l) { if (l.id === locId) loc = l; });
       });
-      if (!Object.keys(rec.students).length) delete pickupLogV2[date][slotId];
-      if (!Object.keys(pickupLogV2[date]).length) delete pickupLogV2[date];
+      if (!slot || !loc) return;
+      extraDraft = { slotId: slotId, locId: locId, search: '' };
+      renderExtraPicker();
+      const inp = document.getElementById('xpSearch');
+      if (inp) { try { inp.focus(); } catch (e) {} }
+    }
+
+    function extraPickerList() {
+      if (!extraDraft) return [];
+      const byLoc = pickupExtrasFor(todayKey(), extraDraft.slotId);
+      return byLoc[extraDraft.locId] || [];
+    }
+
+    function renderExtraPicker() {
+      if (!extraDraft) return;
+      let slot = null, loc = null;
+      (pickupSchedule[pickupDay] || []).forEach(function (s) {
+        if (s.id !== extraDraft.slotId) return;
+        slot = s;
+        (s.locations || []).forEach(function (l) { if (l.id === extraDraft.locId) loc = l; });
+      });
+      if (!slot || !loc) { closeModal(); return; }
+      extraDraft.fixed = (loc.students || []).slice();
+      openModal('<div class="modal-head"><strong>+ 오늘만 추가</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<div class="hint">' + fmtDate(todayKey()) + ' 하루만 · <b>' + esc(slot.name) + '</b> · ' + esc(loc.name || '위치') + '</div>'
+        + '<div class="row-between mt6"><strong style="font-size:13px;">오늘만 명단 <span class="hint" id="xpCount"></span></strong></div>'
+        + '<div class="chips" id="xpAdded"></div>'
+        + '<input id="xpSearch" class="pk-input" placeholder="명단에서 이름·번호 검색" />'
+        + '<div class="pick-list roster" id="xpRoster"></div>'
+        + '<div class="row-flex" style="flex-wrap:nowrap;">'
+        + '<input id="xpCustom" class="pk-input" maxlength="12" placeholder="명단에 없으면 직접 입력" />'
+        + '<button class="pro-btn ghost sm" type="button" onclick="addCustomPickupExtra()">+ 추가</button>'
+        + '</div>'
+        + '<div class="hint">이 명단은 오늘 하루만 적용됩니다. 내일은 고정 명단만 나오고, 요일별 일정은 바뀌지 않습니다.</div>'
+        + '</div>'
+        + '<div class="modal-actions sticky"><button class="pro-btn" type="button" onclick="closeModal()">완료</button></div>');
+      const search = document.getElementById('xpSearch');
+      if (search) {
+        search.value = extraDraft.search || '';
+        search.addEventListener('input', function () {
+          if (!extraDraft) return;
+          extraDraft.search = String(search.value || '');
+          renderExtraRoster();
+        });
+      }
+      const custom = document.getElementById('xpCustom');
+      if (custom) custom.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); addCustomPickupExtra(); }
+      });
+      renderExtraAdded();
+      renderExtraRoster();
+    }
+
+    function renderExtraAdded() {
+      if (!extraDraft) return;
+      const list = extraPickerList();
+      const box = document.getElementById('xpAdded');
+      const cnt = document.getElementById('xpCount');
+      if (cnt) cnt.textContent = list.length + '명';
+      if (!box) return;
+      box.innerHTML = list.length
+        ? list.map(function (x) {
+            return '<span class="chip">' + esc(x.name)
+              + '<button type="button" onclick="removeExtraFromPicker(\'' + esc(x.key) + '\')" aria-label="빼기">✕</button></span>';
+          }).join('')
+        : '<span class="hint">아직 없습니다. 아래 명단을 누르면 바로 추가됩니다.</span>';
+    }
+
+    function renderExtraRoster() {
+      if (!extraDraft) return;
+      const box = document.getElementById('xpRoster');
+      if (!box) return;
+      const q = String(extraDraft.search || '').trim().toLowerCase();
+      const taken = {};
+      extraPickerList().forEach(function (x) { taken['k:' + x.key] = true; taken['n:' + x.name] = true; });
+      const fixed = extraDraft.fixed || [];
+      const rows = students.filter(function (s) {
+        if (taken['k:' + s.id] || taken['n:' + s.name]) return false;
+        if (fixed.some(function (f) { return f.key === s.id || f.name === s.name; })) return false;
+        if (!q) return true;
+        return (String(s.name || '') + ' ' + String(s.grade || '') + ' ' + String(s.d4 || '')).toLowerCase().indexOf(q) >= 0;
+      });
+      box.innerHTML = rows.length
+        ? rows.map(function (s) {
+            return '<div class="pick-row pk-add" onclick="addPickupExtraByKey(\'' + esc(s.id) + '\')">'
+              + '<span class="pick-name">' + esc(s.name) + '</span>'
+              + '<span class="hint">' + esc(s.grade || '-') + ' · ' + esc(s.d4 || '-') + '</span>'
+              + '<span class="pk-plus" aria-hidden="true">＋</span></div>';
+          }).join('')
+        : '<div class="hint" style="padding:6px 2px;">추가할 수련생이 없습니다. 아래에서 이름을 직접 입력할 수 있어요.</div>';
+    }
+
+    function addPickupExtraRow(slotId, locId, key, name) {
+      const date = todayKey();
+      const slotRec = pickupExtraSlotStore(date, slotId, true);
+      if (!slotRec) return false;
+      const list = Array.isArray(slotRec[locId]) ? slotRec[locId] : (slotRec[locId] = []);
+      if (list.some(function (x) { return String(x.key) === String(key) || String(x.name) === String(name); })) {
+        toast(name + '은(는) 이미 오늘 명단에 있습니다');
+        return false;
+      }
+      list.push({ key: String(key), name: String(name), at: nowTime() });
+      prunePickupExtras();
       writeJSON(LS_KEYS.pickupV2, pickupLogV2);
       renderPickupSection();
-      toast(clear
-        ? (loc.name || '위치') + ' 전원 탑승을 취소했습니다'
-        : (loc.name || '위치') + ' ' + (loc.students || []).length + '명을 탑승 처리했습니다');
+      return true;
     }
+
+    function addPickupExtraByKey(key) {
+      if (!extraDraft) return;
+      let st = null;
+      students.forEach(function (s) { if (s.id === key) st = s; });
+      if (!st) return;
+      addPickupExtraRow(extraDraft.slotId, extraDraft.locId, st.id, st.name);
+      renderExtraAdded();
+      renderExtraRoster();
+    }
+
+    function addCustomPickupExtra() {
+      if (!extraDraft) return;
+      const el = document.getElementById('xpCustom');
+      const name = String(el ? el.value : '').trim();
+      if (!name) { toast('이름을 입력해 주세요'); if (el) el.focus(); return; }
+      let roster = null;
+      students.forEach(function (s) { if (!roster && s.name === name) roster = s; });
+      const ok = addPickupExtraRow(extraDraft.slotId, extraDraft.locId, roster ? roster.id : ('c:' + name), roster ? roster.name : name);
+      if (ok && el) el.value = '';
+      renderExtraAdded();
+      renderExtraRoster();
+      if (el) { try { el.focus(); } catch (e) {} }
+    }
+
+    function removePickupExtra(slotId, locId, key) {
+      const date = todayKey();
+      const slotRec = pickupExtraSlotStore(date, slotId, false);
+      if (!slotRec) return;
+      const list = Array.isArray(slotRec[locId]) ? slotRec[locId] : [];
+      const next = list.filter(function (x) { return String(x.key) !== String(key); });
+      if (!next.length) delete slotRec[locId];
+      else slotRec[locId] = next;
+      tidyPickupExtras(date, slotId);
+      writeJSON(LS_KEYS.pickupV2, pickupLogV2);
+      renderPickupSection();
+      if (extraDraft && extraDraft.slotId === slotId && extraDraft.locId === locId) {
+        renderExtraAdded();
+        renderExtraRoster();
+      }
+    }
+
+    function removeExtraFromPicker(key) {
+      if (!extraDraft) return;
+      removePickupExtra(extraDraft.slotId, extraDraft.locId, key);
+    }
+
 
     function resetPickupRun() {
       const date = todayKey();
-      if (!pickupLogV2[date] || !Object.keys(pickupLogV2[date]).length) { toast('오늘 픽업 기록이 없습니다'); return; }
-      if (!window.confirm(fmtDate(date) + ' 픽업 탑승·하차 기록을 모두 지울까요?')) return;
-      delete pickupLogV2[date];
+      const dayRec = pickupLogV2[date];
+      const hasMarks = !!(dayRec && typeof dayRec === 'object' && Object.keys(dayRec).length);
+      const extraCount = pickupExtraCountForDate(date);
+      if (!hasMarks && !extraCount) { toast('오늘 픽업 기록이 없습니다'); return; }
+      const parts = [];
+      if (hasMarks) {
+        let n = 0;
+        Object.keys(dayRec).forEach(function (slotId) { n += Object.keys((dayRec[slotId] || {}).students || {}).length; });
+        if (n) parts.push('미탑승 표시 ' + n + '개');
+      }
+      if (extraCount) parts.push('오늘만 추가 ' + extraCount + '명');
+      if (!window.confirm(fmtDate(date) + ' 픽업 기록(' + parts.join(', ') + ')을 지울까요?\n요일별 고정 일정은 그대로 남습니다.')) return;
+      if (hasMarks) delete pickupLogV2[date];
+      const byDate = pickupLogV2[PICKUP_EXTRA_KEY];
+      if (byDate && typeof byDate === 'object' && byDate[date]) {
+        delete byDate[date];
+        if (!Object.keys(byDate).length) delete pickupLogV2[PICKUP_EXTRA_KEY];
+      }
       writeJSON(LS_KEYS.pickupV2, pickupLogV2);
       renderPickupSection();
       toast('오늘 픽업 기록을 초기화했습니다');
@@ -3256,8 +3671,10 @@
 
     function purgePickupLog(slotId, locId) {
       Object.keys(pickupLogV2).forEach(function (date) {
+        if (date === PICKUP_EXTRA_KEY) return;
         const dayRec = pickupLogV2[date];
-        if (!dayRec || !dayRec[slotId]) return;
+        if (!dayRec || typeof dayRec !== 'object' || Array.isArray(dayRec)) return;
+        if (!dayRec[slotId]) return;
         if (!locId) {
           delete dayRec[slotId];
         } else {
@@ -3271,6 +3688,23 @@
         }
         if (!Object.keys(dayRec).length) delete pickupLogV2[date];
       });
+      /* 시간대·위치를 지우면 그 자리의 오늘만 추가 명단도 함께 정리합니다. */
+      const byDate = pickupLogV2[PICKUP_EXTRA_KEY];
+      if (!byDate || typeof byDate !== 'object' || Array.isArray(byDate)) return;
+      Object.keys(byDate).forEach(function (date) {
+        const dayRec = byDate[date];
+        if (!dayRec || typeof dayRec !== 'object' || Array.isArray(dayRec)) return;
+        const slotRec = dayRec[slotId];
+        if (!slotRec || typeof slotRec !== 'object' || Array.isArray(slotRec)) return;
+        if (!locId) {
+          delete dayRec[slotId];
+        } else {
+          delete slotRec[locId];
+          if (!Object.keys(slotRec).length) delete dayRec[slotId];
+        }
+        if (!Object.keys(dayRec).length) delete byDate[date];
+      });
+      if (!Object.keys(byDate).length) delete pickupLogV2[PICKUP_EXTRA_KEY];
     }
 
     /* ---------- 알람 ---------- */
@@ -3357,33 +3791,63 @@
       pickupBannerTimer = setTimeout(hidePickupAlarmBanner, 30000);
     }
 
-    /* 시간대(부) 하나를 제목 한 줄 + 위치·수련생 묶음 본문으로 만듭니다. */
+    /* 오늘 이 시간대가 실제 운행 일정에 있는지 (테스트 알람에서도 오늘 상태를 반영할지 판단) */
+    function pickupIsTodaySlot(slotId) {
+      const wd = pickupTodayWeekday();
+      if (!wd || !slotId) return false;
+      return (pickupSchedule[wd] || []).some(function (s) { return s && s.id === slotId; });
+    }
+
+    /* 시간대(부) 하나를 제목 한 줄 + 위치·수련생 묶음 본문으로 만듭니다.
+       오늘 운행이면 미탑승 수련생은 빼고, 오늘만 추가 수련생은 넣어서 '실제로 태울 인원'만 알려 줍니다. */
     function buildPickupAlarmNotice(slot) {
-      const st = slot ? pickupSlotStats(slot) : { students: 0 };
+      const date = todayKey();
+      const trackToday = !!slot && (pickupCheckReady() || pickupIsTodaySlot(slot.id));
       const walk = !!slot && slot.tag === '도보';
       const name = (slot && slot.name) ? slot.name : '픽업';
       const tagTxt = (slot && slot.tag) ? ' ' + slot.tag : '';
-      const title = (walk ? '🚶 ' : '🚌 ') + name + tagTxt + ' 출발 (총 ' + st.students + '명)';
+      const stuLog = (trackToday && slot ? ((pickupLogV2[date] || {})[slot.id] || {}).students || {} : {});
+      const extraByLoc = trackToday && slot ? pickupExtrasFor(date, slot.id) : {};
       const lines = [];
-      (slot && slot.locations ? slot.locations : []).forEach(function (loc) {
-        const names = (loc.students || []).map(function (su) { return String(su.name || '').trim(); }).filter(function (n) { return !!n; });
+      let riding = 0, miss = 0, extra = 0;
+      ((slot && slot.locations) ? slot.locations : []).forEach(function (loc) {
+        const names = [];
+        (loc.students || []).forEach(function (su) {
+          const rec = stuLog[locKey(loc.id, su.key)];
+          if (rec && rec.status === '미탑승') { miss++; return; }
+          const nm = String(su.name || '').trim();
+          if (nm) names.push(nm);
+        });
+        (extraByLoc[loc.id] || []).forEach(function (x) {
+          const nm = String(x.name || '').trim();
+          if (!nm || names.indexOf(nm) >= 0) return;
+          extra++;
+          names.push(nm + ' (오늘만)');
+        });
+        riding += names.length;
         const minTxt = (loc.minutes === null || loc.minutes === undefined) ? '' : loc.minutes + '분 ';
         const head = (minTxt + (loc.name || '위치')).trim();
-        lines.push(head + ': ' + (names.length ? names.join(', ') : '배정 없음'));
+        lines.push(head + ': ' + (names.length ? names.join(', ') : '없음'));
       });
+      const title = (walk ? '🚶 ' : '🚌 ') + name + tagTxt + ' 출발 (총 ' + riding + '명)';
+      let suffix = '';
+      if (miss) suffix += '\n미탑승 ' + miss + '명은 제외';
+      if (extra) suffix += ' · 오늘만 ' + extra + '명 포함';
       let body = lines.length ? lines.join('\n') : '등록된 위치가 없습니다';
       const MAX_BODY = 800;
-      if (body.length > MAX_BODY) {
+      if (body.length + suffix.length > MAX_BODY) {
+        const limit = Math.max(40, MAX_BODY - suffix.length - 24);
         const out = [];
         let len = 0;
         for (let i = 0; i < lines.length; i++) {
-          if (len + lines[i].length + 1 > MAX_BODY - 24) { out.push('외 ' + (lines.length - i) + '곳 더'); break; }
+          if (len + lines[i].length + 1 > limit) { out.push('외 ' + (lines.length - i) + '곳 더'); break; }
           out.push(lines[i]);
           len += lines[i].length + 1;
         }
         body = out.join('\n');
       }
-      return { title: title, body: body, total: st.students };
+      body += suffix;
+      return { title: title, body: body, total: riding, miss: miss, extra: extra };
     }
 
     /* 안드로이드 크롬·PWA 잠금화면 알림은 서비스 워커의 showNotification으로만 표시됩니다. */
@@ -3609,7 +4073,7 @@
       if (!slot) return;
       const n = pickupSlotStats(slot).students;
       if (!window.confirm('[' + slot.name + '] 시간대를 삭제할까요?\n위치 '
-        + (slot.locations || []).length + '곳 · 배정 ' + n + '명과 이 시간대의 탑승 기록도 함께 지워집니다.')) return;
+        + (slot.locations || []).length + '곳 · 배정 ' + n + '명과 이 시간대의 미탑승·오늘만 기록도 함께 지워집니다.')) return;
       pickupSchedule[pickupDay] = list.filter(function (s) { return s.id !== slotId; });
       purgePickupLog(slotId, null);
       writeJSON(LS_KEYS.schedule, pickupSchedule);
@@ -3775,7 +4239,7 @@
       if (slot) (slot.locations || []).forEach(function (l) { if (l.id === locId) loc = l; });
       if (!slot || !loc) return;
       if (!window.confirm('[' + (loc.name || '위치') + '] 위치를 삭제할까요?\n배정된 수련생 '
-        + (loc.students || []).length + '명과 이 위치의 탑승 기록도 함께 지워집니다.')) return;
+        + (loc.students || []).length + '명과 이 위치의 미탑승·오늘만 기록도 함께 지워집니다.')) return;
       slot.locations = (slot.locations || []).filter(function (l) { return l.id !== locId; });
       purgePickupLog(slotId, locId);
       writeJSON(LS_KEYS.schedule, pickupSchedule);
@@ -4334,6 +4798,24 @@
       events.forEach(function (ev) {
         (ev.students || []).forEach(function (su) { if (byId[su.key]) su.name = byId[su.key]; });
       });
+      /* 오늘만 추가 명단의 이름도 명단 변경을 따라갑니다. */
+      const extraStore = pickupLogV2[PICKUP_EXTRA_KEY];
+      if (extraStore && typeof extraStore === 'object') {
+        Object.keys(extraStore).forEach(function (date) {
+          const dayRec = extraStore[date];
+          if (!dayRec || typeof dayRec !== 'object') return;
+          Object.keys(dayRec).forEach(function (slotId) {
+            const slotRec = dayRec[slotId];
+            if (!slotRec || typeof slotRec !== 'object') return;
+            Object.keys(slotRec).forEach(function (locId) {
+              (Array.isArray(slotRec[locId]) ? slotRec[locId] : []).forEach(function (x) {
+                if (x && byId[x.key]) x.name = byId[x.key];
+              });
+            });
+          });
+        });
+        writeJSON(LS_KEYS.pickupV2, pickupLogV2);
+      }
     }
 
     function exportProBackup() {
@@ -4402,7 +4884,7 @@
       else if (data && Array.isArray(data.routes)) lines.push('차량·도보 노선 ' + data.routes.length + '개 (시간대로 변환)');
       if (data && Array.isArray(data.events)) lines.push('행사·특강 ' + data.events.length + '개');
       if (data && data.attendanceLog) lines.push('출석 기록 ' + Object.keys(data.attendanceLog || {}).length + '일');
-      if (data && data.pickupLogV2) lines.push('픽업 기록 ' + Object.keys(data.pickupLogV2 || {}).length + '일');
+      if (data && data.pickupLogV2) lines.push('픽업 기록 ' + pickupLogDayCount(data.pickupLogV2) + '일');
 
       if (!window.confirm('[' + source + ']을(를) 가져옵니다.\n\n· ' + lines.join('\n· ') +
         '\n\n이 기기에 저장된 데이터를 덮어씁니다. 계속할까요?')) return;
@@ -4412,11 +4894,11 @@
       if (data && data.attendanceLog && typeof data.attendanceLog === 'object' && !Array.isArray(data.attendanceLog)) attendanceLog = data.attendanceLog;
       if (data && data.pickupSchedule && typeof data.pickupSchedule === 'object' && !Array.isArray(data.pickupSchedule)) {
         pickupSchedule = normalizePickupSchedule(data.pickupSchedule);
-        pickupLogV2 = (data.pickupLogV2 && typeof data.pickupLogV2 === 'object' && !Array.isArray(data.pickupLogV2)) ? data.pickupLogV2 : {};
+        pickupLogV2 = (data.pickupLogV2 && typeof data.pickupLogV2 === 'object' && !Array.isArray(data.pickupLogV2)) ? normalizePickupLog(data.pickupLogV2) : {};
       } else if (data && Array.isArray(data.routes)) {
         const migrated = migratePickupV1(data.routes, data.pickupLog);
         pickupSchedule = migrated.schedule;
-        pickupLogV2 = migrated.log;
+        pickupLogV2 = normalizePickupLog(migrated.log);
       }
       if (data && data.smsConfig && typeof data.smsConfig === 'object') {
         smsConfig = Object.assign(smsConfig, data.smsConfig);
@@ -4474,6 +4956,7 @@
         lastDay = now;
         pickupDay = pickupTodayWeekday() || '월';
         pickupSlotFilter = 'ALL';
+        prunePickupExtras();
         renderPin();
         if (document.getElementById('drawerBackdrop').classList.contains('open') && drawerLevelOpen && activeCategory !== 'attend') renderDrawer();
       }
