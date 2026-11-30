@@ -1250,6 +1250,28 @@
       color: #0f172a;
       background: #ffffff;
     }
+    .enroll-search { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .enroll-search .pk-input { flex: 1 1 auto; min-width: 0; padding: 7px 10px; font-size: 13.5px; }
+    .enroll-search .pro-btn { flex: 0 0 auto; white-space: nowrap; }
+    .enroll-filters { display: flex; flex-wrap: wrap; gap: 5px; }
+    .filter-pill {
+      flex: 0 0 auto;
+      border: 1.5px solid #dbe4f0;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.35;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .filter-pill:active { transform: translateY(1px); }
+    .filter-pill.on { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+    .filter-pill.paid.on { background: #166534; border-color: #166534; }
+    .filter-pill.unpaid.on { background: #92400e; border-color: #92400e; }
     .copy-box { border-top: 1.5px dashed #dbe4f0; padding-top: 10px; }
     .remind-area {
       width: 100%;
@@ -1776,6 +1798,10 @@
     let activeRouteId = routes.length ? routes[0].id : null;
     let activeEventId = events.length ? events[0].id : null;
     let eventDateChoice = {};
+    let eventSearchKeyword = '';
+    let eventPaidFilter = 'ALL';
+    let eventFilterEventId = null;
+    let enrollComposing = false;
     let routeDraft = null;
     let eventDraft = null;
     let studentDraft = null;
@@ -2987,10 +3013,23 @@
         box.innerHTML = '<div class="empty-box">행사를 선택하면 신청·입금·출석 관리 화면이 표시됩니다.</div>';
         return;
       }
+      if (eventFilterEventId !== ev.id) {
+        eventFilterEventId = ev.id;
+        eventSearchKeyword = '';
+        eventPaidFilter = 'ALL';
+        enrollComposing = false;
+      }
       const s = enrollStats(ev);
       const attDate = eventAttDateFor(ev);
       const list = ev.students || [];
       const attCount = list.filter(function (su) { return su.attend && su.attend[attDate]; }).length;
+      const shownRows = eventFilterList(ev);
+      const hasQuery = !!String(eventSearchKeyword || '').trim() || eventPaidFilter !== 'ALL';
+      const filterPill = function (key, label, n) {
+        return '<button class="filter-pill ' + (key === 'ALL' ? 'all' : key) + (eventPaidFilter === key ? ' on' : '') + '"'
+          + ' type="button" data-ev-filter="' + key + '" aria-pressed="' + (eventPaidFilter === key ? 'true' : 'false') + '"'
+          + ' onclick="setEnrollFilter(\'' + key + '\')">' + label + ' (' + n + ')</button>';
+      };
       const period = fmtDate(ev.startDate) + (ev.endDate && ev.endDate !== ev.startDate ? ' ~ ' + fmtDate(ev.endDate) : '');
       box.innerHTML = '<div class="detail-card">'
         + '<div class="row-between">'
@@ -3015,9 +3054,21 @@
         + '<div class="att-date mt8"><span class="hint" style="font-weight:800;">출석 기준일</span>'
         + '<input type="date" value="' + esc(attDate) + '" onchange="eventDateChoice[\'' + esc(ev.id) + '\']=this.value; renderEventDetail();" />'
         + '<span class="hint">이 날짜 출석 ' + attCount + '/' + s.count + '명</span></div>'
-        + '<div class="enroll-list mt8">' + (list.length
-          ? list.map(function (su) { return enrollRow(ev, su, attDate); }).join('')
-          : '<div class="empty-box">아직 신청한 수련생이 없습니다. [+ 수련생 추가]를 눌러 주세요.</div>') + '</div>'
+        + '<div class="enroll-search mt8">'
+        + '  <input id="enrollSearch" class="pk-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false"'
+        + '    placeholder="이름 검색..." aria-label="신청 명단 이름 검색" value="' + esc(eventSearchKeyword) + '" />'
+        + '  <button class="pro-btn ghost sm" type="button" onclick="resetEnrollFilter()">초기화</button>'
+        + '</div>'
+        + '<div class="enroll-filters mt8" id="enrollFilters" role="group" aria-label="입금 상태 필터">'
+        + filterPill('ALL', '전체', s.count)
+        + filterPill('unpaid', '미납', s.unpaidCount)
+        + filterPill('paid', '입금완료', s.paidCount)
+        + '</div>'
+        + '<div class="hint mt6" id="enrollCountHint"' + (hasQuery ? '' : ' hidden') + '>'
+        + (hasQuery ? esc(shownRows.length + '명 표시 / 전체 ' + s.count + '명') : '') + '</div>'
+        + '<div class="enroll-list mt8" id="enrollList">' + (shownRows.length
+          ? shownRows.map(function (su) { return enrollRow(ev, su, attDate); }).join('')
+          : enrollEmptyHtml(ev)) + '</div>'
         + '<div class="copy-box mt12">'
         + '  <div class="row-between"><strong style="font-size:13px;">미납 안내 문구</strong>'
         + '  <button class="pro-btn warn sm" type="button" onclick="copyReminder(\'' + esc(ev.id) + '\')">📋 미납 안내 문구 복사</button></div>'
@@ -3025,6 +3076,82 @@
         + '  <textarea id="remindPreview" class="remind-area" rows="7" readonly hidden></textarea>'
         + '</div>'
         + '</div>';
+      bindEnrollSearch();
+    }
+
+    /* ---------- 신청 명단 이름 검색 · 입금 상태 필터 ---------- */
+    function eventFilterList(ev) {
+      const q = String(eventSearchKeyword || '').toLowerCase().replace(/\s+/g, '');
+      return (ev.students || []).filter(function (su) {
+        if (eventPaidFilter === 'unpaid' && su.paid) return false;
+        if (eventPaidFilter === 'paid' && !su.paid) return false;
+        if (!q) return true;
+        return String(su.name || '').toLowerCase().replace(/\s+/g, '').indexOf(q) >= 0;
+      });
+    }
+
+    function enrollEmptyHtml(ev) {
+      if (!(ev.students || []).length) {
+        return '<div class="empty-box">아직 신청한 수련생이 없습니다. [+ 수련생 추가]를 눌러 주세요.</div>';
+      }
+      return '<div class="empty-box">조건에 맞는 수련생이 없습니다.<br>검색어를 지우거나 [초기화]를 눌러 주세요.</div>';
+    }
+
+    function paintEnrollList() {
+      const box = document.getElementById('enrollList');
+      if (!box) return;
+      let ev = null;
+      events.forEach(function (e) { if (e.id === activeEventId) ev = e; });
+      if (!ev) return;
+      const attDate = eventAttDateFor(ev);
+      const rows = eventFilterList(ev);
+      const total = (ev.students || []).length;
+      box.innerHTML = rows.length
+        ? rows.map(function (su) { return enrollRow(ev, su, attDate); }).join('')
+        : enrollEmptyHtml(ev);
+      const hasQuery = !!String(eventSearchKeyword || '').trim() || eventPaidFilter !== 'ALL';
+      const hint = document.getElementById('enrollCountHint');
+      if (hint) {
+        hint.hidden = !hasQuery;
+        hint.textContent = hasQuery ? rows.length + '명 표시 / 전체 ' + total + '명' : '';
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('#enrollFilters [data-ev-filter]'), function (b) {
+        const on = b.getAttribute('data-ev-filter') === eventPaidFilter;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    function setEnrollFilter(key) {
+      eventPaidFilter = (key === 'unpaid' || key === 'paid') ? key : 'ALL';
+      paintEnrollList();
+    }
+
+    function resetEnrollFilter() {
+      eventSearchKeyword = '';
+      eventPaidFilter = 'ALL';
+      enrollComposing = false;
+      const input = document.getElementById('enrollSearch');
+      if (input) input.value = '';
+      paintEnrollList();
+      if (input && typeof input.focus === 'function') input.focus();
+    }
+
+    function bindEnrollSearch() {
+      enrollComposing = false;
+      const input = document.getElementById('enrollSearch');
+      if (!input) return;
+      input.addEventListener('compositionstart', function () { enrollComposing = true; });
+      input.addEventListener('compositionend', function () {
+        enrollComposing = false;
+        eventSearchKeyword = input.value;
+        paintEnrollList();
+      });
+      input.addEventListener('input', function (e) {
+        if (enrollComposing || (e && e.isComposing)) return;
+        eventSearchKeyword = input.value;
+        paintEnrollList();
+      });
     }
 
     function togglePaid(evId, key) {
