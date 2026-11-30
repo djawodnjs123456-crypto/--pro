@@ -1272,21 +1272,6 @@
     .filter-pill.on { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
     .filter-pill.paid.on { background: #166534; border-color: #166534; }
     .filter-pill.unpaid.on { background: #92400e; border-color: #92400e; }
-    .copy-box { border-top: 1.5px dashed #dbe4f0; padding-top: 10px; }
-    .remind-area {
-      width: 100%;
-      margin-top: 7px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 11px;
-      background: #f8fafc;
-      padding: 9px 10px;
-      font-family: inherit;
-      font-size: 12px;
-      line-height: 1.55;
-      color: #0f172a;
-      resize: vertical;
-    }
-
     /* ---------- 입력 · 모달 ---------- */
     .field-label { display: block; font-size: 11.5px; font-weight: 800; color: #334155; margin-bottom: 3px; }
     .pk-input {
@@ -3051,9 +3036,6 @@
         + '</div>'
         + '<div class="row-between mt12"><strong style="font-size:13px;">신청 명단</strong>'
         + '<button class="pro-btn sm" type="button" onclick="openEnrollPicker(\'' + esc(ev.id) + '\')">+ 수련생 추가</button></div>'
-        + '<div class="att-date mt8"><span class="hint" style="font-weight:800;">출석 기준일</span>'
-        + '<input type="date" value="' + esc(attDate) + '" onchange="eventDateChoice[\'' + esc(ev.id) + '\']=this.value; renderEventDetail();" />'
-        + '<span class="hint">이 날짜 출석 ' + attCount + '/' + s.count + '명</span></div>'
         + '<div class="enroll-search mt8">'
         + '  <input id="enrollSearch" class="pk-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false"'
         + '    placeholder="이름 검색..." aria-label="신청 명단 이름 검색" value="' + esc(eventSearchKeyword) + '" />'
@@ -3066,15 +3048,12 @@
         + '</div>'
         + '<div class="hint mt6" id="enrollCountHint"' + (hasQuery ? '' : ' hidden') + '>'
         + (hasQuery ? esc(shownRows.length + '명 표시 / 전체 ' + s.count + '명') : '') + '</div>'
+        + '<div class="att-date mt8"><span class="hint" style="font-weight:800;">출석 기준일</span>'
+        + '<input type="date" value="' + esc(attDate) + '" onchange="eventDateChoice[\'' + esc(ev.id) + '\']=this.value; renderEventDetail();" />'
+        + '<span class="hint">이 날짜 출석 ' + attCount + '/' + s.count + '명</span></div>'
         + '<div class="enroll-list mt8" id="enrollList">' + (shownRows.length
           ? shownRows.map(function (su) { return enrollRow(ev, su, attDate); }).join('')
           : enrollEmptyHtml(ev)) + '</div>'
-        + '<div class="copy-box mt12">'
-        + '  <div class="row-between"><strong style="font-size:13px;">미납 안내 문구</strong>'
-        + '  <button class="pro-btn warn sm" type="button" onclick="copyReminder(\'' + esc(ev.id) + '\')">📋 미납 안내 문구 복사</button></div>'
-        + '  <p class="hint mt6">미납 수련생 이름과 금액이 들어간 안내 문자를 만들어 클립보드에 복사합니다.</p>'
-        + '  <textarea id="remindPreview" class="remind-area" rows="7" readonly hidden></textarea>'
-        + '</div>'
         + '</div>';
       bindEnrollSearch();
     }
@@ -3354,7 +3333,7 @@
       toast(name + '을(를) 추가했습니다');
     }
 
-    /* ---------- 미납 안내 문구 ---------- */
+    /* ---------- 미납 안내 문구 텍스트 빌더 (화면 UI는 제거, 문구 생성용으로 유지) ---------- */
     function buildReminder(ev) {
       const s = enrollStats(ev);
       const unpaid = (ev.students || []).filter(function (x) { return !x.paid; });
@@ -3371,44 +3350,6 @@
         + '· 미납 금액: ' + won(s.unpaidAmount) + '\n\n'
         + '아직 입금이 확인되지 않아 안내드립니다. 이미 입금하셨다면 이 문자는 넘겨주세요.\n'
         + '확인 부탁드립니다. 감사합니다.';
-    }
-
-    function copyText(text) {
-      if (navigator.clipboard && window.isSecureContext) {
-        return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
-      }
-      return Promise.resolve(legacyCopy(text));
-    }
-    function legacyCopy(text) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.top = '-1000px';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        ta.setSelectionRange(0, text.length);
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        return !!ok;
-      } catch (e) { return false; }
-    }
-
-    function copyReminder(evId) {
-      let ev = null;
-      events.forEach(function (e) { if (e.id === evId) ev = e; });
-      if (!ev) return;
-      const s = enrollStats(ev);
-      if (!s.count) { toast('신청한 수련생이 없습니다'); return; }
-      if (!s.unpaidCount) { toast('미납 인원이 없습니다. 모두 입금 완료!'); return; }
-      const text = buildReminder(ev);
-      const preview = document.getElementById('remindPreview');
-      if (preview) { preview.hidden = false; preview.value = text; }
-      copyText(text).then(function (ok) {
-        toast(ok ? '미납 안내 문구를 복사했습니다' : '자동 복사가 막혔습니다. 아래 문구를 길게 눌러 직접 복사해 주세요');
-      });
     }
 
     /* =========================================================
