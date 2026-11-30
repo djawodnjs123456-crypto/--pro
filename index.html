@@ -2211,7 +2211,7 @@
     }
     function normalizeTuitionCfg(obj) {
       const src = (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
-      const cfg = { defaultFee: 150000, plans: [], defaultPlanId: '', studentPlans: {}, overrides: {} };
+      const cfg = { defaultFee: 180000, plans: [], defaultPlanId: '', studentPlans: {}, overrides: {} };
       if (src.defaultFee !== null && src.defaultFee !== undefined && src.defaultFee !== '') {
         const fee = Math.round(Number(src.defaultFee));
         if (isFinite(fee) && fee >= 0) cfg.defaultFee = fee;
@@ -2230,10 +2230,13 @@
         });
       }
       if (!cfg.plans.length) {
+        /* 기본 반 구성 — 도장 실제 반 이름·금액. 금액은 [반별 회비 설정]에서 언제든 바꿀 수 있습니다. */
         cfg.plans = [
-          { id: 'P5', name: '5일반', price: cfg.defaultFee },
-          { id: 'P3', name: '3일반', price: Math.round(cfg.defaultFee * 0.8 / 1000) * 1000 }
+          { id: 'P5', name: '태권도 5일반', price: 180000 },
+          { id: 'P3', name: '태권도 3일반', price: 170000 },
+          { id: 'PJ', name: '줄넘기', price: 0 }
         ];
+        cfg.defaultFee = cfg.plans[0].price;
       }
       const ids = cfg.plans.map(function (p) { return p.id; });
       cfg.defaultPlanId = (src.defaultPlanId && ids.indexOf(String(src.defaultPlanId)) >= 0)
@@ -5192,7 +5195,7 @@
     }
     function tuitionPlansSummary() {
       return (tuitionCfg.plans || []).map(function (p) {
-        return p.name + ' ' + won(p.price);
+        return p.name + ' ' + (p.price > 0 ? won(p.price) : '가격 미정');
       }).join(' · ');
     }
     function hasTuitionOverride(sid) {
