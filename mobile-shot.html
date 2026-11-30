@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>픽업 v2 스크린샷 (임시)</title>
+<style>
+  html,body{margin:0;padding:0;background:#0f172a}
+  iframe{border:0;display:block;background:#fff}
+</style>
+</head>
+<body>
+<iframe id="f" width="390" height="800" src="about:blank"></iframe>
+<script>
+const HOOK = '<scr' + 'ipt>window.addEventListener("load",function(){setTimeout(function(){try{openDrawer();switchCategory("pickup");var d=WD[new Date().getDay()];var day=d==="일"?"월":d;var slots=pickupSchedule[day]||[];var s0=slots[0];if(s0&&s0.locations[0]){var L=s0.locations[0];if(L.students[0])setPickupStatus(s0.id,L.id,L.students[0].key,"탑승");if(L.students[1])setPickupStatus(s0.id,L.id,L.students[1].key,"탑승");}if(s0&&s0.locations[1]&&s0.locations[1].students[0])setPickupStatus(s0.id,s0.locations[1].id,s0.locations[1].students[0].key,"하차");var b=document.getElementById("drawerBody");if(b)b.scrollTop=0;}catch(e){}},1600);});</scr' + 'ipt>';
+(async () => {
+  const f = document.getElementById('f');
+  const html = await (await fetch('./index.html', { cache: 'no-store' })).text();
+  const d = f.contentDocument;
+  d.open();
+  d.write(html.replace(/<head([^>]*)>/i, '<head$1>' + HOOK));
+  d.close();
+})();
+</script>
+</body>
+</html>
