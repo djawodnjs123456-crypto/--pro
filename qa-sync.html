@@ -116,10 +116,21 @@ function clickText(win, tag, text) {
 
 async function run() {
   const A = document.getElementById('devA');
-  try { A.contentWindow.localStorage.clear(); } catch (e) {}
-  A.src = './index.html?qa=' + Date.now();
-  await sleep(2300);
-  const w = A.contentWindow;
+  let w = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try { A.contentWindow.localStorage.clear(); } catch (e) {}
+    await sleep(200);
+    if (A.contentWindow) { try { A.contentWindow.localStorage.clear(); } catch (e) {} }
+    A.src = './index.html?qa=' + Date.now();
+    await sleep(2300);
+    w = A.contentWindow;
+    let st = '', onCfg = true;
+    try {
+      st = w.eval('SYNC_STATE.status');
+      onCfg = !!w.eval('!!(SYNC_STATE.cfg && SYNC_STATE.cfg.on)');
+    } catch (e) { continue; }
+    if (!onCfg && st === 'local') break;
+  }
   await sleep(300);   /* 스플래시 + 초기화 */
 
   /* 0) 기본 로컬 모드 */
