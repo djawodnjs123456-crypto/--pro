@@ -116,8 +116,11 @@ function clickText(win, tag, text) {
 
 async function run() {
   const A = document.getElementById('devA');
+  try { A.contentWindow.localStorage.clear(); } catch (e) {}
+  A.src = './index.html?qa=' + Date.now();
+  await sleep(2300);
   const w = A.contentWindow;
-  await sleep(1800);   /* 스플래시 + 초기화 */
+  await sleep(300);   /* 스플래시 + 초기화 */
 
   /* 0) 기본 로컬 모드 */
   log(w.__tkpErrors.length === 0, '0a JS 오류 0건 (초기)', JSON.stringify(w.__tkpErrors));
@@ -170,16 +173,18 @@ async function run() {
   clickText(w, 'button', '⬆ 지금 내 폰 데이터 서버로 올리기');
   await sleep(1200);
   const stuNode = server.getPath(base + '/students/tkp_students_v1');
-  log(!!stuNode && Array.isArray(stuNode.v) && stuNode.v.length === w.students.length, '4a 서버에 명단 업로드', stuNode ? stuNode.v.length + '명' : 'null');
+  const localCount = w.eval('students.length');
+  log(!!stuNode && Array.isArray(stuNode.v) && stuNode.v.length === localCount, '4a 서버에 명단 업로드', stuNode ? stuNode.v.length + '명' : 'null');
   log(!!stuNode && stuNode.deviceId === w.SYNC_STATE.deviceId && !!stuNode.updatedAt, '4b deviceId · updatedAt 기록');
   const dayKeys = Object.keys((server.getPath(base + '/attendanceLog') || {}));
-  log(dayKeys.length === Object.keys(w.attendanceLog).length, '4c 출석은 날짜별 노드로 분리', dayKeys.length + '일');
+  const localDays = Object.keys(JSON.parse(w.localStorage.getItem('tkp_attendance_v1') || '{}'));
+  log(dayKeys.length === localDays.length, '4c 출석은 날짜별 노드로 분리', dayKeys.length + '일');
   log(!!server.getPath(base + '/shuttle/tkp_pickup_schedule_v2') && !!server.getPath(base + '/tuition/tkp_tuition_cfg_v1')
     && !!server.getPath(base + '/events/tkp_events_v1') && !!server.getPath(base + '/smsConfig/tkp_sms_cfg_v1'), '4d shuttle·tuition·events·smsConfig 슬라이스 업로드');
   log(server.writes() > before, '4e 서버 쓰기 발생', String(server.writes() - before));
 
   /* 5) 이 폰에서 실제 사용자 동작 → 1초 내 서버 반영 */
-  const st0 = w.students[0];
+  const st0 = w.eval('students[0]');
   const d4 = st0.d4 || String(st0.num).padStart(4, '0');
   d4.split('').forEach(function (ch) { w.pressDigit(ch); });
   await sleep(150);
@@ -201,7 +206,7 @@ async function run() {
   server.ref(base + '/attendanceLog').update({ '2000-01-01': { updatedAt: Date.now() + 1000, deviceId: 'otherphone', v: otherDay } });
   let appliedMs = -1;
   for (let i = 0; i < 40; i++) {
-    if (w.students.some(function (s) { return s.id === 'S900'; }) && w.attendanceLog['2000-01-01']) { appliedMs = Date.now() - t0; break; }
+    if (w.eval("students.some(function(s){return s.id==='S900';}) && !!attendanceLog['2000-01-01']")) { appliedMs = Date.now() - t0; break; }
     await sleep(25);
   }
   log(appliedMs >= 0 && appliedMs <= 1000, '6a 다른 폰 변경 → 1초 내 반영', appliedMs + 'ms');
@@ -238,13 +243,26 @@ async function run() {
   log(bw.location.hash === '', '10b 주소창 해시 정리');
   clickText(bw, 'button', '연결하기');
   await sleep(1200);
-  log(bw.SYNC_STATE.status === 'online' || bw.SYNC_STATE.status === 'connecting', '10c 링크로 연결 시작', bw.SYNC_STATE.status);
-  let gotRoster = false;
+  const modeTxt = (bw.document.getElementById('modalBox') || {}).textContent || '';
+  if (modeTxt.indexOf('어느 쪽 데이터') >= 0) {
+    log(true, '10c 이 폰에도 기록이 있어 선택 창 표시');
+    clickText(bw, 'button', '서버 데이터 받기');
+    await sleep(900);
+  } else {
+    log(true, '10c 이 폰은 비어 있어 서버 데이터 바로 받기');
+  }
+  let bOnline = false;
   for (let i = 0; i < 40; i++) {
-    if (bw.students.some(function (s) { return s.id === 'S900'; })) { gotRoster = true; break; }
+    if (bw.eval("SYNC_STATE.status") === 'online') { bOnline = true; break; }
     await sleep(50);
   }
-  log(gotRoster, '10d 서버 명단이 두 번째 폰으로 내려옴', bw.students.length + '명');
+  log(bOnline, '10d 두 번째 폰 연결 완료 (online)', bw.eval("SYNC_STATE.status"));
+  let gotRoster = false;
+  for (let i = 0; i < 40; i++) {
+    if (bw.eval("students.some(function(s){return s.id==='S900';})")) { gotRoster = true; break; }
+    await sleep(50);
+  }
+  log(gotRoster, '10e 서버 명단에 있는 수련생이 두 번째 폰에 있음', bw.eval('students.length') + '명');
 
   /* 11) 최종 오류 확인 */
   log(w.__tkpErrors.length === 0, '11a A폰 JS 오류 0건', JSON.stringify(w.__tkpErrors));

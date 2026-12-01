@@ -7600,9 +7600,15 @@
         db = await tkpSyncOpenDb(v.url);
       } catch (e) {
         tkpSyncSetStatus('error');
-        toast(SYNC_STATE.status === 'error' ? 'Firebase 연결 파일을 받지 못했습니다 · 인터넷을 확인해 주세요' : '연결하지 못했습니다');
+        toast('Firebase 연결 파일을 받지 못했습니다 · 인터넷을 확인해 주세요');
         return false;
       }
+      if (!db) {
+        tkpSyncSetStatus('error');
+        toast('연결하지 못했습니다 · DB 주소를 확인해 주세요');
+        return false;
+      }
+      SYNC_STATE.db = db;
       const cfg = { url: v.url, code: v.code, pin: v.pin, room: tkpSyncRoomName(v.code, v.pin), on: true, at: Date.now() };
       SYNC_STATE.cfg = cfg;
       writeLocalJSON(SYNC_CFG_KEY, cfg);
