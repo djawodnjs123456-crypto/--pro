@@ -188,6 +188,7 @@ async function openPhone(id, tag, devId) {
   w.eval('SYNC_STATE.deviceId = ' + JSON.stringify(devId));
   /* iframe 안의 history.go/back은 바깥(QA 페이지) 히스토리까지 되돌리므로 막아 둡니다. */
   w.eval('try{history.go=function(){};history.back=function(){};}catch(e){}');
+  w.eval('try{tkpSyncStop();}catch(e){}');   /* 자동 연결 시도 정리 */
   w.tkpSyncOpenDb = async function () { return server; };
   w.confirm = function () { return true; };
   w.alert = function () {};
@@ -331,6 +332,8 @@ async function run() {
 
   /* 6) 안전장치: 연결 직후 빈 서버를 처음 봐도 이 폰 기록은 지우지 않음 */
   localStorage.removeItem('tkp_sync_cfg_v1');   /* C폰 자동 연결 방지 */
+  localStorage.removeItem('tkp_sync_seen_v1');  /* C폰은 이 도장을 한 번도 주고받은 적 없는 새 폰 */
+  localStorage.setItem('tkp_attendance_v1', JSON.stringify({}));
   const C = await openPhone('devC', 'C', 'qa-device-C');
   C.eval('attendanceLog["2026-01-05"] = {"' + X.id + '":{inTime:"10:00",inTs:1,outTime:null,outTs:null}};'
     + 'writeLocalJSON(LS_KEYS.attendance, attendanceLog);');
@@ -370,6 +373,9 @@ async function run() {
   checkIn(A, X);
   const bAgain = await waitFor(function () { return B.eval('!!(attendanceLog["' + dayKey + '"] && attendanceLog["' + dayKey + '"]["' + X.id + '"])'); }, 1500);
   log(bAgain >= 0, '10a A폰 등원 → B폰 반영(전 단계)', bAgain + 'ms');
+  A.eval('cancelAttendance(' + JSON.stringify(X.id) + ')');
+  await sleep(150);
+  /* B폰은 꺼져 있어 A폰의 취소를 받지 못했고, 꺼지기 전 저장본에 이 날짜가 그대로 남아 있는 상황 */
   localStorage.setItem('tkp_attendance_v1', JSON.stringify((function () {
     const o = {};
     o[dayKey] = {};
@@ -377,8 +383,6 @@ async function run() {
     return o;
   })()));
   const reloadP = openPhone('devB', 'B2', 'qa-device-B');
-  await sleep(150);
-  A.eval('cancelAttendance(' + JSON.stringify(X.id) + ')');
   const B2 = await reloadP;
   const okB2 = await connectPhone(B2, '검수도장', '1234');
   await sleep(500);
