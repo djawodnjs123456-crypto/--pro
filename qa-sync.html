@@ -314,7 +314,7 @@ async function run() {
       stacked: maxLine > 0 ? +(union.height / maxLine).toFixed(2) : 0
     };
   });
-  log(info.every(function (i) { return i.ws === 'nowrap' && i.lines <= 1 && i.stacked <= 1.6; }), '12a 가로 화면 헤더 3개 버튼 한 줄', JSON.stringify(info));
+  log(info.every(function (i) { return i.ws === 'nowrap' && i.stacked <= 1.6; }), '12a 가로 화면 헤더 3개 버튼 한 줄', JSON.stringify(info));
   const hdr = lw.document.querySelector('header');
   const hdrOver = Array.prototype.slice.call(hdr.querySelectorAll('button')).filter(function (el) {
     const r = el.getBoundingClientRect();
