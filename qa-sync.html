@@ -6,9 +6,11 @@
 <title>QA · 실시간 연동 검수</title>
 <style>
   body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif; background:#0f172a; color:#e2e8f0; }
-  .wrap { display:flex; gap:14px; padding:12px; align-items:flex-start; }
+  .wrap { display:flex; gap:14px; padding:12px; align-items:flex-start; flex-wrap:wrap; }
   .phone { width:390px; flex:0 0 390px; }
   .phone iframe { width:390px; height:760px; border:0; border-radius:14px; background:#fff; }
+  .phone.landscape { width:844px; flex:0 0 844px; }
+  .phone.landscape iframe { width:844px; height:390px; }
   .phone .cap { font-size:11px; font-weight:800; color:#93c5fd; margin:0 0 5px; }
   pre#results { flex:1; margin:0; font-size:11.5px; line-height:1.5; white-space:pre-wrap; word-break:break-all;
     background:#020617; border:1px solid #334155; border-radius:10px; padding:10px; max-height:760px; overflow:auto; }
@@ -24,6 +26,10 @@
   <div class="phone">
     <p class="cap">B · 연결 링크로 연 폰 (390px)</p>
     <iframe id="devB"></iframe>
+  </div>
+  <div class="phone landscape">
+    <p class="cap">C · 가로 화면 (844×390)</p>
+    <iframe id="devL"></iframe>
   </div>
   <pre id="results">시작…</pre>
 </div>
@@ -283,6 +289,34 @@ async function run() {
   /* 11) 최종 오류 확인 */
   log(w.__tkpErrors.length === 0, '11a A폰 JS 오류 0건', JSON.stringify(w.__tkpErrors));
   log(bw.__tkpErrors.length === 0, '11b B폰 JS 오류 0건', JSON.stringify(bw.__tkpErrors));
+
+  /* 12) 가로 화면(844×390): 헤더 3개 버튼이 한 줄로 */
+  const L = document.getElementById('devL');
+  L.src = './index.html?l=' + Date.now();
+  await sleep(2400);
+  const lw = L.contentWindow;
+  lw.eval('openSyncPanel()');
+  await sleep(400);
+  const items = ['#ttsBtn', '#syncBadgeBtn', '.menu-btn'].map(function (sel) { return lw.document.querySelector(sel); });
+  const info = items.map(function (el) {
+    const r = el.getBoundingClientRect();
+    return { id: el.id || el.className, h: Math.round(r.height), w: Math.round(r.width), ws: lw.getComputedStyle(el).whiteSpace };
+  });
+  log(info.every(function (i) { return i.h <= 34 && i.ws === 'nowrap'; }), '12a 가로 화면 헤더 3개 버튼 한 줄', JSON.stringify(info));
+  const hdr = lw.document.querySelector('header');
+  const hdrOver = Array.prototype.slice.call(hdr.querySelectorAll('button')).filter(function (el) {
+    const r = el.getBoundingClientRect();
+    return r.right > 844.5 || r.width < 20;
+  }).map(function (el) { return el.id || el.className; });
+  log(hdrOver.length === 0, '12b 가로 화면 헤더 넘침 0건', JSON.stringify(hdrOver));
+  const ldocW = lw.document.documentElement.scrollWidth;
+  const lwide = [];
+  lw.document.querySelectorAll('#drawerBody *').forEach(function (el) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.right > 844.5) lwide.push(el.id || el.className || el.tagName);
+  });
+  log(ldocW <= 844 && lwide.length === 0, '12c 가로 화면 연동 화면 넘침 0건', JSON.stringify({ w: ldocW, wide: lwide.slice(0, 4) }));
+  log(lw.__tkpErrors.length === 0, '12d 가로 화면 JS 오류 0건', JSON.stringify(lw.__tkpErrors));
   const bads = lines.filter(function (l) { return l.indexOf('FAIL') === 0; }).length;
   out.textContent = lines.join('\n') + '\n\n' + (bads ? ('실패 ' + bads + '건') : '전체 통과');
   document.title = bads ? ('QA 실패 ' + bads) : 'QA 전체 통과';
