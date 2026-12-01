@@ -169,15 +169,21 @@ async function waitFor(fn, ms) {
 /* 폰 하나 준비: 로드 → 초기화 대기 → 가짜 DB·확인창 스텁 → 기기 ID 지정 */
 async function openPhone(id, tag, devId) {
   const f = document.getElementById(id);
-  await new Promise(function (resolve) {
-    f.addEventListener('load', function onLoad() { f.removeEventListener('load', onLoad); resolve(); }, { once: true });
-    f.src = './index.html?qa=' + tag + '&t=' + Date.now();
-  });
-  await sleep(1800);
-  const w = f.contentWindow;
-  for (let i = 0; i < 40; i++) {
-    try { if (w.eval('typeof SYNC_STATE !== "undefined" && SYNC_STATE.ready')) break; } catch (e) {}
-    await sleep(100);
+  let w = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await new Promise(function (resolve) {
+      f.addEventListener('load', function onLoad() { f.removeEventListener('load', onLoad); resolve(); }, { once: true });
+      f.src = './index.html?qa=' + tag + '&t=' + Date.now() + '&r=' + attempt;
+    });
+    await sleep(1800);
+    w = f.contentWindow;
+    let ok = false;
+    for (let i = 0; i < 30; i++) {
+      try { if (w.eval('typeof SYNC_STATE !== "undefined" && SYNC_STATE.ready')) { ok = true; break; } } catch (e) {}
+      await sleep(100);
+    }
+    if (ok) break;
+    note(tag + '폰 앱을 받지 못해 다시 불러옵니다 (' + (attempt + 1) + '회)');
   }
   w.eval('SYNC_STATE.deviceId = ' + JSON.stringify(devId));
   w.tkpSyncOpenDb = async function () { return server; };
@@ -226,6 +232,7 @@ async function run() {
   const A = await openPhone('devA', 'A', 'qa-device-A');
   const B = await openPhone('devB', 'B', 'qa-device-B');
 
+  log(!!A.SYNC_STATE && !!B.SYNC_STATE, '0z 두 폰 앱 로드', (!!A.SYNC_STATE) + '/' + (!!B.SYNC_STATE));
   log(A.__tkpErrors.length === 0, '0a A폰 JS 오류 0건', JSON.stringify(A.__tkpErrors));
   log(B.__tkpErrors.length === 0, '0b B폰 JS 오류 0건', JSON.stringify(B.__tkpErrors));
   log(A.eval("SYNC_STATE.status") === 'local', '0c 처음엔 이 기기만 저장', A.eval("SYNC_STATE.status"));
