@@ -186,6 +186,8 @@ async function openPhone(id, tag, devId) {
     note(tag + '폰 앱을 받지 못해 다시 불러옵니다 (' + (attempt + 1) + '회)');
   }
   w.eval('SYNC_STATE.deviceId = ' + JSON.stringify(devId));
+  /* iframe 안의 history.go/back은 바깥(QA 페이지) 히스토리까지 되돌리므로 막아 둡니다. */
+  w.eval('try{history.go=function(){};history.back=function(){};}catch(e){}');
   w.tkpSyncOpenDb = async function () { return server; };
   w.confirm = function () { return true; };
   w.alert = function () {};
@@ -212,13 +214,12 @@ async function connectPhone(w, code, pin) {
   }
   for (let i = 0; i < 100; i++) {
     const t = (w.document.getElementById('modalBox') || {}).textContent || '';
-    if (t.indexOf('어느 쪽 데이터') >= 0) { w.eval("syncChooseMode('server')"); }
+    if (t.indexOf('어느 쪽 데이터') >= 0) {
+      w.eval("(function(){var mb=document.getElementById('modalBackdrop'); if(mb) mb.classList.remove('open'); tkpSyncFinish('server');})()");
+    }
     let st = '';
     try { st = w.eval('SYNC_STATE.status'); } catch (e) {}
-    if (st === 'online') {
-      try { w.eval('closeDrawer()'); } catch (e) {}
-      return true;
-    }
+    if (st === 'online') return true;
     await sleep(50);
   }
   return false;
