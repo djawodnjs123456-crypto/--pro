@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tkpro-v25';
+const CACHE_NAME = 'tkpro-v26';
 const ASSETS = ['./', './index.html', './install.html', './manifest-pro.json', './icon-pro.svg', './icon-pro-192.png', './icon-pro-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -16,6 +16,13 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
+  /* 이 앱 폴더(GitHub Pages) 안의 GET 요청만 다룹니다.
+     gstatic.com(Firebase SDK)·firebasedatabase.app(실시간 DB) 같은 외부 서버 요청은
+     가로채지 않고 브라우저가 그대로 보내도록 넘깁니다. */
+  if (e.request.method !== 'GET') return;
+  let reqUrl = null;
+  try { reqUrl = new URL(e.request.url); } catch (err) { return; }
+  if (reqUrl.origin !== self.location.origin) return;
   e.respondWith(
     fetch(e.request)
       .then((res) => {

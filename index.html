@@ -7109,6 +7109,7 @@
         sig: {},
         applied: {},
         missing: {},
+        seen: {},
         lastAt: 0,
         listenersOn: false,
         pendingMode: 'server',
@@ -7327,16 +7328,41 @@
       out[key] = value;
       return out;
     }
+    /* 출석 한 날짜에 남은 기록이 있는지. 오늘 마지막 수련생까지 취소하면 {} 가 됩니다. */
+    function tkpSyncDayHasData(v) {
+      return !!(v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length > 0);
+    }
+    /* 노드 서명. 값이 없는 노드(삭제됨)는 JSON.stringify가 undefined가 되어 구분이 안 되므로 따로 표시합니다. */
+    const TK_SYNC_EMPTY_SIG = '\u2205';
+    function tkpSyncSigOf(slice, v) {
+      if (v === undefined || v === null) return TK_SYNC_EMPTY_SIG;
+      if (slice === 'attendanceLog' && !tkpSyncDayHasData(v)) return TK_SYNC_EMPTY_SIG;
+      return JSON.stringify(v);
+    }
     function tkpSyncPublishKey(slice, key, value) {
       if (!SYNC_STATE.db) return;
       const perDay = (key === LS_KEYS.attendance);
       const nodes = tkpSyncNodesFor(key, value);
+      /* 출석: Firebase는 빈 객체 {}를 저장하지 않아 'updatedAt·deviceId만 있고 값이 없는' 노드가 남습니다.
+         빈 날짜는 노드 삭제(null)로 보내고, 이 폰의 localStorage에서도 지웁니다. */
+      if (perDay) {
+        let localCleared = false;
+        Object.keys(nodes).forEach(function (id) {
+          if (tkpSyncDayHasData(nodes[id])) return;
+          delete nodes[id];
+          if (attendanceLog && attendanceLog[id] !== undefined) {
+            delete attendanceLog[id];
+            localCleared = true;
+          }
+        });
+        if (localCleared) writeLocalJSON(LS_KEYS.attendance, attendanceLog);
+      }
       const now = Date.now();
       const payload = {};
       let count = 0;
       Object.keys(nodes).forEach(function (id) {
         const sigKey = slice + '/' + id;
-        const sig = JSON.stringify(nodes[id]);
+        const sig = tkpSyncSigOf(slice, nodes[id]);
         if (SYNC_STATE.sig[sigKey] === sig) return;
         SYNC_STATE.sig[sigKey] = sig;
         SYNC_STATE.applied[sigKey] = now;
@@ -7368,10 +7394,32 @@
       if (!SYNC_STATE || !SYNC_STATE.ready) return;
       if (!val || typeof val !== 'object') {
         SYNC_STATE.missing[slice] = true;
+        /* 출석: 서버의 attendanceLog 노드가 통째로 사라졌다면(그날 마지막 수련생까지 취소되어
+           노드가 없어진 경우) 이 폰의 그 날짜들도 지웁니다.
+           연결 직후 빈 서버를 처음 본 경우(한 번도 서버 값을 받은 적 없음)에는 이 폰 기록을 건드리지 않습니다. */
+        if (slice === 'attendanceLog' && SYNC_STATE.seen && SYNC_STATE.seen[slice]) {
+          let cleared = false;
+          Object.keys(SYNC_STATE.sig).forEach(function (sigKey) {
+            const parts = sigKey.split('/');
+            if (parts[0] !== slice || parts.length !== 2) return;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(parts[1])) return;
+            if (attendanceLog && attendanceLog[parts[1]] !== undefined) {
+              delete attendanceLog[parts[1]];
+              cleared = true;
+            }
+            delete SYNC_STATE.sig[sigKey];
+            delete SYNC_STATE.applied[sigKey];
+          });
+          if (cleared) {
+            writeLocalJSON(LS_KEYS.attendance, attendanceLog);
+            tkpSyncAfterRemoteApply();
+          }
+        }
         if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
         return;
       }
       delete SYNC_STATE.missing[slice];
+      SYNC_STATE.seen[slice] = true;
       const known = {};
       Object.keys(val).forEach(function (id) { known[id] = true; });
       let changed = false;
@@ -7382,7 +7430,7 @@
         const ts = Number(rec.updatedAt) || 0;
         const sigKey = slice + '/' + id;
         const prevTs = SYNC_STATE.applied[sigKey] || 0;
-        const sig = JSON.stringify(rec.v);
+        const sig = tkpSyncSigOf(slice, rec.v);   /* 값이 없이 남은 노드(삭제)도 구분 */
         if (rec.deviceId === SYNC_STATE.deviceId) {
           if (ts > prevTs) SYNC_STATE.applied[sigKey] = ts;
           return;
@@ -7393,9 +7441,10 @@
         }
         if (ts + 5000 < prevTs) return;   /* 이미 더 새 데이터를 받았음 */
         SYNC_STATE.applied[sigKey] = Math.max(prevTs, ts);
-        const finalVal = tkpSyncApplyNode(slice, id, rec.v);
-        if (finalVal !== null && finalVal !== undefined) {
-          SYNC_STATE.sig[sigKey] = JSON.stringify(finalVal);
+        const res = tkpSyncApplyNode(slice, id, rec.v);
+        if (res && res.hit) {
+          /* value === undefined 이면 이 폰에서도 삭제된 것 (출석 날짜 비우기 등) */
+          SYNC_STATE.sig[sigKey] = (res.value === undefined) ? TK_SYNC_EMPTY_SIG : JSON.stringify(res.value);
           changed = true;
         }
       });
@@ -7418,58 +7467,72 @@
       if (changed) tkpSyncAfterRemoteApply();
       else if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
     }
+    /* 서버 노드 하나를 이 폰에 반영합니다.
+       반환 { hit: true, value } — value === undefined 이면 이 폰에서도 삭제된 것.
+       반환 { hit: false } — 이 폰이 다루지 않는 노드라 그대로 둡니다. */
     function tkpSyncApplyNode(slice, id, v) {
+      const HIT = function (value) { return { hit: true, value: value }; };
+      const SKIP = { hit: false };
       if (slice === 'students') {
-        if (!Array.isArray(v) || !v.length) return null;
+        if (!Array.isArray(v) || !v.length) return SKIP;
         students = v.map(normalizeStudent);
         writeLocalJSON(LS_KEYS.students, students);
-        return students;
+        return HIT(students);
       }
       if (slice === 'attendanceLog') {
         if (!attendanceLog || typeof attendanceLog !== 'object') attendanceLog = {};
-        if (v && typeof v === 'object') attendanceLog[id] = v;
-        else delete attendanceLog[id];
-        writeLocalJSON(LS_KEYS.attendance, attendanceLog);
-        return attendanceLog[id] || null;
+        /* 그날 마지막 수련생까지 취소된 날은 값({})이 서버에 남지 않습니다.
+           값이 없으면 이 폰에서도 그 날짜를 지우고, 지웠다는 사실을 반드시 알립니다. */
+        if (tkpSyncDayHasData(v)) {
+          attendanceLog[id] = v;
+          writeLocalJSON(LS_KEYS.attendance, attendanceLog);
+          return HIT(attendanceLog[id]);
+        }
+        if (attendanceLog[id] !== undefined) {
+          delete attendanceLog[id];
+          writeLocalJSON(LS_KEYS.attendance, attendanceLog);
+          return HIT(undefined);
+        }
+        return SKIP;
       }
       if (slice === 'shuttle') {
         if (id === LS_KEYS.schedule) {
           pickupSchedule = normalizePickupSchedule(v);
           writeLocalJSON(LS_KEYS.schedule, pickupSchedule);
-          return pickupSchedule;
+          return HIT(pickupSchedule);
         }
         if (id === LS_KEYS.pickupV2) {
           pickupLogV2 = normalizePickupLog(v);
           writeLocalJSON(LS_KEYS.pickupV2, pickupLogV2);
-          return pickupLogV2;
+          return HIT(pickupLogV2);
         }
         if (id === LS_KEYS.alarmCfg) {
           pickupAlarmCfg = (v && typeof v === 'object') ? v : { on: true };
           writeLocalJSON(LS_KEYS.alarmCfg, pickupAlarmCfg);
-          return pickupAlarmCfg;
+          return HIT(pickupAlarmCfg);
         }
-        return null;
+        return SKIP;
       }
       if (slice === 'tuition') {
-        if (id === LS_KEYS.tuition) { tuition = normalizeTuitionStore(v); writeLocalJSON(LS_KEYS.tuition, tuition); return tuition; }
-        if (id === LS_KEYS.tuitionCfg) { tuitionCfg = normalizeTuitionCfg(v); writeLocalJSON(LS_KEYS.tuitionCfg, tuitionCfg); return tuitionCfg; }
-        if (id === LS_KEYS.gearFees) { gearFees = normalizeGearFees(v); writeLocalJSON(LS_KEYS.gearFees, gearFees); return gearFees; }
-        if (id === LS_KEYS.calcCfg) { calcCfg = normalizeCalcCfg(v); writeLocalJSON(LS_KEYS.calcCfg, calcCfg); return calcCfg; }
-        return null;
+        if (id === LS_KEYS.tuition) { tuition = normalizeTuitionStore(v); writeLocalJSON(LS_KEYS.tuition, tuition); return HIT(tuition); }
+        if (id === LS_KEYS.tuitionCfg) { tuitionCfg = normalizeTuitionCfg(v); writeLocalJSON(LS_KEYS.tuitionCfg, tuitionCfg); return HIT(tuitionCfg); }
+        if (id === LS_KEYS.gearFees) { gearFees = normalizeGearFees(v); writeLocalJSON(LS_KEYS.gearFees, gearFees); return HIT(gearFees); }
+        if (id === LS_KEYS.calcCfg) { calcCfg = normalizeCalcCfg(v); writeLocalJSON(LS_KEYS.calcCfg, calcCfg); return HIT(calcCfg); }
+        return SKIP;
       }
       if (slice === 'events') {
-        if (!Array.isArray(v)) return null;
+        if (!Array.isArray(v)) return SKIP;
         events = normalizeEvents(v);
         if (!events.some(function (e) { return e.id === activeEventId; })) activeEventId = events.length ? events[0].id : null;
         writeLocalJSON(LS_KEYS.events, events);
-        return events;
+        return HIT(events);
       }
       if (slice === 'smsConfig') {
         smsConfig = Object.assign({}, smsConfig, (v && typeof v === 'object') ? v : {});
         writeLocalJSON(LS_KEYS.sms, smsConfig);
-        return smsConfig;
+        return HIT(smsConfig);
       }
-      return null;
+      return SKIP;
     }
 
     /* ---------- 이 폰 데이터 묶음 ---------- */
@@ -7499,6 +7562,7 @@
       });
       SYNC_STATE.sig = sig;
       SYNC_STATE.applied = {};
+      SYNC_STATE.seen = {};
     }
     function tkpSyncLocalHasData() {
       if (students.length > 20) return true;
@@ -7533,20 +7597,25 @@
     /* ---------- Firebase 준비 ---------- */
     function tkpSyncLoadScript(src) {
       return new Promise(function (resolve, reject) {
+        /* 실패한 <script>는 지워서, 다시 시도할 때 고장 난 태그가 남지 않게 합니다. */
+        const drop = function (el) {
+          try { if (el && el.parentNode) el.parentNode.removeChild(el); } catch (e) {}
+        };
         const found = document.querySelector('script[data-tkp-src="' + src + '"]');
         if (found) {
           if (found.getAttribute('data-loaded') === '1') { resolve(); return; }
-          found.addEventListener('load', function () { resolve(); });
-          found.addEventListener('error', function () { reject(new Error('script')); });
+          const timer = setTimeout(function () { drop(found); reject(new Error('timeout')); }, 15000);
+          found.addEventListener('load', function () { clearTimeout(timer); found.setAttribute('data-loaded', '1'); resolve(); });
+          found.addEventListener('error', function () { clearTimeout(timer); drop(found); reject(new Error('script')); });
           return;
         }
         const el = document.createElement('script');
         el.src = src;
         el.async = true;
         el.setAttribute('data-tkp-src', src);
-        const timer = setTimeout(function () { reject(new Error('timeout')); }, 15000);
+        const timer = setTimeout(function () { drop(el); reject(new Error('timeout')); }, 15000);
         el.addEventListener('load', function () { clearTimeout(timer); el.setAttribute('data-loaded', '1'); resolve(); });
-        el.addEventListener('error', function () { clearTimeout(timer); reject(new Error('script')); });
+        el.addEventListener('error', function () { clearTimeout(timer); drop(el); reject(new Error('script')); });
         document.head.appendChild(el);
       });
     }
@@ -7704,6 +7773,7 @@
       SYNC_STATE.sig = {};
       SYNC_STATE.applied = {};
       SYNC_STATE.missing = {};
+      SYNC_STATE.seen = {};
       if (SYNC_STATE.cfg) {
         SYNC_STATE.cfg.on = false;
         writeLocalJSON(SYNC_CFG_KEY, SYNC_STATE.cfg);
