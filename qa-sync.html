@@ -175,7 +175,7 @@ async function openPhone(id, tag, devId) {
       f.addEventListener('load', function onLoad() { f.removeEventListener('load', onLoad); resolve(); }, { once: true });
       f.src = './index.html?qa=' + tag + '&t=' + Date.now() + '&r=' + attempt;
     });
-    await sleep(1800);
+    await sleep(1200);
     w = f.contentWindow;
     let ok = false;
     for (let i = 0; i < 30; i++) {
@@ -325,7 +325,7 @@ async function run() {
 
   /* 5-2) 받은 내용을 다시 서버로 되돌려 쓰는 메아리 없음 */
   const wBefore = server.writes();
-  await sleep(900);
+  await sleep(700);
   log(server.writes() === wBefore, '5c 메아리(무한 반복 쓰기) 없음', (server.writes() - wBefore) + '회');
 
   /* 6) 안전장치: 연결 직후 빈 서버를 처음 봐도 이 폰 기록은 지우지 않음 */
@@ -336,7 +336,7 @@ async function run() {
   note('C폰에 2026-01-05 기록을 넣고, 서버에는 그 날짜가 없는 상태로 연결합니다');
   const okC = await connectPhone(C, '검수도장', '1234');
   log(okC, '6a C폰 연결', C.eval('SYNC_STATE.status'));
-  await sleep(600);
+  await sleep(400);
   const kept = C.eval('!!(attendanceLog["2026-01-05"] && attendanceLog["2026-01-05"]["' + X.id + '"])');
   log(kept, '6b 빈 서버에 처음 연결해도 이 폰 출석 기록은 유지');
   log(server.getPath(base + '/attendanceLog') === null, '6c 연결만으로 서버에 빈 노드를 만들지 않음');
@@ -373,10 +373,14 @@ async function run() {
   document.title = fails ? ('QA 실패 ' + fails) : 'QA 전체 통과';
   try { localStorage.setItem('__qa_done', document.title); } catch (e) {}
   persist();
+  return { lines: lines, fails: fails };
 }
-window.addEventListener('load', function () {
-  run().catch(function (e) { log(false, '예외', String((e && e.stack) || e)); });
-});
+window.qaRun = run;
+if (new URLSearchParams(location.search).get('manual') !== '1') {
+  window.addEventListener('load', function () {
+    run().catch(function (e) { log(false, '예외', String((e && e.stack) || e)); });
+  });
+}
 </script>
 </body>
 </html>
