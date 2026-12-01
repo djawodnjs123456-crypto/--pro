@@ -244,7 +244,7 @@ async function run() {
 
   /* 10) 링크를 연 두 번째 폰: 확인 창 → 자동 채움 */
   const B = document.getElementById('devB');
-  B.src = link;
+  B.src = link.replace('index.html#', 'index.html?b=' + Date.now() + '#');
   await sleep(2900);
   const bw = B.contentWindow;
   bw.tkpSyncOpenDb = async function () { return server; };
