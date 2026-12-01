@@ -295,14 +295,26 @@ async function run() {
   L.src = './index.html?l=' + Date.now();
   await sleep(2400);
   const lw = L.contentWindow;
+  lw.tkpSyncStop();   /* 가로 화면 기준 상태(⚪ 이 기기만 저장)를 보고 싶으므로 연동만 끔니다 */
   lw.eval('openSyncPanel()');
   await sleep(400);
   const items = ['#ttsBtn', '#syncBadgeBtn', '.menu-btn'].map(function (sel) { return lw.document.querySelector(sel); });
   const info = items.map(function (el) {
-    const r = el.getBoundingClientRect();
-    return { id: el.id || el.className, h: Math.round(r.height), w: Math.round(r.width), ws: lw.getComputedStyle(el).whiteSpace };
+    const range = lw.document.createRange();
+    range.selectNodeContents(el);
+    const rects = Array.prototype.slice.call(range.getClientRects());
+    const union = range.getBoundingClientRect();
+    const maxLine = rects.reduce(function (m, r) { return Math.max(m, r.height); }, 0);
+    return {
+      id: el.id || el.className,
+      h: Math.round(el.getBoundingClientRect().height),
+      w: Math.round(el.getBoundingClientRect().width),
+      ws: lw.getComputedStyle(el).whiteSpace,
+      lines: rects.length,
+      stacked: maxLine > 0 ? +(union.height / maxLine).toFixed(2) : 0
+    };
   });
-  log(info.every(function (i) { return i.h <= 34 && i.ws === 'nowrap'; }), '12a 가로 화면 헤더 3개 버튼 한 줄', JSON.stringify(info));
+  log(info.every(function (i) { return i.ws === 'nowrap' && i.lines <= 1 && i.stacked <= 1.6; }), '12a 가로 화면 헤더 3개 버튼 한 줄', JSON.stringify(info));
   const hdr = lw.document.querySelector('header');
   const hdrOver = Array.prototype.slice.call(hdr.querySelectorAll('button')).filter(function (el) {
     const r = el.getBoundingClientRect();
@@ -317,6 +329,19 @@ async function run() {
   });
   log(ldocW <= 844 && lwide.length === 0, '12c 가로 화면 연동 화면 넘침 0건', JSON.stringify({ w: ldocW, wide: lwide.slice(0, 4) }));
   log(lw.__tkpErrors.length === 0, '12d 가로 화면 JS 오류 0건', JSON.stringify(lw.__tkpErrors));
+
+  /* 13) 화면 촬영용: A폰을 다시 연결한 상태로 둡니다 */
+  w.tkpSyncOpenDb = async function () { return server; };
+  w.tkpSyncConnect(false);
+  for (let i = 0; i < 60; i++) {
+    const t = (w.document.getElementById('modalBox') || {}).textContent || '';
+    if (t.indexOf('어느 쪽 데이터') >= 0) { w.eval('syncChooseMode("server")'); }
+    if (w.eval('SYNC_STATE.status') === 'online') break;
+    await sleep(80);
+  }
+  w.eval("openSyncPanel()");
+  await sleep(400);
+  log(w.eval('SYNC_STATE.status') === 'online', '13a 화면 촬영용 연결 상태', w.eval('SYNC_STATE.status'));
   const bads = lines.filter(function (l) { return l.indexOf('FAIL') === 0; }).length;
   out.textContent = lines.join('\n') + '\n\n' + (bads ? ('실패 ' + bads + '건') : '전체 통과');
   document.title = bads ? ('QA 실패 ' + bads) : 'QA 전체 통과';
