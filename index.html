@@ -7853,11 +7853,14 @@
         + '</div>');
     }
     function syncLinkConfirmTap() {
+      /* closeModal() 이 쌓아 둔 히스토리 항목을 먼저 정리하고(뒤로가기 1회), 그 다음 연동 화면을 엽니다. */
       closeModal();
-      openSyncPanel();
-      tkpSyncConnect(false).then(function () {
-        if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
-      });
+      setTimeout(function () {
+        openSyncPanel();
+        tkpSyncConnect(false).then(function () {
+          if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
+        });
+      }, 90);
     }
     /* 서버·이 폰 양쪽에 기록이 있을 때: 어느 쪽을 기준으로 할지 고르게 합니다. */
     function tkpSyncShowModeModal(serverSum) {

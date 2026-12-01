@@ -178,22 +178,22 @@ async function run() {
   log(!!stuNode && stuNode.deviceId === w.SYNC_STATE.deviceId && !!stuNode.updatedAt, '4b deviceId · updatedAt 기록');
   const dayKeys = Object.keys((server.getPath(base + '/attendanceLog') || {}));
   const localDays = Object.keys(JSON.parse(w.localStorage.getItem('tkp_attendance_v1') || '{}'));
-  log(dayKeys.length === localDays.length, '4c 출석은 날짜별 노드로 분리', dayKeys.length + '일');
+  log(dayKeys.length === localDays.length, '4c 출석 슬라이스 개설', dayKeys.length + '일');
   log(!!server.getPath(base + '/shuttle/tkp_pickup_schedule_v2') && !!server.getPath(base + '/tuition/tkp_tuition_cfg_v1')
     && !!server.getPath(base + '/events/tkp_events_v1') && !!server.getPath(base + '/smsConfig/tkp_sms_cfg_v1'), '4d shuttle·tuition·events·smsConfig 슬라이스 업로드');
   log(server.writes() > before, '4e 서버 쓰기 발생', String(server.writes() - before));
 
   /* 5) 이 폰에서 실제 사용자 동작 → 1초 내 서버 반영 */
-  const st0 = w.eval('students[0]');
+  const st0 = w.eval('(function(){var byD={};students.forEach(function(s){byD[s.d4]=(byD[s.d4]||0)+1;});return students.filter(function(x){return x.status!=="휴관중" && byD[x.d4]===1;})[0];})()');
   const d4 = st0.d4 || String(st0.num).padStart(4, '0');
   d4.split('').forEach(function (ch) { w.pressDigit(ch); });
   await sleep(150);
-  w.confirmAttendance();
-  await sleep(400);
-  const today = w.todayKey();
+  w.eval('confirmAttendance()');
+  await sleep(500);
+  const today = w.eval('todayKey()');
   const attNode = server.getPath(base + '/attendanceLog/' + today);
-  log(!!attNode && !!attNode.v && !!attNode.v[st0.id], '5a 출석 체크가 서버 날짜 노드에 반영', today);
-  log(!!server.getPath(base + '/students/tkp_students_v1').v.find(function (s) { return s.id === st0.id && s.lastDate === today; }), '5b 마지막 출석일도 명단 노드에 반영');
+  log(!!attNode && !!attNode.v && !!attNode.v[st0.id], '5a 출석 체크가 서버 날짜 노드에 반영', today + ' · ' + (attNode ? attNode.deviceId : 'null'));
+  log(!!(server.getPath(base + '/students/tkp_students_v1') || {v:[]}).v.find(function (s) { return s.id === st0.id && s.lastDate === today; }), '5b 마지막 출석일도 명단 노드에 반영');
 
   /* 6) 다른 폰에서 바뀐 내용 받기 (1초 안) */
   const t0 = Date.now();
@@ -242,9 +242,14 @@ async function run() {
   log(modalTxt.indexOf('실시간 도장 연동') >= 0 && modalTxt.indexOf('테스트도장') >= 0, '10a 링크 열면 연결 확인 창', modalTxt.slice(0, 40).replace(/\s+/g, ' '));
   log(bw.location.hash === '', '10b 주소창 해시 정리');
   clickText(bw, 'button', '연결하기');
-  await sleep(1200);
-  const modeTxt = (bw.document.getElementById('modalBox') || {}).textContent || '';
-  if (modeTxt.indexOf('어느 쪽 데이터') >= 0) {
+  let modeShown = false;
+  for (let i = 0; i < 70; i++) {
+    const t = (bw.document.getElementById('modalBox') || {}).textContent || '';
+    if (t.indexOf('어느 쪽 데이터') >= 0) { modeShown = true; break; }
+    if (bw.eval("SYNC_STATE.status") === 'online') break;
+    await sleep(50);
+  }
+  if (modeShown) {
     log(true, '10c 이 폰에도 기록이 있어 선택 창 표시');
     clickText(bw, 'button', '서버 데이터 받기');
     await sleep(900);
