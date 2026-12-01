@@ -2952,18 +2952,7 @@
       const checkInOnly = smsConfig.checkInOnly !== false;
       const shouldSkipOut = checkInOnly && isCheckoutEvent;
       if (!shouldSkipOut && smsConfig.autoSmsUrl && smsConfig.autoSmsUrl.trim()) {
-        fetch(smsConfig.autoSmsUrl.trim(), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            to: cleanPhone,
-            studentName: st.name,
-            eventType: isCheckoutEvent ? 'out' : 'in',
-            time: timeStr,
-            date: day,
-            message: msg
-          })
-        }).catch(function () {});
+        sendAutoSms(smsConfig.autoSmsUrl.trim(), cleanPhone, st.name, isCheckoutEvent ? 'out' : 'in', timeStr, day, msg);
       }
       renderPin();
       setTimeout(clearPin, 1400);
@@ -3172,12 +3161,15 @@
       if (activeTab === 'sms') {
         const isCheckInOnlyChecked = smsConfig.checkInOnly !== false ? 'checked' : '';
         body.innerHTML = ''
-          + '<div class="info-card"><strong>📱 부모님 문자 연동 (등원 중심)</strong><br/><span style="font-size:12px;color:#475569;">웹훅/API 주소가 비어 있으면 Windows \'휴대폰과 연결\'(sms:) 팝업을 띄우지 않고 출석만 처리합니다.</span></div>'
-          + '<div class="form-row"><label style="width:100%;">자동 문자 웹훅/API 주소</label><input id="smsUrlInput" value="' + esc(smsConfig.autoSmsUrl || '') + '" placeholder="https://..." /></div>'
+          + '<div class="info-card"><strong>📱 부모님 문자 연동 (등원 중심)</strong><br/><span style="font-size:12px;color:#475569;">MacroDroid(<code>trigger.macrodroid.com</code>) 주소를 넣으면 쿼리 파라미터(<code>to</code>, <code>message</code>)로 자동 발송되고, 그 외 주소는 JSON POST로 전송합니다. 비어 있으면 출석만 처리합니다.</span></div>'
+          + '<div class="form-row"><label style="width:100%;">자동 문자 웹훅/API 주소</label><input id="smsUrlInput" value="' + esc(smsConfig.autoSmsUrl || '') + '" placeholder="https://trigger.macrodroid.com/..." /></div>'
           + '<div class="form-row"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:800;"><input type="checkbox" id="smsCheckInOnlyInput" ' + isCheckInOnlyChecked + ' /> 등원 시에만 문자 발송 (하원 문자는 CCTV 확인으로 생략)</label></div>'
           + '<div class="form-row"><label style="width:100%;">등원 문자 문구</label><input id="smsInInput" value="' + esc(smsConfig.inTemplate) + '" /></div>'
           + '<div class="form-row"><label style="width:100%;">하원 문자 문구</label><input id="smsOutInput" value="' + esc(smsConfig.outTemplate) + '" /></div>'
-          + '<button class="small-btn green" type="button" onclick="saveSmsConfig()">문자 설정 저장</button>';
+          + '<button class="small-btn green" type="button" onclick="saveSmsConfig()">문자 설정 저장</button>'
+          + '<div class="info-card" style="margin-top:12px;"><strong>🧪 테스트 문자 보내기</strong><br/><span style="font-size:12px;color:#475569;">설정한 주소가 잘 작동하는지 본인 번호로 1건 시험 발송합니다.</span>'
+          + '<div class="form-row" style="margin-top:8px;margin-bottom:6px;"><input id="smsTestPhoneInput" type="tel" inputmode="numeric" placeholder="테스트 받을 번호 (예: 01012345678)" /></div>'
+          + '<button class="small-btn blue" type="button" onclick="testSmsConfig()">테스트 문자 발송</button></div>';
         return;
       }
 
@@ -3489,6 +3481,54 @@
       s.status = isPausedStudent(s) ? '유지' : '휴관중';
       saveAll();
       renderStudentRowsOnly();
+    }
+    function sendAutoSms(rawUrl, cleanPhone, studentName, eventType, timeStr, dayStr, msg) {
+      const url = String(rawUrl || '').trim();
+      if (!url) return Promise.resolve();
+      const isMacroDroid = /trigger\.macrodroid\.com/i.test(url);
+      if (isMacroDroid) {
+        let target = url;
+        try {
+          const u = new URL(url);
+          u.searchParams.set('to', cleanPhone || '');
+          u.searchParams.set('message', msg || '');
+          u.searchParams.set('studentName', studentName || '');
+          u.searchParams.set('eventType', eventType || 'in');
+          u.searchParams.set('time', timeStr || '');
+          u.searchParams.set('date', dayStr || '');
+          target = u.toString();
+        } catch (e) {
+          const sep = url.indexOf('?') >= 0 ? '&' : '?';
+          target = url + sep + 'to=' + encodeURIComponent(cleanPhone || '') + '&message=' + encodeURIComponent(msg || '');
+        }
+        return fetch(target, { method: 'GET', mode: 'no-cors', keepalive: true }).catch(function () {});
+      }
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          to: cleanPhone || '',
+          studentName: studentName || '',
+          eventType: eventType || 'in',
+          time: timeStr || '',
+          date: dayStr || '',
+          message: msg || ''
+        })
+      }).catch(function () {});
+    }
+    function testSmsConfig() {
+      const urlEl = document.getElementById('smsUrlInput');
+      const phoneEl = document.getElementById('smsTestPhoneInput');
+      const url = (urlEl ? urlEl.value : smsConfig.autoSmsUrl || '').trim();
+      const phone = (phoneEl ? phoneEl.value : '').replace(/\D/g, '');
+      if (!url) { toast('먼저 자동 문자 웹훅/API 주소를 입력해 주세요'); return; }
+      if (!phone) { toast('테스트 받을 휴대폰 번호를 입력해 주세요'); return; }
+      const timeStr = (document.getElementById('clock') ? document.getElementById('clock').textContent.slice(0, 5) : '12:00');
+      const inTpl = (document.getElementById('smsInInput') ? document.getElementById('smsInInput').value.trim() : '') || smsConfig.inTemplate;
+      const msg = inTpl.replace(/\{\s*name\s*\}/gi, '테스트').replace(/\{\s*time\s*\}/gi, timeStr);
+      sendAutoSms(url, phone, '테스트', 'in', timeStr, todayKey(), msg).then(function () {
+        toast('테스트 신호를 보냈습니다! 문자 도착을 확인해 주세요');
+      });
     }
     function saveSmsConfig() {
       smsConfig.autoSmsUrl = document.getElementById('smsUrlInput').value.trim();
