@@ -2018,6 +2018,143 @@
       #drawerTabs.tab-grid { gap: 8px; }
       #drawerTabs.tab-grid .tab-btn { font-size: 15px; padding: 14px 4px; min-height: 52px; border-radius: 12px; letter-spacing: -0.5px; }
     }
+
+    /* =========================================================
+       ☁️ 실시간 연동 (도장 여러 폰에서 같은 데이터 보기)
+       ========================================================= */
+    .hub-card.sync .hub-ico { background: #ecfeff; }
+    .sync-badge-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sync-badge-btn .d { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
+    .sync-badge-btn.on { border-color: #86efac; background: #f0fdf4; color: #166534; }
+    .sync-badge-btn.on .d { background: #16a34a; }
+    .sync-badge-btn.err { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+    .sync-badge-btn.err .d { background: #dc2626; }
+    .sync-badge-btn.busy { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+    .sync-badge-btn.busy .d { background: #f59e0b; }
+
+    .sync-hero {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border: 1.5px solid #dbe4f0;
+      border-radius: 16px;
+      background: #ffffff;
+      padding: 12px 13px;
+      margin-bottom: 12px;
+    }
+    .sync-hero.on { border-color: #86efac; background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%); }
+    .sync-hero.warn { border-color: #fcd34d; background: #fffbeb; }
+    .sync-hero.err { border-color: #fecaca; background: #fef2f2; }
+    .sync-hero .ico {
+      width: 42px; height: 42px; flex-shrink: 0;
+      border-radius: 13px; background: #eff6ff;
+      display: flex; align-items: center; justify-content: center; font-size: 21px;
+    }
+    .sync-hero.on .ico { background: #dcfce7; }
+    .sync-hero.warn .ico { background: #fef3c7; }
+    .sync-hero.err .ico { background: #fee2e2; }
+    .sync-hero .txt { min-width: 0; }
+    .sync-hero .t1 { font-size: 14.5px; font-weight: 900; letter-spacing: -0.3px; word-break: keep-all; }
+    .sync-hero .t2 { font-size: 11px; font-weight: 700; color: #64748b; margin-top: 3px; line-height: 1.45; word-break: keep-all; }
+
+    .sync-step {
+      border: 1.5px dashed #dbe4f0;
+      border-radius: 14px;
+      background: #fbfdff;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+    .sync-step .lbl {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 900; color: #1e40af; margin-bottom: 7px;
+    }
+    .sync-step .lbl .num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 18px; flex-shrink: 0;
+      border-radius: 50%; background: #2563eb; color: #ffffff; font-size: 11px; font-weight: 900;
+    }
+    .sync-input {
+      width: 100%; box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      background: #ffffff; color: #0f172a;
+      font-family: inherit; font-size: 13.5px; font-weight: 700;
+      user-select: text; -webkit-user-select: text;
+    }
+    .sync-input::placeholder { color: #94a3b8; font-weight: 600; }
+    .sync-input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+    .sync-row2 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px; }
+    .sync-actions { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 2px; }
+    .sync-btn {
+      width: 100%;
+      border: 0; border-radius: 13px;
+      padding: 13px 12px;
+      font-family: inherit; font-size: 14.5px; font-weight: 900; letter-spacing: -0.3px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      word-break: keep-all;
+    }
+    .sync-btn.primary { background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%); color: #ffffff; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.26); }
+    .sync-btn.ghost { background: #ffffff; color: #1d4ed8; border: 1.5px solid #bfdbfe; }
+    .sync-btn.warn { background: #fffbeb; color: #92400e; border: 1.5px solid #fcd34d; }
+    .sync-btn.danger { background: #ffffff; color: #dc2626; border: 1.5px solid #fecaca; }
+    .sync-btn:disabled { opacity: 0.5; cursor: default; }
+    .sync-btn.sm { font-size: 13px; padding: 10px 10px; border-radius: 11px; }
+    .sync-note {
+      margin: 8px 0 0;
+      font-size: 11px; font-weight: 700; color: #64748b; line-height: 1.6; word-break: keep-all;
+    }
+    .sync-note b { color: #334155; }
+    .sync-note.box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px;
+      padding: 9px 11px; color: #475569;
+    }
+    .sync-note.warn { background: #fffbeb; border: 1px solid #fde68a; border-radius: 11px; padding: 9px 11px; color: #92400e; }
+    .sync-note.ok { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 11px; padding: 9px 11px; color: #166534; }
+    details.sync-help { margin-top: 9px; }
+    details.sync-help > summary {
+      cursor: pointer; list-style: none;
+      font-size: 12px; font-weight: 900; color: #1d4ed8; padding: 7px 0;
+    }
+    details.sync-help > summary::-webkit-details-marker { display: none; }
+    details.sync-help > summary::before { content: '▸ '; }
+    details.sync-help[open] > summary::before { content: '▾ '; }
+    details.sync-help .body { font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.7; word-break: keep-all; }
+    details.sync-help .body ol { margin: 4px 0 6px; padding-left: 17px; }
+    details.sync-help .body li { margin-bottom: 3px; }
+    details.sync-help pre {
+      margin: 4px 0 0; padding: 9px 10px;
+      background: #0f172a; color: #e2e8f0;
+      border-radius: 10px; font-size: 10.5px; line-height: 1.5;
+      overflow-x: auto; white-space: pre;
+    }
+    .sync-link-box {
+      box-sizing: border-box; width: 100%;
+      border: 1.5px solid #cbd5e1; border-radius: 11px;
+      background: #f8fafc; color: #334155;
+      padding: 10px;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 10.5px; line-height: 1.55;
+      word-break: break-all; max-height: 112px; overflow: auto;
+      user-select: text; -webkit-user-select: text;
+    }
   </style>
 </head>
 <body>
@@ -2060,6 +2197,9 @@
       </div>
       <div class="header-actions">
         <button class="pill-btn active" id="ttsBtn" onclick="toggleTTS()">🔊 음성 ON</button>
+        <button class="sync-badge-btn" id="syncBadgeBtn" type="button" onclick="openSyncPanel()" aria-label="실시간 연동 상태">
+          <span class="d"></span><span id="syncBadgeText">이 기기만 저장</span>
+        </button>
         <button class="menu-btn" onclick="openDrawer()" aria-label="관리 메뉴">=</button>
       </div>
     </header>
@@ -2148,6 +2288,14 @@
             </span>
             <span class="hub-arrow" aria-hidden="true">›</span>
           </button>
+          <button class="hub-card sync" type="button" onclick="switchCategory('sync')">
+            <span class="hub-ico" aria-hidden="true">☁️</span>
+            <span class="hub-text">
+              <span class="hub-title">실시간 연동</span>
+              <span class="hub-sub">사범님·관장님 폰에서 출석·픽업·회비를 1초 안에 함께 보기 (무료)</span>
+            </span>
+            <span class="hub-arrow" aria-hidden="true">›</span>
+          </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
         </div>
       </div>
@@ -2226,9 +2374,18 @@
         return (v === null || v === undefined) ? fallback : v;
       } catch (e) { return fallback; }
     }
-    function writeJSON(key, value) {
+    function writeLocalJSON(key, value) {
       try { localStorage.setItem(key, JSON.stringify(value)); return true; }
       catch (e) { toast('저장 공간이 부족해 저장하지 못했습니다'); return false; }
+    }
+    /* 모든 저장은 이 함수를 지나갑니다. 저장이 끝난 뒤 실시간 연동이 켜져 있으면 서버에도 알립니다. */
+    function writeJSON(key, value) {
+      const ok = writeLocalJSON(key, value);
+      if (ok) {
+        try { tkpSyncOnLocalWrite(key, value); }
+        catch (e) { /* 연동 중 오류가 로컬 저장을 막지 않도록 */ }
+      }
+      return ok;
     }
     function nowTime() { const d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
     function fmtDate(s) {
@@ -2983,7 +3140,8 @@
       attend: '📋 출석체크',
       pickup: '🚌 차량·도보 픽업',
       events: '🎪 행사·특강·미납금',
-      fees: '💳 월 회비·도복비 관리'
+      fees: '💳 월 회비·도복비 관리',
+      sync: '☁️ 실시간 연동'
     };
     function openDrawer() {
       tkpShowHubDom();
@@ -3020,6 +3178,7 @@
       if (activeCategory === 'pickup') renderPickupSection();
       else if (activeCategory === 'events') renderEventsSection();
       else if (activeCategory === 'fees') renderFeesSection();
+      else if (activeCategory === 'sync') renderSyncSection();
       else renderAttendBody();
     }
 
@@ -6888,6 +7047,851 @@
     }
 
     /* =========================================================
+       ☁️ 실시간 연동 — Firebase Realtime Database (무료 기본 플랜)
+       ---------------------------------------------------------
+       · 설정이 없거나 인터넷이 끊기면 기존 로컬 저장 모드로 그대로 동작합니다.
+       · 저장 구조: dojangs/{도장코드}_{비밀번호해시}/{슬라이스}/{노드}
+         슬라이스 = students · attendanceLog · shuttle · tuition · events · smsConfig
+         노드 = 저장 키 (출석은 날짜별). 각 노드에 updatedAt · deviceId 를 함께 남깁니다.
+       · 실제 명단 · DB 주소 · 비밀키는 코드에 넣지 않습니다. (화면에서 입력)
+       ========================================================= */
+    const SYNC_CFG_KEY = 'tkp_sync_cfg_v1';
+    const SYNC_DEVICE_KEY = 'tkp_device_id_v1';
+    const SYNC_ROOT = 'dojangs';
+    const SYNC_SDK_APP = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js';
+    const SYNC_SDK_DB = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js';
+    const SYNC_SLICE_TITLES = {
+      students: '수련생 명단',
+      attendanceLog: '출석·하원 기록',
+      shuttle: '차량·도보 픽업',
+      tuition: '월 회비·도복비',
+      events: '행사·특강',
+      smsConfig: '문자 연동 설정'
+    };
+    const SYNC_SLICES = ['students', 'attendanceLog', 'shuttle', 'tuition', 'events', 'smsConfig'];
+    const SYNC_KEY_SLICE = {
+      'tkp_students_v1': 'students',
+      'tkp_attendance_v1': 'attendanceLog',
+      'tkp_pickup_schedule_v2': 'shuttle',
+      'tkp_pickup_log_v2': 'shuttle',
+      'tkp_pickup_alarm_cfg_v1': 'shuttle',
+      'tkp_tuition_v1': 'tuition',
+      'tkp_tuition_cfg_v1': 'tuition',
+      'tkp_gear_v1': 'tuition',
+      'tkp_calc_cfg_v1': 'tuition',
+      'tkp_events_v1': 'events',
+      'tkp_sms_cfg_v1': 'smsConfig'
+    };
+    var SYNC_STATE = null;
+    let syncDraft = null;
+
+    (function tkpSyncBoot() {
+      let dev = '';
+      try {
+        dev = localStorage.getItem(SYNC_DEVICE_KEY) || '';
+        if (!dev) {
+          dev = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+          localStorage.setItem(SYNC_DEVICE_KEY, dev);
+        }
+      } catch (e) {
+        dev = 'd' + Math.random().toString(36).slice(2, 10);
+      }
+      SYNC_STATE = {
+        ready: true,
+        status: 'local',
+        cfg: null,
+        app: null,
+        db: null,
+        deviceId: dev,
+        sig: {},
+        applied: {},
+        missing: {},
+        lastAt: 0,
+        listenersOn: false,
+        pendingMode: 'server'
+      };
+      const cfg = readJSON(SYNC_CFG_KEY, null);
+      if (cfg && typeof cfg === 'object' && cfg.room) SYNC_STATE.cfg = cfg;
+    })();
+
+    /* ---------- 연결 설정값 다루기 ---------- */
+    function tkpSyncCfg() { return (SYNC_STATE && SYNC_STATE.cfg) ? SYNC_STATE.cfg : null; }
+    function tkpSyncActive() {
+      return !!(SYNC_STATE && SYNC_STATE.db && SYNC_STATE.status !== 'local');
+    }
+    function tkpSyncBasePath() {
+      const cfg = tkpSyncCfg();
+      return (cfg && cfg.room) ? (SYNC_ROOT + '/' + cfg.room) : '';
+    }
+    function tkpSyncRoomName(code, pin) {
+      const safe = String(code || '').trim().replace(/[.#$\[\]\/]/g, '_').slice(0, 24) || 'dojang';
+      return safe + '_' + tkpSyncHash(String(code || '').trim() + '|' + String(pin || ''));
+    }
+    function tkpSyncHash(str) {
+      let h = 5381;
+      for (let i = 0; i < str.length; i++) h = (((h << 5) + h) ^ str.charCodeAt(i)) >>> 0;
+      return h.toString(36);
+    }
+    /* Firebase 콘솔에서 복사한 DB 주소(또는 firebaseConfig JSON 전체)를 받아 정리합니다. */
+    function tkpSyncParseDbUrl(raw) {
+      let s = String(raw || '').trim();
+      if (!s) return '';
+      if (s.charAt(0) === '{') {
+        try {
+          const o = JSON.parse(s);
+          s = String((o && o.databaseURL) || '').trim();
+          if (!s && o && o.projectId) s = 'https://' + String(o.projectId).trim() + '-default-rtdb.firebaseio.com';
+        } catch (e) { return ''; }
+      }
+      s = s.replace(/^[\s"']+|[\s"',]+$/g, '');
+      s = s.replace(/^(databaseURL|databaseUrl|url)\s*[:=]\s*/i, '');
+      s = s.replace(/^[\s"']+|[\s"',]+$/g, '');
+      if (!s) return '';
+      if (!/^https?:\/\//i.test(s)) s = 'https://' + s.replace(/^\/+/, '');
+      s = s.replace(/\/+$/, '');
+      if (!/(\.firebaseio\.com|\.firebasedatabase\.app)$/i.test(s)) return '';
+      if (!/^https:\/\//i.test(s)) return '';
+      return s;
+    }
+    function tkpSyncReadInputs() {
+      const u = document.getElementById('syncDbUrl');
+      const c = document.getElementById('syncDojangCode');
+      const p = document.getElementById('syncPin');
+      syncDraft = syncDraft || { url: '', code: '', pin: '' };
+      if (u) syncDraft.url = u.value;
+      if (c) syncDraft.code = c.value;
+      if (p) syncDraft.pin = p.value;
+    }
+    function tkpSyncDraftInput(field, val) {
+      syncDraft = syncDraft || { url: '', code: '', pin: '' };
+      syncDraft[field] = val;
+    }
+    function tkpSyncValidate() {
+      const d = syncDraft || { url: '', code: '', pin: '' };
+      const url = tkpSyncParseDbUrl(d.url);
+      if (!url) return { err: 'Firebase DB 주소를 확인해 주세요 (예: https://내프로젝트-default-rtdb.firebaseio.com)' };
+      const code = String(d.code || '').trim();
+      if (!code) return { err: '도장 코드를 입력해 주세요 (예: 우리도장)' };
+      if (code.length > 24) return { err: '도장 코드는 24자 이내로 정해 주세요' };
+      const pin = String(d.pin || '').trim();
+      if (!/^\d{4,6}$/.test(pin)) return { err: '비밀번호는 숫자 4~6자리로 정해 주세요' };
+      return { url: url, code: code, pin: pin };
+    }
+
+    /* ---------- 상태 표시 ---------- */
+    function tkpSyncStatusInfo() {
+      const st = (SYNC_STATE && SYNC_STATE.status) || 'local';
+      if (st === 'online') return { key: 'online', icon: '🟢', short: '실시간 동기화', title: '🟢 실시간 동기화 중', cls: 'on', desc: '이 폰에서 바꾸면 다른 폰에 1초 안에 반영됩니다.' };
+      if (st === 'connecting') return { key: 'connecting', icon: '🟡', short: '연결 중…', title: '🟡 연결 중…', cls: 'busy', desc: 'Firebase 서버와 연결하고 있습니다.' };
+      if (st === 'offline') return { key: 'offline', icon: '🟠', short: '재연결 중', title: '🟠 연결이 끊겼습니다', cls: 'err', desc: '인터넷이 돌아오면 자동으로 다시 연결되고, 그동안 바꾼 내용도 함께 올라갑니다.' };
+      if (st === 'error') return { key: 'error', icon: '🔴', short: '연결 오류', title: '🔴 연결하지 못했습니다', cls: 'err', desc: 'DB 주소·도장 코드·비밀번호를 확인하고 다시 연결해 주세요.' };
+      return { key: 'local', icon: '⚪', short: '이 기기만 저장', title: '⚪ 이 기기만 저장', cls: '', desc: '지금은 이 폰에만 저장됩니다. 연결하면 다른 폰과 함께 씁니다.' };
+    }
+    function tkpSyncRefreshBadge() {
+      const btn = document.getElementById('syncBadgeBtn');
+      const txt = document.getElementById('syncBadgeText');
+      if (!btn || !txt) return;
+      const info = tkpSyncStatusInfo();
+      btn.className = 'sync-badge-btn' + (info.cls ? ' ' + info.cls : '');
+      txt.textContent = info.short;
+      btn.setAttribute('aria-label', '실시간 연동 상태: ' + info.short);
+    }
+    function tkpSyncSetStatus(st) {
+      if (!SYNC_STATE) return;
+      SYNC_STATE.status = st;
+      tkpSyncRefreshBadge();
+      if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
+    }
+    function tkpSyncTimeText(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+    }
+
+    /* ---------- 화면 ---------- */
+    function openSyncPanel() {
+      tkpShowSectionDom('sync');
+      tkpOpenDrawerDom();
+      tkpGo('section', { section: 'sync' });
+    }
+    function renderSyncSection() {
+      const body = document.getElementById('drawerBody');
+      if (!body) return;
+      const cfg = tkpSyncCfg();
+      const info = tkpSyncStatusInfo();
+      const on = info.key === 'online' || info.key === 'connecting' || info.key === 'offline';
+      if (!syncDraft) {
+        syncDraft = { url: (cfg && cfg.url) || '', code: (cfg && cfg.code) || '', pin: (cfg && cfg.pin) || '' };
+      }
+      const missing = SYNC_SLICES.filter(function (s) { return SYNC_STATE && SYNC_STATE.missing[s]; });
+      const roomTxt = (cfg && cfg.room) ? cfg.room : '';
+      let html = '';
+      html += '<div class="sync-hero ' + info.cls + '">'
+        + '  <div class="ico" aria-hidden="true">' + info.icon + '</div>'
+        + '  <div class="txt"><div class="t1">' + esc(info.title) + '</div>'
+        + '    <div class="t2">' + esc(info.desc) + '</div></div>'
+        + '</div>';
+      if (on) {
+        html += '<div class="sync-note ok">'
+          + '도장 코드 <b>' + esc((cfg && cfg.code) || '') + '</b>'
+          + (SYNC_STATE.lastAt ? ' · 마지막 수신 ' + esc(tkpSyncTimeText(SYNC_STATE.lastAt)) : '')
+          + '<br>' + esc((cfg && cfg.url) || '')
+          + '</div>';
+        if (missing.length) {
+          html += '<p class="sync-note warn">서버에 아직 없는 항목: <b>'
+            + esc(missing.map(function (s) { return SYNC_SLICE_TITLES[s]; }).join(' · '))
+            + '</b><br>이 폰 데이터를 올리면 함께 저장됩니다.</p>';
+        }
+      }
+      html += '<div class="sync-step">'
+        + '  <div class="lbl"><span class="num">1</span>Firebase DB 주소</div>'
+        + '  <input class="sync-input" id="syncDbUrl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"'
+        + '    placeholder="https://내프로젝트-default-rtdb.firebaseio.com"'
+        + '    value="' + esc(syncDraft.url) + '" oninput="tkpSyncDraftInput(\'url\', this.value)" />'
+        + '  <p class="sync-note">Firebase 콘솔에서 복사한 주소를 그대로 붙여넣으면 됩니다. <b>firebaseConfig</b> 전체를 붙여넣어도 자동으로 찾아냅니다.</p>'
+        + '</div>'
+        + '<div class="sync-step">'
+        + '  <div class="lbl"><span class="num">2</span>도장 코드 + 비밀번호</div>'
+        + '  <div class="sync-row2">'
+        + '    <input class="sync-input" id="syncDojangCode" type="text" autocomplete="off" placeholder="우리도장" value="' + esc(syncDraft.code) + '" oninput="tkpSyncDraftInput(\'code\', this.value)" />'
+        + '    <input class="sync-input" id="syncPin" type="tel" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="비밀번호 4~6자리" value="' + esc(syncDraft.pin) + '" oninput="tkpSyncDraftInput(\'pin\', this.value)" />'
+        + '  </div>'
+        + '  <p class="sync-note">도장 코드와 비밀번호로 저장 공간을 나눕니다. 같은 값을 넣은 폰끼리만 같은 데이터를 봅니다.</p>'
+        + '</div>';
+      html += '<div class="sync-actions">'
+        + '<button class="sync-btn primary" type="button" onclick="syncConnectTap()"' + (info.key === 'connecting' ? ' disabled' : '') + '>'
+        + (on ? '연결 다시 확인' : '연결 및 실시간 동기화 시작') + '</button>'
+        + '<button class="sync-btn ghost" type="button" onclick="syncUploadTap()"' + (on ? '' : ' disabled') + '>⬆ 지금 내 폰 데이터 서버로 올리기</button>'
+        + '<button class="sync-btn ghost" type="button" onclick="syncCopyLinkTap()">🔗 다른 폰 연결 링크 복사</button>'
+        + (on ? '<button class="sync-btn danger" type="button" onclick="syncDisconnectTap()">연동 해제 (로컬 모드)</button>' : '')
+        + '</div>';
+      html += '<details class="sync-help">'
+        + '<summary>Firebase 무료 DB 만드는 법 (처음 한 번만)</summary>'
+        + '<div class="body">'
+        + '<ol>'
+        + '<li>firebase.google.com 접속 → 구글 계정으로 로그인 → [콘솔로 이동]</li>'
+        + '<li>[프로젝트 추가] → 이름 입력(예: taekwoncheck) → [만들기]</li>'
+        + '<li>왼쪽 [빌드] → [Realtime Database] → [데이터베이스 만들기] → 위치 선택 → <b>[테스트 모드로 시작]</b></li>'
+        + '<li>위에 나오는 주소(예: https://taekwoncheck-default-rtdb.firebaseio.com)를 복사해 ①번 칸에 붙여넣기</li>'
+        + '<li>[규칙] 탭에 아래를 붙여넣고 [게시] → 도장 코드를 아는 기기만 열 수 있습니다.</li>'
+        + '</ol>'
+        + '<pre>{ "rules": { "dojangs": { "$room": { ".read": true, ".write": true } } } }</pre>'
+        + '<p class="sync-note">테스트 모드로 만들면 30일 뒤 잠깁니다. 그때 위 규칙을 게시하면 계속 무료로 씁니다.</p>'
+        + '</div></details>';
+      html += '<p class="sync-note box" style="margin-top:11px;">'
+        + '☁️ 연동하면 수련생 이름·연락처·출석 기록이 Firebase(구글) 서버에 저장됩니다. 도장 코드와 비밀번호를 아는 폰만 열 수 있게 나누지만, '
+        + '<b>연결 링크와 비밀번호는 외부에 공개하지 마세요.</b> (공개 저장소 코드에는 아무 값도 들어 있지 않습니다)'
+        + '</p>';
+      body.innerHTML = html;
+    }
+
+    /* ---------- 상태 변경 뒤 화면 갱신 ---------- */
+    let tkpSyncRemoteToastAt = 0;
+    function tkpSyncAfterRemoteApply() {
+      if (!SYNC_STATE) return;
+      SYNC_STATE.lastAt = Date.now();
+      try { renderPin(); } catch (e) {}
+      const modalOpen = tkpIsModalOpen();
+      const ae = document.activeElement;
+      const typing = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable));
+      if (!modalOpen && !typing && tkpIsDrawerOpen() && drawerLevelOpen) {
+        try { renderDrawer(); } catch (e) {}
+      }
+      const now = Date.now();
+      if (now - tkpSyncRemoteToastAt > 4000) {
+        tkpSyncRemoteToastAt = now;
+        toast('☁️ 다른 기기에서 바뀐 내용을 받았습니다');
+      }
+    }
+
+    /* ---------- 로컬 저장 → 서버 ---------- */
+    function tkpSyncOnLocalWrite(key, value) {
+      if (!SYNC_STATE || !SYNC_STATE.ready) return;
+      if (SYNC_STATE.status === 'local' || !SYNC_STATE.db) return;
+      const slice = SYNC_KEY_SLICE[key];
+      if (!slice) return;
+      tkpSyncPublishKey(slice, key, value);
+    }
+    function tkpSyncNodesFor(key, value) {
+      const out = {};
+      if (key === LS_KEYS.attendance) {
+        if (value && typeof value === 'object') {
+          Object.keys(value).forEach(function (day) { out[day] = value[day]; });
+        }
+        return out;
+      }
+      out[key] = value;
+      return out;
+    }
+    function tkpSyncPublishKey(slice, key, value) {
+      if (!SYNC_STATE.db) return;
+      const perDay = (key === LS_KEYS.attendance);
+      const nodes = tkpSyncNodesFor(key, value);
+      const now = Date.now();
+      const payload = {};
+      let count = 0;
+      Object.keys(nodes).forEach(function (id) {
+        const sigKey = slice + '/' + id;
+        const sig = JSON.stringify(nodes[id]);
+        if (SYNC_STATE.sig[sigKey] === sig) return;
+        SYNC_STATE.sig[sigKey] = sig;
+        SYNC_STATE.applied[sigKey] = now;
+        payload[id] = { updatedAt: now, deviceId: SYNC_STATE.deviceId, v: nodes[id] };
+        count++;
+      });
+      if (perDay) {
+        Object.keys(SYNC_STATE.sig).forEach(function (sigKey) {
+          const parts = sigKey.split('/');
+          if (parts[0] !== slice || parts.length !== 2) return;
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(parts[1])) return;
+          if (nodes[parts[1]] !== undefined) return;
+          delete SYNC_STATE.sig[sigKey];
+          delete SYNC_STATE.applied[sigKey];
+          payload[parts[1]] = null;
+          count++;
+        });
+      }
+      if (!count) return;
+      try {
+        const p = SYNC_STATE.db.ref(tkpSyncBasePath() + '/' + slice).update(payload);
+        if (p && p.catch) p.catch(function () {});
+        SYNC_STATE.lastAt = now;
+      } catch (e) { /* 오프라인이면 SDK가 연결되면 보냅니다 */ }
+    }
+
+    /* ---------- 서버 → 로컬 ---------- */
+    function tkpSyncOnSliceValue(slice, val) {
+      if (!SYNC_STATE || !SYNC_STATE.ready) return;
+      if (!val || typeof val !== 'object') {
+        SYNC_STATE.missing[slice] = true;
+        if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
+        return;
+      }
+      delete SYNC_STATE.missing[slice];
+      const known = {};
+      Object.keys(val).forEach(function (id) { known[id] = true; });
+      let changed = false;
+      const now = Date.now();
+      Object.keys(val).forEach(function (id) {
+        const rec = val[id];
+        if (!rec || typeof rec !== 'object') return;
+        const ts = Number(rec.updatedAt) || 0;
+        const sigKey = slice + '/' + id;
+        const prevTs = SYNC_STATE.applied[sigKey] || 0;
+        const sig = JSON.stringify(rec.v);
+        if (rec.deviceId === SYNC_STATE.deviceId) {
+          if (ts > prevTs) SYNC_STATE.applied[sigKey] = ts;
+          return;
+        }
+        if (SYNC_STATE.sig[sigKey] === sig) {
+          if (ts > prevTs) SYNC_STATE.applied[sigKey] = ts;
+          return;
+        }
+        if (ts + 5000 < prevTs) return;   /* 이미 더 새 데이터를 받았음 */
+        SYNC_STATE.applied[sigKey] = Math.max(prevTs, ts);
+        const finalVal = tkpSyncApplyNode(slice, id, rec.v);
+        if (finalVal !== null && finalVal !== undefined) {
+          SYNC_STATE.sig[sigKey] = JSON.stringify(finalVal);
+          changed = true;
+        }
+      });
+      /* 출석: 다른 폰에서 지운 날짜는 이 폰에서도 지웁니다. */
+      if (slice === 'attendanceLog') {
+        Object.keys(SYNC_STATE.sig).forEach(function (sigKey) {
+          const parts = sigKey.split('/');
+          if (parts[0] !== slice || parts.length !== 2) return;
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(parts[1])) return;
+          if (known[parts[1]]) return;
+          if (attendanceLog && attendanceLog[parts[1]]) {
+            delete attendanceLog[parts[1]];
+            writeLocalJSON(LS_KEYS.attendance, attendanceLog);
+            changed = true;
+          }
+          delete SYNC_STATE.sig[sigKey];
+          delete SYNC_STATE.applied[sigKey];
+        });
+      }
+      if (changed) tkpSyncAfterRemoteApply();
+      else if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
+    }
+    function tkpSyncApplyNode(slice, id, v) {
+      if (slice === 'students') {
+        if (!Array.isArray(v) || !v.length) return null;
+        students = v.map(normalizeStudent);
+        writeLocalJSON(LS_KEYS.students, students);
+        return students;
+      }
+      if (slice === 'attendanceLog') {
+        if (!attendanceLog || typeof attendanceLog !== 'object') attendanceLog = {};
+        if (v && typeof v === 'object') attendanceLog[id] = v;
+        else delete attendanceLog[id];
+        writeLocalJSON(LS_KEYS.attendance, attendanceLog);
+        return attendanceLog[id] || null;
+      }
+      if (slice === 'shuttle') {
+        if (id === LS_KEYS.schedule) {
+          pickupSchedule = normalizePickupSchedule(v);
+          writeLocalJSON(LS_KEYS.schedule, pickupSchedule);
+          return pickupSchedule;
+        }
+        if (id === LS_KEYS.pickupV2) {
+          pickupLogV2 = normalizePickupLog(v);
+          writeLocalJSON(LS_KEYS.pickupV2, pickupLogV2);
+          return pickupLogV2;
+        }
+        if (id === LS_KEYS.alarmCfg) {
+          pickupAlarmCfg = (v && typeof v === 'object') ? v : { on: true };
+          writeLocalJSON(LS_KEYS.alarmCfg, pickupAlarmCfg);
+          return pickupAlarmCfg;
+        }
+        return null;
+      }
+      if (slice === 'tuition') {
+        if (id === LS_KEYS.tuition) { tuition = normalizeTuitionStore(v); writeLocalJSON(LS_KEYS.tuition, tuition); return tuition; }
+        if (id === LS_KEYS.tuitionCfg) { tuitionCfg = normalizeTuitionCfg(v); writeLocalJSON(LS_KEYS.tuitionCfg, tuitionCfg); return tuitionCfg; }
+        if (id === LS_KEYS.gearFees) { gearFees = normalizeGearFees(v); writeLocalJSON(LS_KEYS.gearFees, gearFees); return gearFees; }
+        if (id === LS_KEYS.calcCfg) { calcCfg = normalizeCalcCfg(v); writeLocalJSON(LS_KEYS.calcCfg, calcCfg); return calcCfg; }
+        return null;
+      }
+      if (slice === 'events') {
+        if (!Array.isArray(v)) return null;
+        events = normalizeEvents(v);
+        if (!events.some(function (e) { return e.id === activeEventId; })) activeEventId = events.length ? events[0].id : null;
+        writeLocalJSON(LS_KEYS.events, events);
+        return events;
+      }
+      if (slice === 'smsConfig') {
+        smsConfig = Object.assign({}, smsConfig, (v && typeof v === 'object') ? v : {});
+        writeLocalJSON(LS_KEYS.sms, smsConfig);
+        return smsConfig;
+      }
+      return null;
+    }
+
+    /* ---------- 이 폰 데이터 묶음 ---------- */
+    function tkpSyncLocalNodes() {
+      const out = {};
+      SYNC_SLICES.forEach(function (s) { out[s] = {}; });
+      out.students[LS_KEYS.students] = students;
+      Object.keys(attendanceLog || {}).forEach(function (day) { out.attendanceLog[day] = attendanceLog[day]; });
+      out.shuttle[LS_KEYS.schedule] = pickupSchedule;
+      out.shuttle[LS_KEYS.pickupV2] = pickupLogV2;
+      out.shuttle[LS_KEYS.alarmCfg] = pickupAlarmCfg;
+      out.tuition[LS_KEYS.tuition] = tuition;
+      out.tuition[LS_KEYS.tuitionCfg] = tuitionCfg;
+      out.tuition[LS_KEYS.gearFees] = gearFees;
+      out.tuition[LS_KEYS.calcCfg] = calcCfg;
+      out.events[LS_KEYS.events] = events;
+      out.smsConfig[LS_KEYS.sms] = smsConfig;
+      return out;
+    }
+    function tkpSyncBaseline() {
+      const nodes = tkpSyncLocalNodes();
+      const sig = {};
+      SYNC_SLICES.forEach(function (slice) {
+        Object.keys(nodes[slice] || {}).forEach(function (id) {
+          sig[slice + '/' + id] = JSON.stringify(nodes[slice][id]);
+        });
+      });
+      SYNC_STATE.sig = sig;
+      SYNC_STATE.applied = {};
+    }
+    function tkpSyncLocalHasData() {
+      if (students.length > 20) return true;
+      if (Object.keys(attendanceLog || {}).length > 0) return true;
+      if (Array.isArray(gearFees) && gearFees.length > 0) return true;
+      if (Array.isArray(events) && events.length > 1) return true;
+      if (tuition && Object.keys(tuition).length > 0) return true;
+      if (pickupLogV2 && pickupLogV2[PICKUP_EXTRA_KEY]) return true;
+      return false;
+    }
+    function tkpSyncLocalSummary() {
+      return {
+        students: students.length,
+        days: Object.keys(attendanceLog || {}).length,
+        gear: Array.isArray(gearFees) ? gearFees.length : 0,
+        events: Array.isArray(events) ? events.length : 0
+      };
+    }
+    function tkpSyncServerSummary(serverData) {
+      const d = serverData || {};
+      let stu = 0, days = 0, gear = 0, evs = 0;
+      if (d.students && d.students[LS_KEYS.students] && Array.isArray(d.students[LS_KEYS.students].v)) stu = d.students[LS_KEYS.students].v.length;
+      if (d.attendanceLog && typeof d.attendanceLog === 'object') days = Object.keys(d.attendanceLog).length;
+      if (d.tuition && d.tuition[LS_KEYS.gearFees] && Array.isArray(d.tuition[LS_KEYS.gearFees].v)) gear = d.tuition[LS_KEYS.gearFees].v.length;
+      if (d.events && d.events[LS_KEYS.events] && Array.isArray(d.events[LS_KEYS.events].v)) evs = d.events[LS_KEYS.events].v.length;
+      return { students: stu, days: days, gear: gear, events: evs };
+    }
+    function tkpSyncSummaryText(s) {
+      return '수련생 ' + s.students + '명 · 출석 ' + s.days + '일 · 용품비 ' + s.gear + '건 · 행사 ' + s.events + '개';
+    }
+
+    /* ---------- Firebase 준비 ---------- */
+    function tkpSyncLoadScript(src) {
+      return new Promise(function (resolve, reject) {
+        const found = document.querySelector('script[data-tkp-src="' + src + '"]');
+        if (found) {
+          if (found.getAttribute('data-loaded') === '1') { resolve(); return; }
+          found.addEventListener('load', function () { resolve(); });
+          found.addEventListener('error', function () { reject(new Error('script')); });
+          return;
+        }
+        const el = document.createElement('script');
+        el.src = src;
+        el.async = true;
+        el.setAttribute('data-tkp-src', src);
+        const timer = setTimeout(function () { reject(new Error('timeout')); }, 15000);
+        el.addEventListener('load', function () { clearTimeout(timer); el.setAttribute('data-loaded', '1'); resolve(); });
+        el.addEventListener('error', function () { clearTimeout(timer); reject(new Error('script')); });
+        document.head.appendChild(el);
+      });
+    }
+    function tkpSyncWithTimeout(promise, ms, msg) {
+      return new Promise(function (resolve, reject) {
+        let settled = false;
+        const timer = setTimeout(function () {
+          if (settled) return;
+          settled = true;
+          reject(new Error(msg));
+        }, ms);
+        promise.then(function (v) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(v);
+        }, function (e) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          reject(e);
+        });
+      });
+    }
+    async function tkpSyncOpenDb(url) {
+      await tkpSyncLoadScript(SYNC_SDK_APP);
+      await tkpSyncLoadScript(SYNC_SDK_DB);
+      if (!window.firebase || typeof firebase.initializeApp !== 'function') throw new Error('SDK');
+      if (SYNC_STATE.app) {
+        try {
+          const p = SYNC_STATE.app.delete();
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
+        SYNC_STATE.app = null;
+        SYNC_STATE.db = null;
+      }
+      SYNC_STATE.app = firebase.initializeApp({ databaseURL: url }, 'tkpdojang');
+      SYNC_STATE.db = SYNC_STATE.app.database();
+      return SYNC_STATE.db;
+    }
+
+    /* ---------- 연결 ---------- */
+    async function tkpSyncConnect(silent) {
+      if (!SYNC_STATE || SYNC_STATE.status === 'connecting') return false;
+      if (!syncDraft) {
+        const cfg = tkpSyncCfg() || {};
+        syncDraft = { url: cfg.url || '', code: cfg.code || '', pin: cfg.pin || '' };
+      }
+      tkpSyncReadInputs();
+      const v = tkpSyncValidate();
+      if (v.err) { toast(v.err); return false; }
+      tkpSyncSetStatus('connecting');
+      let db = null;
+      try {
+        db = await tkpSyncOpenDb(v.url);
+      } catch (e) {
+        tkpSyncSetStatus('error');
+        toast(SYNC_STATE.status === 'error' ? 'Firebase 연결 파일을 받지 못했습니다 · 인터넷을 확인해 주세요' : '연결하지 못했습니다');
+        return false;
+      }
+      const cfg = { url: v.url, code: v.code, pin: v.pin, room: tkpSyncRoomName(v.code, v.pin), on: true, at: Date.now() };
+      SYNC_STATE.cfg = cfg;
+      writeLocalJSON(SYNC_CFG_KEY, cfg);
+      let snapVal = null;
+      try {
+        const snap = await tkpSyncWithTimeout(db.ref(tkpSyncBasePath()).once('value'), 15000, 'timeout');
+        snapVal = (snap && typeof snap.val === 'function') ? snap.val() : null;
+      } catch (e) {
+        const msg = String((e && (e.code || e.message)) || '');
+        if (/PERMISSION|permission/i.test(msg)) {
+          tkpSyncSetStatus('error');
+          toast('Firebase 규칙에서 읽기·쓰기를 허용해야 합니다 (도움말 참고)');
+        } else if (/timeout/i.test(msg)) {
+          tkpSyncSetStatus('error');
+          toast('DB 주소를 찾지 못했습니다 · 주소를 다시 확인해 주세요');
+        } else {
+          tkpSyncSetStatus('error');
+          toast('서버에 연결하지 못했습니다 · 인터넷과 DB 주소를 확인해 주세요');
+        }
+        return false;
+      }
+      const serverHas = !!(snapVal && typeof snapVal === 'object' && Object.keys(snapVal).length);
+      if (!serverHas) {
+        await tkpSyncFinish('server');
+        if (!silent) toast('연결되었습니다 · 서버가 비어 있어요. [⬆ 지금 내 폰 데이터 서버로 올리기]를 눌러 주세요');
+        return true;
+      }
+      if (silent || !tkpSyncLocalHasData()) {
+        await tkpSyncFinish('server');
+        if (!silent) toast('실시간 도장 연동이 연결되었습니다!');
+        return true;
+      }
+      SYNC_STATE.pendingMode = 'server';
+      tkpSyncShowModeModal(tkpSyncServerSummary(snapVal));
+      return true;
+    }
+    async function tkpSyncFinish(mode) {
+      if (!SYNC_STATE || !SYNC_STATE.db) return;
+      tkpSyncBaseline();
+      writeLocalJSON(SYNC_CFG_KEY, SYNC_STATE.cfg);
+      if (mode === 'local') {
+        await tkpSyncPushAll(true);
+      }
+      tkpSyncAttachListeners();
+      tkpSyncSetStatus('online');
+      if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
+    }
+    function tkpSyncAttachListeners() {
+      const db = SYNC_STATE.db;
+      if (!db || SYNC_STATE.listenersOn) return;
+      const base = tkpSyncBasePath();
+      SYNC_SLICES.forEach(function (slice) {
+        db.ref(base + '/' + slice).on('value', function (snap) {
+          tkpSyncOnSliceValue(slice, (snap && typeof snap.val === 'function') ? snap.val() : null);
+        }, function () {
+          tkpSyncSetStatus('offline');
+        });
+      });
+      db.ref('.info/connected').on('value', function (snap) {
+        const on = !!(snap && snap.val());
+        if (!SYNC_STATE || SYNC_STATE.status === 'local') return;
+        if (on) {
+          if (SYNC_STATE.status !== 'online') tkpSyncSetStatus('online');
+        } else if (SYNC_STATE.status === 'online') {
+          tkpSyncSetStatus('offline');
+        }
+      });
+      SYNC_STATE.listenersOn = true;
+    }
+    function tkpSyncStop() {
+      if (!SYNC_STATE) return;
+      try { if (SYNC_STATE.db) SYNC_STATE.db.ref().off(); } catch (e) {}
+      try {
+        if (SYNC_STATE.app) {
+          const p = SYNC_STATE.app.delete();
+          if (p && p.catch) p.catch(function () {});
+        }
+      } catch (e) {}
+      SYNC_STATE.db = null;
+      SYNC_STATE.app = null;
+      SYNC_STATE.listenersOn = false;
+      SYNC_STATE.sig = {};
+      SYNC_STATE.applied = {};
+      SYNC_STATE.missing = {};
+      if (SYNC_STATE.cfg) {
+        SYNC_STATE.cfg.on = false;
+        writeLocalJSON(SYNC_CFG_KEY, SYNC_STATE.cfg);
+      }
+      SYNC_STATE.status = 'local';
+      tkpSyncRefreshBadge();
+    }
+    async function tkpSyncPushAll(silent) {
+      if (!SYNC_STATE || !SYNC_STATE.db) { toast('먼저 [연결 및 실시간 동기화 시작]을 눌러 주세요'); return false; }
+      const nodes = tkpSyncLocalNodes();
+      const now = Date.now();
+      const jobs = [];
+      let total = 0;
+      SYNC_SLICES.forEach(function (slice) {
+        const payload = {};
+        let n = 0;
+        Object.keys(nodes[slice] || {}).forEach(function (id) {
+          if (nodes[slice][id] === undefined) return;
+          payload[id] = { updatedAt: now, deviceId: SYNC_STATE.deviceId, v: nodes[slice][id] };
+          SYNC_STATE.sig[slice + '/' + id] = JSON.stringify(nodes[slice][id]);
+          SYNC_STATE.applied[slice + '/' + id] = now;
+          n++;
+        });
+        if (!n) return;
+        total += n;
+        jobs.push(SYNC_STATE.db.ref(tkpSyncBasePath() + '/' + slice).update(payload));
+      });
+      try {
+        await Promise.all(jobs);
+      } catch (e) {
+        toast('서버로 올리지 못했습니다 · 규칙(쓰기 허용)을 확인해 주세요');
+        return false;
+      }
+      SYNC_STATE.lastAt = now;
+      delete SYNC_STATE.missing.students;
+      if (!silent) toast('서버에 올렸습니다 · ' + tkpSyncSummaryText(tkpSyncLocalSummary()));
+      const known = {};
+      SYNC_SLICES.forEach(function (s) { known[s] = true; });
+      SYNC_STATE.missing = {};
+      if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
+      return true;
+    }
+
+    /* ---------- 버튼 동작 ---------- */
+    function syncConnectTap() {
+      tkpSyncConnect(false).then(function () {
+        if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
+      });
+    }
+    function syncUploadTap() {
+      if (!SYNC_STATE || !SYNC_STATE.db) { toast('먼저 [연결 및 실시간 동기화 시작]을 눌러 주세요'); return; }
+      const s = tkpSyncLocalSummary();
+      if (!window.confirm('이 폰의 기록을 서버로 올립니다.\n\n· ' + tkpSyncSummaryText(s)
+        + '\n\n서버에 있는 같은 항목은 이 폰 기록으로 바뀝니다. 계속할까요?')) return;
+      tkpSyncPushAll(false).then(function () {
+        if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
+      });
+    }
+    function syncDisconnectTap() {
+      if (!SYNC_STATE || !SYNC_STATE.db) { toast('지금은 연동되어 있지 않습니다'); return; }
+      if (!window.confirm('실시간 연동을 끕니다.\n\n· 이 폰은 다시 [이 기기만 저장] 모드가 됩니다.\n· 서버에 올린 데이터는 그대로 남습니다.\n\n계속할까요?')) return;
+      tkpSyncStop();
+      toast('연동을 해제했습니다 · 이 기기만 저장');
+      renderSyncSection();
+    }
+
+    /* ---------- 연결 링크 (#sync=...) ---------- */
+    function tkpSyncB64Encode(str) {
+      const b = btoa(unescape(encodeURIComponent(str)));
+      return b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function tkpSyncB64Decode(s) {
+      let t = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+      while (t.length % 4) t += '=';
+      return decodeURIComponent(escape(atob(t)));
+    }
+    function tkpSyncBuildLink() {
+      tkpSyncReadInputs();
+      const v = tkpSyncValidate();
+      if (v.err) { toast(v.err); return ''; }
+      const payload = { u: v.url, c: v.code, p: v.pin };
+      return location.origin + location.pathname + '#sync=' + tkpSyncB64Encode(JSON.stringify(payload));
+    }
+    function syncCopyLinkTap() {
+      const link = tkpSyncBuildLink();
+      if (!link) return;
+      tkpSyncCopyText(link);
+      openModal(''
+        + '<div class="modal-head"><strong>🔗 다른 폰 연결 링크</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<p class="sync-note box">카카오톡으로 보내면 관장님 폰에서 이 링크를 여는 것만으로 도장 코드·DB 주소·비밀번호가 채워지고 바로 연결됩니다.</p>'
+        + '<div class="sync-link-box" id="syncLinkBox">' + esc(link) + '</div>'
+        + '<div class="sync-actions">'
+        + '<button class="sync-btn primary sm" type="button" onclick="tkpSyncCopyAgain()">📋 링크 복사</button>'
+        + '</div>'
+        + '<p class="sync-note warn">이 링크를 아는 사람은 도장 기록에 접속할 수 있습니다. 사범님·관장님께만 보내 주세요.</p>'
+        + '</div>'
+        + '<div class="modal-actions"><button class="pro-btn ghost" type="button" onclick="closeModal()">닫기</button></div>');
+    }
+    function tkpSyncCopyAgain() {
+      const box = document.getElementById('syncLinkBox');
+      if (!box) return;
+      tkpSyncCopyText(box.textContent);
+    }
+    function tkpSyncCopyText(text) {
+      let done = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { toast('연결 링크를 복사했습니다'); }, function () { toast('링크를 길게 눌러 복사해 주세요'); });
+          done = true;
+        }
+      } catch (e) { done = false; }
+      if (!done) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          toast(ok ? '연결 링크를 복사했습니다' : '링크를 길게 눌러 복사해 주세요');
+        } catch (e2) { toast('링크를 길게 눌러 복사해 주세요'); }
+      }
+    }
+    /* 앱을 열 때 주소에 #sync=... 가 붙어 있으면 연결 확인 창을 띄웁니다. */
+    function tkpSyncHandleHash() {
+      const h = location.hash || '';
+      if (h.indexOf('#sync=') !== 0) return false;
+      let obj = null;
+      try { obj = JSON.parse(tkpSyncB64Decode(h.slice(6))); } catch (e) { obj = null; }
+      try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+      if (!obj || !obj.u) { toast('연결 링크를 읽지 못했습니다'); return false; }
+      const url = tkpSyncParseDbUrl(obj.u);
+      const code = String(obj.c || '').trim();
+      const pin = String(obj.p || '').trim();
+      if (!url || !code || !/^\d{4,6}$/.test(pin)) { toast('연결 링크에 도장 정보가 부족합니다'); return false; }
+      syncDraft = { url: url, code: code, pin: pin };
+      setTimeout(function () { tkpSyncShowLinkModal(code, url); }, 1300);
+      return true;
+    }
+    function tkpSyncShowLinkModal(code, url) {
+      let host = url;
+      try { host = new URL(url).host; } catch (e) {}
+      openModal(''
+        + '<div class="modal-head"><strong>☁️ 실시간 도장 연동</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<div class="sync-note ok">도장 코드 <b>' + esc(code) + '</b><br>DB ' + esc(host) + '</div>'
+        + '<p class="sync-note">[연결하기]를 누르면 이 폰이 같은 명단·출석·픽업·회비를 함께 봅니다.</p>'
+        + '<p class="sync-note warn">이 폰에 이미 적어 둔 기록이 있다면 [연결하기] 뒤에 나오는 선택에서 <b>[이 폰 데이터 올리기]</b>를 골라 주세요.</p>'
+        + '</div>'
+        + '<div class="modal-actions">'
+        + '<button class="pro-btn ghost" type="button" onclick="closeModal()">나중에</button>'
+        + '<button class="pro-btn" type="button" onclick="syncLinkConfirmTap()">연결하기</button>'
+        + '</div>');
+    }
+    function syncLinkConfirmTap() {
+      closeModal();
+      openSyncPanel();
+      tkpSyncConnect(false).then(function () {
+        if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
+      });
+    }
+    /* 서버·이 폰 양쪽에 기록이 있을 때: 어느 쪽을 기준으로 할지 고르게 합니다. */
+    function tkpSyncShowModeModal(serverSum) {
+      const local = tkpSyncLocalHasData() ? tkpSyncLocalSummary() : null;
+      openModal(''
+        + '<div class="modal-head"><strong>☁️ 어느 쪽 데이터로 맞출까요?</strong>'
+        + '<button class="modal-x" type="button" onclick="syncCancelMode()">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<div class="sync-note box"><b>이 폰</b><br>' + esc(tkpSyncSummaryText(tkpSyncLocalSummary())) + '</div>'
+        + '<div class="sync-note box"><b>서버</b><br>' + esc(tkpSyncSummaryText(serverSum)) + '</div>'
+        + '<p class="sync-note">둘 중 하나를 골라 주세요. 고른 쪽 기록이 양쪽 폰에 남습니다.</p>'
+        + '</div>'
+        + '<div class="modal-actions" style="flex-direction:column; gap:8px;">'
+        + '<button class="sync-btn primary sm" type="button" onclick="syncChooseMode(\'server\')">서버 데이터 받기 (서버 기준으로 맞추기)</button>'
+        + '<button class="sync-btn warn sm" type="button" onclick="syncChooseMode(\'local\')">이 폰 데이터 올리기 (이 폰 기준으로 맞추기)</button>'
+        + '<button class="sync-btn ghost sm" type="button" onclick="syncCancelMode()">취소</button>'
+        + '</div>');
+    }
+    function syncChooseMode(mode) {
+      closeModal();
+      tkpSyncFinish(mode === 'local' ? 'local' : 'server').then(function () {
+        toast(mode === 'local' ? '이 폰 데이터를 서버에 올리고 연결했습니다' : '서버 데이터를 받아 연결했습니다');
+        if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
+      });
+    }
+    function syncCancelMode() {
+      closeModal();
+      tkpSyncStop();
+      toast('연결을 취소했습니다 · 이 기기만 저장');
+      if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
+    }
+    /* 앱을 다시 열 때 저장된 설정으로 자동 연결합니다. */
+    function tkpSyncAutoStart() {
+      const cfg = tkpSyncCfg();
+      if (!cfg || !cfg.on || !cfg.url || !cfg.room) return;
+      syncDraft = { url: cfg.url, code: cfg.code || '', pin: cfg.pin || '' };
+      tkpSyncConnect(true);
+    }
+
+    /* =========================================================
        초기화 · 이벤트 연결
        ========================================================= */
     document.addEventListener('keydown', function (event) {
@@ -6910,6 +7914,10 @@
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(function () {});
       }
+
+      /* ☁️ 실시간 연동: 주소에 #sync=... 링크가 있으면 확인 창, 없으면 저장된 설정으로 자동 연결 */
+      tkpSyncRefreshBadge();
+      if (!tkpSyncHandleHash()) tkpSyncAutoStart();
     });
 
     setInterval(function () {
@@ -6933,6 +7941,7 @@
     syncDateUI();
     renderPin();
     tkpEnsureRootState();
+    tkpSyncRefreshBadge();
   </script>
 </body>
 </html>
