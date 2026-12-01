@@ -138,12 +138,15 @@ function render() {
       : '<span class="info">' + esc(l) + '</span>';
   }).join('\n');
 }
+function persist() {
+  try { localStorage.setItem('__qa_log', JSON.stringify({ lines: lines, fails: fails, at: Date.now() })); } catch (e) {}
+}
 function log(ok, name, extra) {
   if (!ok) fails++;
   lines.push((ok ? 'PASS  ' : 'FAIL  ') + name + (extra !== undefined && extra !== '' ? '  · ' + extra : ''));
-  render();
+  render(); persist();
 }
-function note(t) { lines.push('· ' + t); render(); }
+function note(t) { lines.push('· ' + t); render(); persist(); }
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function clickText(win, tag, text) {
   const els = Array.prototype.slice.call(win.document.querySelectorAll(tag));
@@ -361,6 +364,8 @@ async function run() {
 
   out.textContent = lines.join('\n') + '\n\n' + (fails ? ('실패 ' + fails + '건') : '전체 통과');
   document.title = fails ? ('QA 실패 ' + fails) : 'QA 전체 통과';
+  try { localStorage.setItem('__qa_done', document.title); } catch (e) {}
+  persist();
 }
 window.addEventListener('load', function () {
   run().catch(function (e) { log(false, '예외', String((e && e.stack) || e)); });
