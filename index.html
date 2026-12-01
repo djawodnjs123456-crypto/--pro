@@ -3161,8 +3161,8 @@
       if (activeTab === 'sms') {
         const isCheckInOnlyChecked = smsConfig.checkInOnly !== false ? 'checked' : '';
         body.innerHTML = ''
-          + '<div class="info-card"><strong>📱 부모님 문자 연동 (등원 중심)</strong><br/><span style="font-size:12px;color:#475569;">MacroDroid(<code>trigger.macrodroid.com</code>) 주소를 넣으면 쿼리 파라미터(<code>to</code>, <code>message</code>)로 자동 발송되고, 그 외 주소는 JSON POST로 전송합니다. 비어 있으면 출석만 처리합니다.</span></div>'
-          + '<div class="form-row"><label style="width:100%;">자동 문자 웹훅/API 주소</label><input id="smsUrlInput" value="' + esc(smsConfig.autoSmsUrl || '') + '" placeholder="https://trigger.macrodroid.com/..." /></div>'
+          + '<div class="info-card"><strong>📱 부모님 문자 연동 (등원 중심)</strong><br/><span style="font-size:12px;color:#475569;">Automate(<code>llamalab.com/automate/cloud/message?secret=...&amp;to=...</code>) 또는 MacroDroid(<code>trigger.macrodroid.com</code>) 주소를 넣으면 자동 발송됩니다. 비어 있으면 출석만 처리합니다.</span></div>'
+          + '<div class="form-row"><label style="width:100%;">자동 문자 웹훅/API 주소</label><input id="smsUrlInput" value="' + esc(smsConfig.autoSmsUrl || '') + '" placeholder="https://llamalab.com/automate/cloud/message?secret=...&amp;to=..." /></div>'
           + '<div class="form-row"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:800;"><input type="checkbox" id="smsCheckInOnlyInput" ' + isCheckInOnlyChecked + ' /> 등원 시에만 문자 발송 (하원 문자는 CCTV 확인으로 생략)</label></div>'
           + '<div class="form-row"><label style="width:100%;">등원 문자 문구</label><input id="smsInInput" value="' + esc(smsConfig.inTemplate) + '" /></div>'
           + '<div class="form-row"><label style="width:100%;">하원 문자 문구</label><input id="smsOutInput" value="' + esc(smsConfig.outTemplate) + '" /></div>'
@@ -3485,6 +3485,26 @@
     function sendAutoSms(rawUrl, cleanPhone, studentName, eventType, timeStr, dayStr, msg) {
       const url = String(rawUrl || '').trim();
       if (!url) return Promise.resolve();
+      const isAutomate = /llamalab\.com\/automate\/cloud\/message/i.test(url);
+      if (isAutomate) {
+        let secret = '', recipient = '';
+        try {
+          const u = new URL(url);
+          secret = u.searchParams.get('secret') || '';
+          recipient = u.searchParams.get('to') || '';
+        } catch (e) {}
+        const form = new URLSearchParams();
+        form.set('secret', secret);
+        form.set('to', recipient);
+        form.set('priority', 'high');
+        form.set('payload', (cleanPhone || '') + '|' + (msg || ''));
+        return fetch('https://llamalab.com/automate/cloud/message', {
+          method: 'POST',
+          mode: 'no-cors',
+          keepalive: true,
+          body: form
+        }).catch(function () {});
+      }
       const isMacroDroid = /trigger\.macrodroid\.com/i.test(url);
       if (isMacroDroid) {
         let target = url;
