@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QA · 실시간 연동 검수</title>
+<style>
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif; background:#0f172a; color:#e2e8f0; }
+  .wrap { display:flex; gap:14px; padding:12px; align-items:flex-start; flex-wrap:wrap; }
+  .phone { width:390px; flex:0 0 390px; }
+  .phone iframe { width:390px; height:760px; border:0; border-radius:14px; background:#fff; }
+  .phone.landscape { width:844px; flex:0 0 844px; }
+  .phone.landscape iframe { width:844px; height:390px; }
+  .phone .cap { font-size:11px; font-weight:800; color:#93c5fd; margin:0 0 5px; }
+  pre#results { flex:1; margin:0; font-size:11.5px; line-height:1.5; white-space:pre-wrap; word-break:break-all;
+    background:#020617; border:1px solid #334155; border-radius:10px; padding:10px; max-height:760px; overflow:auto; }
+  .pass { color:#4ade80; } .fail { color:#f87171; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone">
+    <p class="cap">A · 태권체크 PRO (390px)</p>
+    <iframe id="devA" src="./index.html"></iframe>
+  </div>
+  <div class="phone">
+    <p class="cap">B · 연결 링크로 연 폰 (390px)</p>
+    <iframe id="devB"></iframe>
+  </div>
+  <div class="phone landscape">
+    <p class="cap">C · 가로 화면 (844×390)</p>
+    <iframe id="devL"></iframe>
+  </div>
+  <pre id="results">시작…</pre>
+</div>
+<script>
+/* ── 가짜 Firebase Realtime Database (검수용) ───────────────── */
+function makeServer() {
+  const root = {};
+  const listeners = new Map();
+  let writes = 0;
+  function clone(v) { return v === undefined ? null : JSON.parse(JSON.stringify(v)); }
+  function getPath(path) {
+    if (!path) return root;
+    let cur = root;
+    const parts = String(path).split('/');
+    for (const p of parts) {
+      if (cur === null || typeof cur !== 'object') return null;
+      cur = cur[p];
+      if (cur === undefined) return null;
+    }
+    return cur;
+  }
+  function setPath(path, val) {
+    if (!path) return;
+    const parts = String(path).split('/');
+    let cur = root;
+    for (let i = 0; i < parts.length - 1; i++) {
+      if (!cur[parts[i]] || typeof cur[parts[i]] !== 'object') cur[parts[i]] = {};
+      cur = cur[parts[i]];
+    }
+    if (val === null || val === undefined) delete cur[parts[parts.length - 1]];
+    else cur[parts[parts.length - 1]] = clone(val);
+  }
+  function notify(path) {
+    listeners.forEach(function (cbs, p) {
+      if (p === path || p.indexOf(path + '/') === 0 || path.indexOf(p + '/') === 0) {
+        const v = p === '.info/connected' ? true : getPath(p);
+        cbs.slice().forEach(function (cb) { setTimeout(function () { cb({ val: function () { return clone(v); } }); }, 8); });
+      }
+    });
+  }
+  function ref(path) {
+    path = path || '';
+    return {
+      on: function (evt, cb) {
+        if (!listeners.has(path)) listeners.set(path, []);
+        listeners.get(path).push(cb);
+        const v = path === '.info/connected' ? true : getPath(path);
+        setTimeout(function () { cb({ val: function () { return clone(v); } }); }, 8);
+        return cb;
+      },
+      off: function () { listeners.delete(path); },
+      once: function () { return Promise.resolve({ val: function () { return clone(getPath(path)); } }); },
+      update: function (payload) {
+        writes++;
+        Object.keys(payload).forEach(function (k) { setPath(path ? path + '/' + k : k, payload[k]); });
+        notify(path);
+        return Promise.resolve();
+      },
+      set: function (v) { writes++; setPath(path, v); notify(path); return Promise.resolve(); }
+    };
+  }
+  return { ref: ref, root: root, getPath: getPath, setPath: setPath, notify: notify, writes: function () { return writes; } };
+}
+const server = makeServer();
+window.__server = server;
+
+const out = document.getElementById('results');
+const lines = [];
+function log(ok, name, extra) {
+  lines.push((ok ? 'PASS  ' : 'FAIL  ') + name + (extra ? '  · ' + extra : ''));
+  out.textContent = lines.join('\n');
+  out.innerHTML = lines.map(function (l) {
+    return l.indexOf('PASS') === 0 ? '<span class="pass">' + l + '</span>' : '<span class="fail">' + l + '</span>';
+  }).join('\n');
+}
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function click(win, sel) {
+  const el = win.document.querySelector(sel);
+  if (!el) return false;
+  el.click();
+  return true;
+}
+function clickText(win, tag, text) {
+  const els = Array.prototype.slice.call(win.document.querySelectorAll(tag));
+  const el = els.find(function (e) { return (e.textContent || '').trim().indexOf(text) === 0; });
+  if (!el) return false;
+  el.click();
+  return true;
+}
+
+async function run() {
+  const A = document.getElementById('devA');
+  let w = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try { A.contentWindow.localStorage.clear(); } catch (e) {}
+    await sleep(200);
+    if (A.contentWindow) { try { A.contentWindow.localStorage.clear(); } catch (e) {} }
+    A.src = './index.html?qa=' + Date.now();
+    await sleep(2300);
+    w = A.contentWindow;
+    let st = '', onCfg = true;
+    try {
+      st = w.eval('SYNC_STATE.status');
+      onCfg = !!w.eval('!!(SYNC_STATE.cfg && SYNC_STATE.cfg.on)');
+    } catch (e) { continue; }
+    if (!onCfg && st === 'local') break;
+  }
+  await sleep(300);   /* 스플래시 + 초기화 */
+
+  /* 0) 기본 로컬 모드 */
+  log(w.__tkpErrors.length === 0, '0a JS 오류 0건 (초기)', JSON.stringify(w.__tkpErrors));
+  log((w.document.getElementById('syncBadgeText') || {}).textContent === '이 기기만 저장', '0b 헤더 배지 = 이 기기만 저장');
+
+  /* 1) 실시간 연동 화면 열기 (배지 클릭 = 사용자 동작) */
+  click(w, '#syncBadgeBtn');
+  await sleep(300);
+  const heroTxt = () => (w.document.querySelector('.sync-hero .t1') || {}).textContent || '';
+  log(!!w.document.getElementById('syncDbUrl'), '1a 연동 화면 열림 (DB 주소 입력칸)');
+  log(heroTxt().indexOf('이 기기만 저장') >= 0, '1b 상태 카드 = 이 기기만 저장', heroTxt());
+
+  /* 2) 390px 가로 넘침 검사 (연동 화면) */
+  function overflow() {
+    const doc = w.document;
+    const wide = [];
+    const zones = [doc.querySelector('header'), doc.getElementById('drawerBody')];
+    zones.forEach(function (z) {
+      if (!z) return;
+      z.querySelectorAll('*').forEach(function (el) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.right > 390.5) wide.push((el.id || el.className || el.tagName) + ':' + Math.round(r.right));
+      });
+    });
+    return { docW: doc.documentElement.scrollWidth, bodyW: doc.body.scrollWidth, wide: wide.slice(0, 5) };
+  }
+  let ov = overflow();
+  log(ov.docW <= 390 && ov.wide.length === 0, '2a 390px 가로 넘침 0건', JSON.stringify(ov));
+
+  /* 3) 입력 후 연결 (가짜 DB) */
+  w.tkpSyncOpenDb = async function () { return server; };
+  w.confirm = function () { return true; };
+  const u = w.document.getElementById('syncDbUrl');
+  const c = w.document.getElementById('syncDojangCode');
+  const p = w.document.getElementById('syncPin');
+  [[u, 'https://taekwon-qa-default-rtdb.firebaseio.com'], [c, '테스트도장'], [p, '1234']].forEach(function (pair) {
+    pair[0].value = pair[1];
+    pair[0].dispatchEvent(new w.Event('input', { bubbles: true }));
+  });
+  clickText(w, 'button', '연결 및 실시간 동기화 시작');
+  await sleep(900);
+  log(w.SYNC_STATE.status === 'online', '3a 연결 후 상태 online', w.SYNC_STATE.status);
+  log((w.document.getElementById('syncBadgeText') || {}).textContent === '실시간 동기화', '3b 헤더 배지 = 실시간 동기화');
+  const base = w.tkpSyncBasePath();
+  log(/^dojangs\/테스트도장_[0-9a-z]+$/.test(base), '3c 도장 코드 + 해시 경로', base);
+  log(Object.keys(w.SYNC_STATE.missing).length === 6, '3d 빈 서버 감지 (6개 슬라이스)', JSON.stringify(Object.keys(w.SYNC_STATE.missing)));
+
+  /* 4) 올리기 */
+  const before = server.writes();
+  clickText(w, 'button', '⬆ 지금 내 폰 데이터 서버로 올리기');
+  await sleep(1200);
+  const stuNode = server.getPath(base + '/students/tkp_students_v1');
+  const localCount = w.eval('students.length');
+  log(!!stuNode && Array.isArray(stuNode.v) && stuNode.v.length === localCount, '4a 서버에 명단 업로드', stuNode ? stuNode.v.length + '명' : 'null');
+  log(!!stuNode && stuNode.deviceId === w.SYNC_STATE.deviceId && !!stuNode.updatedAt, '4b deviceId · updatedAt 기록');
+  const dayKeys = Object.keys((server.getPath(base + '/attendanceLog') || {}));
+  const localDays = Object.keys(JSON.parse(w.localStorage.getItem('tkp_attendance_v1') || '{}'));
+  log(dayKeys.length === localDays.length, '4c 출석 슬라이스 개설', dayKeys.length + '일');
+  log(!!server.getPath(base + '/shuttle/tkp_pickup_schedule_v2') && !!server.getPath(base + '/tuition/tkp_tuition_cfg_v1')
+    && !!server.getPath(base + '/events/tkp_events_v1') && !!server.getPath(base + '/smsConfig/tkp_sms_cfg_v1'), '4d shuttle·tuition·events·smsConfig 슬라이스 업로드');
+  log(server.writes() > before, '4e 서버 쓰기 발생', String(server.writes() - before));
+
+  /* 5) 이 폰에서 실제 사용자 동작 → 1초 내 서버 반영 */
+  const st0 = w.eval('(function(){var byD={};students.forEach(function(s){byD[s.d4]=(byD[s.d4]||0)+1;});return students.filter(function(x){return x.status!=="휴관중" && byD[x.d4]===1;})[0];})()');
+  const d4 = st0.d4 || String(st0.num).padStart(4, '0');
+  d4.split('').forEach(function (ch) { w.pressDigit(ch); });
+  await sleep(150);
+  w.eval('confirmAttendance()');
+  await sleep(500);
+  const today = w.eval('todayKey()');
+  const attNode = server.getPath(base + '/attendanceLog/' + today);
+  log(!!attNode && !!attNode.v && !!attNode.v[st0.id], '5a 출석 체크가 서버 날짜 노드에 반영', today + ' · ' + (attNode ? attNode.deviceId : 'null'));
+  log(!!(server.getPath(base + '/students/tkp_students_v1') || {v:[]}).v.find(function (s) { return s.id === st0.id && s.lastDate === today; }), '5b 마지막 출석일도 명단 노드에 반영');
+
+  /* 6) 다른 폰에서 바뀐 내용 받기 (1초 안) */
+  const t0 = Date.now();
+  const otherStudents = JSON.parse(JSON.stringify(server.getPath(base + '/students/tkp_students_v1')));
+  otherStudents.v.push({ id: 'S900', num: 99, name: '새수련생', belt: '흰띠', nextBelth: '', grade: '1', phone: '', d4: '9999', status: '유지', lastDate: '' });
+  otherStudents.updatedAt = Date.now() + 1000;
+  otherStudents.deviceId = 'otherphone';
+  server.ref(base + '/students').update({ 'tkp_students_v1': otherStudents });
+  const otherDay = { S900: { inTime: '10:00', inTs: Date.now(), outTime: null, outTs: null } };
+  server.ref(base + '/attendanceLog').update({ '2000-01-01': { updatedAt: Date.now() + 1000, deviceId: 'otherphone', v: otherDay } });
+  let appliedMs = -1;
+  for (let i = 0; i < 40; i++) {
+    if (w.eval("students.some(function(s){return s.id==='S900';}) && !!attendanceLog['2000-01-01']")) { appliedMs = Date.now() - t0; break; }
+    await sleep(25);
+  }
+  log(appliedMs >= 0 && appliedMs <= 1000, '6a 다른 폰 변경 → 1초 내 반영', appliedMs + 'ms');
+  log(!!JSON.parse(w.localStorage.getItem('tkp_students_v1')).find(function (s) { return s.id === 'S900'; }), '6b 받은 내용이 localStorage에도 저장');
+
+  /* 7) 메아리(무한 반복) 방지 */
+  const wAfterApply = server.writes();
+  await sleep(900);
+  log(server.writes() === wAfterApply, '7a 받은 내용을 다시 서버로 되돌려 쓰지 않음', (server.writes() - wAfterApply) + '회');
+
+  /* 8) 연동 해제 */
+  clickText(w, 'button', '연동 해제');
+  await sleep(500);
+  log(w.SYNC_STATE.status === 'local', '8a 연동 해제 → local', w.SYNC_STATE.status);
+  log((w.document.getElementById('syncBadgeText') || {}).textContent === '이 기기만 저장', '8b 배지 원복');
+  log(!!server.getPath(base + '/students/tkp_students_v1'), '8c 서버 데이터는 그대로');
+
+  /* 9) 연결 링크 */
+  const link = w.tkpSyncBuildLink();
+  const okLink = link.indexOf('#sync=') > 0;
+  let decoded = null;
+  try { decoded = JSON.parse(w.tkpSyncB64Decode(link.split('#sync=')[1])); } catch (e) {}
+  log(okLink && decoded && decoded.c === '테스트도장' && decoded.p === '1234' && decoded.u === 'https://taekwon-qa-default-rtdb.firebaseio.com', '9a 연결 링크 생성 · 복원', link ? link.slice(0, 60) + '…' : '');
+
+  /* 10) 링크를 연 두 번째 폰: 확인 창 → 자동 채움 */
+  const B = document.getElementById('devB');
+  B.src = link.replace('index.html#', 'index.html?b=' + Date.now() + '#');
+  await sleep(2900);
+  const bw = B.contentWindow;
+  bw.tkpSyncOpenDb = async function () { return server; };
+  await sleep(400);
+  const modalTxt = (bw.document.getElementById('modalBox') || {}).textContent || '';
+  log(modalTxt.indexOf('실시간 도장 연동') >= 0 && modalTxt.indexOf('테스트도장') >= 0, '10a 링크 열면 연결 확인 창', modalTxt.slice(0, 40).replace(/\s+/g, ' '));
+  log(bw.location.hash === '', '10b 주소창 해시 정리');
+  clickText(bw, 'button', '연결하기');
+  let modeShown = false;
+  for (let i = 0; i < 70; i++) {
+    const t = (bw.document.getElementById('modalBox') || {}).textContent || '';
+    if (t.indexOf('어느 쪽 데이터') >= 0) { modeShown = true; break; }
+    if (bw.eval("SYNC_STATE.status") === 'online') break;
+    await sleep(50);
+  }
+  if (modeShown) {
+    log(true, '10c 이 폰에도 기록이 있어 선택 창 표시');
+    clickText(bw, 'button', '서버 데이터 받기');
+    await sleep(900);
+  } else {
+    log(true, '10c 이 폰은 비어 있어 서버 데이터 바로 받기');
+  }
+  let bOnline = false;
+  for (let i = 0; i < 40; i++) {
+    if (bw.eval("SYNC_STATE.status") === 'online') { bOnline = true; break; }
+    await sleep(50);
+  }
+  log(bOnline, '10d 두 번째 폰 연결 완료 (online)', bw.eval("SYNC_STATE.status"));
+  let gotRoster = false;
+  for (let i = 0; i < 40; i++) {
+    if (bw.eval("students.some(function(s){return s.id==='S900';})")) { gotRoster = true; break; }
+    await sleep(50);
+  }
+  log(gotRoster, '10e 서버 명단에 있는 수련생이 두 번째 폰에 있음', bw.eval('students.length') + '명');
+
+  /* 11) 최종 오류 확인 */
+  log(w.__tkpErrors.length === 0, '11a A폰 JS 오류 0건', JSON.stringify(w.__tkpErrors));
+  log(bw.__tkpErrors.length === 0, '11b B폰 JS 오류 0건', JSON.stringify(bw.__tkpErrors));
+
+  /* 12) 가로 화면(844×390): 헤더 3개 버튼이 한 줄로 */
+  const L = document.getElementById('devL');
+  L.src = './index.html?l=' + Date.now();
+  await sleep(2400);
+  const lw = L.contentWindow;
+  lw.tkpSyncStop();   /* 가로 화면 기준 상태(⚪ 이 기기만 저장)를 보고 싶으므로 연동만 끔니다 */
+  lw.eval('openSyncPanel()');
+  await sleep(400);
+  const items = ['#ttsBtn', '#syncBadgeBtn', '.menu-btn'].map(function (sel) { return lw.document.querySelector(sel); });
+  const info = items.map(function (el) {
+    const range = lw.document.createRange();
+    range.selectNodeContents(el);
+    const rects = Array.prototype.slice.call(range.getClientRects());
+    const union = range.getBoundingClientRect();
+    const maxLine = rects.reduce(function (m, r) { return Math.max(m, r.height); }, 0);
+    return {
+      id: el.id || el.className,
+      h: Math.round(el.getBoundingClientRect().height),
+      w: Math.round(el.getBoundingClientRect().width),
+      ws: lw.getComputedStyle(el).whiteSpace,
+      lines: rects.length,
+      stacked: maxLine > 0 ? +(union.height / maxLine).toFixed(2) : 0
+    };
+  });
+  log(info.every(function (i) { return i.ws === 'nowrap' && i.stacked <= 1.6; }), '12a 가로 화면 헤더 3개 버튼 한 줄', JSON.stringify(info));
+  const hdr = lw.document.querySelector('header');
+  const hdrOver = Array.prototype.slice.call(hdr.querySelectorAll('button')).filter(function (el) {
+    const r = el.getBoundingClientRect();
+    return r.right > 844.5 || r.width < 20;
+  }).map(function (el) { return el.id || el.className; });
+  log(hdrOver.length === 0, '12b 가로 화면 헤더 넘침 0건', JSON.stringify(hdrOver));
+  const ldocW = lw.document.documentElement.scrollWidth;
+  const lwide = [];
+  lw.document.querySelectorAll('#drawerBody *').forEach(function (el) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.right > 844.5) lwide.push(el.id || el.className || el.tagName);
+  });
+  log(ldocW <= 844 && lwide.length === 0, '12c 가로 화면 연동 화면 넘침 0건', JSON.stringify({ w: ldocW, wide: lwide.slice(0, 4) }));
+  log(lw.__tkpErrors.length === 0, '12d 가로 화면 JS 오류 0건', JSON.stringify(lw.__tkpErrors));
+
+  /* 13) 화면 촬영용: A폰을 다시 연결한 상태로 둡니다 */
+  w.tkpSyncOpenDb = async function () { return server; };
+  w.tkpSyncConnect(false);
+  for (let i = 0; i < 60; i++) {
+    const t = (w.document.getElementById('modalBox') || {}).textContent || '';
+    if (t.indexOf('어느 쪽 데이터') >= 0) { w.eval('syncChooseMode("server")'); }
+    if (w.eval('SYNC_STATE.status') === 'online') break;
+    await sleep(80);
+  }
+  w.eval("openSyncPanel()");
+  await sleep(400);
+  log(w.eval('SYNC_STATE.status') === 'online', '13a 화면 촬영용 연결 상태', w.eval('SYNC_STATE.status'));
+  const bads = lines.filter(function (l) { return l.indexOf('FAIL') === 0; }).length;
+  out.textContent = lines.join('\n') + '\n\n' + (bads ? ('실패 ' + bads + '건') : '전체 통과');
+  document.title = bads ? ('QA 실패 ' + bads) : 'QA 전체 통과';
+}
+window.addEventListener('load', function () { run().catch(function (e) { log(false, '예외', String(e && e.stack || e)); }); });
+</script>
+</body>
+</html>

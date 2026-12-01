@@ -7111,7 +7111,8 @@
         missing: {},
         lastAt: 0,
         listenersOn: false,
-        pendingMode: 'server'
+        pendingMode: 'server',
+        attempt: 0
       };
       const cfg = readJSON(SYNC_CFG_KEY, null);
       if (cfg && typeof cfg === 'object' && cfg.room) SYNC_STATE.cfg = cfg;
@@ -7597,15 +7598,19 @@
       tkpSyncReadInputs();
       const v = tkpSyncValidate();
       if (v.err) { toast(v.err); return false; }
+      const attempt = ++SYNC_STATE.attempt;   /* 연동 해제·재연결이 있으면 이전 시도는 버립니다 */
+      const stale = function () { return SYNC_STATE.attempt !== attempt; };
       tkpSyncSetStatus('connecting');
       let db = null;
       try {
         db = await tkpSyncOpenDb(v.url);
       } catch (e) {
+        if (stale()) return false;
         tkpSyncSetStatus('error');
         toast('Firebase 연결 파일을 받지 못했습니다 · 인터넷을 확인해 주세요');
         return false;
       }
+      if (stale()) return false;
       if (!db) {
         tkpSyncSetStatus('error');
         toast('연결하지 못했습니다 · DB 주소를 확인해 주세요');
@@ -7620,6 +7625,7 @@
         const snap = await tkpSyncWithTimeout(db.ref(tkpSyncBasePath()).once('value'), 15000, 'timeout');
         snapVal = (snap && typeof snap.val === 'function') ? snap.val() : null;
       } catch (e) {
+        if (stale()) return false;
         const msg = String((e && (e.code || e.message)) || '');
         if (/PERMISSION|permission/i.test(msg)) {
           tkpSyncSetStatus('error');
@@ -7634,6 +7640,7 @@
         return false;
       }
       const serverHas = !!(snapVal && typeof snapVal === 'object' && Object.keys(snapVal).length);
+      if (stale()) return false;
       if (!serverHas) {
         await tkpSyncFinish('server');
         if (!silent) toast('연결되었습니다 · 서버가 비어 있어요. [⬆ 지금 내 폰 데이터 서버로 올리기]를 눌러 주세요');
@@ -7683,6 +7690,7 @@
     }
     function tkpSyncStop() {
       if (!SYNC_STATE) return;
+      SYNC_STATE.attempt++;   /* 진행 중인 연결 시도을 무효로 */
       try { if (SYNC_STATE.db) SYNC_STATE.db.ref().off(); } catch (e) {}
       try {
         if (SYNC_STATE.app) {
