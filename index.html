@@ -7339,6 +7339,28 @@
       if (slice === 'attendanceLog' && !tkpSyncDayHasData(v)) return TK_SYNC_EMPTY_SIG;
       return JSON.stringify(v);
     }
+    /* 이 폰이 이 저장 공간(같은 DB · 같은 도장 코드)의 출석을 한 번이라도 주고받았는지.
+       앱을 꺼다 켠 뒤에도 '서버에 없는 날짜'를 서버 기준으로 맞출 수 있게 합니다.
+       한 번도 주고받은 적이 없는 폰(백업만 복원한 새 폰)의 기록은 건드리지 않습니다. */
+    const SYNC_SEEN_KEY = 'tkp_sync_seen_v1';
+    function tkpSyncSeenKey() {
+      const cfg = tkpSyncCfg() || {};
+      if (!cfg.room) return '';
+      return String(cfg.url || '') + '|' + cfg.room;
+    }
+    function tkpSyncSeenMap() {
+      const m = readJSON(SYNC_SEEN_KEY, null);
+      return (m && typeof m === 'object') ? m : {};
+    }
+    function tkpSyncHasSynced() { const k = tkpSyncSeenKey(); return !!(k && tkpSyncSeenMap()[k]); }
+    function tkpSyncMarkSynced() {
+      const k = tkpSyncSeenKey();
+      if (!k) return;
+      const m = tkpSyncSeenMap();
+      if (m[k]) return;
+      m[k] = Date.now();
+      writeLocalJSON(SYNC_SEEN_KEY, m);
+    }
     function tkpSyncPublishKey(slice, key, value) {
       if (!SYNC_STATE.db) return;
       const perDay = (key === LS_KEYS.attendance);
@@ -7382,6 +7404,7 @@
         });
       }
       if (!count) return;
+      if (perDay) tkpSyncMarkSynced();
       try {
         const p = SYNC_STATE.db.ref(tkpSyncBasePath() + '/' + slice).update(payload);
         if (p && p.catch) p.catch(function () {});
@@ -7397,7 +7420,7 @@
         /* 출석: 서버의 attendanceLog 노드가 통째로 사라졌다면(그날 마지막 수련생까지 취소되어
            노드가 없어진 경우) 이 폰의 그 날짜들도 지웁니다.
            연결 직후 빈 서버를 처음 본 경우(한 번도 서버 값을 받은 적 없음)에는 이 폰 기록을 건드리지 않습니다. */
-        if (slice === 'attendanceLog' && SYNC_STATE.seen && SYNC_STATE.seen[slice]) {
+        if (slice === 'attendanceLog' && SYNC_STATE.seen && SYNC_STATE.seen[slice] && SYNC_STATE.seen.students) {
           let cleared = false;
           Object.keys(SYNC_STATE.sig).forEach(function (sigKey) {
             const parts = sigKey.split('/');
@@ -7420,6 +7443,7 @@
       }
       delete SYNC_STATE.missing[slice];
       SYNC_STATE.seen[slice] = true;
+      if (slice === 'attendanceLog') tkpSyncMarkSynced();
       const known = {};
       Object.keys(val).forEach(function (id) { known[id] = true; });
       let changed = false;
@@ -7562,7 +7586,8 @@
       });
       SYNC_STATE.sig = sig;
       SYNC_STATE.applied = {};
-      SYNC_STATE.seen = {};
+      /* 이 폰이 전에 이 도장의 출석을 주고받은 적이 있으면, 서버에 없는 날짜는 서버를 기준으로 맞춥니다. */
+      SYNC_STATE.seen = { attendanceLog: tkpSyncHasSynced() };
     }
     function tkpSyncLocalHasData() {
       if (students.length > 20) return true;
@@ -7798,6 +7823,7 @@
           n++;
         });
         if (!n) return;
+        if (slice === 'attendanceLog') tkpSyncMarkSynced();
         total += n;
         jobs.push(SYNC_STATE.db.ref(tkpSyncBasePath() + '/' + slice).update(payload));
       });
