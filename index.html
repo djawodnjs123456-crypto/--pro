@@ -2355,7 +2355,8 @@
       tuition: 'tkp_tuition_v1',
       tuitionCfg: 'tkp_tuition_cfg_v1',
       gearFees: 'tkp_gear_v1',
-      calcCfg: 'tkp_calc_cfg_v1'
+      calcCfg: 'tkp_calc_cfg_v1',
+      gradePromoYear: 'tkp_grade_promo_year_v1'
     };
     const WD = ['일', '월', '화', '수', '목', '금', '토'];
     const BELTS = ['흰띠', '노랑띠', '주황띠', '초록띠', '파랑띠', '보라띠', '갈색띠', '빨강띠', '품띠', '검정띠'];
@@ -2646,6 +2647,91 @@
        ========================================================= */
     let students = readJSON(LS_KEYS.students, null);
     students = (Array.isArray(students) && students.length) ? students.map(normalizeStudent) : initialRoster();
+
+    /* =========================================================
+       새해 학년 자동 진급
+         · 1월 1일이 지나 앱을 열면 모든 수련생의 학년을 한 단계 올립니다. (유→1, 6→중1, 중3→고1)
+         · 한 해에 한 번만: 마지막으로 진급을 반영한 해를 tkp_grade_promo_year_v1 에 남깁니다.
+         · 실시간 연동 중이면 서버의 명단·연도를 한 번 받은 뒤에 검사합니다.
+           (다른 폰이 이미 진급시킨 명단을 이 폰이 또 올리는 일이 없도록)
+       ========================================================= */
+    let gradePromoYear = readJSON(LS_KEYS.gradePromoYear, null);
+    if (typeof gradePromoYear !== 'number' || !isFinite(gradePromoYear)) {
+      gradePromoYear = new Date().getFullYear();   /* 처음 설치한 해에는 진급하지 않습니다 */
+      writeLocalJSON(LS_KEYS.gradePromoYear, gradePromoYear);
+    }
+    let gradePromoWaitAt = 0;        /* 서버 응답을 기다리기 시작한 시각 */
+    let gradePromoOldSig = '';       /* 진급 직전 명단의 서명 (진급 전 명단이 뒤늦게 도착하면 무시) */
+    let gradePromoGuardUntil = 0;
+    /* 학년이 아닌 표기는 그대로 둡니다. */
+    const GRADE_PROMO_KEEP = /^(줄|줄넘기|줄넘기반|줄넘기부|성인|성인반|성인부|일반|일반부|기타|준비|준비반)$/;
+    /* 학년 토큰 하나를 다음 단계로. 모르는 표기는 손대지 않습니다. */
+    function promoteGradeToken(tok) {
+      const t = String(tok == null ? '' : tok).trim();
+      if (!t) return '';
+      const c = t.replace(/\s+/g, '');
+      if (GRADE_PROMO_KEEP.test(c)) return t;
+      if (/^(유|유치|유치부|유치원|유아|유아부)$/.test(c)) return '1';   /* 유치부 → 1 */
+      const mid = c.match(/^중(?:등|학교|등부|학교부)?([1-3])(?:학년|반|부)?$/);
+      if (mid) { const n = Number(mid[1]); return n === 3 ? '고1' : '중' + (n + 1); }
+      const high = c.match(/^고(?:등|학교|등부|학교부)?([1-3])(?:학년|반|부)?$/);
+      if (high) { const n = Number(high[1]); return '고' + Math.min(n + 1, 3); }   /* 고3은 그대로 */
+      const num = c.match(/^(초|초등)?([1-6])(학년|학년생|년|반|부)?$/);
+      if (num) {
+        const n = Number(num[2]);
+        if (n === 6) return '중1';
+        return (num[1] ? '초' : '') + (n + 1) + (num[3] || '');
+      }
+      return t;
+    }
+    /* '2,줄' 처럼 쉼표로 이어진 표기는 학년 토큰만 올리고 나머지는 그대로 둡니다. */
+    function promoteGradeString(grade) {
+      const raw = String(grade == null ? '' : grade);
+      if (!raw.trim()) return raw;   /* 빈 칸만 있는 값은 손대지 않음 */
+      return raw.split(',').map(promoteGradeToken).join(',');
+    }
+    function tkpGradePromoSig(list) {
+      return (Array.isArray(list) ? list : []).map(function (s) {
+        return String(s.id) + ':' + String(s.grade || '');
+      }).sort().join('|');
+    }
+    function tkpGradePromoCheck(reason) {
+      const curYear = new Date().getFullYear();
+      if (!(gradePromoYear < curYear)) { gradePromoWaitAt = 0; return false; }
+      const syncWanted = !!(SYNC_STATE && SYNC_STATE.cfg && SYNC_STATE.cfg.on);
+      if (syncWanted && !(SYNC_STATE && SYNC_STATE.promoServerSeen)) {
+        /* 아직 서버의 명단을 받지 못했습니다. 다른 폰이 이미 진급시킨 명단을 또 올리지 않도록 기다립니다. */
+        if (!gradePromoWaitAt) gradePromoWaitAt = Date.now();
+        const online = !!(SYNC_STATE && SYNC_STATE.status === 'online');
+        if (online || Date.now() - gradePromoWaitAt < 30000) return false;
+        /* 30초 안에 서버에 닿지 못했습니다 → 이 폰 명단으로 진급합니다.
+           (이 폰 명단은 아직 진급 전이라 한 단계만 오릅니다) */
+      }
+      if (!Array.isArray(students) || !students.length) return false;
+      const before = tkpGradePromoSig(students);
+      let changed = 0;
+      const next = students.map(function (s) {
+        const g = promoteGradeString(s.grade);
+        if (g !== String(s.grade || '')) changed++;
+        return Object.assign({}, s, { grade: g });
+      });
+      gradePromoYear = curYear;
+      /* 연도를 먼저 올리고 명단을 저장합니다. (중간에 꺼져도 '이미 진급한 해'로 남아 두 번 오르지 않게) */
+      writeJSON(LS_KEYS.gradePromoYear, gradePromoYear);
+      if (changed > 0) {
+        students = next;
+        gradePromoOldSig = before;
+        gradePromoGuardUntil = Date.now() + 120000;
+        writeJSON(LS_KEYS.students, students);
+      }
+      gradePromoWaitAt = 0;
+      try { renderPin(); } catch (e) {}
+      try {
+        if (tkpIsDrawerOpen() && drawerLevelOpen) renderDrawer();
+      } catch (e) {}
+      if (changed > 0) toast('🎉 ' + curYear + '년 새해 학년 자동 진급이 반영되었습니다');
+      return true;
+    }
 
     let attendanceLog = readJSON(LS_KEYS.attendance, {});
     if (!attendanceLog || typeof attendanceLog !== 'object' || Array.isArray(attendanceLog)) attendanceLog = {};
@@ -3197,7 +3283,11 @@
           + '<div id="studentToast" class="toast-msg"></div>'
           + '<div class="form-row">'
           + '  <input id="newName" type="text" placeholder="이름" />'
-          + '  <input id="newGrade" type="text" placeholder="학년/부" />'
+          + '  <input id="newGrade" type="text" list="gradeOptions" placeholder="학년/부 (예: 3, 중1)" />'
+          + '  <datalist id="gradeOptions">'
+          + ['유', '1', '2', '3', '4', '5', '6', '중1', '중2', '중3', '고1', '고2', '고3', '줄', '줄넘기', '유,줄', '2,줄']
+            .map(function (g) { return '<option value="' + g + '"></option>'; }).join('')
+          + '  </datalist>'
           + '  <input id="newBelt" type="hidden" value="" />'
           + '  <input id="newPhone" type="text" placeholder="보호자 연락처" oninput="onNewPhoneInput(this.value)" />'
           + '  <input id="newPin" type="text" maxlength="4" placeholder="출석번호 4자리" />'
@@ -7038,6 +7128,13 @@
       writeJSON(LS_KEYS.tuitionCfg, tuitionCfg);
       writeJSON(LS_KEYS.gearFees, gearFees);
       writeJSON(LS_KEYS.calcCfg, calcCfg);
+      /* 백업을 만든 해를 진급 기준 해로 삼습니다.
+         (이미 진급된 해 백업을 다시 가져와도 두 번 오르지 않고, 예전 해 백업은 한 단계만 오릅니다) */
+      const expYear = (obj && obj.exportedAt) ? new Date(String(obj.exportedAt)).getFullYear() : NaN;
+      if (isFinite(expYear) && expYear >= 2000 && expYear <= 2100) {
+        gradePromoYear = expYear;
+        writeLocalJSON(LS_KEYS.gradePromoYear, gradePromoYear);
+      }
 
       activeEventId = events.length ? events[0].id : null;
       refreshAssignedNames();
@@ -7076,6 +7173,7 @@
     const SYNC_SLICES = ['students', 'attendanceLog', 'shuttle', 'tuition', 'events', 'smsConfig'];
     const SYNC_KEY_SLICE = {
       'tkp_students_v1': 'students',
+      'tkp_grade_promo_year_v1': 'students',
       'tkp_attendance_v1': 'attendanceLog',
       'tkp_pickup_schedule_v2': 'shuttle',
       'tkp_pickup_log_v2': 'shuttle',
@@ -7113,6 +7211,7 @@
         missing: {},
         seen: {},
         lastAt: 0,
+        promoServerSeen: false,
         listenersOn: false,
         pendingMode: 'server',
         attempt: 0
@@ -7417,6 +7516,7 @@
     /* ---------- 서버 → 로컬 ---------- */
     function tkpSyncOnSliceValue(slice, val) {
       if (!SYNC_STATE || !SYNC_STATE.ready) return;
+      if (slice === 'students') SYNC_STATE.promoServerSeen = true;   /* 서버 명단을 한 번 받음 → 이제 새해 진급 검사 가능 */
       if (!val || typeof val !== 'object') {
         SYNC_STATE.missing[slice] = true;
         /* 출석: 서버의 attendanceLog 노드가 통째로 사라졌다면(그날 마지막 수련생까지 취소되어
@@ -7441,6 +7541,7 @@
           }
         }
         if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
+        if (slice === 'students') { try { tkpGradePromoCheck('sync-missing'); } catch (e) {} }
         return;
       }
       delete SYNC_STATE.missing[slice];
@@ -7492,6 +7593,8 @@
       }
       if (changed) tkpSyncAfterRemoteApply();
       else if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
+      /* 서버 명단·진급 연도를 모두 받은 뒤에 새해 진급을 검사합니다. */
+      if (slice === 'students') { try { tkpGradePromoCheck('sync'); } catch (e) {} }
     }
     /* 서버 노드 하나를 이 폰에 반영합니다.
        반환 { hit: true, value } — value === undefined 이면 이 폰에서도 삭제된 것.
@@ -7500,7 +7603,20 @@
       const HIT = function (value) { return { hit: true, value: value }; };
       const SKIP = { hit: false };
       if (slice === 'students') {
+        /* 새해 진급 연도 노드 */
+        if (id === LS_KEYS.gradePromoYear) {
+          const y = Number(v);
+          if (v === undefined || v === null || !isFinite(y)) return SKIP;
+          if (y > gradePromoYear) {
+            gradePromoYear = y;
+            writeLocalJSON(LS_KEYS.gradePromoYear, gradePromoYear);
+            return HIT(gradePromoYear);
+          }
+          return SKIP;   /* 더 앞선 해를 이 폰이 이미 갖고 있으면 그대로 둠 */
+        }
         if (!Array.isArray(v) || !v.length) return SKIP;
+        /* 진급 직후 잠깐: 진급 전 명단이 뒤늦게 도착하면 되돌리지 않습니다. */
+        if (Date.now() < gradePromoGuardUntil && gradePromoOldSig && gradePromoOldSig === tkpGradePromoSig(v)) return SKIP;
         students = v.map(normalizeStudent);
         writeLocalJSON(LS_KEYS.students, students);
         return HIT(students);
@@ -7566,6 +7682,7 @@
       const out = {};
       SYNC_SLICES.forEach(function (s) { out[s] = {}; });
       out.students[LS_KEYS.students] = students;
+      out.students[LS_KEYS.gradePromoYear] = gradePromoYear;
       Object.keys(attendanceLog || {}).forEach(function (day) { out.attendanceLog[day] = attendanceLog[day]; });
       out.shuttle[LS_KEYS.schedule] = pickupSchedule;
       out.shuttle[LS_KEYS.pickupV2] = pickupLogV2;
@@ -7801,6 +7918,7 @@
       SYNC_STATE.applied = {};
       SYNC_STATE.missing = {};
       SYNC_STATE.seen = {};
+      SYNC_STATE.promoServerSeen = false;
       if (SYNC_STATE.cfg) {
         SYNC_STATE.cfg.on = false;
         writeLocalJSON(SYNC_CFG_KEY, SYNC_STATE.cfg);
@@ -8041,6 +8159,7 @@
     setInterval(function () {
       updateClock();
       syncDateUI();
+      if (gradePromoYear < new Date().getFullYear()) tkpGradePromoCheck('tick');
       const now = todayKey();
       if (now !== lastDay) {
         lastDay = now;
@@ -8060,6 +8179,8 @@
     renderPin();
     tkpEnsureRootState();
     tkpSyncRefreshBadge();
+    /* 1월 1일이 지난 뒤 처음 열었는데 아직 진급 전이면 반영합니다. (연동 중이면 서버 명단을 받은 뒤) */
+    tkpGradePromoCheck('boot');
   </script>
 </body>
 </html>
