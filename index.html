@@ -1009,6 +1009,85 @@
     @media (min-width: 760px) {
       .hub-body > .hub-card { max-width: 680px; margin-left: auto; margin-right: auto; }
       .hub-body > .hub-lead, .hub-body > .hub-hint { max-width: 660px; margin-left: auto; margin-right: auto; }
+      .hub-body > .fs-toggle { max-width: 680px; margin-left: auto; margin-right: auto; }
+    }
+
+    /* ---------- ⛶ 전체화면(소프트키 숨기기) 토글 ---------- */
+    .fs-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      margin: 0 0 12px;
+      padding: 12px 14px;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #eff6ff 0%, #e0edff 100%);
+      color: #1e3a8a;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .fs-toggle:hover { border-color: #60a5fa; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.14); }
+    .fs-toggle:active { box-shadow: none; }
+    .fs-ico {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 19px;
+      line-height: 1;
+    }
+    .fs-toggle.on .fs-ico { background: #1e40af; color: #bfdbfe; }
+    .fs-toggle .fs-text { min-width: 0; flex: 1 1 auto; }
+    .fs-title {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      line-height: 1.25;
+      word-break: keep-all;
+    }
+    .fs-sub {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+    .fs-state {
+      flex: 0 0 auto;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .fs-toggle.on {
+      border-color: #2563eb;
+      background: linear-gradient(180deg, #1d4ed8 0%, #2563eb 100%);
+      color: #ffffff;
+    }
+    .fs-toggle.on .fs-sub { color: #dbeafe; }
+    .fs-toggle.on .fs-state { background: #93c5fd; color: #0f172a; }
+    @media (max-width: 430px) {
+      .fs-toggle { padding: 11px 12px; gap: 8px; border-radius: 13px; margin-bottom: 10px; }
+      .fs-ico { width: 34px; height: 34px; border-radius: 10px; font-size: 17px; }
+      .fs-title { font-size: 13.5px; }
+      .fs-sub { font-size: 10.5px; }
+      .fs-state { font-size: 10.5px; padding: 3px 8px; }
     }
 
     /* ---------- 2단계: 분류 화면 헤더 ---------- */
@@ -2258,6 +2337,14 @@
           <button class="small-btn gray" type="button" onclick="closeDrawer()">닫기 ✕</button>
         </div>
         <div class="drawer-body hub-body" id="drawerHubBody">
+          <button class="fs-toggle" id="fsToggleBtn" type="button" onclick="toggleFullscreen()" aria-pressed="false">
+            <span class="fs-ico" aria-hidden="true">⛶</span>
+            <span class="fs-text">
+              <span class="fs-title" id="fsToggleTitle">전체화면 (소프트키 숨기기)</span>
+              <span class="fs-sub" id="fsToggleSub">지금: 창 모드 · 누르면 하단 버튼이 사라져요</span>
+            </span>
+            <span class="fs-state" id="fsToggleState">OFF</span>
+          </button>
           <p class="hub-lead">정리할 업무를 선택하세요</p>
           <button class="hub-card attend" type="button" onclick="switchCategory('attend')">
             <span class="hub-ico" aria-hidden="true">📋</span>
@@ -3225,6 +3312,62 @@
     }
 
     /* =========================================================
+       ⛶ 전체화면 (안드로이드 소프트키·상태바 숨기기)
+       · = 메뉴 허브 맨 위 버튼으로 언제든 켜고 끕니다.
+       · 홈 화면에 설치한 앱은 manifest(display: fullscreen)로
+         처음부터 소프트키 없이 열립니다.
+       ========================================================= */
+    function tkpFsElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement
+        || document.msFullscreenElement || null;
+    }
+    function tkpFsSupported() {
+      const el = document.documentElement;
+      return !!(el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen);
+    }
+    function updateFullscreenUi() {
+      const btn = document.getElementById('fsToggleBtn');
+      if (!btn) return;
+      const on = !!tkpFsElement();
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const title = document.getElementById('fsToggleTitle');
+      const sub = document.getElementById('fsToggleSub');
+      const state = document.getElementById('fsToggleState');
+      if (title) title.textContent = on ? '전체화면 켜짐 (소프트키 숨김)' : '전체화면 (소프트키 숨기기)';
+      if (sub) sub.textContent = on
+        ? '지금: 전체화면 · 누르면 원래 화면으로 돌아가요'
+        : '지금: 창 모드 · 누르면 하단 버튼이 사라져요';
+      if (state) state.textContent = on ? 'ON' : 'OFF';
+    }
+    function toggleFullscreen() {
+      try {
+        if (tkpFsElement()) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+          if (exit) {
+            const p = exit.call(document);
+            if (p && typeof p.catch === 'function') p.catch(function () {});
+          }
+        } else if (tkpFsSupported()) {
+          const el = document.documentElement;
+          const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+          const p = req.call(el, { navigationUI: 'hide' });
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        } else {
+          toast('이 브라우저에서는 전체화면을 켤 수 없어요. 홈 화면에 추가해 설치하면 소프트키 없이 열립니다.');
+          return;
+        }
+      } catch (err) {
+        toast('전체화면을 열지 못했어요. 홈 화면에 추가해 설치하면 소프트키 없이 열립니다.');
+        return;
+      }
+      setTimeout(updateFullscreenUi, 120);
+      setTimeout(updateFullscreenUi, 480);
+    }
+    document.addEventListener('fullscreenchange', updateFullscreenUi);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenUi);
+
+    /* =========================================================
        관리 메뉴 (2단계 드릴다운: 허브 → 분류 상세)
        ========================================================= */
     const DRAWER_CATEGORY_TITLES = {
@@ -3235,6 +3378,7 @@
       sync: '☁️ 실시간 연동'
     };
     function openDrawer() {
+      updateFullscreenUi();
       tkpShowHubDom();
       tkpOpenDrawerDom();
       tkpGo('hub');
@@ -8177,6 +8321,7 @@
     updateClock();
     syncDateUI();
     renderPin();
+    updateFullscreenUi();
     tkpEnsureRootState();
     tkpSyncRefreshBadge();
     /* 1월 1일이 지난 뒤 처음 열었는데 아직 진급 전이면 반영합니다. (연동 중이면 서버 명단을 받은 뒤) */
