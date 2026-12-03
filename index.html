@@ -1006,6 +1006,41 @@
       line-height: 1.5;
       word-break: keep-all;
     }
+    /* ---------- 패치 버전 · 원터치 새로고침 배지 ---------- */
+    .patch-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin: 8px 2px 4px;
+    }
+    .patch-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      line-height: 1.5;
+      background: #f1f5f9;
+      border: 1px solid #dbe4f0;
+      color: #7b8798;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.16s, color 0.16s, border-color 0.16s;
+    }
+    .patch-tag:hover { background: #e8effa; border-color: #bfd4ee; color: #1d4ed8; }
+    .patch-tag:active { transform: scale(0.97); }
+    .patch-tag:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+    .patch-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #38e29d;
+      box-shadow: 0 0 6px rgba(56, 226, 157, 0.7);
+    }
     @media (min-width: 760px) {
       .hub-body > .hub-card { max-width: 680px; margin-left: auto; margin-right: auto; }
       .hub-body > .hub-lead, .hub-body > .hub-hint { max-width: 660px; margin-left: auto; margin-right: auto; }
@@ -2387,6 +2422,9 @@
             <span class="hub-arrow" aria-hidden="true">›</span>
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
+          <div class="patch-row">
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.30 🔄</span>
+          </div>
         </div>
       </div>
       <!-- 2단계: 선택한 분류의 상세 -->
@@ -8293,6 +8331,39 @@
       }
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(function () {});
+      }
+
+      /* 🔄 패치 배지: 서비스 워커 캐시만 비우고 새로고침 (localStorage·Firebase 데이터는 그대로) */
+      const patchRefreshBtn = document.getElementById('patchRefresh');
+      if (patchRefreshBtn) {
+        const patchGo = function () {
+          toast('최신 버전 불러오는 중…');
+          let done = false;
+          const finish = function () {
+            if (done) return;
+            done = true;
+            const u = new URL(location.href);
+            u.searchParams.set('_r', Date.now());
+            location.replace(u.toString());
+          };
+          const tasks = [];
+          try {
+            if ('caches' in window) tasks.push(caches.keys().then(function (ks) {
+              return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+            }));
+            if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) tasks.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+              return Promise.all(regs.map(function (r) { return r.update().catch(function () {}); }));
+            }));
+          } catch (e) {}
+          /* 안내 문구가 보이도록 최소 0.25초는 두고, 늦어도 0.9초 안에 새로고침 */
+          const afterTasks = function () { setTimeout(finish, 250); };
+          Promise.all(tasks).then(afterTasks, afterTasks);
+          setTimeout(finish, 900);
+        };
+        patchRefreshBtn.addEventListener('click', patchGo);
+        patchRefreshBtn.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); patchGo(); }
+        });
       }
 
       /* ☁️ 실시간 연동: 주소에 #sync=... 링크가 있으면 확인 창, 없으면 저장된 설정으로 자동 연결 */
