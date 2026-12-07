@@ -1349,6 +1349,8 @@
 
     .pkc-toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin: 9px 0 11px; }
     .pkc-toolbar .pro-btn { flex: 1 1 0; min-width: 0; padding: 9px 6px; font-size: 12.5px; letter-spacing: -0.3px; }
+    /* 시간표 불러오기는 라벨이 길어서 아랫줄 전체 폭을 씁니다 */
+    .pkc-toolbar .pro-btn.pkc-import { flex: 1 0 100%; margin-top: 1px; padding: 10px 8px; font-size: 13px; white-space: nowrap; }
 
     /* 오늘 운행 요약 */
     .pkc-sum {
@@ -2423,7 +2425,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.30 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.31 🔄</span>
           </div>
         </div>
       </div>
@@ -4440,6 +4442,8 @@
         + '<div class="pkc-toolbar">'
         + '  <button class="pro-btn" type="button" onclick="openSlotEditor(null)">+ 시간대 추가</button>'
         + '  <button class="pro-btn ghost" type="button" onclick="openCopyDayModal()">다른 요일에서 복사</button>'
+        + '  <button class="pro-btn ghost pkc-import" type="button" onclick="pickShuttleFile()" title="차량 시간표 .json 파일만 골라 시간표만 바꿉니다 (명단·출석·회비는 그대로)">📥 차량 시간표 불러오기</button>'
+        + '  <input id="shuttleFileInput" type="file" accept=".json,application/json" style="display:none;" onchange="handleShuttleFile(this.files && this.files[0]); this.value=\'\';" />'
         + '</div>'
         + summaryHtml
         + '<div class="slot-list">' + slotsHtml + '</div>';
@@ -7225,6 +7229,87 @@
       }
     }
 
+    /* 차량 시간표(.json)만 따로 담은 파일인지 확인합니다.
+       (PRO 전체 백업은 app='taekwoncheck-pro' + data.students 가 있고, 시간표 파일은 pickupSchedule 만 있습니다) */
+    function isShuttleScheduleFile(obj) {
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+      if (obj.app === 'taekwoncheck-pro-shuttle') return true;
+      const data = (obj.data && typeof obj.data === 'object') ? obj.data : obj;
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+      const hasSchedule = !!data.pickupSchedule && typeof data.pickupSchedule === 'object' && !Array.isArray(data.pickupSchedule);
+      return hasSchedule && !Array.isArray(data.students);
+    }
+
+    /* 차량·도보 픽업 시간표만 교체합니다. 명단·출석·회비·행사는 건드리지 않습니다. */
+    function applyShuttleImport(obj) {
+      const data = (obj && obj.data && typeof obj.data === 'object') ? obj.data : obj;
+      const raw = data && data.pickupSchedule;
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { toast('차량 시간표 파일 형식이 아닙니다 (pickupSchedule 없음)'); return; }
+      const next = normalizePickupSchedule(raw);
+      const slotTotal = pickupScheduleSlotTotal(next);
+      if (!slotTotal) { toast('가져올 차량 시간표 시간대가 없습니다'); return; }
+
+      /* 현재 명단에 같은 이름의 수련생이 있으면 그 수련생 id를 key로 연결합니다. */
+      const byName = {};
+      students.forEach(function (s) {
+        const nm = String((s && s.name) || '').trim();
+        if (nm && !byName[nm]) byName[nm] = s;
+      });
+      let assigned = 0, linked = 0;
+      PICKUP_DAYS.forEach(function (day) {
+        (next[day] || []).forEach(function (slot) {
+          (slot.locations || []).forEach(function (loc) {
+            (loc.students || []).forEach(function (su) {
+              assigned++;
+              const nm = String(su.name || '').trim();
+              const hit = nm ? byName[nm] : null;
+              if (hit) { su.key = hit.id; su.name = hit.name; linked++; }
+              else if (nm) su.key = 'c:' + nm;
+            });
+          });
+        });
+      });
+      const unmatched = assigned - linked;
+
+      const perDay = PICKUP_DAYS.filter(function (d) { return (next[d] || []).length; })
+        .map(function (d) { return d + ' ' + (next[d] || []).length + '개'; }).join(' · ');
+      const lines = ['· 시간대 ' + slotTotal + '개 (' + perDay + ')'];
+      lines.push('· 배정된 학생 ' + assigned + '명 중 명단 연결 ' + linked + '명');
+      if (unmatched) lines.push('· 명단에 없는 이름 ' + unmatched + '명은 이름 그대로 남겨 둡니다');
+
+      if (!window.confirm('[차량 시간표]를 가져옵니다.\n\n' + lines.join('\n') +
+        '\n\n기존 수련생·출석·회비·행사 데이터는 그대로 유지되고 차량·도보 픽업 시간표만 바뀝니다. 계속할까요?')) return;
+
+      pickupSchedule = next;
+      pickupSlotFilter = 'ALL';
+      writeJSON(LS_KEYS.schedule, pickupSchedule);
+      refreshAssignedNames();
+      writeJSON(LS_KEYS.schedule, pickupSchedule);
+      if (drawerLevelOpen) renderDrawer();
+      toast('[차량 시간표]를 가져왔습니다 (시간대 ' + slotTotal + '개 · 명단 연결 ' + linked + '명)');
+    }
+
+    /* 픽업 화면의 [📥 시간표 불러오기] 버튼 → 숨은 파일 선택창 */
+    function pickShuttleFile() {
+      const el = document.getElementById('shuttleFileInput');
+      if (el) el.click();
+    }
+
+    function handleShuttleFile(file) {
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) { toast('파일이 너무 큽니다 (8MB 이하)'); return; }
+      const reader = new FileReader();
+      reader.onload = function () {
+        let parsed;
+        try { parsed = JSON.parse(String(reader.result)); }
+        catch (e) { toast('JSON 파일을 읽을 수 없습니다'); return; }
+        if (!isShuttleScheduleFile(parsed)) { toast('차량 시간표 파일이 아닙니다 (pickupSchedule 없음)'); return; }
+        applyImport(parsed);
+      };
+      reader.onerror = function () { toast('파일을 읽지 못했습니다'); };
+      reader.readAsText(file, 'utf-8');
+    }
+
     function handleImportFile(file) {
       if (!file) return;
       if (file.size > 8 * 1024 * 1024) { toast('파일이 너무 큽니다 (8MB 이하)'); return; }
@@ -7240,6 +7325,8 @@
     }
 
     function applyImport(obj) {
+      /* 차량 시간표만 담은 파일은 명단을 건드리지 않고 시간표만 바꿉니다. */
+      if (isShuttleScheduleFile(obj)) { applyShuttleImport(obj); return; }
       const data = (obj && obj.data && typeof obj.data === 'object') ? obj.data : obj;
       let rawStudents = null;
       if (data && Array.isArray(data.students)) rawStudents = data.students;
