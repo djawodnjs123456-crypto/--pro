@@ -1901,20 +1901,26 @@
     .batch-pick {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       width: 100%;
       min-width: 0;
-      padding: 8px 10px;
+      padding: 6px 9px;
       border: 1.5px solid #e2e8f0;
-      border-radius: 10px;
+      border-radius: 9px;
       background: #ffffff;
       font-family: inherit;
       text-align: left;
       cursor: pointer;
     }
     .batch-pick.on { border-color: #2563eb; background: #eff6ff; }
-    .batch-pick-all { border-style: dashed; border-color: #93c5fd; background: #f8fbff; color: #1d4ed8; }
-    .batch-pick-all .batch-pick-mark { color: #1d4ed8; }
+    .batch-cb {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
     .batch-row-x {
       margin-left: 2px;
       flex-shrink: 0;
@@ -1933,9 +1939,8 @@
       justify-content: center;
     }
     .batch-row-x:active { background: #f1f5f9; color: #b91c1c; }
-    .batch-pick-name { font-size: 13.5px; font-weight: 900; color: #0f172a; flex-shrink: 0; }
-    .batch-pick-meta { font-size: 11.5px; font-weight: 700; color: #64748b; min-width: 0; overflow-wrap: anywhere; }
-    .batch-pick-mark { margin-left: auto; font-size: 12px; font-weight: 900; color: #2563eb; flex-shrink: 0; }
+    .batch-pick-name { font-size: 13px; font-weight: 900; color: #0f172a; flex-shrink: 0; }
+    .batch-pick-meta { font-size: 11px; font-weight: 700; color: #64748b; min-width: 0; overflow-wrap: anywhere; }
     .batch-chips { display: flex; flex-wrap: wrap; gap: 4px; }
     .batch-chip {
       padding: 2px 8px;
@@ -2539,7 +2544,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.34 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.35 🔄</span>
           </div>
         </div>
       </div>
@@ -6335,8 +6340,6 @@
     /* ---------- ✅ 이름 일괄 납부 ---------- */
     let batchPayComposing = false;
     let batchPayPick = {};
-    /* 동명이인 선택을 한 번 하면 그 이름의 선택창을 바로 접어 둡니다(토큰별). */
-    let batchPayFolded = {};
     function batchPayInputText() {
       const ta = document.getElementById('batchNameInput');
       return ta ? ta.value : '';
@@ -6422,34 +6425,25 @@
       });
       return { model: model, pending: pending, paidCnt: paidCnt, sum: sum };
     }
-    /* 후보를 한 번 누르면 그 사람으로 바로 정해지고, 이 이름의 선택창은 사라집니다. */
-    function batchPaySetPick(idx, ids) {
+    /* 후보 체크박스: 누를 때마다 그 사람만 켜고 끕니다. (한 명만, 둘 다 자유롭게) */
+    function batchPayTogglePick(idx, sid) {
       const model = batchPayModel(batchPayInputText());
       const item = model.items[idx];
       if (!item || item.candidates.length < 2) return;
-      batchPayPick[item.token] = (ids || []).filter(function (id) {
-        return item.candidates.some(function (c) { return c.id === id; });
-      });
-      batchPayFolded[item.token] = true;
+      const on = item.chosenIds.indexOf(sid) >= 0;
+      const next = item.chosenIds.filter(function (id) { return id !== sid; });
+      if (!on) next.push(sid);
+      const order = item.candidates.map(function (c) { return c.id; });
+      next.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+      batchPayPick[item.token] = next;
       paintBatchPayPreview();
     }
-    function batchPayTogglePick(idx, sid) {
-      batchPaySetPick(idx, [sid]);
-    }
-    /* 동명이인 둘 이상을 함께 납부할 때: 이 이름의 후보 전원 선택 */
-    function batchPayPickAll(idx) {
-      const model = batchPayModel(batchPayInputText());
-      const item = model.items[idx];
-      if (!item || item.candidates.length < 2) return;
-      batchPaySetPick(idx, item.candidates.map(function (c) { return c.id; }));
-    }
-    /* 납부 처리 목록의 ×: 그 사람만 빼고, 다시 고를 수 있게 선택창을 폅니다. */
+    /* 납부 처리 목록의 ×: 그 사람만 체크 해제합니다. */
     function batchPayRemovePick(idx, sid) {
       const model = batchPayModel(batchPayInputText());
       const item = model.items[idx];
       if (!item) return;
       batchPayPick[item.token] = item.chosenIds.filter(function (id) { return id !== sid; });
-      delete batchPayFolded[item.token];
       paintBatchPayPreview();
     }
     function paintBatchPayPreview() {
@@ -6459,43 +6453,30 @@
       const p = batchPayProgress();
       const model = p.model;
       let html = '';
-      /* 동명이인: 한 번 고르면 선택창을 바로 접고, 아래 납부 처리 목록에만 보입니다. */
-      const amb = model.items.filter(function (it) {
-        if (it.candidates.length < 2) return false;
-        if (it.chosenIds.length && batchPayFolded[it.token]) return false;
-        return true;
-      });
+      /* 동명이인: 후보를 체크박스로 계속 보여 두고, 체크한 사람만 아래 납부 처리 목록에 쌓입니다. */
+      const amb = model.items.filter(function (it) { return it.candidates.length >= 2; });
       if (amb.length) {
-        html += '<div class="batch-sec"><div class="batch-sec-title">동명이인 · 납부할 수련생을 골라 주세요</div>';
+        html += '<div class="batch-sec"><div class="batch-sec-title">동명이인 · 납부할 수련생을 체크하세요 <span class="hint">(둘 다 체크 가능)</span></div>';
         amb.forEach(function (it) {
           const idx = model.items.indexOf(it);
           const n = it.chosenIds.length;
-          html += '<div class="batch-pick-group"><div class="batch-token">‘' + esc(it.token) + '’ '
-            + (n ? '<b class="batch-ok">' + n + '명 선택됨</b>' : '<b class="batch-need">선택 필요</b>') + '</div>';
-          html += it.candidates.map(function (c) {
+          const sameName = it.candidates.every(function (c) { return batchPayNameKey(c.name) === batchPayNameKey(it.token); });
+          if (amb.length > 1 || !sameName) {
+            html += '<div class="batch-token">‘' + esc(it.token) + '’ '
+              + (n ? '<b class="batch-ok">' + n + '명 체크</b>' : '<b class="batch-need">선택 필요</b>') + '</div>';
+          }
+          html += '<div class="batch-pick-group">' + it.candidates.map(function (c) {
             const on = it.chosenIds.indexOf(c.id) >= 0;
             const plan = tuitionStudentPlan(c.id);
             const meta = [c.grade, plan ? plan.name : '', won(tuitionEffectiveFee(c.id))].filter(Boolean).join(' · ');
-            return '<button class="batch-pick' + (on ? ' on' : '') + '" type="button" aria-pressed="' + (on ? 'true' : 'false')
-              + '" onclick="batchPayTogglePick(' + idx + ', \'' + esc(c.id) + '\')">'
+            return '<label class="batch-pick' + (on ? ' on' : '') + '">'
+              + '<input type="checkbox" class="batch-cb"' + (on ? ' checked' : '')
+              + ' onchange="batchPayTogglePick(' + idx + ', \'' + esc(c.id) + '\')"'
+              + ' aria-label="' + esc(c.name + (meta ? ' ' + meta : '')) + '">'
               + '<span class="batch-pick-name">' + esc(c.name) + '</span>'
-              + '<span class="batch-pick-meta">' + esc(meta) + '</span>'
-              + '<span class="batch-pick-mark">' + (on ? '✓' : '') + '</span></button>';
-          }).join('');
-          html += it.candidates.length > 2
-            ? '<button class="batch-pick batch-pick-all" type="button" onclick="batchPayPickAll(' + idx + ')">'
-              + '<span class="batch-pick-name">모두 선택</span>'
-              + '<span class="batch-pick-meta">' + it.candidates.length + '명 함께 납부</span>'
-              + '<span class="batch-pick-mark">＋</span></button>'
-            : '<button class="batch-pick batch-pick-all" type="button" onclick="batchPayPickAll(' + idx + ')">'
-              + '<span class="batch-pick-name">모두 선택 (둘 다)</span>'
-              + '<span class="batch-pick-meta">' + esc(it.candidates.map(function (c) { return c.name; }).join(' · ')) + '</span>'
-              + '<span class="batch-pick-mark">＋</span></button>';
-          html += '</div>';
+              + '<span class="batch-pick-meta">' + esc(meta) + '</span></label>';
+          }).join('') + '</div>';
         });
-        if (amb.some(function (it) { return !it.chosenIds.length; })) {
-          html += '<div class="hint" style="margin-top:5px;">하나를 누르면 바로 정해집니다. 둘 다 납부하려면 ‘모두 선택’을 누르세요.</div>';
-        }
         html += '</div>';
       }
       /* 명단에 없는 이름 */
@@ -6510,7 +6491,7 @@
         if (!model.items.length) {
           html += '<div class="batch-empty">이름을 적으면 납부완료될 수련생이 여기에 바로 표시됩니다.<br>쉼표·공백·줄바꿈으로 여러 명을 한 번에 넣을 수 있어요.</div>';
         } else if (!model.notFound.length) {
-          html += '<div class="batch-empty">동명이인을 고르면 납부완료될 수련생이 여기에 표시됩니다.</div>';
+          html += '<div class="batch-empty">동명이인을 체크하면 납부완료될 수련생이 여기에 표시됩니다.</div>';
         }
       } else {
         html += '<div class="batch-sec"><div class="batch-sec-title">납부 처리 <b>' + p.pending.length + '명</b> · 합계 <b>' + won(p.sum) + '</b>'
@@ -6546,9 +6527,12 @@
       }
       box.innerHTML = html;
       btn.disabled = p.pending.length === 0;
-      btn.textContent = p.pending.length
-        ? p.pending.length + '명 납부완료 처리'
-        : (model.ids.length ? '이미 모두 납부완료' : '이름을 입력하세요');
+      let btnLabel = '이름을 입력하세요';
+      if (p.pending.length) btnLabel = p.pending.length + '명 납부완료 처리';
+      else if (model.ids.length) btnLabel = '이미 모두 납부완료';
+      else if (amb.length) btnLabel = '수련생을 체크하세요';
+      else if (model.items.length && !model.items.some(function (it) { return it.candidates.length; })) btnLabel = '이름을 확인하세요';
+      btn.textContent = btnLabel;
     }
     function bindBatchPayInput() {
       batchPayComposing = false;
@@ -6567,7 +6551,6 @@
     function openBatchTuitionModal() {
       batchPayComposing = false;
       batchPayPick = {};
-      batchPayFolded = {};
       openModal('<div class="modal-head"><strong>✅ 이름 일괄 납부</strong>'
         + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
         + '<div class="modal-body">'
@@ -6610,7 +6593,6 @@
         + (sibCnt ? ' · 형제 포함' : '');
       toast(msg);
       batchPayPick = {};
-      batchPayFolded = {};
     }
 
     /* ---------- 🥋 회비 + 도복·용품 한 번에 납부 ---------- */
