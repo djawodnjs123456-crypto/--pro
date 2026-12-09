@@ -2544,7 +2544,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.35 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.36 🔄</span>
           </div>
         </div>
       </div>
@@ -5017,12 +5017,12 @@
       const trackToday = !!slot && (pickupCheckReady() || pickupIsTodaySlot(slot.id));
       const walk = !!slot && slot.tag === '도보';
       const name = (slot && slot.name) ? slot.name : '픽업';
-      const tagTxt = (slot && slot.tag) ? ' ' + slot.tag : '';
       const stuLog = (trackToday && slot ? ((pickupLogV2[date] || {})[slot.id] || {}).students || {} : {});
       const extraByLoc = trackToday && slot ? pickupExtrasFor(date, slot.id) : {};
       const lines = [];
+      const locs = (slot && slot.locations) ? slot.locations : [];
       let riding = 0, miss = 0, extra = 0;
-      ((slot && slot.locations) ? slot.locations : []).forEach(function (loc) {
+      locs.forEach(function (loc) {
         const names = [];
         (loc.students || []).forEach(function (su) {
           const rec = stuLog[locKey(loc.id, su.key)];
@@ -5037,15 +5037,21 @@
           names.push(nm + ' (오늘만)');
         });
         riding += names.length;
+        /* 태울 학생이 없는 정류장은 알림에서 뺍니다. (시각·장소 — 이름 순으로 한 줄에) */
+        if (!names.length) return;
         const minTxt = (loc.minutes === null || loc.minutes === undefined) ? '' : loc.minutes + '분 ';
         const head = (minTxt + (loc.name || '위치')).trim();
-        lines.push(head + ': ' + (names.length ? names.join(', ') : '없음'));
+        lines.push(head + ' — ' + names.join(', '));
       });
-      const title = (walk ? '🚶 ' : '🚌 ') + name + tagTxt + ' 출발 (총 ' + riding + '명)';
-      let suffix = '';
-      if (miss) suffix += '\n미탑승 ' + miss + '명은 제외';
-      if (extra) suffix += ' · 오늘만 ' + extra + '명 포함';
-      let body = lines.length ? lines.join('\n') : '등록된 위치가 없습니다';
+      /* 잠금화면에서 도메인·시각과 함께 잘리지 않도록 짧게: '🚌 6시부 · 3명' */
+      const title = (walk ? '🚶 ' : '🚌 ') + name + ' · ' + riding + '명';
+      const notes = [];
+      if (miss) notes.push('미탑승 ' + miss + '명 제외');
+      if (extra) notes.push('오늘만 ' + extra + '명 포함');
+      const suffix = notes.length ? '\n' + notes.join(' · ') : '';
+      let body = lines.length
+        ? lines.join('\n')
+        : (locs.length ? '오늘 탑승 인원이 없습니다' : '등록된 위치가 없습니다');
       const MAX_BODY = 800;
       if (body.length + suffix.length > MAX_BODY) {
         const limit = Math.max(40, MAX_BODY - suffix.length - 24);
@@ -5077,7 +5083,6 @@
         tag: 'tkpro-pickup-' + (slot ? slot.id : 'test'),
         renotify: true,
         vibrate: [250, 120, 250],
-        icon: './icon-pro-192.png',
         badge: './icon-pro-192.png',
         lang: 'ko-KR',
         data: { url: './', slotId: slot ? slot.id : '', test: !!isTest }
