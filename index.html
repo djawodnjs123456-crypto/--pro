@@ -2425,7 +2425,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.31 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.32 🔄</span>
           </div>
         </div>
       </div>
@@ -3849,7 +3849,7 @@
       let digits = pinEl.value.replace(/\D/g, '');
       if (!digits && phone) digits = makeFourDigitFromPhone(phone);
       if (!name || digits.length !== 4) { alert('이름과 숫자 4자리 번호를 입력해 주세요.'); return; }
-      if (students.some(function (s) { return s.d4 === digits; })) { alert('이미 사용 중인 4자리 번호입니다: ' + digits); return; }
+      /* 같은 4자리 번호(형제·동일 뒷번호·0000 등)도 등록을 허용합니다. 키오스크는 번호가 같으면 후보를 모두 띄워 본인이 고릅니다. */
       students.push({
         id: 'S' + Date.now(),
         num: students.length + 1,
