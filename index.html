@@ -1871,6 +1871,100 @@
     /* ---------- 👨‍👧‍👦 형제 묶기 ---------- */
     .fee-tool-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     .fee-tool-row .pro-btn { width: 100%; min-width: 0; padding: 7px 4px; font-size: 11.5px; letter-spacing: -0.4px; }
+    .fee-tool-row .span2 { grid-column: 1 / -1; }
+
+    /* ---------- ✅ 이름 일괄 납부 ---------- */
+    .batch-month {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      font-size: 12.5px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .batch-ta { min-height: 82px; resize: vertical; line-height: 1.55; font-size: 14px; }
+    .batch-sec { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .batch-sec-title { font-size: 12px; font-weight: 900; color: #334155; letter-spacing: -0.3px; }
+    .batch-sec-title.warn { color: #b91c1c; }
+    .batch-sec-title b { font-weight: 900; color: #1d4ed8; }
+    .batch-sec-title .hint { font-size: 10.5px; font-weight: 700; color: #94a3b8; }
+    .batch-pick-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .batch-token { font-size: 12px; font-weight: 800; color: #475569; overflow-wrap: anywhere; }
+    .batch-token .batch-need { color: #b45309; }
+    .batch-token .batch-ok { color: #047857; }
+    .batch-pick {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      background: #ffffff;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .batch-pick.on { border-color: #2563eb; background: #eff6ff; }
+    .batch-pick-name { font-size: 13.5px; font-weight: 900; color: #0f172a; flex-shrink: 0; }
+    .batch-pick-meta { font-size: 11.5px; font-weight: 700; color: #64748b; min-width: 0; overflow-wrap: anywhere; }
+    .batch-pick-mark { margin-left: auto; font-size: 12px; font-weight: 900; color: #2563eb; flex-shrink: 0; }
+    .batch-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .batch-chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 11.5px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+    .batch-empty {
+      padding: 14px 10px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px dashed #dbe4f0;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.55;
+      text-align: center;
+    }
+    .batch-list { display: flex; flex-direction: column; gap: 4px; max-height: 210px; overflow-y: auto; }
+    .batch-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 3px 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #eef2f8;
+      min-width: 0;
+    }
+    .batch-row.done { opacity: 0.62; }
+    .batch-row-name { font-size: 13px; font-weight: 900; color: #0f172a; }
+    .batch-row-meta { font-size: 11px; font-weight: 700; color: #64748b; overflow-wrap: anywhere; }
+    .batch-row-amt { margin-left: auto; font-size: 12px; font-weight: 900; color: #0f172a; white-space: nowrap; }
+    .batch-tag {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      border: 1px solid #ddd6fe;
+      background: #f5f3ff;
+      color: #6d28d9;
+      overflow-wrap: anywhere;
+    }
+    .batch-tag.ok { border-color: #a7f3d0; background: #ecfdf5; color: #047857; }
     .fee-row.sib { border-left: 3px solid #c4b5fd; }
     .sib-badge {
       display: inline-flex;
@@ -2425,7 +2519,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.32 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.33 🔄</span>
           </div>
         </div>
       </div>
@@ -6218,6 +6312,222 @@
       writeJSON(LS_KEYS.tuition, tuition);
       paintTuitionView();
     }
+    /* ---------- ✅ 이름 일괄 납부 ---------- */
+    let batchPayComposing = false;
+    let batchPayPick = {};
+    function batchPayInputText() {
+      const ta = document.getElementById('batchNameInput');
+      return ta ? ta.value : '';
+    }
+    /* 쉼표·공백·줄바꿈·가운뎃점·슬래시를 모두 구분자로 보고, 같은 이름은 한 번만 씁니다. */
+    function batchPayParse(text) {
+      const raw = String(text == null ? '' : text).split(/[\s,·/]+/);
+      const out = [];
+      const seen = {};
+      raw.forEach(function (tk) {
+        const k = String(tk || '').trim();
+        if (!k || seen[k]) return;
+        seen[k] = true;
+        out.push(k);
+      });
+      return out;
+    }
+    /* 재원 수련생만: 이름이 정확히 같으면 그 사람, 아니면 이름에 그 글자가 들어간 사람들 */
+    function batchPayCandidates(token) {
+      const list = students.filter(function (s) { return !isPausedStudent(s); });
+      const exact = list.filter(function (s) { return String(s.name || '').trim() === token; });
+      if (exact.length) return exact;
+      return list.filter(function (s) { return String(s.name || '').indexOf(token) >= 0; });
+    }
+    /* 입력한 이름 → 실제 납부 대상(형제 포함)까지 계산한 결과 */
+    function batchPayModel(text) {
+      const model = { items: [], notFound: [], ids: [], via: {}, chosenCount: 0 };
+      batchPayParse(text).forEach(function (token) {
+        const cands = batchPayCandidates(token);
+        const item = { token: token, candidates: cands, chosenId: '' };
+        if (cands.length === 1) item.chosenId = cands[0].id;
+        else if (cands.length > 1) {
+          const picked = batchPayPick[token];
+          if (picked && cands.some(function (c) { return c.id === picked; })) item.chosenId = picked;
+        } else {
+          model.notFound.push(token);
+        }
+        model.items.push(item);
+        if (!item.chosenId) return;
+        model.chosenCount += 1;
+        const entered = studentById(item.chosenId);
+        const group = siblingGroupOf(item.chosenId);
+        const groupIds = siblingActiveIds(group);
+        const ids = groupIds.length >= 2 ? groupIds : [item.chosenId];
+        ids.forEach(function (id) {
+          if (id === item.chosenId) model.via[id] = 'self';
+          else if (!model.via[id]) model.via[id] = (entered ? entered.name : token);
+          if (model.ids.indexOf(id) < 0) model.ids.push(id);
+        });
+      });
+      return model;
+    }
+    /* 이번 달 기준: 새로 납부완료될 사람·금액과 이미 납부된 사람 수 */
+    function batchPayProgress() {
+      const model = batchPayModel(batchPayInputText());
+      const pending = [];
+      let paidCnt = 0, sum = 0;
+      model.ids.forEach(function (id) {
+        const rec = tuitionRecord(id, tuitionMonth);
+        if (rec && rec.paid) { paidCnt += 1; return; }
+        pending.push(id);
+        sum += tuitionEffectiveFee(id);
+      });
+      return { model: model, pending: pending, paidCnt: paidCnt, sum: sum };
+    }
+    function batchPayTogglePick(idx, sid) {
+      const model = batchPayModel(batchPayInputText());
+      const item = model.items[idx];
+      if (!item || item.candidates.length < 2) return;
+      if (item.chosenId === sid) delete batchPayPick[item.token];
+      else batchPayPick[item.token] = sid;
+      paintBatchPayPreview();
+    }
+    function paintBatchPayPreview() {
+      const box = document.getElementById('batchPreview');
+      const btn = document.getElementById('batchPayConfirm');
+      if (!box || !btn) return;
+      const p = batchPayProgress();
+      const model = p.model;
+      let html = '';
+      /* 동명이인: 임의로 찍지 않고 사용자가 고름 */
+      const amb = model.items.filter(function (it) { return it.candidates.length > 1; });
+      if (amb.length) {
+        html += '<div class="batch-sec"><div class="batch-sec-title">동명이인 · 납부할 수련생을 골라 주세요</div>';
+        amb.forEach(function (it) {
+          const idx = model.items.indexOf(it);
+          html += '<div class="batch-pick-group"><div class="batch-token">‘' + esc(it.token) + '’ '
+            + (it.chosenId ? '<b class="batch-ok">선택됨</b>' : '<b class="batch-need">선택 필요</b>') + '</div>';
+          html += it.candidates.map(function (c) {
+            const on = it.chosenId === c.id;
+            const plan = tuitionStudentPlan(c.id);
+            const meta = [c.grade, plan ? plan.name : '', won(tuitionEffectiveFee(c.id))].filter(Boolean).join(' · ');
+            return '<button class="batch-pick' + (on ? ' on' : '') + '" type="button" aria-pressed="' + (on ? 'true' : 'false')
+              + '" onclick="batchPayTogglePick(' + idx + ', \'' + esc(c.id) + '\')">'
+              + '<span class="batch-pick-name">' + esc(c.name) + '</span>'
+              + '<span class="batch-pick-meta">' + esc(meta) + '</span>'
+              + '<span class="batch-pick-mark">' + (on ? '✓' : '') + '</span></button>';
+          }).join('');
+          html += '</div>';
+        });
+        if (amb.some(function (it) { return !it.chosenId; })) {
+          html += '<div class="hint">선택하지 않은 이름은 납부 처리에서 빠집니다.</div>';
+        }
+        html += '</div>';
+      }
+      /* 명단에 없는 이름 */
+      if (model.notFound.length) {
+        html += '<div class="batch-sec"><div class="batch-sec-title warn">명단에서 못 찾은 이름 <span class="hint">(재원 수련생 기준)</span></div>'
+          + '<div class="batch-chips">' + model.notFound.map(function (t) {
+            return '<span class="batch-chip">' + esc(t) + '</span>';
+          }).join('') + '</div></div>';
+      }
+      /* 실제 납부 대상 */
+      if (!model.ids.length) {
+        if (!model.items.length) {
+          html += '<div class="batch-empty">이름을 적으면 납부완료될 수련생이 여기에 바로 표시됩니다.<br>쉼표·공백·줄바꿈으로 여러 명을 한 번에 넣을 수 있어요.</div>';
+        } else if (!model.notFound.length) {
+          html += '<div class="batch-empty">동명이인을 고르면 납부완료될 수련생이 여기에 표시됩니다.</div>';
+        }
+      } else {
+        html += '<div class="batch-sec"><div class="batch-sec-title">납부 처리 <b>' + p.pending.length + '명</b> · 합계 <b>' + won(p.sum) + '</b>'
+          + (p.paidCnt ? ' <span class="hint">이미 납부완료 ' + p.paidCnt + '명 제외</span>' : '') + '</div>'
+          + '<div class="batch-list">' + model.ids.map(function (id) {
+            const s = studentById(id);
+            if (!s) return '';
+            const rec = tuitionRecord(id, tuitionMonth);
+            const done = !!(rec && rec.paid);
+            const plan = tuitionStudentPlan(id);
+            const meta = [s.grade, plan ? plan.name : ''].filter(Boolean).join(' · ');
+            const group = siblingGroupOf(id);
+            const isSib = siblingActiveIds(group).length >= 2;
+            let tag = '';
+            if (isSib && model.via[id] === 'self') {
+              tag = '<span class="batch-tag">👨‍👧‍👦 형제 함께: ' + esc(siblingNamesText(group, id)) + '</span>';
+            } else if (isSib && model.via[id]) {
+              tag = '<span class="batch-tag">👨‍👧‍👦 ' + esc(model.via[id]) + '의 형제</span>';
+            }
+            return '<div class="batch-row' + (done ? ' done' : '') + '">'
+              + '<span class="batch-row-name">' + esc(s.name) + '</span>'
+              + (meta ? '<span class="batch-row-meta">' + esc(meta) + '</span>' : '')
+              + tag
+              + (done ? '<span class="batch-tag ok">이미 납부완료</span>' : '')
+              + '<span class="batch-row-amt">' + won(done ? tuitionRowAmount(id) : tuitionEffectiveFee(id)) + '</span>'
+              + '</div>';
+          }).join('') + '</div></div>';
+      }
+      box.innerHTML = html;
+      btn.disabled = p.pending.length === 0;
+      btn.textContent = p.pending.length
+        ? p.pending.length + '명 납부완료 처리'
+        : (model.ids.length ? '이미 모두 납부완료' : '이름을 입력하세요');
+    }
+    function bindBatchPayInput() {
+      batchPayComposing = false;
+      const ta = document.getElementById('batchNameInput');
+      if (!ta) return;
+      ta.addEventListener('compositionstart', function () { batchPayComposing = true; });
+      ta.addEventListener('compositionend', function () {
+        batchPayComposing = false;
+        paintBatchPayPreview();
+      });
+      ta.addEventListener('input', function (e) {
+        if (batchPayComposing || (e && e.isComposing)) return;
+        paintBatchPayPreview();
+      });
+    }
+    function openBatchTuitionModal() {
+      batchPayComposing = false;
+      batchPayPick = {};
+      openModal('<div class="modal-head"><strong>✅ 이름 일괄 납부</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<div class="batch-month">' + esc(monthText(tuitionMonth)) + ' 회비</div>'
+        + '<textarea id="batchNameInput" class="pk-input batch-ta" rows="3" placeholder="이름을 적거나 붙여넣으세요 (예: 김서윤, 박재범 김유민)"'
+        + ' aria-label="일괄 납부 수련생 이름" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>'
+        + '<div class="hint">쉼표·공백·줄바꿈으로 구분합니다. 형제는 한 명만 적어도 전원 함께 납부완료됩니다.</div>'
+        + '<div id="batchPreview"></div>'
+        + '</div>'
+        + '<div class="modal-actions sticky"><button class="pro-btn ghost" type="button" onclick="closeModal()">취소</button>'
+        + '<button class="pro-btn" type="button" id="batchPayConfirm" onclick="confirmBatchTuitionPay()" disabled>이름을 입력하세요</button></div>');
+      bindBatchPayInput();
+      paintBatchPayPreview();
+    }
+    function confirmBatchTuitionPay() {
+      const p = batchPayProgress();
+      if (!p.pending.length) { toast('납부완료 처리할 수련생이 없습니다'); return; }
+      const month = tuitionMonth;
+      if (!tuition[month] || typeof tuition[month] !== 'object') tuition[month] = {};
+      const day = todayKey();
+      p.pending.forEach(function (id) {
+        const cur = tuition[month][id] || null;
+        tuition[month][id] = {
+          paid: true,
+          amount: tuitionEffectiveFee(id),
+          paidAt: day,
+          memo: String((cur && cur.memo) || '')
+        };
+      });
+      writeJSON(LS_KEYS.tuition, tuition);
+      const names = p.pending.map(function (id) {
+        const s = studentById(id);
+        return s ? s.name : '';
+      }).filter(Boolean);
+      const sibCnt = p.pending.filter(function (id) { return p.model.via[id] !== 'self'; }).length;
+      closeModal();
+      paintTuitionView();
+      let msg = (names.length <= 3 ? names.join('·') : p.pending.length + '명')
+        + ' · ' + monthText(month) + ' 납부완료 (' + won(p.sum) + ')'
+        + (sibCnt ? ' · 형제 포함' : '');
+      toast(msg);
+      batchPayPick = {};
+    }
+
     /* ---------- 🥋 회비 + 도복·용품 한 번에 납부 ---------- */
     function payTuitionWithGear(sid) {
       const s = studentById(sid);
@@ -6570,6 +6880,7 @@
         + '<div class="fee-tool-row" style="margin-bottom:6px;">'
         + '<button class="pro-btn ghost sm" type="button" onclick="openTuitionPlanEditor()">⚙ 반별 회비 설정</button>'
         + '<button class="pro-btn ghost sm" type="button" onclick="openSiblingGroupEditor()">👨‍👧‍👦 형제 묶기</button>'
+        + '<button class="pro-btn ghost sm span2" type="button" onclick="openBatchTuitionModal()">✅ 이름 일괄 납부</button>'
         + '</div>'
         + '<div class="hint" style="margin-bottom:9px;">수련생 행에서 반을 바꾸면 이번 달부터 적용됩니다</div>'
         + '<div class="stat-grid four" id="tuitionStatGrid"></div>'
