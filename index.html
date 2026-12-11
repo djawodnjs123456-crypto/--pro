@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#f4f7fb" />
   <link rel="manifest" href="./manifest-pro.json" />
   <link rel="icon" type="image/svg+xml" href="./icon-pro.svg" />
-  <link rel="apple-touch-icon" href="./icon-pro-192.png?v=44" />
+  <link rel="apple-touch-icon" href="./icon-pro-192.png?v=51" />
   <style>
     :root {
       --bg: #f4f7fb;
@@ -52,7 +52,11 @@
     #splash-screen.hide {
       opacity: 0; visibility: hidden; pointer-events: none;
     }
-    .splash-logo { width: 124px; height: 124px; animation: popIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .splash-logo {
+      width: 148px; height: 148px; display: block; border-radius: 22px;
+      box-shadow: 0 16px 40px rgba(2, 6, 23, 0.5);
+      animation: popIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
     .splash-title { margin-top: 18px; font-size: 34px; font-weight: 900; letter-spacing: 2px; color: #ffffff; animation: fadeUp 0.65s ease 0.15s both; }
     .splash-sub { margin-top: 6px; font-size: 14px; color: #94a3b8; letter-spacing: 0.5px; animation: fadeUp 0.65s ease 0.28s both; }
     @keyframes popIn { 0% { transform: scale(0.72); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
@@ -2679,17 +2683,7 @@
 </head>
 <body>
   <div id="splash-screen">
-    <svg class="splash-logo" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-      <rect x="16" y="16" width="480" height="480" rx="108" fill="#ffffff" fill-opacity="0.08" stroke="#475569" stroke-width="6"/>
-      <path d="M148 135 L68 205 L108 252 L162 206 Z" fill="#ffffff"/>
-      <path d="M364 135 L444 205 L404 252 L350 206 Z" fill="#f8fafc"/>
-      <path d="M148 135 L208 112 L256 175 L304 112 L364 135 L354 388 L158 388 Z" fill="#ffffff"/>
-      <path d="M202 112 L256 238 L310 112 L328 120 L256 282 L184 120 Z" fill="#0f172a"/>
-      <rect x="152" y="286" width="208" height="30" rx="6" fill="#0f172a"/>
-      <path d="M242 310 L206 392 L234 402 L262 318 Z" fill="#0f172a"/>
-      <path d="M270 310 L306 392 L278 402 L250 318 Z" fill="#1e293b"/>
-      <rect x="234" y="280" width="44" height="42" rx="10" fill="#020617" stroke="#64748b" stroke-width="3"/>
-    </svg>
+    <img class="splash-logo" src="./icon-pro-512.png?v=51" width="148" height="148" alt="태권체크 PRO" draggable="false" />
     <div class="splash-title">태권체크 PRO</div>
     <div class="splash-sub">출석 · 차량 · 행사 통합 관리</div>
   </div>
@@ -2826,7 +2820,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.50 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.51 🔄</span>
           </div>
         </div>
       </div>
@@ -5782,7 +5776,7 @@
         tag: 'tkpro-pickup-' + (slot ? slot.id : 'test'),
         renotify: true,
         vibrate: [250, 120, 250],
-        badge: './icon-pro-192.png?v=44',
+        badge: './icon-pro-192.png?v=51',
         lang: 'ko-KR',
         data: { url: './', slotId: slot ? slot.id : '', test: !!isTest }
       };
