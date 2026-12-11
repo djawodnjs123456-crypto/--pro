@@ -2606,7 +2606,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.37 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.38 🔄</span>
           </div>
         </div>
       </div>
@@ -3517,7 +3517,8 @@
       const checkInOnly = smsConfig.checkInOnly !== false;
       const shouldSkipOut = checkInOnly && isCheckoutEvent;
       if (!shouldSkipOut && smsConfig.autoSmsUrl && smsConfig.autoSmsUrl.trim()) {
-        sendAutoSms(smsConfig.autoSmsUrl.trim(), cleanPhone, st.name, isCheckoutEvent ? 'out' : 'in', timeStr, day, msg);
+        /* v38: 실패는 출석 처리에 영향을 주지 않도록 여기서만 조용히 무시합니다. */
+        sendAutoSms(smsConfig.autoSmsUrl.trim(), cleanPhone, st.name, isCheckoutEvent ? 'out' : 'in', timeStr, day, msg).catch(function () {});
       }
       renderPin();
       setTimeout(clearPin, 1400);
@@ -4124,14 +4125,16 @@
         const form = new URLSearchParams();
         form.set('secret', secret);
         form.set('to', recipient);
-        form.set('priority', 'high');
+        /* v38: 'high'는 Google이 스로틀링해 신호가 아예 도착하지 않을 수 있음(공식 문서).
+           웹 폼의 기본값과 같은 'normal'로 보냅니다. */
+        form.set('priority', 'normal');
         form.set('payload', (cleanPhone || '') + '|' + (msg || ''));
         return fetch('https://llamalab.com/automate/cloud/message', {
           method: 'POST',
           mode: 'no-cors',
           keepalive: true,
           body: form
-        }).catch(function () {});
+        });
       }
       const isMacroDroid = /trigger\.macrodroid\.com/i.test(url);
       if (isMacroDroid) {
@@ -4149,7 +4152,7 @@
           const sep = url.indexOf('?') >= 0 ? '&' : '?';
           target = url + sep + 'to=' + encodeURIComponent(cleanPhone || '') + '&message=' + encodeURIComponent(msg || '');
         }
-        return fetch(target, { method: 'GET', mode: 'no-cors', keepalive: true }).catch(function () {});
+        return fetch(target, { method: 'GET', mode: 'no-cors', keepalive: true });
       }
       return fetch(url, {
         method: 'POST',
@@ -4162,7 +4165,7 @@
           date: dayStr || '',
           message: msg || ''
         })
-      }).catch(function () {});
+      });
     }
     function testSmsConfig() {
       const urlEl = document.getElementById('smsUrlInput');
@@ -4176,6 +4179,8 @@
       const msg = inTpl.replace(/\{\s*name\s*\}/gi, '테스트').replace(/\{\s*time\s*\}/gi, timeStr);
       sendAutoSms(url, phone, '테스트', 'in', timeStr, todayKey(), msg).then(function () {
         toast('테스트 신호를 보냈습니다! 문자 도착을 확인해 주세요');
+      }).catch(function () {
+        toast('테스트 신호 전송에 실패했습니다 (네트워크 확인)');
       });
     }
     function saveSmsConfig() {
