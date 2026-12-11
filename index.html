@@ -1725,6 +1725,68 @@
     .filter-pill.on { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
     .filter-pill.paid.on { background: #166534; border-color: #166534; }
     .filter-pill.unpaid.on { background: #92400e; border-color: #92400e; }
+    /* ---------- 행사 대기자 명단 ---------- */
+    .mini-chip.wait {
+      background: #fef3c7;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .ev-wait {
+      border: 1.5px solid #fcd34d;
+      background: #fffbeb;
+      border-radius: 13px;
+      padding: 9px 10px;
+      min-width: 0;
+    }
+    .ev-wait-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .ev-wait-title { font-size: 13px; font-weight: 900; letter-spacing: -0.3px; color: #92400e; }
+    .ev-wait-count { font-size: 12px; font-weight: 900; color: #b45309; }
+    .ev-wait .pro-btn { flex: 0 0 auto; white-space: nowrap; }
+    .ev-wait > .hint { font-size: 10.5px; line-height: 1.4; color: #a16207; }
+    .ev-wait-empty {
+      margin-top: 7px;
+      padding: 9px 10px;
+      background: #ffffff;
+      border: 1.5px dashed #fcd34d;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #a16207;
+      text-align: center;
+    }
+    .ev-wait-list { display: flex; flex-direction: column; gap: 5px; margin-top: 7px; }
+    .wait-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border: 1.5px solid #fde68a;
+      border-radius: 10px;
+      background: #ffffff;
+      flex-wrap: wrap;
+    }
+    .wait-no {
+      flex: 0 0 auto;
+      min-width: 23px;
+      height: 23px;
+      padding: 0 5px;
+      border-radius: 8px;
+      background: #f59e0b;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 900;
+      line-height: 23px;
+      text-align: center;
+    }
+    .wait-who { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1 1 auto; }
+    .wait-name { font-size: 13.5px; font-weight: 900; word-break: break-all; }
+    .wait-acts { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
 
     /* ---------- 월 회비 · 도복·용품비 ---------- */
     .fee-tabs {
@@ -2544,7 +2606,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.36 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.37 🔄</span>
           </div>
         </div>
       </div>
@@ -2743,6 +2805,15 @@
           endDate: String(e.endDate || e.startDate || todayKey()),
           fee: Math.max(0, Number(e.fee) || 0),
           memo: String(e.memo || ''),
+          waitlist: (Array.isArray(e.waitlist) ? e.waitlist : []).map(function (w) {
+            w = w || {};
+            const wn = String(w.name || '').trim();
+            return {
+              key: String(w.key || ('c:' + wn)),
+              name: wn,
+              addedAt: String(w.addedAt || '')
+            };
+          }).filter(function (w) { return !!w.name; }),
           students: (Array.isArray(e.students) ? e.students : []).map(function (su) {
             su = su || {};
             const nm = String(su.name || '');
@@ -5613,6 +5684,7 @@
           + '  <span class="mini-chip">신청 ' + s.count + '명</span>'
           + '  <span class="mini-chip ok">입금 ' + s.paidCount + '명</span>'
           + '  <span class="mini-chip warn">미납 ' + s.unpaidCount + '명</span>'
+          + (eventWaitlist(ev).length ? '  <span class="mini-chip wait">대기 ' + eventWaitlist(ev).length + '명</span>' : '')
           + '</div>'
           + '</div>';
       }).join('');
@@ -5701,8 +5773,175 @@
         + '<div class="enroll-list mt8" id="enrollList">' + (shownRows.length
           ? shownRows.map(function (su) { return enrollRow(ev, su, attDate); }).join('')
           : enrollEmptyHtml(ev)) + '</div>'
+        + waitlistSectionHtml(ev)
         + '</div>';
       bindEnrollSearch();
+    }
+
+    /* ---------- ⏳ 대기자 명단 ---------- */
+    function eventWaitlist(ev) {
+      return (ev && Array.isArray(ev.waitlist)) ? ev.waitlist : [];
+    }
+
+    function waitNameKey(n) {
+      return String(n == null ? '' : n).replace(/\s+/g, '');
+    }
+
+    /* 이미 신청 명단이나 대기자 명단에 있는 이름(공백 무시) */
+    function waitTakenNames(ev) {
+      const taken = {};
+      (ev.students || []).forEach(function (x) { taken[waitNameKey(x.name)] = true; });
+      eventWaitlist(ev).forEach(function (x) { taken[waitNameKey(x.name)] = true; });
+      return taken;
+    }
+
+    function waitRow(ev, w, idx) {
+      return '<div class="wait-row">'
+        + '<span class="wait-no">' + (idx + 1) + '</span>'
+        + '<div class="wait-who"><span class="wait-name">' + esc(w.name) + '</span></div>'
+        + '<div class="wait-acts">'
+        + '<button class="pro-btn sm ok" type="button" onclick="promoteWait(\'' + esc(ev.id) + '\', ' + idx + ')" title="대기자에서 빼고 신청 명단으로 올립니다">✅ 신청으로 올리기</button>'
+        + '<button class="pro-btn danger sm" type="button" onclick="removeWait(\'' + esc(ev.id) + '\', ' + idx + ')" aria-label="대기자에서 빼기">✕</button>'
+        + '</div></div>';
+    }
+
+    function waitlistSectionHtml(ev) {
+      const wl = eventWaitlist(ev);
+      return '<div class="ev-wait mt12" id="eventWaitlist">'
+        + '<div class="ev-wait-head">'
+        + '  <div class="ev-wait-title">⏳ 대기자 명단 <span class="ev-wait-count">' + wl.length + '명</span></div>'
+        + '  <button class="pro-btn sm ghost" type="button" onclick="openWaitPicker(\'' + esc(ev.id) + '\')">+ 대기자 추가</button>'
+        + '</div>'
+        + '<div class="hint mt6">신청이 마감되면 대기 순서대로 ✅를 눌러 신청 명단에 올립니다. (미납 상태로 등록)</div>'
+        + (wl.length
+          ? '<div class="ev-wait-list">' + wl.map(function (w, i) { return waitRow(ev, w, i); }).join('') + '</div>'
+          : '<div class="ev-wait-empty">대기자가 없습니다. [+ 대기자 추가]로 이름을 넣어 두세요.</div>')
+        + '</div>';
+    }
+
+    function promoteWait(evId, idx) {
+      let ev = null;
+      events.forEach(function (e) { if (e.id === evId) ev = e; });
+      if (!ev) return;
+      const wl = eventWaitlist(ev);
+      const w = wl[idx];
+      if (!w) return;
+      if (!Array.isArray(ev.students)) ev.students = [];
+      const dupByName = ev.students.some(function (x) { return waitNameKey(x.name) === waitNameKey(w.name); });
+      if (!dupByName) {
+        ev.students.push({ key: w.key, name: w.name, paid: false, paidAt: null, attend: {} });
+      }
+      ev.waitlist = wl.filter(function (x, i) { return i !== idx; });
+      writeJSON(LS_KEYS.events, events);
+      renderEventLists();
+      toast(dupByName
+        ? w.name + '은(는) 이미 신청 명단에 있습니다 · 대기자에서만 뺐습니다'
+        : w.name + '을(를) 신청 명단으로 올렸습니다 (미납)');
+    }
+
+    function removeWait(evId, idx) {
+      let ev = null;
+      events.forEach(function (e) { if (e.id === evId) ev = e; });
+      if (!ev) return;
+      const wl = eventWaitlist(ev);
+      const w = wl[idx];
+      if (!w) return;
+      if (!window.confirm(w.name + '을(를) 대기자 명단에서 뺄까요?')) return;
+      ev.waitlist = wl.filter(function (x, i) { return i !== idx; });
+      writeJSON(LS_KEYS.events, events);
+      renderEventLists();
+      toast('대기자 명단에서 뺐습니다');
+    }
+
+    /* ---------- 대기자 추가 (명단 검색·다중 체크 + 직접 입력) ---------- */
+    function openWaitPicker(evId) {
+      let ev = null;
+      events.forEach(function (e) { if (e.id === evId) ev = e; });
+      if (!ev) return;
+      const enrolledKeys = (ev.students || []).map(function (su) { return su.key; });
+      const waitKeys = eventWaitlist(ev).map(function (w) { return w.key; });
+      const takenNames = waitTakenNames(ev);
+      const options = students.filter(function (s) {
+        if (enrolledKeys.indexOf(s.id) >= 0) return false;
+        if (waitKeys.indexOf(s.id) >= 0) return false;
+        if (takenNames[waitNameKey(s.name)]) return false;
+        return true;
+      });
+      openModal('<div class="modal-head"><strong>대기자 추가 · ' + esc(ev.title) + '</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<input id="pickWaitSearch" class="pk-input" placeholder="이름으로 검색" autocomplete="off" />'
+        + '<div id="pickWaitList" class="pick-list">' + pickRows(options) + '</div>'
+        + '<div class="row-flex" style="flex-wrap:nowrap;">'
+        + '<input id="pickWaitCustom" class="pk-input" maxlength="20" placeholder="명단에 없는 이름 직접 추가" />'
+        + '<button class="pro-btn ghost sm" type="button" onclick="addCustomWait(\'' + esc(ev.id) + '\')">추가</button>'
+        + '</div>'
+        + '</div>'
+        + '<div class="modal-actions"><button class="pro-btn ghost" type="button" onclick="closeModal()">닫기</button>'
+        + '<button class="pro-btn" type="button" onclick="savePickedWait(\'' + esc(ev.id) + '\')">선택한 수련생 대기 등록</button></div>');
+
+      const search = document.getElementById('pickWaitSearch');
+      if (search) {
+        search.addEventListener('input', function () {
+          const q = String(search.value || '').trim();
+          const filtered = options.filter(function (s) { return !q || s.name.indexOf(q) >= 0; });
+          const box = document.getElementById('pickWaitList');
+          if (box) box.innerHTML = pickRows(filtered);
+        });
+      }
+    }
+
+    function savePickedWait(evId) {
+      let ev = null;
+      events.forEach(function (e) { if (e.id === evId) ev = e; });
+      if (!ev) return;
+      const boxes = document.querySelectorAll('#pickWaitList input[type="checkbox"]:checked');
+      if (!boxes.length) { toast('대기자로 넣을 수련생을 선택해 주세요'); return; }
+      if (!Array.isArray(ev.waitlist)) ev.waitlist = [];
+      const taken = waitTakenNames(ev);
+      let added = 0;
+      let skipped = 0;
+      for (let i = 0; i < boxes.length; i++) {
+        const s = students.find(function (x) { return x.id === boxes[i].value; });
+        if (!s) continue;
+        if (ev.students.some(function (x) { return x.key === s.id; })
+          || taken[waitNameKey(s.name)]
+          || ev.waitlist.some(function (x) { return x.key === s.id || waitNameKey(x.name) === waitNameKey(s.name); })) {
+          skipped++;
+          continue;
+        }
+        ev.waitlist.push({ key: s.id, name: s.name, addedAt: todayKey() });
+        added++;
+      }
+      if (added) writeJSON(LS_KEYS.events, events);
+      closeModal();
+      renderEventLists();
+      toast(added + '명을 대기자 명단에 추가했습니다'
+        + (skipped ? ' · 이미 신청·대기 중 ' + skipped + '명 제외' : ''));
+    }
+
+    function addCustomWait(evId) {
+      let ev = null;
+      events.forEach(function (e) { if (e.id === evId) ev = e; });
+      if (!ev) return;
+      const input = document.getElementById('pickWaitCustom');
+      const name = String(input ? input.value : '').trim();
+      if (!name) { toast('이름을 입력해 주세요'); if (input) input.focus(); return; }
+      if (!Array.isArray(ev.waitlist)) ev.waitlist = [];
+      const nk = waitNameKey(name);
+      if ((ev.students || []).some(function (x) { return waitNameKey(x.name) === nk; })) {
+        toast('이미 신청 명단에 있는 이름입니다');
+        return;
+      }
+      if (ev.waitlist.some(function (x) { return waitNameKey(x.name) === nk; })) {
+        toast('이미 대기자 명단에 있는 이름입니다');
+        return;
+      }
+      ev.waitlist.push({ key: 'c:' + name, name: name, addedAt: todayKey() });
+      writeJSON(LS_KEYS.events, events);
+      renderEventLists();
+      if (input) { input.value = ''; input.focus(); }
+      toast(name + '을(를) 대기자 명단에 추가했습니다');
     }
 
     /* ---------- 신청 명단 이름 검색 · 입금 상태 필터 ---------- */
@@ -5842,7 +6081,7 @@
       events.forEach(function (e) { if (e.id === eventId) existing = e; });
       eventDraft = existing
         ? JSON.parse(JSON.stringify(existing))
-        : { id: uid('E'), title: '', category: '방학특강', startDate: todayKey(), endDate: todayKey(), fee: 0, memo: '', students: [] };
+        : { id: uid('E'), title: '', category: '방학특강', startDate: todayKey(), endDate: todayKey(), fee: 0, memo: '', students: [], waitlist: [] };
       const cats = ['행사', '방학특강', '심사'];
       const catOpts = cats.map(function (c) {
         return '<option value="' + c + '"' + (eventDraft.category === c ? ' selected' : '') + '>' + c + '</option>';
