@@ -6004,7 +6004,11 @@
       if (JSON.stringify(resp) !== JSON.stringify(s.responses)) { s.responses = resp; changed = true; }
       if (!changed) return;
       surveySaveLocal();
-      if (drawerLevelOpen && activeCategory === 'pickup' && pickupView === 'survey') renderSurveySection();
+      /* 설정 칸에 입력 중이면 화면을 다시 그리지 않습니다(글자가 지워지지 않도록). */
+      const ae = document.activeElement;
+      const body = document.getElementById('drawerBody');
+      const typing = !!(ae && body && body.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA'));
+      if (!typing && drawerLevelOpen && activeCategory === 'pickup' && pickupView === 'survey') renderSurveySection();
     }
     function surveyPublish() {
       const d = surveyEnsureDraft();
