@@ -2461,6 +2461,106 @@
       word-break: break-all; max-height: 112px; overflow: auto;
       user-select: text; -webkit-user-select: text;
     }
+
+    /* ---------- 📋 학부모 조사 (v45) ---------- */
+    .sv-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+      background: #eef3f9; border: 1.5px solid #dbe4f0; border-radius: 12px;
+      padding: 4px; margin-bottom: 10px;
+    }
+    .sv-switch button {
+      border: 0; border-radius: 9px; background: transparent; color: #475569;
+      font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: -0.3px;
+      padding: 10px 4px; cursor: pointer; min-width: 0; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .sv-switch button.on { background: #ffffff; color: #1d4ed8; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1); }
+    .sv-switch button:active { transform: translateY(1px); }
+
+    .sv-card {
+      border: 1.5px solid #dbe4f0; border-radius: 14px; background: #ffffff;
+      padding: 11px 11px 12px; margin-bottom: 10px;
+    }
+    .sv-card-head { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+    .sv-card-head .t { font-size: 13.5px; font-weight: 900; letter-spacing: -0.3px; }
+    .sv-card-head .rt { margin-left: auto; font-size: 10.5px; font-weight: 800; color: #94a3b8; }
+    .sv-sublabel { display: block; font-size: 11px; font-weight: 900; color: #475569; margin: 8px 0 4px; }
+    .sv-sublabel:first-of-type { margin-top: 0; }
+    .sv-note { margin: 7px 0 0; font-size: 10.5px; font-weight: 700; color: #64748b; line-height: 1.6; word-break: keep-all; }
+    .sv-note.warn { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px 10px; color: #92400e; }
+    .sv-note.ok { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 8px 10px; color: #166534; }
+    .sv-note.box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; }
+
+    .sv-chiprow { display: flex; flex-wrap: wrap; gap: 5px; }
+    .sv-chip {
+      display: inline-flex; align-items: center; gap: 3px;
+      border: 1.5px solid #dbe4f0; background: #ffffff; color: #334155;
+      border-radius: 999px; padding: 5px 9px;
+      font-family: inherit; font-size: 12px; font-weight: 800; letter-spacing: -0.2px;
+      cursor: pointer; max-width: 100%;
+    }
+    .sv-chip .x { color: #dc2626; font-weight: 900; font-size: 10.5px; padding-left: 1px; }
+    .sv-chip.on { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .sv-chip.on .x { color: #dbeafe; }
+    .sv-chip.add { border-style: dashed; border-color: #bfdbfe; color: #1d4ed8; background: #f8fbff; }
+    .sv-chip b { font-weight: 900; }
+
+    .sv-inline { display: flex; gap: 5px; margin-top: 6px; }
+    .sv-inline input {
+      flex: 1 1 auto; min-width: 0; height: 38px; border-radius: 10px;
+      border: 1.5px solid #cbd5e1; padding: 0 10px;
+      font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none; background: #fff;
+    }
+    .sv-inline input:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14); }
+    .sv-inline button {
+      flex: 0 0 auto; height: 38px; padding: 0 12px; border: 0; border-radius: 10px;
+      background: #2563eb; color: #fff; font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer;
+    }
+
+    .sv-stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .sv-stat {
+      border: 1.5px solid #dbe4f0; border-radius: 12px; background: #f8fbff;
+      padding: 9px 10px; text-align: left;
+    }
+    .sv-stat .lb { display: block; font-size: 10.5px; font-weight: 800; color: #64748b; }
+    .sv-stat .vl { display: block; font-size: 21px; font-weight: 900; letter-spacing: -0.5px; margin-top: 1px; }
+    .sv-stat .vl small { font-size: 11px; font-weight: 800; color: #64748b; margin-left: 2px; }
+    .sv-stat.done { background: #f0fdf4; border-color: #bbf7d0; }
+    .sv-stat.done .vl { color: #166534; }
+    .sv-stat.miss { background: #fff7ed; border-color: #fed7aa; }
+    .sv-stat.miss .vl { color: #9a3412; }
+
+    .sv-link-box {
+      width: 100%; box-sizing: border-box; margin-top: 8px;
+      border: 1.5px solid #cbd5e1; border-radius: 11px; background: #f8fafc; color: #334155;
+      padding: 9px 10px; font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 10px; line-height: 1.55; word-break: break-all;
+      max-height: 96px; overflow: auto; user-select: text; -webkit-user-select: text;
+    }
+
+    .sv-resp {
+      border: 1.5px solid #dbe4f0; border-radius: 12px; background: #ffffff;
+      padding: 10px 10px 9px; margin-bottom: 7px;
+    }
+    .sv-resp.applied { border-color: #bbf7d0; background: #f7fef9; }
+    .sv-resp.dupe { opacity: 0.72; }
+    .sv-resp-head { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 5px; }
+    .sv-resp-head .nm { font-size: 14.5px; font-weight: 900; letter-spacing: -0.3px; }
+    .sv-resp-head .meta { font-size: 10.5px; font-weight: 800; color: #94a3b8; }
+    .sv-resp-days { display: flex; flex-direction: column; gap: 2px; margin: 5px 0 7px; }
+    .sv-resp-days .dr { display: flex; gap: 6px; font-size: 11.5px; font-weight: 800; color: #334155; }
+    .sv-resp-days .dr b { flex: 0 0 16px; color: #64748b; font-weight: 900; }
+    .sv-resp-days .dr .off { color: #94a3b8; font-weight: 700; }
+    .sv-resp-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sv-resp-acts .pro-btn { flex: 0 1 auto; }
+
+    .sv-miss-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+    .sv-miss-list span {
+      font-size: 11px; font-weight: 800; color: #9a3412; background: #fff7ed;
+      border: 1px solid #fed7aa; border-radius: 999px; padding: 3px 8px;
+    }
+    .sv-toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+    .sv-toolbar .pro-btn { flex: 1 1 0; min-width: 0; font-size: 12px; padding: 9px 6px; letter-spacing: -0.3px; }
   </style>
 </head>
 <body>
@@ -2612,7 +2712,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.44 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.45 🔄</span>
           </div>
         </div>
       </div>
@@ -4667,6 +4767,7 @@
     function renderPickupSection() {
       const body = document.getElementById('drawerBody');
       if (!body) return;
+      if (pickupView === 'survey') { renderSurveySection(); return; }
       if (PICKUP_DAYS.indexOf(pickupDay) < 0) pickupDay = pickupTodayWeekday() || '월';
       const todayDay = pickupTodayWeekday();
       const checkReady = !!todayDay && pickupDay === todayDay;
@@ -4730,6 +4831,10 @@
         + '  <div class="pk-title">🚌 차량·도보 픽업</div>'
         + '  <div class="hint">요일 → 시간대(부) → 위치 순서로 확인하고 수정합니다</div>'
         + '</div></div>'
+        + '<div class="sv-switch">'
+        + '<button type="button" class="on" onclick="setPickupView(\'schedule\')">🚌 차량표</button>'
+        + '<button type="button" onclick="setPickupView(\'survey\')">📋 학부모 조사</button>'
+        + '</div>'
         + renderPickupAlarmBar()
         + '<div class="pkc-daybar">' + daybar + '</div>'
         + filterBar
@@ -5693,6 +5798,669 @@
       let n = 0;
       PICKUP_DAYS.forEach(function (d) { n += ((src[d] || []).length); });
       return n;
+    }
+
+    /* =========================================================
+       📋 학부모 조사 (v45)
+       ---------------------------------------------------------
+       · 학부모는 pickup-survey.html 링크만 열면 앱 설치·로그인 없이
+         요일별 등원 시간과 차량(도보) 위치를 제출합니다.
+       · 서버 경로: dojangs/{room}/pickupSurvey
+           meta      — 조사 설정(제목·요일·시간대·위치) : 개인정보 없음
+           responses — 학부모가 제출한 응답(이름·선택)
+       · 수련생 명단(students)은 학부모 페이지로 절대 내려보내지 않습니다.
+         명단 대조와 차량표 반영은 이 앱 안에서만 합니다.
+       ========================================================= */
+    const LS_SURVEY = 'tkp_survey_v1';
+    let pickupView = 'schedule';       /* 'schedule' | 'survey' */
+    let surveyState = null;            /* { meta, responses, applied, match, sub } */
+    let surveyDraft = null;            /* 설정 편집 중인 값 */
+    let surveyMissingOpen = false;
+
+    function surveyLoad() {
+      if (surveyState) return surveyState;
+      const raw = readJSON(LS_SURVEY, null);
+      surveyState = {
+        meta: (raw && raw.meta && typeof raw.meta === 'object') ? raw.meta : null,
+        responses: (raw && raw.responses && typeof raw.responses === 'object') ? raw.responses : {},
+        applied: (raw && raw.applied && typeof raw.applied === 'object') ? raw.applied : {},
+        match: (raw && raw.match && typeof raw.match === 'object') ? raw.match : {},
+        sub: null
+      };
+      return surveyState;
+    }
+    function surveySaveLocal() {
+      const s = surveyLoad();
+      writeLocalJSON(LS_SURVEY, { meta: s.meta, responses: s.responses, applied: s.applied, match: s.match });
+    }
+    function surveyBasePath() {
+      const base = tkpSyncBasePath();
+      return base ? (base + '/pickupSurvey') : '';
+    }
+
+    /* ---------- 조사 설정(meta) ---------- */
+    function surveyTimesFromSchedule() {
+      const seen = {};
+      const out = [];
+      PICKUP_DAYS.forEach(function (day) {
+        (pickupSchedule[day] || []).forEach(function (slot) {
+          const name = String(slot.name || '').trim();
+          if (!name || seen[name]) return;
+          seen[name] = true;
+          out.push({ k: name, l: name + (slot.alarm ? ' · ' + slot.alarm : '') });
+        });
+      });
+      const tm = function (o) {
+        const seg = String(o.l || '').split('·');
+        const t = (seg.length > 1 ? seg[1] : seg[0]).match(/(\d{1,2}:\d{2})/);
+        return t ? t[1] : '99:99';
+      };
+      out.sort(function (a, b) {
+        const ta = tm(a), tb = tm(b);
+        return ta < tb ? -1 : (ta > tb ? 1 : 0);
+      });
+      return out;
+    }
+    function surveyLocsFromSchedule() {
+      const seen = { '도보': true };
+      const out = ['도보'];
+      PICKUP_DAYS.forEach(function (day) {
+        (pickupSchedule[day] || []).forEach(function (slot) {
+          (slot.locations || []).forEach(function (loc) {
+            const name = String(loc.name || '').trim();
+            if (!name || seen[name]) return;
+            seen[name] = true;
+            out.push(name);
+          });
+        });
+      });
+      return out;
+    }
+    function surveyDefaultMeta() {
+      return {
+        v: 1,
+        surveyId: 'sv' + Date.now().toString(36),
+        title: '방학 차량·시간표 조사',
+        days: ['월', '화', '수', '목', '금'],
+        times: surveyTimesFromSchedule(),
+        locs: surveyLocsFromSchedule(),
+        note: '',
+        on: true,
+        at: 0
+      };
+    }
+    function surveyCopyMeta(m) {
+      const src = m || {};
+      return {
+        v: 1,
+        surveyId: String(src.surveyId || ('sv' + Date.now().toString(36))),
+        title: String(src.title || '방학 차량·시간표 조사'),
+        days: (Array.isArray(src.days) ? src.days : ['월', '화', '수', '목', '금']).filter(function (d) { return PICKUP_DAYS.indexOf(d) >= 0; }),
+        times: (Array.isArray(src.times) ? src.times : []).filter(function (t) { return t && t.k; }).map(function (t) {
+          return { k: String(t.k), l: String(t.l || t.k) };
+        }),
+        locs: (Array.isArray(src.locs) ? src.locs : []).filter(function (l) { return String(l || '').trim(); }).map(function (l) { return String(l); }),
+        note: String(src.note || ''),
+        on: true,
+        at: Number(src.at) || 0
+      };
+    }
+    function surveyEnsureDraft() {
+      if (!surveyDraft) {
+        const s = surveyLoad();
+        surveyDraft = s.meta ? surveyCopyMeta(s.meta) : surveyDefaultMeta();
+        if (!surveyDraft.times.length) surveyDraft.times = surveyTimesFromSchedule();
+        if (!surveyDraft.locs.length) surveyDraft.locs = surveyLocsFromSchedule();
+      }
+      return surveyDraft;
+    }
+
+    /* ---------- 학부모 링크 ---------- */
+    function surveyPageBase() {
+      let base = location.origin + location.pathname;
+      base = base.replace(/[^\/]*$/, '');
+      return base || (location.origin + '/');
+    }
+    function surveyLink() {
+      const cfg = tkpSyncCfg();
+      if (!cfg || !cfg.url || !cfg.room) return '';
+      return surveyPageBase() + 'pickup-survey.html?d=' + encodeURIComponent(cfg.url)
+        + '&r=' + encodeURIComponent(cfg.room)
+        + (cfg.code ? '&c=' + encodeURIComponent(cfg.code) : '');
+    }
+    function surveyCopy(text, okMsg) {
+      const fallback = function () {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          toast(ok ? okMsg : '길게 눌러 복사해 주세요');
+        } catch (e) { toast('길게 눌러 복사해 주세요'); }
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, fallback);
+          return;
+        }
+      } catch (e) {}
+      fallback();
+    }
+    function surveyKakaoText() {
+      const s = surveyLoad();
+      const meta = s.meta || surveyEnsureDraft();
+      const link = surveyLink();
+      const days = (meta.days || []).join('·');
+      return (meta.title || '차량·시간표 조사') + '\n\n'
+        + '안녕하세요 학부모님!\n'
+        + days + '요일 등원 시간과 차량(도보) 이용을 정리하려고 합니다.\n'
+        + '아래 링크를 누르면 앱 설치·로그인 없이 30초면 끝납니다.\n\n'
+        + (link || '(링크를 만들려면 ☁️ 실시간 연동을 먼저 켜 주세요)')
+        + '\n\n'
+        + '1) 수련생 이름을 적고\n'
+        + '2) 요일마다 [등원 안 함] 또는 시간을 고르고\n'
+        + '3) 태우고 내릴 곳(도보·1호차·아파트)을 고른 뒤 [제출하기]만 누르면 됩니다.\n\n'
+        + '링크가 안 열리면 카톡에서 링크를 길게 눌러 [다른 브라우저로 열기]를 골라 주세요.';
+    }
+    function surveyCopyLink() {
+      const link = surveyLink();
+      if (!link) { toast('☁️ 실시간 연동을 먼저 켜 주세요'); return; }
+      surveyCopy(link, '학부모 링크를 복사했습니다');
+    }
+    function surveyCopyKakao() {
+      surveyCopy(surveyKakaoText(), '카톡 안내문을 복사했습니다');
+    }
+
+    /* ---------- 서버 연결 ---------- */
+    function surveySubscribe() {
+      const s = surveyLoad();
+      if (s.sub || !tkpSyncActive() || !SYNC_STATE.db) return;
+      const path = surveyBasePath();
+      if (!path) return;
+      const ref = SYNC_STATE.db.ref(path);
+      try {
+        ref.on('value', function (snap) {
+          surveyOnServer((snap && typeof snap.val === 'function') ? snap.val() : null);
+        }, function () {});
+        s.sub = ref;
+      } catch (e) {}
+    }
+    function surveyUnsubscribe() {
+      const s = surveyLoad();
+      if (s.sub) { try { s.sub.off(); } catch (e) {} s.sub = null; }
+    }
+    function surveyOnServer(v) {
+      const s = surveyLoad();
+      const meta = (v && v.meta && typeof v.meta === 'object') ? v.meta : null;
+      const resp = (v && v.responses && typeof v.responses === 'object') ? v.responses : {};
+      let changed = false;
+      if (meta && (!s.meta || (Number(meta.at) || 0) >= (Number(s.meta.at) || 0))) {
+        if (JSON.stringify(meta) !== JSON.stringify(s.meta)) { s.meta = meta; surveyDraft = null; changed = true; }
+      }
+      if (JSON.stringify(resp) !== JSON.stringify(s.responses)) { s.responses = resp; changed = true; }
+      if (!changed) return;
+      surveySaveLocal();
+      if (drawerLevelOpen && activeCategory === 'pickup' && pickupView === 'survey') renderSurveySection();
+    }
+    function surveyPublish() {
+      const d = surveyEnsureDraft();
+      if (!d.days.length) { toast('요일을 하나 이상 골라 주세요'); return; }
+      if (!d.times.length) { toast('도장 시간대를 하나 이상 넣어 주세요'); return; }
+      if (!d.locs.length) { toast('탑승 위치를 하나 이상 넣어 주세요'); return; }
+      const meta = surveyCopyMeta(d);
+      meta.at = Date.now();
+      meta.updatedAt = meta.at;
+      const s = surveyLoad();
+      s.meta = meta;
+      surveyDraft = surveyCopyMeta(meta);
+      surveySaveLocal();
+      if (activeCategory === 'pickup' && pickupView === 'survey') renderSurveySection();
+      if (!tkpSyncActive() || !SYNC_STATE.db) {
+        toast('이 폰에만 저장했습니다 · 학부모 링크로 받으려면 ☁️ 실시간 연동을 켜 주세요');
+        return;
+      }
+      const ref = SYNC_STATE.db.ref(surveyBasePath() + '/meta');
+      ref.set(meta).then(function () {
+        toast('조사를 시작했습니다 · 링크를 학부모님께 보내세요');
+      }, function () {
+        toast('서버에 올리지 못했습니다 · 실시간 연동 상태를 확인해 주세요');
+      });
+    }
+
+    /* ---------- 설정 편집 ---------- */
+    function surveySetTitle(v) { surveyEnsureDraft().title = String(v || '').trim() || '차량·시간표 조사'; }
+    function surveyToggleDay(day) {
+      if (PICKUP_DAYS.indexOf(day) < 0) return;
+      const d = surveyEnsureDraft();
+      const i = d.days.indexOf(day);
+      if (i >= 0) d.days.splice(i, 1); else d.days.push(day);
+      d.days.sort(function (a, b) { return PICKUP_DAYS.indexOf(a) - PICKUP_DAYS.indexOf(b); });
+      renderSurveySection();
+    }
+    function surveyAddTime() {
+      const el = document.getElementById('svNewTime');
+      const v = String(el ? el.value : '').trim();
+      if (!v) { toast('시간대 이름을 적어 주세요'); if (el) el.focus(); return; }
+      const d = surveyEnsureDraft();
+      if (d.times.some(function (t) { return t.k === v; })) { toast('이미 있는 시간대입니다'); return; }
+      const alarm = (v.match(/(\d{1,2}:\d{2})/) || [])[1] || '';
+      d.times.push({ k: v, l: alarm && v.indexOf(alarm) < 0 ? (v + ' · ' + alarm) : v });
+      renderSurveySection();
+    }
+    function surveyRemoveTime(i) {
+      const d = surveyEnsureDraft();
+      if (i < 0 || i >= d.times.length) return;
+      d.times.splice(i, 1);
+      renderSurveySection();
+    }
+    function surveyAddLoc() {
+      const el = document.getElementById('svNewLoc');
+      const v = String(el ? el.value : '').trim();
+      if (!v) { toast('장소 이름을 적어 주세요'); if (el) el.focus(); return; }
+      const d = surveyEnsureDraft();
+      if (d.locs.indexOf(v) >= 0) { toast('이미 있는 장소입니다'); return; }
+      d.locs.push(v);
+      renderSurveySection();
+    }
+    function surveyRemoveLoc(i) {
+      const d = surveyEnsureDraft();
+      if (i < 0 || i >= d.locs.length) return;
+      d.locs.splice(i, 1);
+      renderSurveySection();
+    }
+    function surveyReloadFromSchedule() {
+      const d = surveyEnsureDraft();
+      d.times = surveyTimesFromSchedule();
+      d.locs = surveyLocsFromSchedule();
+      renderSurveySection();
+      toast('지금 차량표에서 시간대·위치를 다시 가져왔습니다');
+    }
+    function surveyNewRound() {
+      if (!window.confirm('새 조사로 시작할까요?\n\n· 지금까지 받은 응답은 [이전 조사] 기록으로 남고 이 화면에서는 숨겨집니다.\n· 저장된 차량표는 바뀌지 않습니다.')) return;
+      const d = surveyEnsureDraft();
+      d.surveyId = 'sv' + Date.now().toString(36);
+      surveyPublish();
+      toast('새 조사로 시작했습니다');
+    }
+    function surveyToggleMissing() {
+      surveyMissingOpen = !surveyMissingOpen;
+      renderSurveySection();
+    }
+
+    /* ---------- 응답 → 명단 대조 ---------- */
+    function surveyNormName(n) { return String(n || '').replace(/\s+/g, '').trim(); }
+    function surveyResponses() {
+      const s = surveyLoad();
+      const sid = (s.meta && s.meta.surveyId) || '';
+      const out = [];
+      Object.keys(s.responses || {}).forEach(function (id) {
+        const r = s.responses[id];
+        if (!r || typeof r !== 'object') return;
+        if (sid && r.surveyId && r.surveyId !== sid) return;
+        const o = {};
+        Object.keys(r).forEach(function (k) { o[k] = r[k]; });
+        o.id = id;
+        out.push(o);
+      });
+      out.sort(function (a, b) { return (Number(b.at) || 0) - (Number(a.at) || 0); });
+      return out;
+    }
+    function surveyCandidates(resp) {
+      const nm = surveyNormName(resp && resp.name);
+      if (!nm) return [];
+      let c = students.filter(function (x) { return surveyNormName(x.name) === nm; });
+      if (!c.length && nm.length >= 2) {
+        c = students.filter(function (x) { return surveyNormName(x.name).indexOf(nm) >= 0; });
+      }
+      if (c.length > 1 && resp.d4) {
+        const byD4 = c.filter(function (x) { return String(x.d4) === String(resp.d4); });
+        if (byD4.length) c = byD4;
+      }
+      if (c.length > 1 && resp.grade) {
+        const g = String(resp.grade);
+        const byG = c.filter(function (x) { return String(x.grade || '').indexOf(g) >= 0; });
+        if (byG.length) c = byG;
+      }
+      return c;
+    }
+    function surveyPickStudent(rid, resp) {
+      const s = surveyLoad();
+      const forced = s.match[rid];
+      if (forced) {
+        const st = students.filter(function (x) { return x.id === forced; })[0];
+        if (st) return { stu: st, cands: [st], forced: true };
+      }
+      const c = surveyCandidates(resp);
+      /* 이름이 같은 수련생이 여럿이면 임의로 고르지 않고 사범님이 지정하게 합니다. */
+      if (c.length > 1) return { stu: null, cands: c, forced: false };
+      return { stu: c[0] || null, cands: c, forced: false };
+    }
+    function surveyForceMatch(rid, sid) {
+      const s = surveyLoad();
+      s.match[rid] = sid;
+      surveySaveLocal();
+      renderSurveySection();
+      toast('수련생을 지정했습니다');
+    }
+    function surveyClearMatch(rid) {
+      const s = surveyLoad();
+      delete s.match[rid];
+      surveySaveLocal();
+      renderSurveySection();
+    }
+
+    /* ---------- 차량표 반영 ---------- */
+    function surveyInsertSlot(list, slot) {
+      const s = surveyLoad();
+      const order = (s.meta && Array.isArray(s.meta.times)) ? s.meta.times.map(function (t) { return String(t.k); }) : [];
+      const my = order.indexOf(String(slot.name));
+      if (my < 0) { list.push(slot); return; }
+      for (let i = 0; i < list.length; i++) {
+        const oi = order.indexOf(String((list[i] || {}).name || '').trim());
+        if (oi < 0) continue;
+        if (oi > my) { list.splice(i, 0, slot); return; }
+      }
+      list.push(slot);
+    }
+    function surveyFindSlot(day, t) {
+      const key = String(t || '').trim();
+      if (!key) return null;
+      if (!Array.isArray(pickupSchedule[day])) pickupSchedule[day] = [];
+      const list = pickupSchedule[day];
+      const found = list.filter(function (s) { return String((s && s.name) || '').trim() === key; })[0];
+      if (found) return found;
+      const slot = {
+        id: uid('SL'),
+        name: key,
+        tag: '',
+        note: '',
+        alarm: (key.match(/(\d{1,2}:\d{2})/) || [])[1] || '',
+        alarmOn: true,
+        locations: []
+      };
+      surveyInsertSlot(list, slot);
+      return slot;
+    }
+    function surveyFindLoc(slot, name) {
+      const nm = String(name || '도보').trim() || '도보';
+      if (!Array.isArray(slot.locations)) slot.locations = [];
+      const norm = function (v) { return String(v || '').replace(/\s+/g, ''); };
+      const found = slot.locations.filter(function (l) { return norm(l && l.name) === norm(nm); })[0];
+      if (found) {
+        if (!Array.isArray(found.students)) found.students = [];
+        return found;
+      }
+      const loc = { id: uid('LC'), minutes: null, name: nm, students: [] };
+      slot.locations.push(loc);
+      return loc;
+    }
+    function surveyMarkApplied(rid, ts) {
+      const s = surveyLoad();
+      const when = ts || Date.now();
+      s.applied[rid] = when;
+      if (s.responses[rid]) s.responses[rid].appliedAt = when;
+      surveySaveLocal();
+      if (tkpSyncActive() && SYNC_STATE.db) {
+        try {
+          SYNC_STATE.db.ref(surveyBasePath() + '/responses/' + rid).update({ appliedAt: when });
+        } catch (e) {}
+      }
+    }
+    function surveyAppliedAt(rid) {
+      const s = surveyLoad();
+      const r = (s.responses || {})[rid] || {};
+      const when = Math.max(Number(s.applied[rid]) || 0, Number(r.appliedAt) || 0);
+      if (!when) return 0;
+      /* 학부모님이 다시 제출해 응답이 바뀌면 '미적용'으로 돌려 다시 적용할 수 있게 합니다. */
+      if (Number(r.at) > when) return 0;
+      return when;
+    }
+    /* 응답 한 건을 차량표(pickupSchedule)에 반영합니다. */
+    function surveyApplyOne(rid, silent) {
+      const s = surveyLoad();
+      const resp = s.responses[rid];
+      if (!resp) return 0;
+      const pick = surveyPickStudent(rid, resp);
+      const stu = pick.stu;
+      if (!stu) {
+        if (!silent) toast(pick.cands.length > 1 ? '동명이인입니다 · 수련생을 먼저 골라 주세요' : '명단에서 수련생을 찾지 못했습니다');
+        return 0;
+      }
+      let touched = 0;
+      /* 1) 이 수련생의 기존 요일 배정을 모두 정리합니다. */
+      PICKUP_DAYS.forEach(function (day) {
+        (pickupSchedule[day] || []).forEach(function (slot) {
+          (slot.locations || []).forEach(function (loc) {
+            const list = Array.isArray(loc.students) ? loc.students : [];
+            const keep = list.filter(function (x) {
+              if (!x) return false;
+              if (x.key === stu.id) return false;
+              return !(String(x.name) === String(stu.name) && /^c:/.test(String(x.key || '')));
+            });
+            if (keep.length !== list.length) { loc.students = keep; touched++; }
+          });
+        });
+      });
+      /* 2) 조사에서 고른 요일·시간대·위치로 새로 넣습니다. */
+      let added = 0;
+      const days = (s.meta && Array.isArray(s.meta.days) && s.meta.days.length) ? s.meta.days : PICKUP_DAYS;
+      days.forEach(function (day) {
+        const p = (resp.picks || {})[day];
+        if (!p || !p.t) return;   /* 등원 안 함 */
+        const slot = surveyFindSlot(day, p.t);
+        if (!slot) return;
+        const loc = surveyFindLoc(slot, p.p || '도보');
+        if (!loc.students.some(function (x) { return x && x.key === stu.id; })) {
+          loc.students.push({ key: stu.id, name: stu.name });
+          added++;
+        }
+      });
+      if (touched || added) writeJSON(LS_KEYS.schedule, pickupSchedule);
+      surveyMarkApplied(rid);
+      if (!silent) {
+        toast(stu.name + ' · 차량표에 반영했습니다' + (added ? ' (' + added + '일)' : ''));
+        if (activeCategory === 'pickup' && pickupView === 'survey') renderSurveySection();
+      }
+      return added;
+    }
+    function surveyApplyAll() {
+      const list = surveyResponses();
+      if (!list.length) { toast('아직 받은 응답이 없습니다'); return; }
+      let n = 0;
+      list.forEach(function (r) {
+        if (surveyAppliedAt(r.id)) return;
+        const pick = surveyPickStudent(r.id, r);
+        if (!pick.stu) return;
+        surveyApplyOne(r.id, true);
+        n++;
+      });
+      if (!n) { toast('새로 적용할 응답이 없습니다'); }
+      else {
+        renderSurveySection();
+        toast(n + '건을 차량표에 반영했습니다');
+      }
+    }
+    function setPickupView(v) {
+      pickupView = (v === 'survey') ? 'survey' : 'schedule';
+      if (pickupView === 'survey') surveySubscribe();
+      renderPickupSection();
+      const body = document.getElementById('drawerBody');
+      if (body) body.scrollTop = 0;
+    }
+    function surveyGoSync() {
+      openSyncPanel();
+      tkpGo('section', { section: 'sync' });
+    }
+
+    /* ---------- 화면: 📋 학부모 조사 ---------- */
+    function renderSurveySection() {
+      const body = document.getElementById('drawerBody');
+      if (!body) return;
+      const scrollTop = body.scrollTop;
+      const s = surveyLoad();
+      if (tkpSyncActive() && SYNC_STATE.db) surveySubscribe();
+      const d = surveyEnsureDraft();
+      const on = tkpSyncActive();
+      const link = surveyLink();
+      const list = surveyResponses();
+
+      const items = list.map(function (r) {
+        const pick = surveyPickStudent(r.id, r);
+        return { r: r, stu: pick.stu, cands: pick.cands, forced: pick.forced };
+      });
+      const seen = {};
+      items.forEach(function (it) {
+        if (!it.stu) return;
+        if (seen[it.stu.id]) it.dupe = true; else seen[it.stu.id] = true;
+      });
+      const covered = {};
+      Object.keys(seen).forEach(function (k) { covered[k] = true; });
+      const activeStu = students.filter(function (x) { return !isPausedStudent(x); });
+      const missing = activeStu.filter(function (x) { return !covered[x.id]; });
+
+      let html = '';
+      html += '<div class="pk-head"><div>'
+        + '  <div class="pk-title">🚌 차량·도보 픽업</div>'
+        + '  <div class="hint">학부모님이 링크로 보낸 시간·차량을 차량표에 그대로 반영합니다</div>'
+        + '</div></div>';
+      html += '<div class="sv-switch">'
+        + '<button type="button" onclick="setPickupView(\'schedule\')">🚌 차량표</button>'
+        + '<button type="button" class="on" onclick="setPickupView(\'survey\')">📋 학부모 조사</button>'
+        + '</div>';
+
+      if (!on) {
+        html += '<div class="sv-note warn" style="margin-bottom:10px;">'
+          + '☁️ <b>실시간 연동이 꺼져 있습니다.</b><br>학부모 링크로 받은 응답은 실시간 연동을 켜야 이 화면으로 모입니다.'
+          + '<div class="sv-toolbar"><button class="pro-btn sm" type="button" onclick="surveyGoSync()">☁️ 실시간 연동 열기</button></div>'
+          + '</div>';
+      }
+
+      /* ① 조사 설정 */
+      html += '<div class="sv-card">'
+        + '<div class="sv-card-head"><span class="t">📝 조사 설정</span>'
+        + '<span class="rt">' + (s.meta ? ('마지막 저장 ' + esc(surveyTimeText(Number(s.meta.at) || 0))) : '아직 만든 조사 없음') + '</span></div>'
+        + '<span class="sv-sublabel">조사 제목 (학부모 화면 맨 위)</span>'
+        + '<input class="pk-input" id="svTitle" type="text" maxlength="30" value="' + esc(d.title) + '" onchange="surveySetTitle(this.value)" />'
+        + '<span class="sv-sublabel">요일</span>'
+        + '<div class="sv-chiprow">' + PICKUP_DAYS.map(function (day) {
+            const sel = d.days.indexOf(day) >= 0;
+            return '<button type="button" class="sv-chip' + (sel ? ' on' : '') + '" onclick="surveyToggleDay(\'' + day + '\')">' + day + '</button>';
+          }).join('') + '</div>'
+        + '<span class="sv-sublabel">도장 시간대 <span class="hint">(학부모님이 고를 시간)</span></span>'
+        + '<div class="sv-chiprow">' + (d.times.length ? d.times.map(function (t, ti) {
+            return '<button type="button" class="sv-chip" title="누르면 뺍니다" onclick="surveyRemoveTime(' + ti + ')">' + esc(t.k) + '<span class="x">✕</span></button>';
+          }).join('') : '<span class="hint">아래 칸에서 시간대를 추가해 주세요</span>') + '</div>'
+        + '<div class="sv-inline"><input id="svNewTime" type="text" maxlength="14" placeholder="예: 5시부" />'
+        + '<button type="button" onclick="surveyAddTime()">추가</button></div>'
+        + '<span class="sv-sublabel">탑승 위치 <span class="hint">(도보·차량·아파트 등)</span></span>'
+        + '<div class="sv-chiprow">' + (d.locs.length ? d.locs.map(function (l, li) {
+            return '<button type="button" class="sv-chip" title="누르면 뺍니다" onclick="surveyRemoveLoc(' + li + ')">' + esc(l) + '<span class="x">✕</span></button>';
+          }).join('') : '<span class="hint">아래 칸에서 장소를 추가해 주세요</span>') + '</div>'
+        + '<div class="sv-inline"><input id="svNewLoc" type="text" maxlength="14" placeholder="예: 한빛아파트" />'
+        + '<button type="button" onclick="surveyAddLoc()">추가</button></div>'
+        + '<div class="sv-toolbar">'
+        + '<button class="pro-btn" type="button" onclick="surveyPublish()">✅ 조사 시작·갱신</button>'
+        + '<button class="pro-btn ghost" type="button" onclick="surveyReloadFromSchedule()">🔄 차량표에서 다시</button>'
+        + '</div>'
+        + '<p class="sv-note">[조사 시작·갱신]을 누르면 제목·요일·시간대·위치만 서버에 올라갑니다. '
+        + '수련생 이름·전화번호는 학부모 링크로 가지 않습니다.</p>'
+        + '</div>';
+
+      /* ② 링크 공유 */
+      html += '<div class="sv-card">'
+        + '<div class="sv-card-head"><span class="t">🔗 학부모 링크</span><span class="rt">앱 설치·로그인 없이 30초</span></div>'
+        + '<div class="sv-toolbar">'
+        + '<button class="pro-btn" type="button" onclick="surveyCopyLink()">🔗 링크 복사</button>'
+        + '<button class="pro-btn ghost" type="button" onclick="surveyCopyKakao()">💬 카톡 안내문 복사</button>'
+        + '</div>'
+        + (link
+            ? '<div class="sv-link-box">' + esc(link) + '</div>'
+            : '<p class="sv-note warn">☁️ 실시간 연동을 켜면 학부모 링크가 만들어집니다.</p>')
+        + '<p class="sv-note">링크는 카톡으로 보내면 학부모님이 누르는 것만으로 열립니다. '
+        + '링크를 아는 사람은 응답을 넣을 수 있으니 학부모님께만 보내 주세요.</p>'
+        + '</div>';
+
+      /* ③ 제출 현황 */
+      html += '<div class="sv-card">'
+        + '<div class="sv-card-head"><span class="t">📊 제출 현황</span>'
+        + '<span class="rt">' + esc(d.title) + '</span></div>'
+        + '<div class="sv-stat-row">'
+        + '  <div class="sv-stat done"><span class="lb">제출 완료</span><span class="vl">' + items.filter(function (it) { return !!it.stu; }).length + '<small>명</small></span></div>'
+        + '  <div class="sv-stat miss"><span class="lb">미제출</span><span class="vl">' + missing.length + '<small>명</small></span></div>'
+        + '</div>'
+        + '<div class="sv-toolbar">'
+        + '<button class="pro-btn" type="button" onclick="surveyApplyAll()">⚡ 미적용 응답 일괄 적용</button>'
+        + '<button class="pro-btn ghost" type="button" onclick="surveyToggleMissing()">' + (surveyMissingOpen ? '접기' : '👀 미제출 명단') + '</button>'
+        + '</div>';
+      if (missing.length === activeStu.length && activeStu.length) {
+        html += '<p class="sv-note">아직 받은 응답이 없습니다. 위 링크를 학부모님께 보내 주세요.</p>';
+      }
+      if (surveyMissingOpen) {
+        html += '<div class="sv-miss-list">' + (missing.length
+          ? missing.map(function (x) { return '<span>' + esc(x.name) + '</span>'; }).join('')
+          : '<span>모두 제출했습니다 🎉</span>') + '</div>'
+          + '<p class="sv-note">재원생 ' + activeStu.length + '명 중 ' + missing.length + '명이 아직 제출하지 않았습니다. (휴관생 제외)</p>';
+      }
+      html += '</div>';
+
+      /* 응답 카드 */
+      if (!list.length) {
+        html += '<div class="empty-box">아직 받은 응답이 없습니다.<br>링크를 보내면 이곳에 학부모님이 고른 시간·차량이 쌓입니다.</div>';
+      } else {
+        html += '<div class="stack-list">' + items.map(function (it) {
+          const r = it.r;
+          const appliedTs = surveyAppliedAt(r.id);
+          const metaBits = [];
+          if (r.d4) metaBits.push('보호자 ' + esc(r.d4));
+          if (r.grade) metaBits.push(esc(r.grade) + '학년');
+          if (r.at) metaBits.push(esc(surveyTimeText(Number(r.at) || 0)));
+          let nameBadge;
+          if (it.stu) {
+            nameBadge = '<span class="badge ' + (it.forced ? 'b-info' : 'b-ok') + '">↔ ' + esc(it.stu.name) + '</span>';
+          } else if (it.cands.length > 1) {
+            nameBadge = '<span class="badge b-warn">동명이인 ' + it.cands.length + '명</span>';
+          } else {
+            nameBadge = '<span class="badge b-err">명단에 없음</span>';
+          }
+          const dayRows = (((s.meta && s.meta.days) || PICKUP_DAYS)).map(function (day) {
+            const p = (r.picks || {})[day];
+            const txt = (!p || (!p.t && p.t !== '')) ? '미선택' : (p.t === '' ? '등원 안 함' : (p.t + (p.p ? ' · ' + p.p : '')));
+            return '<div class="dr"><b>' + esc(day) + '</b><span' + (txt === '등원 안 함' || txt === '미선택' ? ' class="off"' : '') + '>' + esc(txt) + '</span></div>';
+          }).join('');
+          let acts = '';
+          if (appliedTs) {
+            acts += '<span class="badge b-ok">✓ 적용됨 ' + esc(surveyTimeText(appliedTs)) + '</span>';
+            acts += '<button class="pro-btn ghost sm" type="button" onclick="surveyApplyOne(\'' + esc(r.id) + '\')">다시 적용</button>';
+          } else {
+            acts += '<button class="pro-btn sm" type="button" onclick="surveyApplyOne(\'' + esc(r.id) + '\')"' + (it.stu ? '' : ' disabled') + '>차량표에 적용</button>';
+          }
+          if (!it.stu && it.cands.length > 1) {
+            acts += it.cands.map(function (c) {
+              return '<button class="sv-chip" type="button" onclick="surveyForceMatch(\'' + esc(r.id) + '\',\'' + esc(c.id) + '\')">' + esc(c.name) + ' · ' + esc(c.grade || '-') + '</button>';
+            }).join('');
+          }
+          if (it.forced) acts += '<button class="pro-btn ghost sm" type="button" onclick="surveyClearMatch(\'' + esc(r.id) + '\')">지정 해제</button>';
+          return '<div class="sv-resp' + (appliedTs ? ' applied' : '') + (it.dupe ? ' dupe' : '') + '">'
+            + '<div class="sv-resp-head"><span class="nm">' + esc(r.name || '(이름 없음)') + '</span>'
+            + '<span class="meta">' + metaBits.join(' · ') + '</span>' + nameBadge + '</div>'
+            + '<div class="sv-resp-days">' + dayRows + '</div>'
+            + '<div class="sv-resp-acts">' + acts + '</div>'
+            + '</div>';
+        }).join('') + '</div>';
+        html += '<div class="sv-toolbar"><button class="pro-btn ghost" type="button" onclick="surveyNewRound()">🆕 새 조사로 시작</button></div>';
+      }
+
+      body.innerHTML = html;
+      body.scrollTop = scrollTop;
+    }
+    function surveyTimeText(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
     }
 
     /* =========================================================
@@ -8873,6 +9641,8 @@
       tkpSyncAttachListeners();
       tkpSyncSetStatus('online');
       if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
+      try { surveySubscribe(); } catch (e) {}
+      try { if (drawerLevelOpen && activeCategory === 'pickup' && pickupView === 'survey') renderSurveySection(); } catch (e) {}
     }
     function tkpSyncAttachListeners() {
       const db = SYNC_STATE.db;
@@ -8920,6 +9690,8 @@
       }
       SYNC_STATE.status = 'local';
       tkpSyncRefreshBadge();
+      try { surveyUnsubscribe(); } catch (e) {}
+      try { if (drawerLevelOpen && activeCategory === 'pickup' && pickupView === 'survey') renderSurveySection(); } catch (e) {}
     }
     async function tkpSyncPushAll(silent) {
       if (!SYNC_STATE || !SYNC_STATE.db) { toast('먼저 [연결 및 실시간 동기화 시작]을 눌러 주세요'); return false; }

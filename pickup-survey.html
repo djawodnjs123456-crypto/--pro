@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#f4f7fb" />
+<title>차량·시간표 조사</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --primary: #2563eb;
+    --primary-d: #1d4ed8;
+    --text: #0f172a;
+    --sub: #334155;
+    --muted: #64748b;
+    --line: #dbe4f0;
+    --ok-bg: #dcfce7;
+    --ok-fg: #166534;
+    --warn-bg: #fef3c7;
+    --warn-fg: #92400e;
+    --err-bg: #fee2e2;
+    --err-fg: #991b1b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: linear-gradient(180deg, #f9fbff 0%, #eef3fb 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    -webkit-text-size-adjust: 100%;
+    min-height: 100%;
+  }
+  .wrap {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: calc(12px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom));
+  }
+  .top { display: flex; align-items: center; gap: 11px; padding: 4px 2px 12px; }
+  .top .ico {
+    flex: 0 0 auto; width: 46px; height: 46px; border-radius: 13px;
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
+    background: #e0ecff; border: 1px solid #bfdbfe;
+  }
+  .top .t { font-size: 20px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.25; }
+  .top .s { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-top: 2px; word-break: keep-all; }
+
+  .notice {
+    border-radius: 13px; padding: 10px 12px; font-size: 12.5px; font-weight: 700;
+    line-height: 1.55; margin: 0 0 10px; word-break: keep-all;
+    background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;
+  }
+  .notice.warn { background: var(--warn-bg); color: var(--warn-fg); border-color: #fcd34d; }
+  .notice.ok { background: var(--ok-bg); color: var(--ok-fg); border-color: #86efac; }
+  .notice[hidden] { display: none; }
+
+  .card {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+    padding: 13px 13px 14px; margin-bottom: 11px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+  }
+  .step-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .step-h .num {
+    flex: 0 0 auto; width: 24px; height: 24px; border-radius: 8px;
+    background: var(--primary); color: #fff; font-size: 13px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-h .tt { font-size: 16px; font-weight: 900; letter-spacing: -0.3px; }
+  .step-h .rt { margin-left: auto; font-size: 11.5px; font-weight: 800; color: var(--muted); }
+
+  .field { margin-bottom: 9px; }
+  .field > label { display: block; font-size: 12px; font-weight: 800; color: var(--sub); margin-bottom: 4px; }
+  .field > label .opt-tag { font-weight: 700; color: #94a3b8; font-size: 11px; }
+  .inp {
+    width: 100%; height: 50px; border-radius: 12px; border: 1.5px solid var(--line);
+    background: #fff; padding: 0 13px; font-family: inherit; font-size: 17px; font-weight: 800;
+    color: var(--text); outline: none;
+  }
+  .inp::placeholder { font-weight: 600; color: #94a3b8; }
+  .inp:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .help { margin: 3px 1px 0; font-size: 11.5px; font-weight: 600; color: var(--muted); line-height: 1.5; word-break: keep-all; }
+
+  .copy-mon {
+    width: 100%; min-height: 48px; margin: 0 0 11px;
+    border: 1.5px solid #bfdbfe; background: #eff6ff; color: var(--primary-d);
+    border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 900;
+    letter-spacing: -0.3px; cursor: pointer; padding: 8px 10px;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .copy-mon:active { transform: translateY(1px); background: #dbeafe; }
+
+  .day {
+    border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 10px 11px;
+    margin-bottom: 9px; background: #fcfdff;
+  }
+  .day.done { border-color: #93c5fd; background: #f7fbff; }
+  .dh { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+  .dh .dn { font-size: 15.5px; font-weight: 900; letter-spacing: -0.3px; }
+  .dh .ds {
+    margin-left: auto; font-size: 11px; font-weight: 800; color: var(--muted);
+    background: #f1f5f9; border-radius: 999px; padding: 3px 9px;
+    max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .day.done .ds { background: #dbeafe; color: #1e40af; }
+
+  .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .opt {
+    min-height: 52px; padding: 7px 6px;
+    border: 1.5px solid var(--line); border-radius: 11px; background: #fff;
+    font-family: inherit; font-size: 14.5px; font-weight: 800; color: var(--sub);
+    cursor: pointer; line-height: 1.15; letter-spacing: -0.3px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .opt small { font-size: 11px; font-weight: 700; color: #94a3b8; }
+  .opt:active { transform: translateY(1px); }
+  .opt.on { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+  .opt.on small { color: #dbeafe; }
+  .opt.none { color: #475569; }
+  .opt.none.on { background: #475569; border-color: #475569; box-shadow: none; color: #fff; }
+  .opt.direct { color: var(--primary-d); border-style: dashed; border-color: #bfdbfe; background: #f8fbff; font-size: 13.5px; }
+  .opt.direct.on { background: var(--primary-d); border-style: solid; border-color: var(--primary-d); color: #fff; }
+
+  .locs { margin-top: 10px; padding-top: 9px; border-top: 1px dashed #dbe4f0; }
+  .locs[hidden] { display: none; }
+  .lh { font-size: 12px; font-weight: 900; color: #475569; margin-bottom: 6px; }
+  .locs .opt { min-height: 46px; font-size: 14px; }
+
+  .direct-row { display: flex; gap: 6px; margin-top: 7px; }
+  .direct-row[hidden] { display: none; }
+  .direct-row input {
+    flex: 1 1 auto; min-width: 0; height: 44px; border-radius: 11px;
+    border: 1.5px solid var(--line); padding: 0 11px; font-family: inherit;
+    font-size: 15px; font-weight: 700; outline: none; background: #fff;
+  }
+  .direct-row input:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
+  .direct-row button {
+    flex: 0 0 auto; width: 62px; height: 44px; border: 0; border-radius: 11px;
+    background: var(--primary); color: #fff; font-family: inherit;
+    font-size: 14px; font-weight: 900; cursor: pointer;
+  }
+
+  .submit-btn {
+    width: 100%; height: 58px; margin-top: 4px;
+    border: 0; border-radius: 15px; background: var(--primary); color: #fff;
+    font-family: inherit; font-size: 19px; font-weight: 900; letter-spacing: -0.3px;
+    cursor: pointer; box-shadow: 0 8px 22px rgba(37, 99, 235, 0.28);
+  }
+  .submit-btn:active { transform: translateY(1px); }
+  .submit-btn[disabled] { background: #94a3b8; box-shadow: none; }
+  .foot { margin: 12px 4px 0; font-size: 11px; font-weight: 600; color: #94a3b8; line-height: 1.6; text-align: center; word-break: keep-all; }
+
+  /* 제출 완료 화면 */
+  .done { text-align: center; padding: 10px 2px 6px; }
+  .done[hidden] { display: none; }
+  .done .big { font-size: 46px; line-height: 1; margin: 8px 0 6px; animation: pop 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .done h2 { font-size: 23px; font-weight: 900; margin: 0 0 4px; letter-spacing: -0.5px; }
+  .done .who { font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 12px; }
+  .sum { text-align: left; border: 1.5px solid var(--line); border-radius: 13px; overflow: hidden; background: #fff; }
+  .sum .r { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-bottom: 1px solid #eef2f7; font-size: 14px; }
+  .sum .r:last-child { border-bottom: 0; }
+  .sum .r b { flex: 0 0 34px; font-weight: 900; color: #475569; }
+  .sum .r span { font-weight: 800; word-break: keep-all; }
+  .sum .r .off { color: #94a3b8; font-weight: 700; }
+  .done-acts { display: flex; gap: 7px; margin-top: 12px; }
+  .done-acts button {
+    flex: 1 1 0; min-height: 48px; border-radius: 12px; font-family: inherit;
+    font-size: 14px; font-weight: 900; cursor: pointer;
+    border: 1.5px solid #bfdbfe; background: #fff; color: var(--primary-d);
+  }
+  .done-acts button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .sumtext {
+    margin-top: 10px; padding: 11px; border-radius: 12px; background: #f8fafc;
+    border: 1.5px dashed #cbd5e1; font-size: 12.5px; font-weight: 700; line-height: 1.6;
+    white-space: pre-wrap; text-align: left; color: #334155; -webkit-user-select: text; user-select: text;
+    max-height: 190px; overflow: auto;
+  }
+  .sumtext[hidden] { display: none; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(14px);
+    background: rgba(15, 23, 42, 0.92); color: #fff; font-size: 13px; font-weight: 800;
+    padding: 10px 15px; border-radius: 999px; opacity: 0; pointer-events: none;
+    transition: opacity 0.22s, transform 0.22s; z-index: 90; max-width: 88vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (max-width: 360px) {
+    .opt { font-size: 13.5px; min-height: 50px; }
+    .top .t { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="ico" aria-hidden="true">🚌</div>
+    <div>
+      <div class="t" id="topTitle">차량·시간표 조사</div>
+      <div class="s" id="topSub">요일별 등원 시간과 차량(도보)을 알려 주세요</div>
+    </div>
+  </div>
+
+  <div class="notice" id="notice" hidden></div>
+
+  <div id="form">
+    <section class="card">
+      <div class="step-h"><span class="num">1</span><span class="tt">수련생 이름</span></div>
+      <div class="field">
+        <label for="nm">이름 <span class="opt-tag">(필수)</span></label>
+        <input class="inp" id="nm" type="text" inputmode="text" autocomplete="name" placeholder="예: 김민준" maxlength="20" />
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="d4">보호자 뒷번호 4자리 <span class="opt-tag">(선택)</span></label>
+          <input class="inp" id="d4" type="tel" inputmode="numeric" autocomplete="off" placeholder="1234" maxlength="4" />
+        </div>
+        <div class="field">
+          <label for="grade">학년 <span class="opt-tag">(선택)</span></label>
+          <input class="inp" id="grade" type="text" autocomplete="off" placeholder="예: 2" maxlength="6" />
+        </div>
+      </div>
+      <p class="help">같은 이름이 여러 명일 때 구분하려고 여쭤봅니다. 모르시면 비워 두세요.</p>
+    </section>
+
+    <section class="card">
+      <div class="step-h">
+        <span class="num">2</span><span class="tt">요일별 시간·차량</span>
+        <span class="rt" id="prog">0 / 5일</span>
+      </div>
+      <button class="copy-mon" id="copyMon" type="button">📋 월요일 선택을 화~금에도 똑같이 채우기</button>
+      <div id="days"></div>
+    </section>
+
+    <button class="submit-btn" id="submitBtn" type="button">제출하기</button>
+    <p class="foot">이름·시간·탑승 장소만 사범님께 전달됩니다.<br />언제든 다시 열어 고칠 수 있어요.</p>
+  </div>
+
+  <section class="card done" id="doneScreen" hidden>
+    <div class="big" id="doneIco">✅</div>
+    <h2 id="doneTitle">제출 완료!</h2>
+    <div class="who" id="doneWho"></div>
+    <div class="sum" id="doneSum"></div>
+    <div class="sumtext" id="sumText" hidden></div>
+    <div class="done-acts">
+      <button type="button" id="editBtn">내용 수정</button>
+      <button type="button" class="primary" id="copyBtn">요약 복사</button>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var WEEK = ['월', '화', '수', '목', '금', '토', '일'];
+  var LS_DEV = 'tkpsv_dev_v1';
+  var LS_DRAFT = 'tkpsv_draft_v1';
+  var APP_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js';
+  var DB_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js';
+
+  var q = new URLSearchParams(location.search);
+  var DB_URL = String(q.get('d') || '').trim();
+  var ROOM = String(q.get('r') || '').trim();
+  var CODE = String(q.get('c') || '').trim();
+  var LINK_OK = /^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/i.test(DB_URL)
+    && /^[A-Za-z0-9_-]{1,60}$/.test(ROOM);
+
+  var DEVICE = (function () {
+    try {
+      var v = localStorage.getItem(LS_DEV);
+      if (!v) {
+        v = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        localStorage.setItem(LS_DEV, v);
+      }
+      return v;
+    } catch (e) { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  })();
+
+  var META = null;
+  var DAYS = ['월', '화', '수', '목', '금'];
+  var TIMES = [];
+  var LOCS = ['도보', '차량'];
+  var online = false;
+  var db = null;
+  var sending = false;
+  var state = { name: '', d4: '', grade: '', picks: {} };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+  function notice(msg, kind) {
+    var el = $('notice');
+    if (!el) return;
+    if (!msg) { el.hidden = true; el.textContent = ''; return; }
+    el.hidden = false;
+    el.className = 'notice' + (kind ? ' ' + kind : '');
+    el.textContent = msg;
+  }
+
+  /* ---------- 저장(이 기기) ---------- */
+  function draftKey() { return LS_DRAFT + ':' + (ROOM || 'local') + ':' + ((META && META.surveyId) || 'default'); }
+  function saveDraft() {
+    try { localStorage.setItem(draftKey(), JSON.stringify(state)); } catch (e) {}
+  }
+  function loadDraft() {
+    try {
+      var raw = localStorage.getItem(draftKey());
+      if (!raw) {
+        /* 조사 ID가 바뀌기 전 기록도 같은 이름으로 불러옵니다. */
+        raw = localStorage.getItem(LS_DRAFT + ':' + (ROOM || 'local') + ':default');
+      }
+      var o = raw ? JSON.parse(raw) : null;
+      if (o && typeof o === 'object') {
+        state.name = String(o.name || '');
+        state.d4 = String(o.d4 || '');
+        state.grade = String(o.grade || '');
+        var picks = (o.picks && typeof o.picks === 'object') ? o.picks : {};
+        DAYS.forEach(function (d) {
+          var p = picks[d];
+          if (p && typeof p === 'object' && (typeof p.t === 'string' || p.t === null)) {
+          state.picks[d] = { t: (p.t === null ? null : String(p.t)), l: String(p.l || ''), p: String(p.p || '') };
+        }
+        });
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  /* ---------- 조사 설정(서버에서 읽기) ---------- */
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var el = document.createElement('script');
+      el.src = src;
+      el.async = true;
+      var timer = setTimeout(function () { reject(new Error('timeout')); }, 15000);
+      el.addEventListener('load', function () { clearTimeout(timer); resolve(); });
+      el.addEventListener('error', function () { clearTimeout(timer); reject(new Error('script')); });
+      document.head.appendChild(el);
+    });
+  }
+  function withTimeout(p, ms) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var t = setTimeout(function () { if (!done) { done = true; reject(new Error('timeout')); } }, ms);
+      p.then(function (v) { if (!done) { done = true; clearTimeout(t); resolve(v); } },
+        function (e) { if (!done) { done = true; clearTimeout(t); reject(e); } });
+    });
+  }
+  function daysLabel(days) {
+    if (!days || !days.length) return '요일별';
+    if (days.length >= 3) {
+      var idx = days.map(function (d) { return WEEK.indexOf(d); });
+      var contiguous = idx.every(function (v, i) { return i === 0 || v === idx[i - 1] + 1; });
+      if (contiguous) return days[0] + '~' + days[days.length - 1] + '요일';
+    }
+    return days.join('·') + '요일';
+  }
+  function applyMeta(m) {
+    META = m || null;
+    if (m && Array.isArray(m.days) && m.days.length) {
+      DAYS = m.days.filter(function (d) { return WEEK.indexOf(d) >= 0; });
+    }
+    TIMES = (m && Array.isArray(m.times)) ? m.times.filter(function (t) { return t && t.k; }) : [];
+    LOCS = (m && Array.isArray(m.locs) && m.locs.length) ? m.locs.slice() : ['도보', '차량'];
+    if (LOCS.indexOf('도보') < 0) LOCS.unshift('도보');
+    if (m) {
+      $('topTitle').textContent = m.title || '차량·시간표 조사';
+      $('topSub').textContent = daysLabel(DAYS) + ' 시간과 차량(도보)을 알려 주세요';
+    } else {
+      $('topSub').textContent = '요일별 등원 시간과 차량(도보)을 알려 주세요';
+    }
+    DAYS.forEach(function (d) { if (!state.picks[d]) state.picks[d] = { t: null, l: '', p: '' }; });
+    loadDraft();
+    syncFields();
+    render();
+  }
+
+  function loadMeta() {
+    if (!LINK_OK) {
+      notice('이 링크는 조사 주소가 빠져 있습니다. 사범님께 받은 링크를 다시 열어 주세요. 입력한 내용은 아래 [요약 복사]로 보낼 수 있어요.', 'warn');
+      applyMeta(null);
+      return;
+    }
+    notice('조사 내용을 불러오는 중…', '');
+    var app = null;
+    loadScript(APP_SDK)
+      .then(function () { return loadScript(DB_SDK); })
+      .then(function () {
+        if (!window.firebase || typeof window.firebase.initializeApp !== 'function') throw new Error('sdk');
+        app = window.firebase.initializeApp({ databaseURL: DB_URL }, 'sv' + DEVICE);
+        db = app.database();
+        return withTimeout(db.ref('dojangs/' + ROOM + '/pickupSurvey/meta').once('value'), 9000);
+      })
+      .then(function (snap) {
+        var m = (snap && typeof snap.val === 'function') ? snap.val() : null;
+        online = true;
+        applyMeta(m && m.title ? m : null);
+        if (m && m.title) {
+          notice('', '');
+          if (m.note) notice(String(m.note), 'ok');
+        } else {
+          notice('사범님이 아직 조사를 시작하지 않았습니다. 시간은 [직접 입력]으로 적어 주세요.', 'warn');
+        }
+      })
+      .catch(function () {
+        online = false;
+        applyMeta(null);
+        notice('조사 설정을 불러오지 못했습니다. 시간은 [직접 입력]으로 적고, 제출 후 [요약 복사]로 카톡에 붙여 보내 주세요.', 'warn');
+      });
+  }
+
+  /* 지난번에 적은 이름·뒷번호·학년을 입력칸에도 되살립니다. */
+  function syncFields() {
+    [['nm', 'name'], ['d4', 'd4'], ['grade', 'grade']].forEach(function (pair) {
+      var el = $(pair[0]);
+      if (el) el.value = state[pair[1]] || '';
+    });
+  }
+
+  /* ---------- 화면 ---------- */
+  function isUnset(p) { return !p || p.t === null || p.t === undefined; }
+  function dayStateText(p) {
+    if (isUnset(p)) return '선택해 주세요';
+    if (p.t === '') return '등원 안 함';
+    if (!p.p) return '장소를 골라 주세요';
+    return p.t + ' · ' + p.p;
+  }
+  function isAnswered(p) {
+    if (isUnset(p)) return false;
+    if (p.t === '') return true;
+    return !!(p.t && p.p);
+  }
+  function renderProg() {
+    var n = 0;
+    DAYS.forEach(function (d) { if (isAnswered(state.picks[d])) n++; });
+    $('prog').textContent = n + ' / ' + DAYS.length + '일';
+  }
+  function render() {
+    var box = $('days');
+    if (!box) return;
+    var html = '';
+    DAYS.forEach(function (d) {
+      var p = state.picks[d] || { t: null, l: '', p: '' };
+      var done = isAnswered(p);
+      var hasTime = !!(typeof p.t === 'string' && p.t.length);
+      html += '<div class="day' + (done ? ' done' : '') + '" data-day="' + esc(d) + '">'
+        + '<div class="dh"><span class="dn">' + esc(d) + '요일</span>'
+        + '<span class="ds">' + esc(dayStateText(p)) + '</span></div>'
+        + '<div class="opts">'
+        + '<button type="button" class="opt none' + (p.t === '' ? ' on' : '') + '" data-act="none">등원 안 함</button>';
+      TIMES.forEach(function (t) {
+        html += '<button type="button" class="opt' + (p.t === t.k ? ' on' : '') + '" data-act="time" data-k="' + esc(t.k) + '" data-l="' + esc(t.l || t.k) + '">'
+          + esc(t.k) + (t.l && t.l !== t.k ? '<small>' + esc(String(t.l).replace(t.k, '').replace(/^[\s·:|]+/, '')) + '</small>' : '')
+          + '</button>';
+      });
+      var directOn = hasTime && !TIMES.some(function (t) { return t.k === p.t; });
+      html += '<button type="button" class="opt direct' + (directOn ? ' on' : '') + '" data-act="time-direct">'
+        + (directOn ? esc(p.t) : '＋ 직접 입력') + '</button>';
+      html += '</div>';
+      /* 시간을 고른 경우에만 위치를 묻습니다. */
+      if (hasTime) {
+        var locs = LOCS.slice();
+        if (p.p && locs.indexOf(p.p) < 0) locs.push(p.p);
+        html += '<div class="locs"><div class="lh">어디로 태우고 내릴까요?</div><div class="opts">';
+        locs.forEach(function (l) {
+          html += '<button type="button" class="opt' + (p.p === l ? ' on' : '') + '" data-act="loc" data-p="' + esc(l) + '">' + esc(l) + '</button>';
+        });
+        html += '<button type="button" class="opt direct' + (p.p && locs.indexOf(p.p) < 0 ? ' on' : '') + '" data-act="loc-direct">＋ 직접 입력</button>';
+        html += '</div></div>';
+      }
+      html += '<div class="direct-row" data-row="time" hidden><input type="text" maxlength="14" placeholder="예: 4시부 / 16:00" /><button type="button" data-ok="time">확인</button></div>';
+      html += '<div class="direct-row" data-row="loc" hidden><input type="text" maxlength="14" placeholder="예: 병설, 학원차" /><button type="button" data-ok="loc">확인</button></div>';
+      html += '</div>';
+    });
+    box.innerHTML = html;
+    renderProg();
+  }
+
+  function dayOf(el) {
+    var n = el && el.closest ? el.closest('.day') : null;
+    return n ? n.getAttribute('data-day') : null;
+  }
+  function openDirect(dayEl, kind) {
+    var row = dayEl.querySelector('.direct-row[data-row="' + kind + '"]');
+    if (!row) return;
+    row.hidden = false;
+    var inp = row.querySelector('input');
+    if (inp) { inp.value = ''; setTimeout(function () { inp.focus(); }, 30); }
+  }
+  function setPick(d, patch) {
+    var p = state.picks[d] || { t: null, l: '', p: '' };
+    for (var k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) p[k] = patch[k];
+    state.picks[d] = p;
+    saveDraft();
+    render();
+  }
+
+  document.addEventListener('click', function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest('[data-act], [data-ok]') : null;
+    if (!el) return;
+    var okKind = el.getAttribute('data-ok');
+    if (okKind) {
+      var row = el.closest('.direct-row');
+      var inp = row ? row.querySelector('input') : null;
+      var d0 = dayOf(el);
+      var val = inp ? String(inp.value || '').trim() : '';
+      if (!d0) return;
+      if (!val) { toast('내용을 적어 주세요'); if (inp) inp.focus(); return; }
+      if (okKind === 'time') setPick(d0, { t: val, l: val });
+      else setPick(d0, { p: val });
+      return;
+    }
+    var act = el.getAttribute('data-act');
+    var d = dayOf(el);
+    if (!d) return;
+    var p = state.picks[d] || { t: null, l: '', p: '' };
+    if (act === 'none') {
+      setPick(d, { t: '', l: '', p: '' });
+      toast(d + '요일 · 등원 안 함');
+    } else if (act === 'time') {
+      setPick(d, { t: el.getAttribute('data-k'), l: el.getAttribute('data-l') || el.getAttribute('data-k') });
+    } else if (act === 'time-direct') {
+      openDirect(el.closest('.day'), 'time');
+    } else if (act === 'loc') {
+      setPick(d, { p: el.getAttribute('data-p') });
+    } else if (act === 'loc-direct') {
+      openDirect(el.closest('.day'), 'loc');
+    }
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter') return;
+    var t = ev.target;
+    if (t && t.tagName === 'INPUT' && t.closest('.direct-row')) {
+      ev.preventDefault();
+      var btn = t.closest('.direct-row').querySelector('[data-ok]');
+      if (btn) btn.click();
+    }
+  });
+
+  $('copyMon').addEventListener('click', function () {
+    var src = state.picks['월'];
+    if (isUnset(src)) { toast('월요일을 먼저 골라 주세요'); return; }
+    var n = 0;
+    DAYS.forEach(function (d) {
+      if (d === '월') return;
+      state.picks[d] = { t: src.t, l: src.l, p: src.p };
+      n++;
+    });
+    saveDraft();
+    render();
+    toast(n + '개 요일에 똑같이 채웠습니다' + (src.t === '' ? ' (등원 안 함)' : ''));
+  });
+
+  [['nm', 'name'], ['d4', 'd4'], ['grade', 'grade']].forEach(function (pair) {
+    var el = $(pair[0]);
+    var key = pair[1];
+    if (!el) return;
+    el.addEventListener('input', function () {
+      if (key === 'd4') el.value = String(el.value || '').replace(/\D/g, '').slice(0, 4);
+      state[key] = el.value;
+      saveDraft();
+    });
+  });
+
+  /* ---------- 제출 ---------- */
+  function summaryLines() {
+    var out = [];
+    DAYS.forEach(function (d) {
+      var p = state.picks[d] || { t: null, p: '' };
+      var txt;
+      if (p.t === '') txt = '등원 안 함';
+      else if (p.t) txt = p.t + (p.p ? ' · ' + p.p : '');
+      else txt = '미선택';
+      out.push({ d: d, txt: txt });
+    });
+    return out;
+  }
+  function summaryText() {
+    var head = '[차량·시간표 조사] ' + state.name.trim();
+    var sub = [];
+    if (state.d4) sub.push('보호자 ' + state.d4);
+    if (state.grade) sub.push(state.grade + '학년');
+    var lines = [head + (sub.length ? ' (' + sub.join(' · ') + ')' : '')];
+    summaryLines().forEach(function (r) { lines.push(r.d + ': ' + r.txt); });
+    return lines.join('\n');
+  }
+  function copyText(text) {
+    return new Promise(function (resolve) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { resolve(true); }, function () { resolve(false); });
+          return;
+        }
+      } catch (e) {}
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        resolve(ok);
+      } catch (e2) { resolve(false); }
+    });
+  }
+  function showDone(okServer, errMsg) {
+    $('form').hidden = true;
+    var box = $('doneScreen');
+    box.hidden = false;
+    $('doneIco').textContent = okServer ? '✅' : '📋';
+    $('doneTitle').textContent = okServer ? '제출 완료!' : '거의 다 됐어요';
+    var who = state.name.trim();
+    if (state.d4) who += ' · 보호자 ' + state.d4;
+    $('doneWho').textContent = who;
+    $('doneSum').innerHTML = summaryLines().map(function (r) {
+      var cls = r.txt === '등원 안 함' ? ' class="off"' : '';
+      return '<div class="r"><b>' + esc(r.d) + '</b><span' + cls + '>' + esc(r.txt) + '</span></div>';
+    }).join('');
+    if (okServer) {
+      notice('사범님이 확인하면 차량표에 반영됩니다.', 'ok');
+      $('sumText').hidden = true;
+      $('copyBtn').textContent = '요약 복사';
+    } else {
+      notice((errMsg || '저장하지 못했습니다.') + ' 아래 [요약 복사]를 눌러 카톡으로 보내 주세요.', 'warn');
+      $('sumText').hidden = false;
+      $('sumText').textContent = summaryText();
+      $('copyBtn').textContent = '요약 복사 (카톡용)';
+    }
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function submit() {
+    if (sending) return;
+    var name = String(state.name || '').trim();
+    if (!name) { toast('수련생 이름을 적어 주세요'); $('nm').focus(); return; }
+    var missing = null;
+    DAYS.forEach(function (d) {
+      if (missing) return;
+      var p = state.picks[d];
+      if (isUnset(p)) missing = { d: d, why: 'time' };
+      else if (p.t && !p.p) missing = { d: d, why: 'loc' };
+    });
+    if (missing) {
+      toast(missing.d + '요일 ' + (missing.why === 'time' ? '시간을 골라 주세요' : '탑승 장소를 골라 주세요'));
+      var node = document.querySelector('.day[data-day="' + missing.d + '"]');
+      if (node) node.scrollIntoView({ block: 'center' });
+      return;
+    }
+    var payload = {
+      name: name,
+      d4: String(state.d4 || ''),
+      grade: String(state.grade || ''),
+      picks: {},
+      surveyId: (META && META.surveyId) || '',
+      code: CODE,
+      device: DEVICE,
+      at: Date.now()
+    };
+    DAYS.forEach(function (d) {
+      var p = state.picks[d];
+      payload.picks[d] = { t: p.t, l: p.l || '', p: p.p || '' };
+    });
+    saveDraft();
+    if (!online || !db) { showDone(false, '지금은 조사 서버에 연결하지 못했습니다.'); return; }
+    sending = true;
+    $('submitBtn').disabled = true;
+    $('submitBtn').textContent = '보내는 중…';
+    var done = function (ok, msg) {
+      sending = false;
+      $('submitBtn').disabled = false;
+      $('submitBtn').textContent = '제출하기';
+      showDone(ok, msg);
+    };
+    try {
+      withTimeout(db.ref('dojangs/' + ROOM + '/pickupSurvey/responses/' + DEVICE).set(payload), 12000)
+        .then(function () { done(true, ''); }, function (e) {
+          var m = String((e && (e.code || e.message)) || '');
+          done(false, /PERMISSION|permission/i.test(m) ? '조사 저장 권한이 없습니다.' : '조사 서버에 저장하지 못했습니다.');
+        });
+    } catch (e) { done(false, '조사 서버에 저장하지 못했습니다.'); }
+  }
+  $('submitBtn').addEventListener('click', submit);
+
+  $('editBtn').addEventListener('click', function () {
+    $('doneScreen').hidden = true;
+    $('form').hidden = false;
+    notice(online ? '' : '조사 설정을 불러오지 못했습니다. 시간은 [직접 입력]으로 적어 주세요.', online ? '' : 'warn');
+    try { window.scrollTo(0, 0); } catch (e) {}
+  });
+  $('copyBtn').addEventListener('click', function () {
+    var text = summaryText();
+    copyText(text).then(function (ok) {
+      $('sumText').hidden = false;
+      $('sumText').textContent = text;
+      toast(ok ? '요약을 복사했습니다 · 카톡에 붙여넣으세요' : '아래 글을 길게 눌러 복사해 주세요');
+    });
+  });
+
+  /* 마지막에 적던 이름은 다음에 열 때도 남겨 둡니다. */
+  render();
+  loadMeta();
+})();
+</script>
+</body>
+</html>
