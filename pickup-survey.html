@@ -305,13 +305,82 @@
     border: 1.5px solid #fecaca; background: #fff7f7;
   }
   .abrow .d { font-size: 12px; font-weight: 900; color: #b91c1c; flex: 0 0 auto; }
-  .abrow .r { font-size: 11px; font-weight: 800; color: #64748b; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .abrow .r { font-size: 11px; font-weight: 800; color: #64748b; min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .abrow button {
-    margin-left: auto; flex: 0 0 auto; min-height: 32px; padding: 0 9px; border-radius: 9px;
+    margin-left: auto; flex: 0 0 auto; min-height: 32px; padding: 0 9px; border-radius: 9px; white-space: nowrap;
     border: 1.5px solid #fecaca; background: #fff; color: #b91c1c;
     font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer;
   }
   .cal-hint { margin: 10px 1px 0; font-size: 11px; font-weight: 600; color: #94a3b8; line-height: 1.6; word-break: keep-all; }
+
+  /* ---------- 형제·자매 함께 보기 (v49) ---------- */
+  .kids { margin: 0 0 10px; }
+  .kids[hidden] { display: none; }
+  .kids-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .klabel {
+    display: inline-flex; align-items: baseline; gap: 4px; min-width: 0; max-width: 100%;
+    font-size: 15.5px; font-weight: 900; letter-spacing: -0.3px; color: var(--text); padding: 4px 0;
+  }
+  .klabel span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .klabel i { font-style: normal; font-size: 11.5px; font-weight: 800; color: #94a3b8; flex: 0 0 auto; }
+  .kchip {
+    min-height: 34px; padding: 0 11px; border-radius: 999px; max-width: 100%;
+    border: 1.5px solid #dbe4f0; background: #fff; color: #475569;
+    font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.3px;
+    cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .kchip.on { background: #2563eb; border-color: #2563eb; color: #fff; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22); }
+  .kchip:active { transform: translateY(1px); }
+  .kacts { margin-left: auto; display: flex; align-items: center; gap: 5px; }
+  .kact {
+    min-height: 30px; padding: 0 9px; border-radius: 999px; white-space: nowrap;
+    border: 1.5px solid #bfdbfe; background: #f8fbff; color: #1d4ed8;
+    font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer;
+  }
+  .kact.x { border-color: #e2e8f0; background: #fff; color: #94a3b8; padding: 0 8px; font-size: 13px; }
+  .kact:active { transform: translateY(1px); }
+  .kids-add { margin-top: 9px; padding: 10px; border-radius: 12px; background: #f8fbff; border: 1.5px dashed #bfdbfe; }
+  .kids-add[hidden] { display: none; }
+  .ka-row { display: flex; gap: 6px; margin-bottom: 6px; }
+  .ka-row:last-of-type { margin-bottom: 0; }
+  .ka-inp {
+    flex: 1 1 auto; min-width: 0; height: 44px; border-radius: 11px; border: 1.5px solid var(--line);
+    background: #fff; padding: 0 11px; font-family: inherit; font-size: 15px; font-weight: 800;
+    color: var(--text); outline: none;
+  }
+  .ka-inp::placeholder { font-weight: 600; color: #94a3b8; }
+  .ka-inp.d4 { flex: 0 0 92px; text-align: center; }
+  .ka-inp:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
+  .ka-go {
+    flex: 0 0 auto; height: 44px; padding: 0 15px; border: 0; border-radius: 11px;
+    background: var(--primary); color: #fff; font-family: inherit; font-size: 14px; font-weight: 900; cursor: pointer;
+  }
+  .ka-go[disabled] { background: #94a3b8; }
+  .ka-close {
+    border: 0; background: none; padding: 0 2px; cursor: pointer; color: #1d4ed8;
+    font-family: inherit; font-size: 11.5px; font-weight: 900; text-decoration: underline;
+  }
+  .cal-grid.multi .cal-cell { min-height: 74px; }
+  .cal-cell .kt {
+    font-size: 9px; font-weight: 900; color: #1d4ed8; letter-spacing: -0.4px; line-height: 1.15;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .cal-cell .kt.tm { font-size: 8px; font-weight: 800; color: #3b82f6; }
+  .cal-cell .kt.off { color: #b91c1c; text-decoration: line-through; }
+  .cal-cell .kt.tm.off { color: #dc2626; }
+  .detail .kblk { margin-top: 9px; padding-top: 9px; border-top: 1px dashed #dbe4f0; }
+  .detail .kblk:first-of-type { margin-top: 3px; padding-top: 0; border-top: 0; }
+  .detail .kblk-h { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+  .detail .kblk-n {
+    font-size: 14px; font-weight: 900; color: #0f172a; letter-spacing: -0.3px;
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .detail .kblk-t {
+    margin-left: auto; flex: 0 0 auto; font-size: 11px; font-weight: 900; color: #1d4ed8;
+    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 999px; padding: 2px 8px;
+  }
+  .detail .act.sm { min-height: 46px; font-size: 14.5px; }
+  .abrow .nm { flex: 0 0 auto; font-size: 11.5px; font-weight: 900; color: #334155; }
   .loadbox {
     text-align: center; padding: 22px 6px; font-size: 13px; font-weight: 800; color: #64748b;
   }
@@ -415,9 +484,16 @@
     </section>
 
     <section class="card" id="calCard" hidden>
-      <div class="who">
-        <span class="nm" id="calWho">-</span>
-        <button class="chg" type="button" id="calChange">다른 아이</button>
+      <div class="kids" id="calKids" hidden></div>
+      <div class="kids-add" id="calAddForm" hidden>
+        <div class="ka-row">
+          <input class="ka-inp" id="calSibName" type="text" inputmode="text" autocomplete="off" placeholder="형제·자매 이름" maxlength="20" />
+        </div>
+        <div class="ka-row">
+          <input class="ka-inp d4" id="calSibD4" type="tel" inputmode="numeric" autocomplete="off" placeholder="0000" maxlength="4" />
+          <button class="ka-go" id="calSibGo" type="button">추가하기</button>
+        </div>
+        <p class="help">같은 보호자 번호면 이름만 적으면 돼요. 이름·번호가 맞는 아이만 추가됩니다. <button type="button" class="ka-close" id="calSibCancel">닫기</button></p>
       </div>
       <div class="calhead">
         <span class="m" id="calMonth">-</span>
@@ -442,7 +518,7 @@
         </div>
         <div class="ablist" id="calAbsList"></div>
       </div>
-      <p class="cal-hint">날짜를 누르면 그날 시간·위치가 보이고, 안 타는 날은 미리 <b>미탑승 예약</b>을 할 수 있어요. 사범님 화면에 바로 반영됩니다.</p>
+      <p class="cal-hint">날짜를 누르면 그날 시간·위치가 보이고, 안 타는 날은 미리 <b>미탑승 예약</b>을 할 수 있어요. 사범님 화면에 바로 반영됩니다.<br />형제·자매가 함께 다니면 위 <b>＋ 형제 추가</b>로 한 달력에 같이 볼 수 있어요.</p>
     </section>
 
     <div class="card loadbox" id="calLoad" hidden>불러오는 중…</div>
@@ -960,11 +1036,12 @@
      · 미탑승 예약은 pickupParentAbsences/{날짜}_{해시키} 로 사범님께 바로 전달됩니다.
      ========================================================= */
   var LS_CAL_WHO = 'tkpsv_cal_v1';
+  var LS_CAL_KIDS = 'tkpsv_cal_kids_v1';
   var WDS = ['일', '월', '화', '수', '목', '금', '토'];
   var CAL_REASONS = ['병원', '학원', '집', '여행', '기타'];
   var CAL = {
-    key: '', name: '', d4: '', off: 0, sel: '', reason: '', reasonText: '',
-    cal: null, sub: null, loading: false, err: '', busy: false
+    kids: [], sel: '', date: '', off: 0, reason: '', reasonText: '',
+    err: '', busy: false, adding: false
   };
   var TOP_SUB = '';
 
@@ -1030,21 +1107,53 @@
     return 'p' + sha256Hex('tkpCal:' + nm + '|' + dig).slice(0, 32);
   }
 
-  /* ---------- 이 기기에 기억 ---------- */
-  function calWhoKey() { return LS_CAL_WHO + ':' + (ROOM || 'local'); }
-  function calLoadWho() {
+  /* ---------- 이 기기에 기억 (여러 아이 · v49) ---------- */
+  function calKidsKey() { return LS_CAL_KIDS + ':' + (ROOM || 'local'); }
+  function calKidsLoad() {
+    var out = [];
+    function push(name, d4) {
+      var nm = String(name == null ? '' : name);
+      var dig = String(d4 == null ? '' : d4).replace(/\D/g, '');
+      var key = calKeyOf(nm, dig);
+      if (!key) return;
+      if (out.some(function (x) { return x.key === key; })) return;
+      out.push({ name: nm, d4: dig, key: key });
+    }
     try {
-      var raw = localStorage.getItem(calWhoKey());
-      var o = raw ? JSON.parse(raw) : null;
-      if (o && o.name) return { name: String(o.name), d4: String(o.d4 || '') };
+      var raw = localStorage.getItem(calKidsKey());
+      var arr = raw ? JSON.parse(raw) : null;
+      if (Array.isArray(arr)) {
+        arr.forEach(function (o) { if (o && o.name) push(o.name, o.d4); });
+        return out;
+      }
+      /* v46~v48 에 기억해 둔 '한 아이'는 그대로 이어받습니다. */
+      var old = localStorage.getItem(LS_CAL_WHO + ':' + (ROOM || 'local'));
+      var w = old ? JSON.parse(old) : null;
+      if (w && w.name) push(w.name, w.d4);
     } catch (e) {}
+    return out;
+  }
+  function calKidsSave() {
+    try {
+      localStorage.setItem(calKidsKey(), JSON.stringify(CAL.kids.map(function (k) {
+        return { name: k.name, d4: k.d4, key: k.key };
+      })));
+    } catch (e) {}
+  }
+  function calKidsClearStore() {
+    try { localStorage.removeItem(calKidsKey()); } catch (e) {}
+    try { localStorage.removeItem(LS_CAL_WHO + ':' + (ROOM || 'local')); } catch (e) {}
+  }
+
+  function calDisplayName(kid) { return String((kid && kid.cal && kid.cal.nm) || (kid && kid.name) || ''); }
+  function calShortName(kid) {
+    var nm = calDisplayName(kid).replace(/\s+/g, '');
+    nm = nm.replace(/[A-Za-z]$/, '');
+    return nm.length >= 3 ? nm.slice(-2) : nm;
+  }
+  function calKidByKey(key) {
+    for (var i = 0; i < CAL.kids.length; i++) if (CAL.kids[i].key === key) return CAL.kids[i];
     return null;
-  }
-  function calSaveWho() {
-    try { localStorage.setItem(calWhoKey(), JSON.stringify({ name: CAL.name, d4: CAL.d4 })); } catch (e) {}
-  }
-  function calClearWho() {
-    try { localStorage.removeItem(calWhoKey()); } catch (e) {}
   }
 
   function calNotice(msg, kind) {
@@ -1056,7 +1165,7 @@
     el.textContent = msg;
   }
 
-  /* ---------- 달력 ---------- */
+  /* ---------- 달력 계산 ---------- */
   function calMonthInfo(off) {
     var now = new Date();
     var y = now.getFullYear();
@@ -1074,9 +1183,10 @@
     if (isNaN(dt.getTime())) return '';
     return WDS[dt.getDay()];
   }
-  function calDayInfo(key) {
-    var days = (CAL.cal && CAL.cal.days) ? CAL.cal.days : {};
-    var abs = (CAL.cal && CAL.cal.abs) ? CAL.cal.abs : {};
+  /* 아이 한 명의 그 날 정보 (요일 시간·위치 + 미탑승 예약) */
+  function calKidInfo(kid, key) {
+    var days = (kid && kid.cal && kid.cal.days) ? kid.cal.days : {};
+    var abs = (kid && kid.cal && kid.cal.abs) ? kid.cal.abs : {};
     var wd = calWeekdayOf(key);
     var slot = (wd && days[wd]) ? days[wd] : null;
     return { wd: wd, slot: slot, abs: abs[key] || null, past: key < calTodayKey() };
@@ -1087,33 +1197,91 @@
     return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' 예약';
   }
 
+  /* ---------- 칩 바 (전체 · 아이들 · ＋추가 · ✕) ---------- */
+  function calMulti() { return CAL.sel === '' && CAL.kids.length > 1; }
+  function calShownKids() {
+    var loaded = CAL.kids.filter(function (k) { return !!k.cal; });
+    if (CAL.sel) {
+      var one = loaded.filter(function (k) { return k.key === CAL.sel; });
+      if (one.length) return one;
+    }
+    return loaded;
+  }
+  function calRenderChips() {
+    var box = $('calKids');
+    if (!box) return;
+    var n = CAL.kids.length;
+    if (!n) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    var html = '<div class="kids-row">';
+    if (n === 1) {
+      var k = CAL.kids[0];
+      html += '<span class="klabel"><span id="calWho">' + esc(calDisplayName(k)) + '</span><i>(' + esc(k.d4) + ')</i></span>';
+      html += '<span class="kacts">'
+        + '<button class="kact" type="button" id="calAddSibBtn">＋ 형제 추가</button>'
+        + '<button class="kact" type="button" id="calChange">다른 아이</button>'
+        + '</span>';
+    } else {
+      html += '<button class="kchip' + (CAL.sel === '' ? ' on' : '') + '" type="button" data-kchip="">전체</button>';
+      CAL.kids.forEach(function (kid) {
+        html += '<button class="kchip' + (CAL.sel === kid.key ? ' on' : '') + '" type="button" data-kchip="' + esc(kid.key) + '">'
+          + esc(calDisplayName(kid)) + '</button>';
+      });
+      html += '<span class="kacts">'
+        + '<button class="kact" type="button" id="calAddSibBtn">＋ 추가</button>'
+        + '<button class="kact x" type="button" id="calKidsClear" title="이 기기에 저장된 아이 목록 지우기" aria-label="이 기기에 저장된 아이 목록 지우기">✕</button>'
+        + '</span>';
+    }
+    html += '</div>';
+    box.innerHTML = html;
+  }
+
+  /* ---------- 달력 칸 ---------- */
   function calRenderGrid() {
     var box = $('calGrid');
     if (!box) return;
     var mi = calMonthInfo(CAL.off);
     var today = calTodayKey();
+    var multi = calMulti();
+    var kids = calShownKids();
+    box.className = 'cal-grid' + (multi ? ' multi' : '');
     var html = '';
     for (var b = 0; b < mi.startCol; b++) html += '<div class="cal-cell blank" aria-hidden="true"></div>';
     for (var d = 1; d <= mi.days; d++) {
       var key = calDateKey(mi.y, mi.m, d);
-      var info = calDayInfo(key);
+      var riding = 0, absent = 0, shown = 0, inner = '<span class="dn">' + d + '</span>', labelBits = [];
+      kids.forEach(function (kid) {
+        var info = calKidInfo(kid, key);
+        if (!info.slot) return;
+        riding++;
+        if (info.abs) absent++;
+        labelBits.push(calDisplayName(kid) + ' ' + info.slot.t);
+        if (multi) {
+          if (shown >= 3) return;
+          shown++;
+          inner += '<span class="kt' + (info.abs ? ' off' : '') + '"><b>' + esc(calShortName(kid)) + '</b></span>';
+          inner += '<span class="kt tm' + (info.abs ? ' off' : '') + '">' + esc(info.slot.t) + '</span>';
+        } else {
+          inner += '<span class="ct">' + esc(info.slot.t) + '</span>';
+          if (!info.abs) inner += '<span class="cp">' + esc(info.slot.p || '') + '</span>';
+        }
+      });
+      if (multi && riding > shown) inner += '<span class="kt tm">+' + (riding - shown) + '</span>';
+      var allAbs = riding > 0 && absent === riding;
+      if (!multi && absent) inner += '<span class="cb">미탑승</span>';
       var cls = 'cal-cell';
-      if (info.slot) cls += ' ride';
-      if (info.abs) cls += ' abs';
+      if (riding) cls += ' ride';
+      if (allAbs) cls += ' abs';
       if (key === today) cls += ' today';
-      if (key === CAL.sel) cls += ' sel';
-      var inner = '<span class="dn">' + d + '</span>';
-      if (info.slot) {
-        inner += '<span class="ct">' + esc(info.slot.t) + '</span>';
-        if (!info.abs) inner += '<span class="cp">' + esc(info.slot.p || '') + '</span>';
-      }
-      if (info.abs) inner += '<span class="cb">미탑승</span>';
-      var label = (mi.m + 1) + '월 ' + d + '일 ' + (info.wd || '') + ' ' + (info.slot ? (info.slot.t + ' ' + (info.slot.p || '')) : '차량 없음');
+      if (key === CAL.date) cls += ' sel';
+      var label = (mi.m + 1) + '월 ' + d + '일 ' + (calWeekdayOf(key) || '') + ' '
+        + (labelBits.length ? labelBits.join(' · ') : '차량 없음');
       html += '<button type="button" class="' + cls + '" data-cal-date="' + key + '" aria-label="' + esc(label) + '">' + inner + '</button>';
     }
     box.innerHTML = html;
   }
 
+  /* ---------- 날짜 상세 ---------- */
   function calReasonButtons() {
     var out = '<button type="button" data-cal-reason=""' + (CAL.reason === '' ? ' class="on"' : '') + '>사유 없음</button>';
     CAL_REASONS.forEach(function (r) {
@@ -1121,129 +1289,234 @@
     });
     return out;
   }
-
+  function calReasonRow() {
+    var html = '<div class="help" style="margin-top:7px;font-weight:800;color:#475569;">이 날 안 타는 이유 (선택)</div>';
+    html += '<div class="reasons">' + calReasonButtons() + '</div>';
+    if (CAL.reason === '기타') {
+      html += '<input class="reason-inp" id="calReasonText" type="text" maxlength="20" placeholder="예: 할머니 댁" value="' + esc(CAL.reasonText) + '" />';
+    }
+    return html;
+  }
+  /* 아이 한 명 구역 */
+  function calKidBlock(kid, info, multi) {
+    var nm = calDisplayName(kid);
+    var html = '<div class="kblk" data-kid="' + esc(kid.key) + '">';
+    html += '<div class="kblk-h"><span class="kblk-n">' + esc(nm) + '</span>';
+    if (info.slot) html += '<span class="kblk-t">' + esc(info.slot.t) + '</span>';
+    html += '</div>';
+    if (!info.slot) {
+      html += '<div class="line muted">이 요일은 차량·도보 픽업을 타지 않아요.</div>';
+      html += '</div>';
+      return html;
+    }
+    html += '<div class="line"><b>' + esc(info.slot.t) + '</b> · ' + esc(info.slot.p || '위치 미정') + '</div>';
+    if (info.abs) {
+      html += '<div class="absline">🚫 미탑승 예약됨' + (info.abs.r ? ' · ' + esc(info.abs.r) : '')
+        + (info.abs.at ? '<small>' + esc(calStamp(info.abs.at)) + '</small>' : '') + '</div>';
+      html += '<div class="act-row"><button class="act back' + (multi ? ' sm' : '') + '" type="button" data-cal-act="unreserve" data-kid="'
+        + esc(kid.key) + '"' + (CAL.busy ? ' disabled' : '') + '>↩️ 미탑승 취소' + (multi ? '' : ' (다시 탑승)') + '</button></div>';
+    } else if (info.past) {
+      html += '<div class="line muted" style="margin-top:6px;">지난 날짜입니다.</div>';
+    } else {
+      if (!multi) html += calReasonRow();
+      html += '<div class="act-row"><button class="act no' + (multi ? ' sm' : '') + '" type="button" data-cal-act="reserve" data-kid="'
+        + esc(kid.key) + '"' + (CAL.busy ? ' disabled' : '') + '>🚫 이 날 안 타요' + (multi ? '' : ' (미탑승 예약)') + '</button></div>';
+    }
+    html += '</div>';
+    return html;
+  }
   function calRenderDetail() {
     var box = $('calDetail');
     if (!box) return;
-    if (!CAL.sel) { box.hidden = true; box.innerHTML = ''; return; }
-    var info = calDayInfo(CAL.sel);
-    var parts = CAL.sel.split('-');
-    var html = '<div class="dhd">' + Number(parts[1]) + '월 ' + Number(parts[2]) + '일 (' + esc(info.wd) + ')</div>';
-    if (!info.slot) {
-      html += '<div class="line muted">이 요일은 차량·도보 픽업을 타지 않아요.</div>';
-    } else {
-      html += '<div class="line"><b>' + esc(info.slot.t) + '</b> · ' + esc(info.slot.p || '위치 미정') + '</div>';
-      if (info.abs) {
-        html += '<div class="absline">🚫 미탑승 예약됨' + (info.abs.r ? ' · ' + esc(info.abs.r) : '')
-          + (info.abs.at ? '<small>' + esc(calStamp(info.abs.at)) + '</small>' : '') + '</div>';
-        html += '<div class="act-row"><button class="act back" type="button" data-cal-act="unreserve"'
-          + (CAL.busy ? ' disabled' : '') + '>↩️ 미탑승 취소 (다시 탑승)</button></div>';
-      } else if (info.past) {
-        html += '<div class="line muted" style="margin-top:6px;">지난 날짜입니다.</div>';
-      } else {
-        html += '<div class="help" style="margin-top:9px;font-weight:800;color:#475569;">이 날 안 타는 이유 (선택)</div>';
-        html += '<div class="reasons">' + calReasonButtons() + '</div>';
-        if (CAL.reason === '기타') {
-          html += '<input class="reason-inp" id="calReasonText" type="text" maxlength="20" placeholder="예: 할머니 댁" value="' + esc(CAL.reasonText) + '" />';
-        }
-        html += '<div class="act-row"><button class="act no" type="button" data-cal-act="reserve"'
-          + (CAL.busy ? ' disabled' : '') + '>🚫 이 날 안 타요 (미탑승 예약)</button></div>';
-      }
-    }
+    if (!CAL.date) { box.hidden = true; box.innerHTML = ''; return; }
+    var kids = calShownKids();
+    var multi = calMulti();
+    var parts = CAL.date.split('-');
+    var wd = calWeekdayOf(CAL.date);
+    var html = '<div class="dhd">' + Number(parts[1]) + '월 ' + Number(parts[2]) + '일 (' + esc(wd) + ')</div>';
+    var canReserve = false;
+    var blocks = kids.map(function (kid) {
+      var info = calKidInfo(kid, CAL.date);
+      if (info.slot && !info.abs && !info.past) canReserve = true;
+      return calKidBlock(kid, info, multi);
+    });
+    /* 여럿일 때는 사유를 한 번만 고르고, 아이마다 버튼을 따로 누릅니다. */
+    if (multi && canReserve) html += calReasonRow();
+    html += blocks.join('');
     box.innerHTML = html;
     box.hidden = false;
   }
 
+  /* ---------- 이번 달 미탑승 예약 ---------- */
   function calRenderAbs() {
-    var abs = (CAL.cal && CAL.cal.abs) ? CAL.cal.abs : {};
     var mi = calMonthInfo(CAL.off);
     var prefix = mi.y + '-' + pad2(mi.m + 1) + '-';
-    var keys = Object.keys(abs).filter(function (k) { return k.indexOf(prefix) === 0; }).sort();
+    var multi = calMulti();
+    var rows = [];
+    calShownKids().forEach(function (kid) {
+      var abs = (kid.cal && kid.cal.abs) ? kid.cal.abs : {};
+      Object.keys(abs).forEach(function (k) {
+        if (k.indexOf(prefix) !== 0) return;
+        rows.push({ d: k, a: abs[k] || {}, kid: kid });
+      });
+    });
+    rows.sort(function (a, b) {
+      if (a.d !== b.d) return a.d < b.d ? -1 : 1;
+      return a.kid.key < b.kid.key ? -1 : 1;
+    });
     var wrap = $('calAbsWrap');
     if (!wrap) return;
-    wrap.hidden = !keys.length;
-    $('calAbsN').textContent = keys.length + '건';
-    $('calAbsList').innerHTML = keys.map(function (k) {
-      var a = abs[k] || {};
-      var p = k.split('-');
-      return '<div class="abrow"><span class="d">' + Number(p[1]) + '/' + Number(p[2]) + ' (' + esc(calWeekdayOf(k)) + ')</span>'
-        + '<span class="r">' + esc(a.r || '사유 없음') + '</span>'
-        + '<button type="button" data-cal-goto="' + k + '">' + (k === CAL.sel ? '보는 중' : '보기') + '</button></div>';
+    wrap.hidden = !rows.length;
+    if (!rows.length) { $('calAbsList').innerHTML = ''; return; }
+    $('calAbsN').textContent = rows.length + '건';
+    $('calAbsList').innerHTML = rows.map(function (r) {
+      var p = r.d.split('-');
+      return '<div class="abrow"><span class="d">' + Number(p[1]) + '/' + Number(p[2]) + ' (' + esc(calWeekdayOf(r.d)) + ')</span>'
+        + (multi ? '<span class="nm">' + esc(calDisplayName(r.kid)) + '</span>' : '')
+        + '<span class="r">' + esc(r.a.r || '사유 없음') + '</span>'
+        + '<button type="button" data-cal-goto="' + r.d + '">' + (r.d === CAL.date ? '보는 중' : '보기') + '</button></div>';
     }).join('');
   }
 
   function calRender() {
-    var showCal = !!(CAL.key && CAL.cal);
-    $('calFind').hidden = showCal || (!!CAL.key && CAL.loading);
-    $('calLoad').hidden = !(!!CAL.key && !CAL.cal && CAL.loading);
-    $('calCard').hidden = !showCal;
-    if (showCal) {
-      calNotice('', '');
-      var nm = String(CAL.cal.nm || CAL.name);
-      $('calWho').innerHTML = esc(nm) + (CAL.d4 ? '<small>보호자 ' + esc(CAL.d4) + '</small>' : '');
-      var mi = calMonthInfo(CAL.off);
-      $('calMonth').textContent = mi.y + '년 ' + (mi.m + 1) + '월';
-      calRenderGrid();
-      calRenderDetail();
-      calRenderAbs();
+    var kids = CAL.kids;
+    var loaded = kids.filter(function (k) { return !!k.cal; });
+    var loading = kids.some(function (k) { return !!k.loading; });
+    var showCard = loaded.length > 0;
+    $('calCard').hidden = !showCard;
+    $('calFind').hidden = showCard || (kids.length > 0 && loading);
+    $('calLoad').hidden = !(kids.length > 0 && !showCard && loading);
+    if (!showCard) {
+      if (loading) return;
+      calRenderChips();
+      if (kids.length) {
+        var allServer = kids.every(function (k) { return k.err === 'server'; });
+        var allNoLink = kids.every(function (k) { return k.err === 'nolink'; });
+        if (allNoLink) calNotice('이 링크로는 달력을 열 수 없습니다. 사범님께 받은 링크를 다시 열어 주세요.', 'warn');
+        else if (allServer) calNotice('지금은 서버에 연결하지 못했습니다. 인터넷을 확인하고 [조회하기]를 다시 눌러 주세요.', 'warn');
+        else calNotice('이름과 번호 뒷 4자리가 맞는 아이를 찾지 못했습니다. 다시 확인해 주세요. (사범님이 [📅 학부모 달력 동기화]를 아직 안 했을 수도 있습니다)', 'warn');
+      } else if (CAL.err === 'server') {
+        calNotice('지금은 서버에 연결하지 못했습니다. 인터넷을 확인하고 [조회하기]를 다시 눌러 주세요.', 'warn');
+      } else if (CAL.err === 'notfound') {
+        calNotice('이름과 번호 뒷 4자리가 맞는 아이를 찾지 못했습니다. 다시 확인해 주세요. (사범님이 [📅 학부모 달력 동기화]를 아직 안 했을 수도 있습니다)', 'warn');
+      } else if (CAL.err === 'nolink') {
+        calNotice('이 링크로는 달력을 열 수 없습니다. 사범님께 받은 링크를 다시 열어 주세요.', 'warn');
+      }
       return;
     }
-    if (CAL.loading) return;
-    if (CAL.err === 'server') {
-      calNotice('지금은 서버에 연결하지 못했습니다. 인터넷을 확인하고 [조회하기]를 다시 눌러 주세요.', 'warn');
-    } else if (CAL.err === 'notfound') {
-      calNotice('이름과 번호 뒷 4자리가 맞는 아이를 찾지 못했습니다. 다시 확인해 주세요. (사범님이 [📅 학부모 달력 동기화]를 아직 안 했을 수도 있습니다)', 'warn');
-    } else if (CAL.err === 'nolink') {
-      calNotice('이 링크로는 달력을 열 수 없습니다. 사범님께 받은 링크를 다시 열어 주세요.', 'warn');
-    }
+    calNotice('', '');
+    calRenderChips();
+    var mi = calMonthInfo(CAL.off);
+    $('calMonth').textContent = mi.y + '년 ' + (mi.m + 1) + '월';
+    calRenderGrid();
+    calRenderDetail();
+    calRenderAbs();
   }
 
-  /* ---------- 조회 ---------- */
-  function calUnsubscribe() {
-    if (CAL.sub) { try { CAL.sub.off(); } catch (e) {} CAL.sub = null; }
+  /* ---------- 조회 · 추가 ---------- */
+  function calUnsubKid(kid) {
+    if (kid && kid.sub) { try { kid.sub.off(); } catch (e) {} kid.sub = null; }
   }
-  function calSubscribe() {
-    if (!db || !CAL.key) return;
-    calUnsubscribe();
-    var ref = db.ref('dojangs/' + ROOM + '/pickupParentCal/' + CAL.key);
+  function calUnsubAll() { CAL.kids.forEach(calUnsubKid); }
+
+  function calSubKid(kid) {
+    if (!db || !kid || !kid.key) return;
+    calUnsubKid(kid);
+    var ref = db.ref('dojangs/' + ROOM + '/pickupParentCal/' + kid.key);
     ref.on('value', function (snap) {
       var v = (snap && typeof snap.val === 'function') ? snap.val() : null;
-      CAL.loading = false;
+      kid.loading = false;
       if (v && typeof v === 'object') {
-        CAL.cal = {
+        kid.cal = {
           nm: String(v.nm || ''),
           days: (v.days && typeof v.days === 'object') ? v.days : {},
           abs: (v.abs && typeof v.abs === 'object') ? v.abs : {}
         };
-        CAL.err = '';
+        kid.err = '';
       } else {
-        CAL.cal = null;
-        CAL.err = 'notfound';
+        kid.cal = null;
+        kid.err = 'notfound';
       }
       calRender();
     }, function () {
-      CAL.loading = false;
-      CAL.err = 'server';
+      kid.loading = false;
+      kid.err = 'server';
       calRender();
     });
-    CAL.sub = ref;
+    kid.sub = ref;
   }
+
+  function calShowAdd(on) {
+    CAL.adding = !!on;
+    var f = $('calAddForm');
+    if (!f) return;
+    f.hidden = !on;
+    if (!on) return;
+    var first = CAL.kids[0] || { d4: '' };
+    var same = CAL.kids.every(function (k) { return k.d4 === first.d4; });
+    if ($('calSibName')) $('calSibName').value = '';
+    if ($('calSibD4')) $('calSibD4').value = same ? (first.d4 || '') : '';
+    setTimeout(function () { try { $('calSibName').focus(); } catch (e) {} }, 40);
+  }
+
+  function calAddSib() {
+    var nm = String(($('calSibName') || {}).value || '').trim();
+    var d4 = String(($('calSibD4') || {}).value || '').replace(/\D/g, '');
+    if (!nm) { toast('형제·자매 이름을 적어 주세요'); try { $('calSibName').focus(); } catch (e) {} return; }
+    if (d4.length !== 4) { toast('보호자 번호 뒷 4자리를 적어 주세요'); try { $('calSibD4').focus(); } catch (e) {} return; }
+    var key = calKeyOf(nm, d4);
+    if (!key) { toast('이름과 번호를 확인해 주세요'); return; }
+    if (calKidByKey(key)) { toast('이미 추가된 아이예요'); return; }
+    if (!online || !db) { toast('서버에 연결하지 못했습니다 · 인터넷을 확인해 주세요'); return; }
+    var btn = $('calSibGo');
+    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+    var done = function (ok, msg) {
+      if (btn) { btn.disabled = false; btn.textContent = '추가하기'; }
+      if (!ok) { toast(msg || '이름·번호가 맞는 아이를 찾지 못했습니다'); return; }
+      var kid = { name: nm, d4: d4, key: key, cal: null, loading: true, err: '', sub: null };
+      CAL.kids.push(kid);
+      CAL.sel = '';
+      CAL.date = '';
+      CAL.reason = '';
+      CAL.reasonText = '';
+      calShowAdd(false);
+      calKidsSave();
+      calSubKid(kid);
+      calRender();
+      toast(nm + ' 추가 · 한 달력에서 함께 봅니다');
+    };
+    try {
+      withTimeout(db.ref('dojangs/' + ROOM + '/pickupParentCal/' + key).once('value'), 9000)
+        .then(function (snap) {
+          var v = (snap && typeof snap.val === 'function') ? snap.val() : null;
+          if (!v || typeof v !== 'object') { done(false, '이름·번호가 맞는 아이를 찾지 못했습니다'); return; }
+          done(true);
+        }, function () { done(false, '서버에 연결하지 못했습니다 · 인터넷을 확인해 주세요'); });
+    } catch (e) { done(false); }
+  }
+
   function calFind() {
     var nm = String(($('calName') || {}).value || '').trim();
     var d4 = String(($('calD4') || {}).value || '').replace(/\D/g, '');
     if (!nm) { toast('수련생 이름을 적어 주세요'); try { $('calName').focus(); } catch (e) {} return; }
     if (d4.length !== 4) { toast('보호자 번호 뒷 4자리를 적어 주세요'); try { $('calD4').focus(); } catch (e) {} return; }
-    CAL.name = nm;
-    CAL.d4 = d4;
-    CAL.key = calKeyOf(nm, d4);
-    CAL.cal = null;
-    CAL.sel = '';
+    var key = calKeyOf(nm, d4);
+    if (!key) { toast('이름과 번호를 확인해 주세요'); return; }
+    if (!LINK_OK) { calNotice('이 링크로는 달력을 열 수 없습니다. 사범님께 받은 링크를 다시 열어 주세요.', 'warn'); return; }
+    if (!online || !db) { calNotice('지금은 서버에 연결하지 못했습니다. 인터넷을 확인하고 [조회하기]를 다시 눌러 주세요.', 'warn'); return; }
+    var prev = calKidByKey(key);
+    var kid = (prev && prev.cal) ? prev : { name: nm, d4: d4, key: key, cal: null, loading: true, err: '', sub: null };
+    calUnsubAll();
+    CAL.kids = [kid];
+    CAL.sel = key;
+    CAL.date = '';
     CAL.off = 0;
     CAL.reason = '';
     CAL.reasonText = '';
+    CAL.busy = false;
     CAL.err = '';
-    CAL.loading = true;
-    calSaveWho();
+    calShowAdd(false);
+    calKidsSave();
     /* 제출 탭 이름칸이 비어 있으면 같이 채워 둡니다. */
     if (!String(state.name || '').trim()) { state.name = nm; }
     if (!String(state.d4 || '').trim()) { state.d4 = d4; }
@@ -1251,50 +1524,57 @@
     saveDraft();
     calNotice('', '');
     calRender();
-    if (!LINK_OK) { CAL.loading = false; CAL.err = 'nolink'; calRender(); return; }
-    if (!online || !db) {
-      CAL.loading = false;
-      CAL.err = 'server';
-      calRender();
-      return;
-    }
-    calNotice('내 아이 일정을 불러오는 중…', '');
-    calSubscribe();
+    calSubKid(kid);
   }
+
   function calAuto() {
-    var w = calLoadWho();
-    if (!w) return;
-    CAL.name = w.name;
-    CAL.d4 = w.d4;
-    CAL.key = calKeyOf(w.name, w.d4);
-    if ($('calName')) $('calName').value = w.name;
-    if ($('calD4')) $('calD4').value = w.d4;
-    if (!CAL.key) return;
-    CAL.loading = true;
-    if (online && db) calSubscribe(); else { CAL.loading = false; }
+    var saved = calKidsLoad();
+    if (!saved.length) return;
+    calUnsubAll();
+    CAL.kids = saved.map(function (k) {
+      return { name: k.name, d4: k.d4, key: k.key, cal: null, loading: true, err: '', sub: null };
+    });
+    CAL.sel = CAL.kids.length > 1 ? '' : CAL.kids[0].key;
+    if ($('calName')) $('calName').value = CAL.kids[0].name;
+    if ($('calD4')) $('calD4').value = CAL.kids[0].d4;
+    if (online && db) {
+      CAL.kids.forEach(calSubKid);
+    } else {
+      CAL.kids.forEach(function (k) { k.loading = false; k.err = 'server'; });
+    }
+    calRender();
   }
+
   function calForget() {
-    var nm = CAL.name, d4 = CAL.d4;
-    calUnsubscribe();
-    CAL.key = ''; CAL.cal = null; CAL.loading = false; CAL.err = ''; CAL.sel = ''; CAL.busy = false;
-    calClearWho();
+    var nm = CAL.kids.length ? CAL.kids[0].name : '';
+    var d4 = CAL.kids.length ? CAL.kids[0].d4 : '';
+    calUnsubAll();
+    CAL.kids = [];
+    CAL.sel = '';
+    CAL.date = '';
+    CAL.err = '';
+    CAL.busy = false;
+    CAL.reason = '';
+    CAL.reasonText = '';
+    calShowAdd(false);
+    calKidsClearStore();
     if ($('calName')) $('calName').value = nm || '';
     if ($('calD4')) $('calD4').value = d4 || '';
     calNotice('', '');
     calRender();
     try { $('calName').focus(); } catch (e) {}
   }
+
   function calMove(dir) {
     var next = CAL.off + dir;
     if (next < -6 || next > 6) return;
     CAL.off = next;
-    CAL.sel = '';
+    CAL.date = '';
     calRender();
-    var body = document.getElementById('paneCal');
-    if (body) { try { window.scrollTo(0, 0); } catch (e) {} }
+    try { window.scrollTo(0, 0); } catch (e) {}
   }
 
-  /* ---------- 예약 / 취소 ---------- */
+  /* ---------- 예약 / 취소 (아이 한 명씩) ---------- */
   function calWrite(upd, okMsg) {
     if (!db) { toast('서버에 연결하지 못했습니다'); return; }
     if (CAL.busy) return;
@@ -1310,27 +1590,33 @@
     try { p.then(function () { done(true); }, function () { done(false); }); }
     catch (e) { done(false); }
   }
-  function calReserve() {
-    var date = CAL.sel;
-    if (!date || !CAL.cal) return;
-    var info = calDayInfo(date);
+  function calReserve(key) {
+    var date = CAL.date;
+    if (!date) return;
+    var kid = calKidByKey(key) || (CAL.kids.length === 1 ? CAL.kids[0] : null);
+    if (!kid) return;
+    var info = calKidInfo(kid, date);
     if (!info.slot) return;
     if (info.past) { toast('지난 날짜는 예약할 수 없습니다'); return; }
     var reason = CAL.reason === '기타' ? String(CAL.reasonText || '').trim() : CAL.reason;
     if (CAL.reason === '기타' && !reason) { toast('사유를 적어 주세요'); try { $('calReasonText').focus(); } catch (e) {} return; }
     var at = Date.now();
     var upd = {};
-    upd['pickupParentCal/' + CAL.key + '/abs/' + date] = { r: reason, at: at };
-    upd['pickupParentAbsences/' + date + '_' + CAL.key] = { v: 1, key: CAL.key, name: CAL.name, date: date, reason: reason, at: at };
-    calWrite(upd, '이 날 미탑승으로 예약했습니다');
+    upd['pickupParentCal/' + kid.key + '/abs/' + date] = { r: reason, at: at };
+    upd['pickupParentAbsences/' + date + '_' + kid.key] = {
+      v: 1, key: kid.key, name: calDisplayName(kid), date: date, reason: reason, at: at
+    };
+    calWrite(upd, calDisplayName(kid) + ' · 이 날 미탑승으로 예약했습니다');
   }
-  function calUnreserve() {
-    var date = CAL.sel;
+  function calUnreserve(key) {
+    var date = CAL.date;
     if (!date) return;
+    var kid = calKidByKey(key) || (CAL.kids.length === 1 ? CAL.kids[0] : null);
+    if (!kid) return;
     var upd = {};
-    upd['pickupParentCal/' + CAL.key + '/abs/' + date] = null;
-    upd['pickupParentAbsences/' + date + '_' + CAL.key] = null;
-    calWrite(upd, '미탑승 예약을 취소했습니다 · 다시 탑승합니다');
+    upd['pickupParentCal/' + kid.key + '/abs/' + date] = null;
+    upd['pickupParentAbsences/' + date + '_' + kid.key] = null;
+    calWrite(upd, calDisplayName(kid) + ' · 미탑승 예약을 취소했습니다');
   }
 
   /* ---------- 탭 ---------- */
@@ -1348,7 +1634,7 @@
       else if (TOP_SUB) $('topSub').textContent = TOP_SUB;
     }
     if (isCal) {
-      if (!CAL.key) { var w = calLoadWho(); if (w) calAuto(); }
+      if (!CAL.kids.length) calAuto();
       calRender();
     }
     try { window.scrollTo(0, 0); } catch (e) {}
@@ -1359,9 +1645,30 @@
     if (!t || !t.closest) return;
     var tab = t.closest('#tabs button');
     if (tab) { setTab(tab.getAttribute('data-tab')); return; }
+    var chip = t.closest('[data-kchip]');
+    if (chip) {
+      var kv = chip.getAttribute('data-kchip') || '';
+      if (kv !== CAL.sel) {
+        CAL.sel = kv;
+        CAL.date = '';
+        CAL.reason = '';
+        CAL.reasonText = '';
+        calRender();
+      }
+      return;
+    }
+    if (t.closest('#calAddSibBtn')) { calShowAdd($('calAddForm') && $('calAddForm').hidden); return; }
+    if (t.closest('#calSibCancel')) { calShowAdd(false); return; }
+    if (t.closest('#calSibGo')) { calAddSib(); return; }
+    if (t.closest('#calKidsClear')) {
+      var msg = '이 기기에 저장된 아이 목록(' + CAL.kids.length + '명)을 지울까요?\n사범님 차량표와 달력은 그대로 남습니다.';
+      if (CAL.kids.length && !window.confirm(msg)) return;
+      calForget();
+      return;
+    }
     var cell = t.closest('[data-cal-date]');
     if (cell) {
-      CAL.sel = cell.getAttribute('data-cal-date');
+      CAL.date = cell.getAttribute('data-cal-date');
       CAL.reason = '';
       CAL.reasonText = '';
       calRender();
@@ -1371,11 +1678,12 @@
     var rb = t.closest('[data-cal-reason]');
     if (rb) { CAL.reason = rb.getAttribute('data-cal-reason'); calRenderDetail(); return; }
     var gb = t.closest('[data-cal-goto]');
-    if (gb) { CAL.sel = gb.getAttribute('data-cal-goto'); calRender(); return; }
+    if (gb) { CAL.date = gb.getAttribute('data-cal-goto'); CAL.reason = ''; CAL.reasonText = ''; calRender(); return; }
     var act = t.closest('[data-cal-act]');
     if (act) {
-      if (act.getAttribute('data-cal-act') === 'reserve') calReserve();
-      else calUnreserve();
+      var kidKey = act.getAttribute('data-kid') || '';
+      if (act.getAttribute('data-cal-act') === 'reserve') calReserve(kidKey);
+      else calUnreserve(kidKey);
       return;
     }
     if (t.closest('#calFindBtn')) { calFind(); return; }
@@ -1386,14 +1694,17 @@
   document.addEventListener('input', function (ev) {
     var t = ev.target;
     if (!t) return;
-    if (t.id === 'calD4') t.value = String(t.value || '').replace(/\D/g, '').slice(0, 4);
+    if (t.id === 'calD4' || t.id === 'calSibD4') t.value = String(t.value || '').replace(/\D/g, '').slice(0, 4);
     if (t.id === 'calReasonText') CAL.reasonText = String(t.value || '');
   });
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Enter') return;
     var t = ev.target;
-    if (t && t.id === 'calD4') { ev.preventDefault(); calFind(); }
-    else if (t && t.id === 'calName') { ev.preventDefault(); try { $('calD4').focus(); } catch (e) {} }
+    if (!t) return;
+    if (t.id === 'calD4') { ev.preventDefault(); calFind(); }
+    else if (t.id === 'calName') { ev.preventDefault(); try { $('calD4').focus(); } catch (e) {} }
+    else if (t.id === 'calSibName') { ev.preventDefault(); try { $('calSibD4').focus(); } catch (e) {} }
+    else if (t.id === 'calSibD4') { ev.preventDefault(); calAddSib(); }
   });
 
   /* 마지막에 적던 이름은 다음에 열 때도 남겨 둡니다. */

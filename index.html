@@ -2770,7 +2770,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.48 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.49 🔄</span>
           </div>
         </div>
       </div>
@@ -6801,9 +6801,14 @@
             acts += '<button class="pro-btn danger sm" type="button" onclick="surveyDeleteResponse(\'' + esc(r.id) + '\')">삭제</button>';
           }
           if (!it.stu && it.cands.length > 1) {
-            /* 동명이인은 누구인지 한 번에 고를 수 있게 이름 칩을 그대로 둡니다. */
+            /* 동명이인은 누구인지 한 번에 고를 수 있게 이름 칩을 그대로 둡니다.
+               v49: 같은 이름·같은 학년이어도 구분되게 보호자 번호 뒤 4자리(또는 번호 끝 4자리)를 함께 표시 */
             acts += it.cands.map(function (c) {
-              return '<button class="sv-chip" type="button" onclick="surveyForceMatch(\'' + esc(r.id) + '\',\'' + esc(c.id) + '\')">' + esc(c.name) + ' · ' + esc(c.grade || '-') + '</button>';
+              const cD4 = String(c.d4 || '').replace(/\D/g, '').slice(-4)
+                || String(c.phone || '').replace(/\D/g, '').slice(-4);
+              return '<button class="sv-chip" type="button" onclick="surveyForceMatch(\'' + esc(r.id) + '\',\'' + esc(c.id) + '\')">'
+                + esc(c.name) + ' · ' + esc(c.grade || '-')
+                + (cD4 ? ' · ' + esc(cD4) : '') + '</button>';
             }).join('');
           }
           if (it.forced) acts += '<button class="pro-btn ghost sm" type="button" onclick="surveyClearMatch(\'' + esc(r.id) + '\')">지정 해제</button>';
