@@ -2561,6 +2561,25 @@
     }
     .sv-toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
     .sv-toolbar .pro-btn { flex: 1 1 0; min-width: 0; font-size: 12px; padding: 9px 6px; letter-spacing: -0.3px; }
+
+    /* 📅 학부모 미탑승 예약 (v46) */
+    .pab-row {
+      display: flex; align-items: center; gap: 6px; margin-top: 6px;
+      padding: 8px 10px; border-radius: 11px; border: 1.5px solid #fecaca; background: #fff7f7;
+    }
+    .pab-row .dt { flex: 0 0 auto; font-size: 12px; font-weight: 900; color: #b91c1c; letter-spacing: -0.3px; }
+    .pab-row .nm {
+      font-size: 12.5px; font-weight: 900; color: #0f172a; min-width: 0;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .pab-row .rs {
+      flex: 0 1 auto; font-size: 10.5px; font-weight: 800; color: #64748b; min-width: 0;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .pab-row .acts { margin-left: auto; flex: 0 0 auto; display: flex; gap: 4px; align-items: center; }
+    .pab-row .pro-btn.sm { padding: 5px 8px; font-size: 10.5px; }
+    .pab-empty { font-size: 11px; font-weight: 700; color: #94a3b8; padding: 6px 2px; line-height: 1.5; }
+    .pab-stamp { font-size: 10px; font-weight: 800; color: #94a3b8; margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -2712,7 +2731,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.45 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.46 🔄</span>
           </div>
         </div>
       </div>
@@ -2802,10 +2821,86 @@
       if (ok) {
         try { tkpSyncOnLocalWrite(key, value); }
         catch (e) { /* 연동 중 오류가 로컬 저장을 막지 않도록 */ }
+        if (key === LS_KEYS.schedule) {
+          try { parentCalScheduleChanged(); } catch (e) { /* 차량표 저장을 막지 않도록 */ }
+        }
       }
       return ok;
     }
     function nowTime() { const d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+
+    /* ---------- 링크 설정 인코딩 (?k= 한 덩어리) ---------- */
+    /* URL만 봐서는 DB 이름·도장 코드가 평문으로 보이지 않게 Base64URL 하나로 묶습니다.
+       (암호가 아니라 가림입니다 — 링크를 아는 사람은 풀어 볼 수 있으니 학부모님께만 보냅니다.) */
+    function b64urlEncode(str) {
+      const bytes = new TextEncoder().encode(String(str == null ? '' : str));
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function b64urlDecode(s) {
+      let t = String(s == null ? '' : s).replace(/-/g, '+').replace(/_/g, '/');
+      while (t.length % 4) t += '=';
+      const bin = atob(t);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    /* ---------- 안전한 해시 (학부모 달력 키) ---------- */
+    const SHA_K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+    function rotr32(x, n) { return (x >>> n) | (x << (32 - n)); }
+    function sha256Hex(str) {
+      const bytes = [];
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        if (c < 0x80) bytes.push(c);
+        else if (c < 0x800) { bytes.push(0xc0 | (c >> 6), 0x80 | (c & 63)); }
+        else if (c >= 0xd800 && c < 0xdc00 && i + 1 < str.length && str.charCodeAt(i + 1) >= 0xdc00 && str.charCodeAt(i + 1) < 0xe000) {
+          const cp = 0x10000 + ((c - 0xd800) << 10) + (str.charCodeAt(i + 1) - 0xdc00);
+          bytes.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+          i++;
+        } else { bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
+      }
+      const bitLen = bytes.length * 8;
+      bytes.push(0x80);
+      while (bytes.length % 64 !== 56) bytes.push(0);
+      const hi = Math.floor(bitLen / 0x100000000), lo = bitLen >>> 0;
+      bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255,
+        (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+      const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+      const w = new Array(64);
+      for (let off = 0; off < bytes.length; off += 64) {
+        for (let t = 0; t < 16; t++) {
+          w[t] = ((bytes[off + t * 4] << 24) | (bytes[off + t * 4 + 1] << 16) | (bytes[off + t * 4 + 2] << 8) | bytes[off + t * 4 + 3]) | 0;
+        }
+        for (let t = 16; t < 64; t++) {
+          const s0 = rotr32(w[t - 15], 7) ^ rotr32(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+          const s1 = rotr32(w[t - 2], 17) ^ rotr32(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+          w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+        }
+        let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+        for (let t = 0; t < 64; t++) {
+          const S1 = rotr32(e, 6) ^ rotr32(e, 11) ^ rotr32(e, 25);
+          const ch = (e & f) ^ (~e & g);
+          const t1 = (h + S1 + ch + SHA_K[t] + w[t]) | 0;
+          const S0 = rotr32(a, 2) ^ rotr32(a, 13) ^ rotr32(a, 22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) | 0;
+          h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+        H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+      }
+      return H.map(function (x) { return ('00000000' + (x >>> 0).toString(16)).slice(-8); }).join('');
+    }
     function fmtDate(s) {
       if (!s) return '';
       const p = String(s).split('-');
@@ -5924,9 +6019,9 @@
     function surveyLink() {
       const cfg = tkpSyncCfg();
       if (!cfg || !cfg.url || !cfg.room) return '';
-      return surveyPageBase() + 'pickup-survey.html?d=' + encodeURIComponent(cfg.url)
-        + '&r=' + encodeURIComponent(cfg.room)
-        + (cfg.code ? '&c=' + encodeURIComponent(cfg.code) : '');
+      /* DB 주소·도장 코드가 링크에 평문으로 보이지 않게 Base64URL 한 덩어리(?k=)로 묶습니다. */
+      const k = b64urlEncode(JSON.stringify({ d: cfg.url, r: cfg.room, c: cfg.code || '' }));
+      return surveyPageBase() + 'pickup-survey.html?k=' + k;
     }
     function surveyCopy(text, okMsg) {
       const fallback = function () {
@@ -5964,6 +6059,8 @@
         + '1) 수련생 이름을 적고\n'
         + '2) 요일마다 [등원 안 함] 또는 시간을 고르고\n'
         + '3) 태우고 내릴 곳(도보·1호차·아파트)을 고른 뒤 [제출하기]만 누르면 됩니다.\n\n'
+        + '▶ [📅 내 아이 달력] 탭에서는 아이 이름 + 번호 뒤 4자리로 이번 달 탑승 일정을 볼 수 있고,\n'
+        + '   안 타는 날은 [이 날 안 타요]로 미리 예약할 수 있습니다.\n\n'
         + '링크가 안 열리면 카톡에서 링크를 길게 눌러 [다른 브라우저로 열기]를 골라 주세요.';
     }
     function surveyCopyLink() {
@@ -6030,6 +6127,8 @@
       const ref = SYNC_STATE.db.ref(surveyBasePath() + '/meta');
       ref.set(meta).then(function () {
         toast('조사를 시작했습니다 · 링크를 학부모님께 보내세요');
+        try { parentCalPublishAll(true); } catch (e) {}
+        if (activeCategory === 'pickup' && pickupView === 'survey') renderSurveySection();
       }, function () {
         toast('서버에 올리지 못했습니다 · 실시간 연동 상태를 확인해 주세요');
       });
@@ -6311,6 +6410,8 @@
       const on = tkpSyncActive();
       const link = surveyLink();
       const list = surveyResponses();
+      const absUp = parentAbsUpcoming();
+      if (on) { try { parentAbsSubscribe(); } catch (e) {} }
 
       const items = list.map(function (r) {
         const pick = surveyPickStudent(r.id, r);
@@ -6388,6 +6489,27 @@
         + '링크를 아는 사람은 응답을 넣을 수 있으니 학부모님께만 보내 주세요.</p>'
         + '</div>';
 
+      /* ②-2 학부모 탑승 달력 (v46) */
+      const calOut = parentCalOutLoad();
+      html += '<div class="sv-card">'
+        + '<div class="sv-card-head"><span class="t">📅 학부모 탑승 달력</span>'
+        + '<span class="rt">' + (calOut.at ? ('마지막 ' + esc(surveyTimeText(calOut.at))) : '아직 안 보냄') + '</span></div>'
+        + '<div class="sv-stat-row">'
+        + '  <div class="sv-stat done"><span class="lb">달력 발행</span><span class="vl">' + calOut.n + '<small>명</small></span></div>'
+        + '  <div class="sv-stat miss"><span class="lb">미탑승 예약</span><span class="vl">' + absUp.length + '<small>건</small></span></div>'
+        + '</div>'
+        + '<div class="sv-toolbar">'
+        + '<button class="pro-btn" type="button" onclick="parentCalPublishTap()">📅 학부모 달력 동기화</button>'
+        + '</div>'
+        + (calOut.skipped.length
+            ? '<p class="sv-note warn">번호 뒤 4자리가 없어 달력을 못 받는 수련생: <b>'
+              + esc(calOut.skipped.slice(0, 8).join(' · ')) + (calOut.skipped.length > 8 ? ' 외 ' + (calOut.skipped.length - 8) + '명' : '') + '</b></p>'
+            : '')
+        + '<p class="sv-note">학부모님은 <b>아이 이름 + 보호자 번호 뒤 4자리</b>로만 자기 아이 일정을 봅니다. '
+        + '다른 집 이름·번호·일정은 학부모 화면으로 가지 않고, 학부모님이 날짜에 <b>미탑승 예약</b>을 하면 차량표에 바로 반영됩니다. '
+        + '(차량표에 타는 수련생만 발행됩니다)</p>'
+        + '</div>';
+
       /* ③ 제출 현황 */
       html += '<div class="sv-card">'
         + '<div class="sv-card-head"><span class="t">📊 제출 현황</span>'
@@ -6408,6 +6530,30 @@
           ? missing.map(function (x) { return '<span>' + esc(x.name) + '</span>'; }).join('')
           : '<span>모두 제출했습니다 🎉</span>') + '</div>'
           + '<p class="sv-note">재원생 ' + activeStu.length + '명 중 ' + missing.length + '명이 아직 제출하지 않았습니다. (휴관생 제외)</p>';
+      }
+      html += '</div>';
+
+      /* ②-3 학부모 미탑승 예약 (v46) */
+      html += '<div class="sv-card">'
+        + '<div class="sv-card-head"><span class="t">📅 학부모 미탑승 예약</span>'
+        + '<span class="rt">앞으로 ' + absUp.length + '건</span></div>';
+      if (!absUp.length) {
+        html += '<div class="pab-empty">아직 예약이 없습니다. 학부모님은 [📅 내 아이 달력]에서 안 타는 날을 미리 예약할 수 있어요.</div>';
+      } else {
+        html += absUp.slice(0, 12).map(function (r) {
+          const note = r.note
+            ? '<span class="badge b-err">' + esc(r.note) + '</span>'
+            : '<span class="badge b-ok">차량표 반영</span>';
+          return '<div class="pab-row">'
+            + '<span class="dt">' + esc(pabDateLabel(r.date)) + '</span>'
+            + '<span class="nm">' + esc(r.name || '이름 없음') + '</span>'
+            + '<span class="rs">' + esc(r.reason || '사유 없음') + '</span>'
+            + '<span class="acts">' + note
+            + '<button class="pro-btn danger sm" type="button" onclick="parentAbsCancelTap(\'' + esc(r.id) + '\')">해제</button>'
+            + '</span></div>';
+        }).join('');
+        if (absUp.length > 12) html += '<p class="sv-note">외 ' + (absUp.length - 12) + '건 더 있습니다.</p>';
+        html += '<p class="sv-note">[해제]를 누르면 학부모님 달력에서도 지워지고, 차량표의 미탑승도 함께 풀립니다.</p>';
       }
       html += '</div>';
 
@@ -6465,6 +6611,384 @@
       if (!ts) return '';
       const d = new Date(ts);
       return pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+
+    /* =========================================================
+       📅 학부모 탑승 달력 · 미탑승 예약 (v46)
+       ---------------------------------------------------------
+       · 연동 중이면 차량표에 타는 수련생마다 한 칸씩
+           dojangs/{room}/pickupParentCal/{hashKey}
+         에 '요일별 시간대·탑승 위치'만 올립니다.
+           hashKey = sha256('tkpCal:' + 이름(공백 제거) + '|' + 번호 뒤4자리)
+         → 학부모는 우리 아이 이름·번호로 만든 키 하나만 읽습니다.
+           명단·전화번호·다른 집 일정은 학부모 화면으로 가지 않습니다.
+       · 학부모가 예약한 미탑승은
+           dojangs/{room}/pickupParentAbsences/{날짜}_{hashKey}
+         로 들어오고, 이 앱이 pickupLogV2[날짜] 에 '미탑승'으로 반영합니다.
+         (🚌 차량표의 미탑승 체크와 같은 자리라서 100% 호환)
+       ========================================================= */
+    const LS_PARENT_CAL = 'tkp_parent_cal_out_v1';
+    const LS_PARENT_ABS = 'tkp_parent_abs_v1';
+    let parentCalTimer = null;
+    let parentAbsState = null;
+
+    function parentCalNormName(n) { return String(n == null ? '' : n).replace(/\s+/g, '').trim(); }
+    function parentCalKey(name, d4) {
+      const nm = parentCalNormName(name);
+      const dig = String(d4 == null ? '' : d4).replace(/\D/g, '');
+      if (!nm || dig.length !== 4) return '';
+      return 'p' + sha256Hex('tkpCal:' + nm + '|' + dig).slice(0, 32);
+    }
+
+    /* ---------- 발행 상태(이 기기) ---------- */
+    function parentCalOutLoad() {
+      const all = readJSON(LS_PARENT_CAL, null);
+      const room = (tkpSyncCfg() || {}).room || 'local';
+      const st = (all && typeof all === 'object' && all[room] && typeof all[room] === 'object') ? all[room] : {};
+      return {
+        room: room,
+        at: Number(st.at) || 0,
+        n: Number(st.n) || 0,
+        skipped: Array.isArray(st.skipped) ? st.skipped : [],
+        sig: (st.sig && typeof st.sig === 'object') ? st.sig : {},
+        keys: Array.isArray(st.keys) ? st.keys : []
+      };
+    }
+    function parentCalOutSave(st) {
+      const all = readJSON(LS_PARENT_CAL, null);
+      const box = (all && typeof all === 'object' && !Array.isArray(all)) ? all : {};
+      box[st.room] = { at: st.at, n: st.n, skipped: st.skipped, sig: st.sig, keys: st.keys };
+      writeLocalJSON(LS_PARENT_CAL, box);
+    }
+
+    /* ---------- 차량표 → 아이별 요일 시간·위치 ---------- */
+    function parentCalRiderIds() {
+      const out = {};
+      PICKUP_DAYS.forEach(function (day) {
+        (pickupSchedule[day] || []).forEach(function (slot) {
+          (slot.locations || []).forEach(function (loc) {
+            (loc.students || []).forEach(function (su) {
+              if (!su) return;
+              const k = String(su.key || '');
+              if (k && k.indexOf('c:') !== 0) { out[k] = true; return; }
+              const nm = surveyNormName(su.name);
+              students.forEach(function (s) { if (surveyNormName(s.name) === nm) out[s.id] = true; });
+            });
+          });
+        });
+      });
+      return out;
+    }
+    function parentCalAssignmentsFor(day, stu) {
+      const out = [];
+      if (!stu) return out;
+      const nm = surveyNormName(stu.name);
+      (pickupSchedule[day] || []).forEach(function (slot) {
+        (slot.locations || []).forEach(function (loc) {
+          const hit = (loc.students || []).some(function (su) {
+            if (!su) return false;
+            if (su.key === stu.id) return true;
+            return String(su.key || '').indexOf('c:') === 0 && surveyNormName(su.name) === nm;
+          });
+          if (hit) out.push({ slot: slot, loc: loc });
+        });
+      });
+      return out;
+    }
+    function parentCalDaysFor(stu) {
+      const out = {};
+      PICKUP_DAYS.forEach(function (day) {
+        const hits = parentCalAssignmentsFor(day, stu);
+        if (!hits.length) return;
+        out[day] = { t: String(hits[0].slot.name || ''), p: String(hits[0].loc.name || '') };
+      });
+      return out;
+    }
+
+    /* ---------- 서버로 올리기 ---------- */
+    function parentCalPublishAll(silent) {
+      if (!tkpSyncActive() || !SYNC_STATE.db) {
+        if (!silent) toast('☁️ 실시간 연동을 먼저 켜 주세요');
+        return 0;
+      }
+      const base = tkpSyncBasePath();
+      if (!base) return 0;
+      const riderIds = parentCalRiderIds();
+      const riders = students.filter(function (s) { return riderIds[s.id]; });
+      const st = parentCalOutLoad();
+      const now = Date.now();
+      const upd = {};
+      const keys = {};
+      const skipped = [];
+      let n = 0;
+      const byKey = {};
+      riders.forEach(function (stu) {
+        const key = parentCalKey(stu.name, stu.d4);
+        if (!key) { skipped.push(stu.name); return; }
+        if (!byKey[key]) byKey[key] = [];
+        byKey[key].push(stu);
+      });
+      Object.keys(byKey).forEach(function (key) {
+        const list = byKey[key];
+        /* 이름 + 번호 뒤4자리가 똑같은 수련생이 둘이면 잘못된 달력을 보여 주지 않도록 비웁니다. */
+        if (list.length > 1) {
+          list.forEach(function (stu) { skipped.push(stu.name + '(이름·번호 겹침)'); });
+          if (st.sig[key]) { delete st.sig[key]; upd['pickupParentCal/' + key] = null; }
+          return;
+        }
+        const stu = list[0];
+        keys[key] = true;
+        const days = parentCalDaysFor(stu);
+        const sig = JSON.stringify({ nm: stu.name, days: days });
+        if (st.sig[key] === sig) return;
+        st.sig[key] = sig;
+        /* 노드 통째로 덮으면 학부모님이 넣은 abs(미탑승 예약)가 지워지므로 칸마다 씁니다. */
+        upd['pickupParentCal/' + key + '/v'] = 1;
+        upd['pickupParentCal/' + key + '/nm'] = stu.name;
+        upd['pickupParentCal/' + key + '/days'] = days;
+        upd['pickupParentCal/' + key + '/at'] = now;
+        n++;
+      });
+      /* 더 이상 타지 않는 아이의 달력 칸은 지웁니다. */
+      st.keys.forEach(function (k) {
+        if (keys[k] || !st.sig[k]) return;
+        delete st.sig[k];
+        upd['pickupParentCal/' + k] = null;
+      });
+      st.keys = Object.keys(keys);
+      st.at = now;
+      st.n = Object.keys(keys).length;
+      st.skipped = skipped.slice(0, 40);
+      parentCalOutSave(st);
+      if (!Object.keys(upd).length) {
+        if (!silent) toast('이미 최신입니다 · ' + st.n + '명 달력이 올라가 있어요');
+        return 0;
+      }
+      try {
+        const p = SYNC_STATE.db.ref(base).update(upd);
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) {
+        if (!silent) toast('달력을 올리지 못했습니다 · 연동 상태를 확인해 주세요');
+        return 0;
+      }
+      if (!silent) {
+        toast(n + '명 달력을 보냈습니다' + (skipped.length ? ' · 번호 없는 ' + skipped.length + '명 제외' : ''));
+      }
+      return n;
+    }
+    function parentCalPublishTap() {
+      parentCalPublishAll(false);
+      if (activeCategory === 'pickup' && pickupView === 'survey') renderSurveySection();
+    }
+    /* 차량표를 저장하면 잠시 뒤 달력도 함께 갱신합니다. */
+    function parentCalScheduleChanged() {
+      if (!tkpSyncActive()) return;
+      clearTimeout(parentCalTimer);
+      parentCalTimer = setTimeout(function () {
+        parentCalTimer = null;
+        const n = parentCalPublishAll(true);
+        if (n && drawerLevelOpen && activeCategory === 'pickup' && pickupView === 'survey') renderSurveySection();
+      }, 1500);
+    }
+
+    /* ---------- 학부모 미탑승 예약 ---------- */
+    function parentAbsLoad() {
+      if (parentAbsState) return parentAbsState;
+      const raw = readJSON(LS_PARENT_ABS, null);
+      parentAbsState = {
+        recs: (raw && raw.recs && typeof raw.recs === 'object') ? raw.recs : {},
+        sub: null
+      };
+      return parentAbsState;
+    }
+    function parentAbsSave() {
+      const s = parentAbsLoad();
+      writeLocalJSON(LS_PARENT_ABS, { recs: s.recs });
+    }
+    function parentAbsSubscribe() {
+      const s = parentAbsLoad();
+      if (s.sub || !tkpSyncActive() || !SYNC_STATE.db) return;
+      const path = tkpSyncBasePath();
+      if (!path) return;
+      try {
+        const ref = SYNC_STATE.db.ref(path + '/pickupParentAbsences');
+        ref.on('value', function (snap) {
+          parentAbsOnServer((snap && typeof snap.val === 'function') ? snap.val() : null);
+        }, function () {});
+        s.sub = ref;
+      } catch (e) {}
+    }
+    function parentAbsUnsubscribe() {
+      const s = parentAbsLoad();
+      if (s.sub) { try { s.sub.off(); } catch (e) {} s.sub = null; }
+    }
+    function parentAbsWeekday(date) {
+      const m = String(date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return '';
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      if (isNaN(d.getTime())) return '';
+      const w = WD[d.getDay()];
+      return PICKUP_DAYS.indexOf(w) >= 0 ? w : '';
+    }
+    function parentAbsResolve(rec) {
+      const key = String((rec && rec.key) || '');
+      const nm = parentCalNormName(rec && rec.name);
+      let stu = null;
+      if (key) {
+        stu = students.filter(function (s) { return parentCalKey(s.name, s.d4) === key; })[0] || null;
+      }
+      if (!stu && nm) {
+        const cands = students.filter(function (s) { return parentCalNormName(s.name) === nm; });
+        if (cands.length === 1) stu = cands[0];
+      }
+      if (!stu) return { stu: null, hits: [], note: '명단에 없음' };
+      const wd = parentAbsWeekday(rec && rec.date);
+      if (!wd) return { stu: stu, hits: [], note: '날짜 확인' };
+      const hits = parentCalAssignmentsFor(wd, stu);
+      return { stu: stu, hits: hits, note: hits.length ? '' : '차량표에 없음' };
+    }
+    /* 예약 목록 → pickupLogV2 에 '미탑승'을 맞춰 넣고/빼는 한 번의 계산 */
+    function parentAbsDesired() {
+      const s = parentAbsLoad();
+      const today = todayKey();
+      const want = {};
+      Object.keys(s.recs).forEach(function (id) {
+        const r = s.recs[id];
+        if (!r || !r.date) return;
+        const info = parentAbsResolve(r);
+        r.stu = info.stu ? info.stu.id : '';
+        r.hits = info.hits.length;
+        r.note = info.note;
+        if (!info.hits.length) return;
+        if (String(r.date) < today) return;   /* 지난 날짜는 기록만 남깁니다 */
+        if (!want[r.date]) want[r.date] = {};
+        info.hits.forEach(function (h) {
+          if (!want[r.date][h.slot.id]) want[r.date][h.slot.id] = {};
+          want[r.date][h.slot.id][locKey(h.loc.id, info.stu.id)] = { r: String(r.reason || ''), at: Number(r.at) || 0 };
+        });
+      });
+      return want;
+    }
+    function parentAbsReconcile(silent) {
+      const want = parentAbsDesired();
+      let changed = false;
+      Object.keys(pickupLogV2 || {}).forEach(function (date) {
+        if (date === PICKUP_EXTRA_KEY) return;
+        const dayRec = pickupLogV2[date];
+        if (!dayRec || typeof dayRec !== 'object') return;
+        Object.keys(dayRec).forEach(function (slotId) {
+          const rec = dayRec[slotId];
+          if (!rec || !rec.students || typeof rec.students !== 'object') return;
+          Object.keys(rec.students).forEach(function (k) {
+            const mark = rec.students[k];
+            if (!mark || mark.by !== '학부모') return;
+            if (want[date] && want[date][slotId] && want[date][slotId][k]) return;
+            delete rec.students[k];
+            changed = true;
+          });
+          if (!Object.keys(rec.students).length) delete dayRec[slotId];
+        });
+        if (!Object.keys(dayRec).length) delete pickupLogV2[date];
+      });
+      Object.keys(want).forEach(function (date) {
+        Object.keys(want[date]).forEach(function (slotId) {
+          const keys = want[date][slotId];
+          if (!pickupLogV2[date] || typeof pickupLogV2[date] !== 'object') pickupLogV2[date] = {};
+          const rec = pickupLogV2[date][slotId] || (pickupLogV2[date][slotId] = {});
+          if (!rec.students) rec.students = {};
+          Object.keys(keys).forEach(function (k) {
+            const w = keys[k];
+            const cur = rec.students[k];
+            if (cur && cur.status === '미탑승' && cur.by === '학부모' && String(cur.r || '') === w.r) return;
+            rec.students[k] = { status: '미탑승', at: (cur && cur.at) || nowTime(), by: '학부모', r: w.r };
+            changed = true;
+          });
+        });
+      });
+      if (changed) {
+        writeJSON(LS_KEYS.pickupV2, pickupLogV2);
+        if (!silent) toast('📅 학부모 예약을 차량표에 반영했습니다');
+      }
+      return changed;
+    }
+    function parentAbsOnServer(val) {
+      const s = parentAbsLoad();
+      const list = (val && typeof val === 'object' && !Array.isArray(val)) ? val : {};
+      let changed = false;
+      let added = 0;
+      let removed = 0;
+      Object.keys(list).forEach(function (id) {
+        const r = list[id];
+        if (!r || typeof r !== 'object' || !r.date) return;
+        const prev = s.recs[id];
+        if (prev && Number(prev.at) === Number(r.at) && String(prev.date) === String(r.date) && String(prev.reason || '') === String(r.reason || '')) return;
+        s.recs[id] = {
+          id: id,
+          key: String(r.key || ''),
+          name: String(r.name || ''),
+          date: String(r.date),
+          reason: String(r.reason || ''),
+          at: Number(r.at) || 0,
+          stu: '', hits: 0, note: ''
+        };
+        changed = true;
+        added++;
+      });
+      Object.keys(s.recs).forEach(function (id) {
+        if (list[id]) return;
+        delete s.recs[id];
+        changed = true;
+        removed++;
+      });
+      if (changed) parentAbsSave();
+      /* 예약 목록이 그대로여도 차량표와 한 번 맞춰 둡니다(앱을 꺼다 켠 경우 등). */
+      const touched = parentAbsReconcile(true);
+      if (added) toast('📅 학부모님 미탑승 예약 ' + added + '건을 받았습니다');
+      else if (removed && touched) toast('미탑승 예약이 취소되어 차량표에서 풀었습니다');
+      if (!changed && !touched) return;
+      if (drawerLevelOpen && activeCategory === 'pickup') {
+        const ae = document.activeElement;
+        const typing = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA'));
+        if (!typing) {
+          if (pickupView === 'survey') renderSurveySection();
+          else if (touched) renderPickupSection();
+        }
+      }
+    }
+    function parentAbsUpcoming() {
+      const s = parentAbsLoad();
+      const today = todayKey();
+      const out = [];
+      Object.keys(s.recs).forEach(function (id) {
+        const r = s.recs[id];
+        if (!r || !r.date || String(r.date) < today) return;
+        out.push(r);
+      });
+      out.sort(function (a, b) {
+        if (String(a.date) !== String(b.date)) return String(a.date) < String(b.date) ? -1 : 1;
+        return String(a.name).localeCompare(String(b.name));
+      });
+      return out;
+    }
+    function pabDateLabel(date) {
+      const m = String(date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return String(date || '');
+      const wd = parentAbsWeekday(date);
+      return Number(m[2]) + '/' + Number(m[3]) + (wd ? ' (' + wd + ')' : '');
+    }
+    function parentAbsCancelTap(id) {
+      const s = parentAbsLoad();
+      const rec = s.recs[id];
+      if (!rec) return;
+      if (!tkpSyncActive() || !SYNC_STATE.db) { toast('☁️ 실시간 연동이 필요합니다'); return; }
+      const upd = {};
+      upd['pickupParentAbsences/' + id] = null;
+      if (rec.key) upd['pickupParentCal/' + rec.key + '/abs/' + rec.date] = null;
+      try {
+        const p = SYNC_STATE.db.ref(tkpSyncBasePath()).update(upd);
+        if (p && p.catch) p.catch(function () {});
+        toast('미탑승 예약을 해제했습니다');
+      } catch (e) { toast('해제하지 못했습니다'); }
     }
 
     /* =========================================================
@@ -9646,6 +10170,9 @@
       tkpSyncSetStatus('online');
       if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
       try { surveySubscribe(); } catch (e) {}
+      try { parentAbsSubscribe(); } catch (e) {}
+      /* 연결되면 학부모 달력도 한 번 맞춰 둡니다(바뀐 게 없으면 서버로 안 갑니다). */
+      try { setTimeout(function () { parentCalScheduleChanged(); }, 2500); } catch (e) {}
       try { if (drawerLevelOpen && activeCategory === 'pickup' && pickupView === 'survey') renderSurveySection(); } catch (e) {}
     }
     function tkpSyncAttachListeners() {
@@ -9695,6 +10222,7 @@
       SYNC_STATE.status = 'local';
       tkpSyncRefreshBadge();
       try { surveyUnsubscribe(); } catch (e) {}
+      try { parentAbsUnsubscribe(); } catch (e) {}
       try { if (drawerLevelOpen && activeCategory === 'pickup' && pickupView === 'survey') renderSurveySection(); } catch (e) {}
     }
     async function tkpSyncPushAll(silent) {
