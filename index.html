@@ -2518,6 +2518,12 @@
     }
 
     .sv-stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .sv-stat-row.three { grid-template-columns: 1fr 1fr 1fr; }
+    .sv-stat-row.three .sv-stat { padding: 9px 7px; }
+    .sv-stat-row.three .sv-stat .vl { font-size: 19px; }
+    .sv-stat-row.three .sv-stat .lb { font-size: 10px; letter-spacing: -0.3px; white-space: nowrap; }
+    .sv-stat.need { background: #fef2f2; border-color: #fecaca; }
+    .sv-stat.need .vl { color: #b91c1c; }
     .sv-stat {
       border: 1.5px solid #dbe4f0; border-radius: 12px; background: #f8fbff;
       padding: 9px 10px; text-align: left;
@@ -2539,12 +2545,22 @@
     }
 
     .sv-resp {
+      position: relative;
       border: 1.5px solid #dbe4f0; border-radius: 12px; background: #ffffff;
       padding: 10px 10px 9px; margin-bottom: 7px;
     }
+    /* v48: 카드 우측 상단의 아주 조용한 삭제 ✕ (정상 매칭 카드에만) */
+    .sv-resp-x {
+      position: absolute; top: 4px; right: 3px;
+      width: 26px; height: 26px; border: 0; border-radius: 8px;
+      background: transparent; color: #cbd5e1;
+      font-family: inherit; font-size: 11.5px; font-weight: 900; line-height: 1;
+      cursor: pointer;
+    }
+    .sv-resp-x:active { background: #fef2f2; color: #dc2626; }
     .sv-resp.applied { border-color: #bbf7d0; background: #f7fef9; }
     .sv-resp.dupe { opacity: 0.72; }
-    .sv-resp-head { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 5px; }
+    .sv-resp-head { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 5px; padding-right: 22px; }
     .sv-resp-head .nm { font-size: 14.5px; font-weight: 900; letter-spacing: -0.3px; }
     .sv-resp-head .meta { font-size: 10.5px; font-weight: 800; color: #94a3b8; }
     .sv-resp-days { display: flex; flex-direction: column; gap: 2px; margin: 5px 0 7px; }
@@ -2553,6 +2569,29 @@
     .sv-resp-days .dr .off { color: #94a3b8; font-weight: 700; }
     .sv-resp-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .sv-resp-acts .pro-btn { flex: 0 1 auto; }
+
+    /* v48: 🔗 수련생 연결 모달 */
+    .sv-link-who {
+      border: 1.5px solid #dbe4f0; border-radius: 11px; background: #f8fbff;
+      padding: 8px 10px; font-size: 11.5px; font-weight: 800; color: #64748b;
+      line-height: 1.5; word-break: keep-all;
+    }
+    .sv-link-who b { color: #0f172a; font-size: 13px; font-weight: 900; }
+    .sv-pick-list { display: flex; flex-direction: column; gap: 3px; max-height: 46dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .sv-pick {
+      display: flex; align-items: center; gap: 7px; width: 100%; box-sizing: border-box;
+      padding: 9px 10px; border: 1.5px solid #eef2f8; border-radius: 10px; background: #ffffff;
+      font-family: inherit; font-size: 13.5px; font-weight: 900; letter-spacing: -0.3px;
+      color: #0f172a; text-align: left; cursor: pointer;
+    }
+    .sv-pick .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sv-pick .g { margin-left: auto; flex: 0 0 auto; font-size: 10.5px; font-weight: 800; color: #94a3b8; }
+    .sv-pick:hover, .sv-pick:active { background: #eff6ff; border-color: #bfdbfe; }
+    .sv-pick-empty {
+      border: 1.5px dashed #dbe4f0; border-radius: 11px; padding: 14px 10px;
+      text-align: center; font-size: 11.5px; font-weight: 800; color: #94a3b8; line-height: 1.6;
+    }
+    .sv-pick-more { font-size: 10.5px; font-weight: 800; color: #94a3b8; text-align: center; padding: 6px 0 0; }
 
     .sv-miss-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
     .sv-miss-list span {
@@ -2731,7 +2770,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.47 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.48 🔄</span>
           </div>
         </div>
       </div>
@@ -6263,6 +6302,152 @@
       renderSurveySection();
     }
 
+    /* =========================================================
+       🔗 수련생 연결 · 응답 삭제 (v48)
+       ---------------------------------------------------------
+       · 명단에 없는 이름(엄재원 같은 테스트 응답 포함)은 [🔗 수련생 연결]로
+         재원생 목록에서 한 명만 골라 잇습니다. 고르면 s.match[rid] 에 저장되어
+         다음부터는 '↔ 이름' 으로 보이고 [차량표에 적용]이 바로 됩니다.
+       · [삭제]는 이 폰(localStorage)과 서버
+           dojangs/{room}/pickupSurvey/responses/{id}
+         에서 함께 지웁니다. 차량표에 이미 반영한 탑승은 건드리지 않습니다.
+       ========================================================= */
+    const SURVEY_CHO = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+    function surveyChoseong(str) {
+      const src = String(str == null ? '' : str);
+      let out = '';
+      for (let i = 0; i < src.length; i++) {
+        const c = src.charCodeAt(i);
+        if (c >= 0xAC00 && c <= 0xD7A3) out += SURVEY_CHO[Math.floor((c - 0xAC00) / 588)];
+        else out += src.charAt(i);
+      }
+      return out;
+    }
+    function surveyNameHit(stu, q) {
+      if (!q) return true;
+      const nm = surveyNormName(stu.name).toLowerCase();
+      if (nm.indexOf(q) >= 0) return true;
+      return surveyChoseong(nm).indexOf(q) >= 0;
+    }
+    /* 검색 결과 순서: 이름이 정확히 같은 사람 → 앞에서 시작 → 포함 → 초성만 */
+    function surveyNameRank(stu, q) {
+      if (!q) return 0;
+      const nm = surveyNormName(stu.name).toLowerCase();
+      if (nm === q) return 0;
+      if (nm.indexOf(q) === 0) return 1;
+      if (nm.indexOf(q) >= 0) return 2;
+      return 3;
+    }
+    let surveyLinkRid = '';
+    let surveyLinkComposing = false;
+    function surveyLinkRows(q) {
+      const s = surveyLoad();
+      const r = s.responses[surveyLinkRid] || {};
+      /* 이름이 비슷한 후보가 있으면 맨 위에 먼저 보여 줍니다(고르기 쉽게). */
+      const cands = surveyCandidates(r).map(function (x) { return String(x.id); });
+      const list = students.filter(function (x) { return surveyNameHit(x, q); });
+      list.sort(function (a, b) {
+        const ai = cands.indexOf(String(a.id));
+        const bi = cands.indexOf(String(b.id));
+        if (ai >= 0 || bi >= 0) return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+        const ra = surveyNameRank(a, q);
+        const rb = surveyNameRank(b, q);
+        if (ra !== rb) return ra - rb;
+        const ap = isPausedStudent(a) ? 1 : 0;
+        const bp = isPausedStudent(b) ? 1 : 0;
+        if (ap !== bp) return ap - bp;
+        return (Number(a.num) || 0) - (Number(b.num) || 0);
+      });
+      if (!list.length) {
+        return '<div class="sv-pick-empty">‘' + esc(q) + '’ 이름이 재원생 명단에 없습니다.<br>명단 관리에서 먼저 수련생을 추가해 주세요.</div>';
+      }
+      const CAP = 60;
+      const shown = list.slice(0, CAP);
+      let html = shown.map(function (x) {
+        const bits = [];
+        if (x.grade) bits.push(esc(x.grade) + '학년');
+        if (isPausedStudent(x)) bits.push('휴관중');
+        return '<button class="sv-pick" type="button" onclick="surveyPickLink(\'' + esc(x.id) + '\')">'
+          + '<span class="n">' + esc(x.name) + '</span>'
+          + '<span class="g">' + bits.join(' · ') + '</span></button>';
+      }).join('');
+      if (list.length > CAP) {
+        html += '<div class="sv-pick-more">외 ' + (list.length - CAP) + '명 · 이름이나 초성을 더 적어 주세요</div>';
+      }
+      return html;
+    }
+    function paintSurveyLinkRows() {
+      const box = document.getElementById('svLinkList');
+      if (!box) return;
+      const inp = document.getElementById('svLinkQuery');
+      const q = String(inp ? inp.value : '').trim().toLowerCase();
+      box.innerHTML = surveyLinkRows(q);
+      box.scrollTop = 0;
+    }
+    function surveyOpenLink(rid) {
+      const s = surveyLoad();
+      const r = s.responses[rid];
+      if (!r) { toast('이미 지운 응답입니다'); return; }
+      surveyLinkRid = rid;
+      surveyLinkComposing = false;
+      const nm = String(r.name || '').trim();
+      openModal('<div class="modal-head"><strong>🔗 수련생 연결</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<div class="sv-link-who">학부모님이 적은 이름 <b>' + esc(nm || '(없음)') + '</b>'
+        + (r.d4 ? ' · 번호 뒤 ' + esc(r.d4) : '') + '</div>'
+        + '<input class="pk-input" id="svLinkQuery" type="search" placeholder="이름 또는 초성 (예: 김서, ㄱㅅ)"'
+        + ' autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="수련생 검색" />'
+        + '<div class="sv-pick-list" id="svLinkList">' + surveyLinkRows('') + '</div>'
+        + '<p class="sv-note">한 명을 고르면 이 응답과 연결되고, 바로 [차량표에 적용]할 수 있습니다.</p>'
+        + '</div>');
+      const inp = document.getElementById('svLinkQuery');
+      if (inp) {
+        inp.addEventListener('compositionstart', function () { surveyLinkComposing = true; });
+        inp.addEventListener('compositionend', function () { surveyLinkComposing = false; paintSurveyLinkRows(); });
+        inp.addEventListener('input', function (ev) {
+          if (surveyLinkComposing || (ev && ev.isComposing)) return;
+          paintSurveyLinkRows();
+        });
+      }
+    }
+    function surveyPickLink(sid) {
+      const s = surveyLoad();
+      const rid = surveyLinkRid;
+      const st = students.filter(function (x) { return x.id === sid; })[0];
+      if (!st || !rid || !s.responses[rid]) { toast('이미 지운 응답입니다'); closeModal(); return; }
+      s.match[rid] = st.id;
+      surveySaveLocal();
+      closeModal();
+      if (activeCategory === 'pickup' && pickupView === 'survey') renderSurveySection();
+      toast(st.name + ' 님과 연결했습니다 · 차량표에 적용할 수 있어요');
+    }
+    function surveyDeleteResponse(rid) {
+      const s = surveyLoad();
+      const r = s.responses[rid];
+      if (!r) { toast('이미 지운 응답입니다'); return; }
+      const nm = String(r.name || '').trim() || '이름 없음';
+      if (!window.confirm(nm + ' 님이 보낸 응답을 지울까요?\n\n'
+        + '· 이 폰과 서버(학부모 응답)에서 함께 지웁니다.\n'
+        + '· 차량표에 이미 반영한 탑승은 그대로 남습니다.')) return;
+      delete s.responses[rid];
+      delete s.applied[rid];
+      delete s.match[rid];
+      surveySaveLocal();
+      if (activeCategory === 'pickup' && pickupView === 'survey') renderSurveySection();
+      if (!tkpSyncActive() || !SYNC_STATE.db) { toast('응답을 지웠습니다'); return; }
+      let pr = null;
+      try {
+        pr = SYNC_STATE.db.ref(surveyBasePath() + '/responses/' + rid).remove();
+      } catch (e) { pr = null; }
+      if (pr && pr.then) {
+        pr.then(function () { toast('응답을 지웠습니다'); },
+          function () { toast('이 폰에서는 지웠습니다 · 서버 응답은 지우지 못했습니다'); });
+      } else {
+        toast('이 폰에서는 지웠습니다 · 서버 응답은 지우지 못했습니다');
+      }
+    }
+
     /* ---------- 차량표 반영 ---------- */
     function surveyInsertSlot(list, slot) {
       const s = surveyLoad();
@@ -6517,18 +6702,26 @@
         + '(차량표에 타는 수련생만 발행됩니다)</p>'
         + '</div>';
 
-      /* ③ 제출 현황 */
+      /* ③ 제출 현황 (v48: 받은 응답 수·연결 안 된 응답까지 한눈에) */
+      const doneIds = {};
+      items.forEach(function (it) { if (it.stu) doneIds[it.stu.id] = true; });
+      const doneN = Object.keys(doneIds).length;
+      const needN = items.filter(function (it) { return !it.stu; }).length;
       html += '<div class="sv-card">'
         + '<div class="sv-card-head"><span class="t">📊 제출 현황</span>'
         + '<span class="rt">' + esc(d.title) + '</span></div>'
-        + '<div class="sv-stat-row">'
-        + '  <div class="sv-stat done"><span class="lb">제출 완료</span><span class="vl">' + items.filter(function (it) { return !!it.stu; }).length + '<small>명</small></span></div>'
+        + '<div class="sv-stat-row' + (needN ? ' three' : '') + '">'
+        + '  <div class="sv-stat done"><span class="lb">제출 완료</span><span class="vl">' + doneN + '<small>명</small></span></div>'
+        + (needN ? '  <div class="sv-stat need"><span class="lb">연결 필요</span><span class="vl">' + needN + '<small>건</small></span></div>' : '')
         + '  <div class="sv-stat miss"><span class="lb">미제출</span><span class="vl">' + missing.length + '<small>명</small></span></div>'
         + '</div>'
         + '<div class="sv-toolbar">'
         + '<button class="pro-btn" type="button" onclick="surveyApplyAll()">⚡ 미적용 응답 일괄 적용</button>'
         + '<button class="pro-btn ghost" type="button" onclick="surveyToggleMissing()">' + (surveyMissingOpen ? '접기' : '👀 미제출 명단') + '</button>'
         + '</div>';
+      if (needN) {
+        html += '<p class="sv-note warn">📨 받은 응답 ' + items.length + '건 · 연결 안 된 ' + needN + '건은 아래 [🔗 수련생 연결]로 이어 주세요.</p>';
+      }
       if (missing.length === activeStu.length && activeStu.length) {
         html += '<p class="sv-note">아직 받은 응답이 없습니다. 위 링크를 학부모님께 보내 주세요.</p>';
       }
@@ -6588,20 +6781,34 @@
             const txt = (!p || (!p.t && p.t !== '')) ? '미선택' : (p.t === '' ? '등원 안 함' : (p.t + (p.p ? ' · ' + p.p : '')));
             return '<div class="dr"><b>' + esc(day) + '</b><span' + (txt === '등원 안 함' || txt === '미선택' ? ' class="off"' : '') + '>' + esc(txt) + '</span></div>';
           }).join('');
+          /* v48: 명단에 없을 때는 [🔗 수련생 연결] + [삭제]만 깔끔하게.
+             정상 매칭 카드에는 버튼을 늘리지 않고 우측 상단 조용한 ✕ 하나만 둡니다. */
+          const unmatched = !it.stu && it.cands.length <= 1;
           let acts = '';
-          if (appliedTs) {
-            acts += '<span class="badge b-ok">✓ 적용됨 ' + esc(surveyTimeText(appliedTs)) + '</span>';
-            acts += '<button class="pro-btn ghost sm" type="button" onclick="surveyApplyOne(\'' + esc(r.id) + '\')">다시 적용</button>';
+          if (it.stu) {
+            if (appliedTs) {
+              acts += '<span class="badge b-ok">✓ 적용됨 ' + esc(surveyTimeText(appliedTs)) + '</span>';
+              acts += '<button class="pro-btn ghost sm" type="button" onclick="surveyApplyOne(\'' + esc(r.id) + '\')">다시 적용</button>';
+            } else {
+              acts += '<button class="pro-btn sm" type="button" onclick="surveyApplyOne(\'' + esc(r.id) + '\')">차량표에 적용</button>';
+            }
+          } else if (it.cands.length > 1) {
+            /* 동명이인은 아래 이름 칩으로 1탭에 고릅니다(카드에 버튼을 늘리지 않음). */
+            if (appliedTs) acts += '<span class="badge b-ok">✓ 적용됨</span>';
           } else {
-            acts += '<button class="pro-btn sm" type="button" onclick="surveyApplyOne(\'' + esc(r.id) + '\')"' + (it.stu ? '' : ' disabled') + '>차량표에 적용</button>';
+            if (appliedTs) acts += '<span class="badge b-ok">✓ 적용됨</span>';
+            acts += '<button class="pro-btn sm" type="button" onclick="surveyOpenLink(\'' + esc(r.id) + '\')">🔗 수련생 연결</button>';
+            acts += '<button class="pro-btn danger sm" type="button" onclick="surveyDeleteResponse(\'' + esc(r.id) + '\')">삭제</button>';
           }
           if (!it.stu && it.cands.length > 1) {
+            /* 동명이인은 누구인지 한 번에 고를 수 있게 이름 칩을 그대로 둡니다. */
             acts += it.cands.map(function (c) {
               return '<button class="sv-chip" type="button" onclick="surveyForceMatch(\'' + esc(r.id) + '\',\'' + esc(c.id) + '\')">' + esc(c.name) + ' · ' + esc(c.grade || '-') + '</button>';
             }).join('');
           }
           if (it.forced) acts += '<button class="pro-btn ghost sm" type="button" onclick="surveyClearMatch(\'' + esc(r.id) + '\')">지정 해제</button>';
           return '<div class="sv-resp' + (appliedTs ? ' applied' : '') + (it.dupe ? ' dupe' : '') + '">'
+            + (unmatched ? '' : '<button class="sv-resp-x" type="button" onclick="surveyDeleteResponse(\'' + esc(r.id) + '\')" aria-label="이 응답 지우기" title="이 응답 지우기">✕</button>')
             + '<div class="sv-resp-head"><span class="nm">' + esc(r.name || '(이름 없음)') + '</span>'
             + '<span class="meta">' + metaBits.join(' · ') + '</span>' + nameBadge + '</div>'
             + '<div class="sv-resp-days">' + dayRows + '</div>'
