@@ -2731,7 +2731,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.46 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.47 🔄</span>
           </div>
         </div>
       </div>
@@ -6011,7 +6011,14 @@
     }
 
     /* ---------- 학부모 링크 ---------- */
+    /* 학부모에게 보내는 링크는 항상 Cloudflare Pages 주소를 씁니다.
+       (깃허브 주소 djawodnjs123456-crypto.github.io/--pro 처럼 저장소 이름이 드러나지 않게)
+       로컬 테스트(127.0.0.1·localhost)에서만 파일이 있는 곳을 그대로 씁니다. */
+    const SURVEY_PUBLIC_ORIGIN = 'https://taekwoncheck-pro.pages.dev';
     function surveyPageBase() {
+      const host = (location.hostname || '').toLowerCase();
+      const isLocal = (host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '');
+      if (!isLocal) return SURVEY_PUBLIC_ORIGIN + '/';
       let base = location.origin + location.pathname;
       base = base.replace(/[^\/]*$/, '');
       return base || (location.origin + '/');
