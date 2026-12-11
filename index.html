@@ -2606,7 +2606,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.38 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.39 🔄</span>
           </div>
         </div>
       </div>
@@ -4129,11 +4129,16 @@
            웹 폼의 기본값과 같은 'normal'로 보냅니다. */
         form.set('priority', 'normal');
         form.set('payload', (cleanPhone || '') + '|' + (msg || ''));
+        /* v39: URLSearchParams를 body로 그대로 넘기면 크롬/안드로이드 WebView가
+           Content-Type에 ';charset=UTF-8'을 붙여 보내는데, Automate 클라우드 서버는
+           그 값을 400(content-type)으로 거절합니다. 문자열 본문 + 명시적 헤더로
+           정확히 'application/x-www-form-urlencoded'만 보냅니다(CORS-safelisted 헤더). */
         return fetch('https://llamalab.com/automate/cloud/message', {
           method: 'POST',
           mode: 'no-cors',
           keepalive: true,
-          body: form
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: form.toString()
         });
       }
       const isMacroDroid = /trigger\.macrodroid\.com/i.test(url);
