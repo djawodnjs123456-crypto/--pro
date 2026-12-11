@@ -175,6 +175,12 @@
     .small-btn.red { background: #dc2626; }
     .small-btn.green { background: #059669; }
     .small-btn.amber { background: #d97706; }
+    /* v42: 오늘 등·하원 목록 오른쪽 — 배지 + [하원] + [취소]가 360px에서도 잘리지 않게 */
+    .today-row-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .today-row-actions > .small-btn { padding: 6px 9px; }
+    /* v42: 등원·하원 테스트 버튼을 한 줄에 나란히 (360px 폭에서도 줄바꿈 없음) */
+    .sms-test-btn-row { display: flex; gap: 6px; align-items: stretch; }
+    .sms-test-btn-row > .small-btn { flex: 1 1 0; min-width: 0; padding: 8px 4px; text-align: center; overflow: hidden; text-overflow: ellipsis; }
     .pin-edit-input { width: 66px; padding: 5px 6px; border: 1.5px solid #60a5fa; border-radius: 8px; background: #0f172a; color: #ffffff; font-weight: 800; text-align: center; font-size: 13px; }
     .phone-edit-input { width: 122px; padding: 5px 8px; border: 1px solid #475569; border-radius: 8px; background: #0f172a; color: #e2e8f0; font-weight: 700; font-size: 12px; }
     .matrix-wrap { overflow: auto; border: 1px solid #334155; border-radius: 12px; background: #0f172a; max-height: 330px; }
@@ -2606,7 +2612,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.41 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.42 🔄</span>
           </div>
         </div>
       </div>
@@ -3837,9 +3843,12 @@
           + '<div class="form-row"><label style="width:100%;">등원 문자 문구</label><input id="smsInInput" value="' + esc(smsConfig.inTemplate) + '" placeholder="' + esc(SMS_DEFAULT_TEMPLATES.inTemplate) + '" /></div>'
           + '<div class="form-row"><label style="width:100%;">하원 문자 문구</label><input id="smsOutInput" value="' + esc(smsConfig.outTemplate) + '" placeholder="' + esc(SMS_DEFAULT_TEMPLATES.outTemplate) + '" /></div>'
           + '<button class="small-btn green" type="button" onclick="saveSmsConfig()">문자 설정 저장</button>'
-          + '<div class="info-card" style="margin-top:12px;"><strong>🧪 테스트 문자 보내기</strong><br/><span style="font-size:12px;color:#475569;">설정한 주소가 잘 작동하는지 본인 번호로 1건 시험 발송합니다.</span>'
+          + '<div class="info-card" style="margin-top:12px;"><strong>🧪 테스트 문자 보내기</strong><br/><span style="font-size:12px;color:#475569;">설정한 주소가 잘 작동하는지 본인 번호로 시험 발송합니다. 등원·하원 문구를 따로 확인할 수 있습니다.</span>'
           + '<div class="form-row" style="margin-top:8px;margin-bottom:6px;"><input id="smsTestPhoneInput" type="tel" inputmode="numeric" placeholder="테스트 받을 번호 (예: 01012345678)" /></div>'
-          + '<button class="small-btn blue" type="button" onclick="testSmsConfig()">테스트 문자 발송</button></div>';
+          + '<div class="sms-test-btn-row">'
+          + '<button class="small-btn blue" type="button" onclick="testSmsConfig(\'in\')">등원 테스트</button>'
+          + '<button class="small-btn green" type="button" onclick="testSmsConfig(\'out\')">하원 테스트</button>'
+          + '</div></div>';
         return;
       }
 
@@ -3930,9 +3939,11 @@
         }
         return '<div class="list-row">'
           + '<div><strong>' + esc(s.name) + '</strong> <span style="color:#64748b;font-size:12px;">' + esc(s.grade || '-') + ' · 번호 ' + esc(s.d4 || '-') + '</span></div>'
-          + '<div style="display:flex; gap:6px; align-items:center;">'
+          + '<div class="today-row-actions">'
           + '<span class="badge ok">등원 ' + rec.inTime + '</span>'
-          + (rec.outTime ? '<span class="badge out">하원 ' + rec.outTime + '</span>' : '')
+          + (rec.outTime
+            ? '<span class="badge out">하원 ' + rec.outTime + '</span>'
+            : '<button class="small-btn blue" type="button" onclick="quickCheckOut(\'' + s.id + '\')">하원</button>')
           + '<button class="small-btn red" type="button" onclick="quickCancel(\'' + s.id + '\')">취소</button>'
           + '</div></div>';
       }).join('');
@@ -3946,6 +3957,35 @@
       renderDrawer();
     }
     function quickCancel(id) { cancelAttendance(id); renderDrawer(); }
+    /* v42: 오늘 등·하원 목록의 [하원] 버튼 — 수동으로 누른 것이라 30분 대기 제한 없이 바로 하원 처리합니다.
+       · '등원 시에만 문자 발송' 체크가 꺼져(checkInOnly === false) 있고 주소가 있을 때만 하원 문자를 보냅니다. */
+    function quickCheckOut(id) {
+      const s = students.find(function (x) { return x.id === id; });
+      if (!s) return;
+      const day = activeDate || todayKey();
+      const existing = (attendanceLog[day] || {})[s.id];
+      if (!existing) { toast('등원 기록이 없습니다'); return; }
+      if (existing.outTime) { toast(s.name + ' 수련생은 이미 하원 처리되었습니다 (' + existing.outTime + ')'); return; }
+      const now = Date.now();
+      const timeStr = (document.getElementById('clock') ? document.getElementById('clock').textContent.slice(0, 5) : formatSmsTime(now));
+      existing.outTime = timeStr;
+      existing.outTs = now;
+      saveAll();
+      setBanner(s.name + ' 하원하였습니다 (' + timeStr + ')', 'ok');
+      speak(s.name + ' 하원하였습니다');
+      const checkInOnly = smsConfig.checkInOnly !== false;
+      if (!checkInOnly && smsConfig.autoSmsUrl && smsConfig.autoSmsUrl.trim()) {
+        /* 기록된 하원 시각(timeStr)을 그대로 AM/PM으로 바꿉니다 — 배지와 문자 시각이 어깋나지 않게(등원 문자와 같은 규칙). */
+        const smsTimeStr = formatSmsTime(timeStr);
+        const outTpl = smsConfig.outTemplate || SMS_DEFAULT_TEMPLATES.outTemplate;
+        const msg = outTpl.replace(/\{\s*name\s*\}/gi, s.name).replace(/\{\s*time\s*\}/gi, smsTimeStr);
+        const cleanPhone = String(s.phone || '').replace(/\D/g, '');
+        /* v38: 실패는 하원 처리에 영향을 주지 않도록 조용히 무시합니다. */
+        sendAutoSms(smsConfig.autoSmsUrl.trim(), cleanPhone, s.name, 'out', timeStr, day, msg).catch(function () {});
+      }
+      renderPin();
+      renderDrawer();
+    }
 
     function getFilteredStudents() {
       const kw = (searchKeyword || '').trim();
@@ -4217,7 +4257,12 @@
         })
       });
     }
-    function testSmsConfig() {
+    /* v42: 등원·하원 테스트를 따로 보냅니다.
+       · mode 기본값은 'in' (예전 버튼과 호환)
+       · 'out'은 하원 문구 칸(또는 저장된 outTemplate)으로 보냅니다.
+       · '등원 시에만 문자 발송' 체크와 관계없이 직접 누르면 테스트 발송합니다(테스트는 설정 확인용). */
+    function testSmsConfig(mode) {
+      const m = (mode === 'out') ? 'out' : 'in';
       const urlEl = document.getElementById('smsUrlInput');
       const phoneEl = document.getElementById('smsTestPhoneInput');
       const url = (urlEl ? urlEl.value : smsConfig.autoSmsUrl || '').trim();
@@ -4226,10 +4271,13 @@
       if (!phone) { toast('테스트 받을 휴대폰 번호를 입력해 주세요'); return; }
       const timeStr = (document.getElementById('clock') ? document.getElementById('clock').textContent.slice(0, 5) : '12:00');
       const smsTimeStr = formatSmsTime(timeStr); /* v41: 문자에는 AM/PM hh:mm */
-      const inTpl = (document.getElementById('smsInInput') ? document.getElementById('smsInInput').value.trim() : '') || smsConfig.inTemplate;
-      const msg = inTpl.replace(/\{\s*name\s*\}/gi, '테스트').replace(/\{\s*time\s*\}/gi, smsTimeStr);
-      sendAutoSms(url, phone, '테스트', 'in', timeStr, todayKey(), msg).then(function () {
-        toast('테스트 신호를 보냈습니다! 문자 도착을 확인해 주세요');
+      const tplEl = document.getElementById(m === 'out' ? 'smsOutInput' : 'smsInInput');
+      const savedTpl = m === 'out' ? smsConfig.outTemplate : smsConfig.inTemplate;
+      const defaultTpl = m === 'out' ? SMS_DEFAULT_TEMPLATES.outTemplate : SMS_DEFAULT_TEMPLATES.inTemplate;
+      const tpl = ((tplEl ? tplEl.value.trim() : '') || savedTpl || defaultTpl || '').trim() || defaultTpl;
+      const msg = tpl.replace(/\{\s*name\s*\}/gi, '테스트').replace(/\{\s*time\s*\}/gi, smsTimeStr);
+      sendAutoSms(url, phone, '테스트', m, timeStr, todayKey(), msg).then(function () {
+        toast((m === 'out' ? '하원' : '등원') + ' 테스트 신호를 보냈습니다! 문자 도착을 확인해 주세요');
       }).catch(function () {
         toast('테스트 신호 전송에 실패했습니다 (네트워크 확인)');
       });
