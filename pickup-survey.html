@@ -1201,10 +1201,7 @@
   function calMulti() { return CAL.sel === '' && CAL.kids.length > 1; }
   function calShownKids() {
     var loaded = CAL.kids.filter(function (k) { return !!k.cal; });
-    if (CAL.sel) {
-      var one = loaded.filter(function (k) { return k.key === CAL.sel; });
-      if (one.length) return one;
-    }
+    if (CAL.sel) return loaded.filter(function (k) { return k.key === CAL.sel; });
     return loaded;
   }
   function calRenderChips() {
@@ -1404,8 +1401,16 @@
       }
       return;
     }
-    calNotice('', '');
+    /* 이름·번호가 맞는데 서버에 일정이 없는 아이(차량표에서 빠진 경우)는 알려 줍니다. */
+    var failed = kids.filter(function (k) { return !k.cal && !k.loading; });
+    if (CAL.sel && failed.some(function (k) { return k.key === CAL.sel; })) CAL.sel = '';
     calRenderChips();
+    if (failed.length) {
+      calNotice(failed.map(calDisplayName).join(' · ')
+        + ' 일정을 찾지 못했어요. 사범님이 차량표에 넣었는지 확인해 주세요.', 'warn');
+    } else {
+      calNotice('', '');
+    }
     var mi = calMonthInfo(CAL.off);
     $('calMonth').textContent = mi.y + '년 ' + (mi.m + 1) + '월';
     calRenderGrid();
