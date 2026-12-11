@@ -2606,7 +2606,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.40 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.41 🔄</span>
           </div>
         </div>
       </div>
@@ -3053,12 +3053,52 @@
     let attendanceLog = readJSON(LS_KEYS.attendance, {});
     if (!attendanceLog || typeof attendanceLog !== 'object' || Array.isArray(attendanceLog)) attendanceLog = {};
 
-    let smsConfig = Object.assign({
-      autoSmsUrl: '',
-      checkInOnly: true,
+    /* =========================================================
+       💬 문자 문구 시간 표기 (v41)
+       · 저장값·화면(attendanceLog inTime/outTime, 배너)은 기존 24시간 'HH:MM' 그대로 둡니다.
+       · 문자 {time} 치환에만 'AM/PM hh:mm' 12시간제를 씁니다.
+         예) 00:05 → AM 12:05 · 09:30 → AM 09:30 · 12:00 → PM 12:00 · 20:09 → PM 08:09
+       ========================================================= */
+    const SMS_LEGACY_DEFAULT_TEMPLATES = {
       inTemplate: '[태권체크] {name} 수련생이 {time}에 등원하였습니다.',
       outTemplate: '[태권체크] {name} 수련생이 {time}에 하원하였습니다.'
-    }, readJSON(LS_KEYS.sms, null) || {});
+    };
+    const SMS_DEFAULT_TEMPLATES = {
+      inTemplate: '[차오름 태권도] {time} {name} 학생이 등원하였습니다.',
+      outTemplate: '[차오름 태권도] {time} {name} 학생이 하원하였습니다.'
+    };
+    function formatSmsTime(dateOrTs) {
+      let d = null;
+      if (dateOrTs instanceof Date) d = dateOrTs;
+      else if (typeof dateOrTs === 'number') d = new Date(dateOrTs);
+      else if (typeof dateOrTs === 'string' && dateOrTs.trim()) {
+        const m = dateOrTs.trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+        if (m) { d = new Date(); d.setHours(Number(m[1]), Number(m[2]), 0, 0); }
+        else d = new Date(dateOrTs);
+      }
+      if (!d || isNaN(d.getTime())) d = new Date();
+      const ampm = d.getHours() < 12 ? 'AM' : 'PM';
+      let h = d.getHours() % 12;
+      if (h === 0) h = 12;
+      return ampm + ' ' + pad2(h) + ':' + pad2(d.getMinutes());
+    }
+    /* 예전 기본 문구가 그대로 저장된 기기만 새 기본 문구로 바꿉니다. 직접 고친 문구는 덮어쓰지 않습니다. */
+    function normalizeSmsConfig(cfg) {
+      const out = Object.assign({}, (cfg && typeof cfg === 'object') ? cfg : {});
+      ['inTemplate', 'outTemplate'].forEach(function (k) {
+        const cur = typeof out[k] === 'string' ? out[k] : '';
+        if (cur === SMS_LEGACY_DEFAULT_TEMPLATES[k] || !cur.trim()) out[k] = SMS_DEFAULT_TEMPLATES[k];
+      });
+      return out;
+    }
+    let smsConfig = normalizeSmsConfig(Object.assign({
+      autoSmsUrl: '',
+      checkInOnly: true,
+      inTemplate: SMS_DEFAULT_TEMPLATES.inTemplate,
+      outTemplate: SMS_DEFAULT_TEMPLATES.outTemplate
+    }, readJSON(LS_KEYS.sms, null) || {}));
+    /* v41: 예전 기본 문구가 저장돼 있던 기기도 새 문구가 바로 보이도록 한 번만 정리해 둡니다(서버로는 보내지 않음). */
+    try { localStorage.setItem(LS_KEYS.sms, JSON.stringify(smsConfig)); } catch (e) {}
 
     /* 픽업: 요일·시간대 일정(v2) + 날짜별 미탑승·오늘만 기록(v2). 예전(v1) 노선 데이터는 자동으로 옮겨 옵니다. */
     let pickupSchedule = readJSON(LS_KEYS.schedule, null);
@@ -3491,9 +3531,10 @@
       const existing = attendanceLog[day][st.id];
       const now = Date.now();
       const timeStr = document.getElementById('clock').textContent.slice(0, 5);
+      const smsTimeStr = formatSmsTime(timeStr); /* v41: 문자에는 AM/PM hh:mm */
       const isCheckoutEvent = Boolean(existing && ((now - existing.inTs) / 60000 >= 30));
       const msg = (isCheckoutEvent ? smsConfig.outTemplate : smsConfig.inTemplate)
-        .replace(/\{\s*name\s*\}/gi, st.name).replace(/\{\s*time\s*\}/gi, timeStr);
+        .replace(/\{\s*name\s*\}/gi, st.name).replace(/\{\s*time\s*\}/gi, smsTimeStr);
       if (!existing) {
         attendanceLog[day][st.id] = { inTime: timeStr, inTs: now, outTime: null, outTs: null };
         st.lastDate = day;
@@ -3793,8 +3834,8 @@
           + '<div class="info-card"><strong>📱 부모님 문자 연동 (등원 중심)</strong><br/><span style="font-size:12px;color:#475569;">Automate(<code>llamalab.com/automate/cloud/message?secret=...&amp;to=...</code>) 또는 MacroDroid(<code>trigger.macrodroid.com</code>) 주소를 넣으면 자동 발송됩니다. 비어 있으면 출석만 처리합니다.</span></div>'
           + '<div class="form-row"><label style="width:100%;">자동 문자 웹훅/API 주소</label><input id="smsUrlInput" value="' + esc(smsConfig.autoSmsUrl || '') + '" placeholder="https://llamalab.com/automate/cloud/message?secret=...&amp;to=..." /></div>'
           + '<div class="form-row"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:800;"><input type="checkbox" id="smsCheckInOnlyInput" ' + isCheckInOnlyChecked + ' /> 등원 시에만 문자 발송 (하원 문자는 CCTV 확인으로 생략)</label></div>'
-          + '<div class="form-row"><label style="width:100%;">등원 문자 문구</label><input id="smsInInput" value="' + esc(smsConfig.inTemplate) + '" /></div>'
-          + '<div class="form-row"><label style="width:100%;">하원 문자 문구</label><input id="smsOutInput" value="' + esc(smsConfig.outTemplate) + '" /></div>'
+          + '<div class="form-row"><label style="width:100%;">등원 문자 문구</label><input id="smsInInput" value="' + esc(smsConfig.inTemplate) + '" placeholder="' + esc(SMS_DEFAULT_TEMPLATES.inTemplate) + '" /></div>'
+          + '<div class="form-row"><label style="width:100%;">하원 문자 문구</label><input id="smsOutInput" value="' + esc(smsConfig.outTemplate) + '" placeholder="' + esc(SMS_DEFAULT_TEMPLATES.outTemplate) + '" /></div>'
           + '<button class="small-btn green" type="button" onclick="saveSmsConfig()">문자 설정 저장</button>'
           + '<div class="info-card" style="margin-top:12px;"><strong>🧪 테스트 문자 보내기</strong><br/><span style="font-size:12px;color:#475569;">설정한 주소가 잘 작동하는지 본인 번호로 1건 시험 발송합니다.</span>'
           + '<div class="form-row" style="margin-top:8px;margin-bottom:6px;"><input id="smsTestPhoneInput" type="tel" inputmode="numeric" placeholder="테스트 받을 번호 (예: 01012345678)" /></div>'
@@ -4184,8 +4225,9 @@
       if (!url) { toast('먼저 자동 문자 웹훅/API 주소를 입력해 주세요'); return; }
       if (!phone) { toast('테스트 받을 휴대폰 번호를 입력해 주세요'); return; }
       const timeStr = (document.getElementById('clock') ? document.getElementById('clock').textContent.slice(0, 5) : '12:00');
+      const smsTimeStr = formatSmsTime(timeStr); /* v41: 문자에는 AM/PM hh:mm */
       const inTpl = (document.getElementById('smsInInput') ? document.getElementById('smsInInput').value.trim() : '') || smsConfig.inTemplate;
-      const msg = inTpl.replace(/\{\s*name\s*\}/gi, '테스트').replace(/\{\s*time\s*\}/gi, timeStr);
+      const msg = inTpl.replace(/\{\s*name\s*\}/gi, '테스트').replace(/\{\s*time\s*\}/gi, smsTimeStr);
       sendAutoSms(url, phone, '테스트', 'in', timeStr, todayKey(), msg).then(function () {
         toast('테스트 신호를 보냈습니다! 문자 도착을 확인해 주세요');
       }).catch(function () {
@@ -4196,8 +4238,8 @@
       smsConfig.autoSmsUrl = document.getElementById('smsUrlInput').value.trim();
       const chkEl = document.getElementById('smsCheckInOnlyInput');
       smsConfig.checkInOnly = chkEl ? Boolean(chkEl.checked) : true;
-      smsConfig.inTemplate = document.getElementById('smsInInput').value.trim() || '[태권체크] {name} 수련생이 {time}에 등원하였습니다.';
-      smsConfig.outTemplate = document.getElementById('smsOutInput').value.trim() || '[태권체크] {name} 수련생이 {time}에 하원하였습니다.';
+      smsConfig.inTemplate = document.getElementById('smsInInput').value.trim() || SMS_DEFAULT_TEMPLATES.inTemplate;
+      smsConfig.outTemplate = document.getElementById('smsOutInput').value.trim() || SMS_DEFAULT_TEMPLATES.outTemplate;
       saveAll();
       toast('문자 설정을 저장했습니다');
     }
@@ -8006,7 +8048,7 @@
         pickupLogV2 = normalizePickupLog(migrated.log);
       }
       if (data && data.smsConfig && typeof data.smsConfig === 'object') {
-        smsConfig = Object.assign(smsConfig, data.smsConfig);
+        smsConfig = normalizeSmsConfig(Object.assign(smsConfig, data.smsConfig));
       }
       if (data && data.tuition && typeof data.tuition === 'object' && !Array.isArray(data.tuition)) {
         tuition = normalizeTuitionStore(data.tuition);
@@ -8575,7 +8617,7 @@
         return HIT(events);
       }
       if (slice === 'smsConfig') {
-        smsConfig = Object.assign({}, smsConfig, (v && typeof v === 'object') ? v : {});
+        smsConfig = normalizeSmsConfig(Object.assign({}, smsConfig, (v && typeof v === 'object') ? v : {}));
         writeLocalJSON(LS_KEYS.sms, smsConfig);
         return HIT(smsConfig);
       }
