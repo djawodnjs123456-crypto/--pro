@@ -2606,7 +2606,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.39 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.40 🔄</span>
           </div>
         </div>
       </div>
@@ -4128,7 +4128,11 @@
         /* v38: 'high'는 Google이 스로틀링해 신호가 아예 도착하지 않을 수 있음(공식 문서).
            웹 폼의 기본값과 같은 'normal'로 보냅니다. */
         form.set('priority', 'normal');
-        form.set('payload', (cleanPhone || '') + '|' + (msg || ''));
+        /* v40: Automate 클라우드 서버는 폼 본문을 ISO-8859-1로 디코딩하므로 UTF-8 한글을
+           그대로 넣으면 깨집니다(통신사 스팸차단). msg를 한 번 encodeURIComponent로 감싸면
+           폼 직렬화(%25ED%2583%259C) → 서버 1회 디코딩 뒤에도 '%ED%83%9C' ASCII 퍼센트
+           인코딩으로 남아 Automate의 urlDecode(split(msg,"|")[1])에서 원래 한글로 복원됩니다. */
+        form.set('payload', (cleanPhone || '') + '|' + encodeURIComponent(msg || ''));
         /* v39: URLSearchParams를 body로 그대로 넘기면 크롬/안드로이드 WebView가
            Content-Type에 ';charset=UTF-8'을 붙여 보내는데, Automate 클라우드 서버는
            그 값을 400(content-type)으로 거절합니다. 문자열 본문 + 명시적 헤더로
