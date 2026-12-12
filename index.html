@@ -1425,6 +1425,42 @@
     }
     .exp-row .pro-btn.ghost { border-color: #c7d2fe; color: #1e40af; background: #f8fafc; }
 
+    /* ---------- 🖼️ 이미지 저장 선택 팝업 (v57) ---------- */
+    .png-pick { display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
+    .png-pick-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      min-width: 0;
+      padding: 13px 14px;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 14px;
+      background: #f8fbff;
+      color: #0f172a;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .png-pick-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+    .png-pick-btn:active { transform: translateY(1px); }
+    .png-pick-btn.week { border-color: #c7d2fe; background: #f5f3ff; }
+    .png-pick-btn.week:hover { background: #ede9fe; border-color: #a5b4fc; }
+    .png-pick-ico { flex: 0 0 auto; font-size: 22px; line-height: 1; }
+    .png-pick-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .png-pick-t { font-size: 15px; font-weight: 900; letter-spacing: -0.3px; color: #1e3a8a; word-break: keep-all; }
+    .png-pick-s { font-size: 11.5px; font-weight: 700; color: #64748b; letter-spacing: -0.2px; line-height: 1.35; word-break: keep-all; }
+    .png-pick-go {
+      flex: 0 0 auto;
+      padding: 5px 9px;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 11.5px;
+      font-weight: 900;
+    }
+
     /* ---------- 배지 ---------- */
     .badge.b-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
     .badge.b-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
@@ -3004,7 +3040,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.56 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.57 🔄</span>
           </div>
         </div>
       </div>
@@ -4817,6 +4853,22 @@
       if (sub) { p.text(sub, p.pad, y, 19, 600, '#475569', 'left', p.w - p.pad * 2); y += 30; }
       return y;
     };
+    /* 파란 머리띠 + 노란 요일 배지 + 큰 제목 (v57)
+       예: [월요일] 차량 · 도보 픽업  →  무슨 요일 시간표인지 맨 앞에서 바로 보입니다. */
+    ExportPainter.prototype.headerDay = function (day, title, sub) {
+      const p = this;
+      p.rect(0, 0, p.w, 112, 0, '#1d4ed8');
+      const dayTxt = String(day || '') + '요일';
+      p.probe.font = expFont(30, 900);
+      const chipW = Math.min(Math.round(p.w * 0.55), Math.ceil(p.probe.measureText(dayTxt).width) + 44);
+      p.rect(p.pad, 26, chipW, 58, 16, '#facc15');
+      p.text(dayTxt, p.pad + chipW / 2, 66, 30, 900, '#1e3a8a', 'center');
+      const tx = p.pad + chipW + 18;
+      p.text(title, tx, 67, 32, 900, '#ffffff', 'left', p.w - p.pad - tx);
+      let y = 112 + 36;
+      if (sub) { p.text(sub, p.pad, y, 19, 600, '#475569', 'left', p.w - p.pad * 2); y += 30; }
+      return y;
+    };
     ExportPainter.prototype.foot = function (y) {
       const p = this;
       y += 14;
@@ -5552,7 +5604,7 @@
         + summaryHtml
         + '<div class="exp-row">'
         + '  <button class="pro-btn ghost" type="button" id="pickupExpCsv" onclick="exportPickupCsv()" title="' + esc(pickupDay) + '요일 차량표를 엑셀(CSV)로 저장합니다">📊 엑셀 저장</button>'
-        + '  <button class="pro-btn ghost" type="button" id="pickupExpPng" onclick="exportPickupPng()" title="' + esc(pickupDay) + '요일 차량표를 이미지(PNG)로 저장합니다">🖼️ 이미지 저장</button>'
+        + '  <button class="pro-btn ghost" type="button" id="pickupExpPng" onclick="openPickupPngChooser()" title="' + esc(pickupDay) + '요일 또는 일주일 차량표를 이미지(PNG)로 저장합니다">🖼️ 이미지 저장</button>'
         + '</div>'
         + '<div class="slot-list">' + slotsHtml + '</div>';
 
@@ -5931,8 +5983,57 @@
       downloadCsv(filename, header, rows);
       toast('엑셀(CSV)로 저장했습니다 · ' + snap.day + '요일 ' + rows.length + '명');
     }
-    function exportPickupPng() {
-      const snap = pickupExportSnapshot(pickupDay);
+    /* ---------- v57: 🖼️ 이미지 저장 선택 팝업 (이 요일 / 일주일) ----------
+       버튼을 누르면 바로 저장하지 않고, 지금 보고 있는 요일과 일주일 중
+       무엇을 사진으로 받을지 먼저 고르게 합니다. (요일 탭을 바꾸면 첫 선택지도 바뀝니다) */
+    function pickupWeekTotals() {
+      let people = 0, slots = 0, days = 0;
+      PICKUP_DAYS.forEach(function (d) {
+        const snap = pickupExportSnapshot(d);
+        const n = pickupSnapshotTotal(snap);
+        if ((pickupSchedule[d] || []).length) days += 1;
+        slots += snap.slots.length;
+        people += n;
+      });
+      return { people: people, slots: slots, days: days };
+    }
+    function openPickupPngChooser() {
+      const day = PICKUP_DAYS.indexOf(pickupDay) >= 0 ? pickupDay : PICKUP_DAYS[0];
+      const snap = pickupExportSnapshot(day);
+      const dayTotal = pickupSnapshotTotal(snap);
+      const week = pickupWeekTotals();
+      const daySub = dayTotal
+        ? ('시간대 ' + snap.slots.length + '개 · ' + dayTotal + '명 · 이 요일만')
+        : (day + '요일에 배정된 수련생이 없습니다');
+      const weekSub = week.people
+        ? ('월~토 전체 · 시간대 ' + week.slots + '개 · 총 ' + week.people + '명')
+        : '등록된 차량 일정이 없습니다';
+      openModal('<div class="modal-head"><strong>🖼️ 차량 시간표 이미지 저장</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="hint">어떤 시간표를 사진(PNG)으로 받을까요?</div>'
+        + '<div class="png-pick">'
+        + '  <button class="png-pick-btn" type="button" id="pickupPngDay" onclick="exportPickupDayPng(\'' + day + '\')">'
+        + '    <span class="png-pick-ico">📅</span>'
+        + '    <span class="png-pick-txt">'
+        + '      <span class="png-pick-t">' + day + '요일 차량시간표</span>'
+        + '      <span class="png-pick-s">' + daySub + '</span>'
+        + '    </span>'
+        + '    <span class="png-pick-go">저장</span>'
+        + '  </button>'
+        + '  <button class="png-pick-btn week" type="button" id="pickupPngWeek" onclick="exportPickupWeekPng()">'
+        + '    <span class="png-pick-ico">🗓️</span>'
+        + '    <span class="png-pick-txt">'
+        + '      <span class="png-pick-t">일주일 차량시간표</span>'
+        + '      <span class="png-pick-s">' + weekSub + '</span>'
+        + '    </span>'
+        + '    <span class="png-pick-go">저장</span>'
+        + '  </button>'
+        + '</div>'
+        + '<div class="hint">요일 탭을 바꾸면 첫 번째 선택지도 그 요일 시간표로 바뀝니다.</div>');
+    }
+    function exportPickupDayPng(day) {
+      closeModal();
+      const snap = pickupExportSnapshot(PICKUP_DAYS.indexOf(day) >= 0 ? day : pickupDay);
       const total = pickupSnapshotTotal(snap);
       if (total === 0) {
         toast(snap.day + '요일 차량표에 배정된 수련생이 없습니다');
@@ -5945,10 +6046,10 @@
         });
       });
       const p = new ExportPainter(980);
-      const subParts = [snap.day + '요일 차량표', '시간대 ' + snap.slots.length + '개', '탑승 ' + (total - miss) + '명'];
+      const subParts = ['시간대 ' + snap.slots.length + '개', '탑승 ' + (total - miss) + '명'];
       if (miss) subParts.push('미탑승 ' + miss + '명');
       subParts.push(fmtDate(snap.date) + ' 기준');
-      let y = p.header('차량 · 도보 픽업', subParts.join('  ·  '), snap.day + '요일');
+      let y = p.headerDay(snap.day, '차량 · 도보 픽업', subParts.join('  ·  '));
       const innerW = p.w - p.pad * 2;
       const cellW = innerW / 4;
       snap.slots.forEach(function (slot) {
@@ -5981,8 +6082,129 @@
         y += 12;
       });
       p.foot(y);
-      renderExportPng(p, '태권체크PRO_차량표_' + snap.day + '요일.png').then(function () {
-        toast('이미지(PNG)로 저장했습니다 · ' + snap.day + '요일 차량표');
+      renderExportPng(p, '태권체크PRO_' + snap.day + '요일_차량시간표.png').then(function () {
+        toast('이미지(PNG)로 저장했습니다 · ' + snap.day + '요일 차량시간표');
+      }).catch(function () {
+        toast('이미지 저장에 실패했습니다');
+      });
+    }
+
+    /* ---------- v57: 🗓️ 일주일 차량시간표 (월~토를 한 장에) ----------
+       요일마다 카드를 만들고, 내용 높이를 먼저 계산한 뒤 2열로 배치합니다.
+       (겹침·잘림 없이 2배 해상도 Canvas PNG 한 장) */
+    const WEEK_CARD_W = 544;
+    const WEEK_GAP = 28;
+    const weekProbeCtx = document.createElement('canvas').getContext('2d');
+    function weekStuWrap(txt, maxW) {
+      weekProbeCtx.font = expFont(14, 500);
+      const parts = String(txt == null ? '' : txt).split(', ');
+      const lines = [];
+      let cur = '';
+      parts.forEach(function (it) {
+        const next = cur ? (cur + ', ' + it) : it;
+        if (!cur || weekProbeCtx.measureText(next).width <= maxW) cur = next;
+        else { lines.push(cur); cur = it; }
+      });
+      if (cur) lines.push(cur);
+      return lines.length ? lines : [''];
+    }
+    function weekDayLayout(day) {
+      const W = WEEK_CARD_W;
+      const padX = 16;
+      const innerW = W - padX * 2 - 8;
+      const snap = pickupExportSnapshot(day);
+      const total = pickupSnapshotTotal(snap);
+      const today = pickupTodayWeekday();
+      const items = [];
+      let y = 62;
+      const rightLabel = (snap.slots.length ? snap.slots.length + '개 시간대 · ' : '') + total + '명'
+        + (day === today ? ' · 오늘' : '');
+      items.push({ t: 'text', s: day + '요일', x: padX, y: 36, size: 21, weight: 900, color: '#ffffff' });
+      items.push({ t: 'text', s: rightLabel, x: W - padX - 4, y: 35, size: 14.5, weight: 700, color: '#dbeafe', align: 'right' });
+      if (!snap.slots.length) {
+        items.push({ t: 'text', s: '등록된 일정 없음', x: padX, y: y + 15, size: 15, weight: 600, color: '#94a3b8' });
+        y += 34;
+      }
+      snap.slots.forEach(function (slot) {
+        const slotCount = slot.locs.reduce(function (n, loc) { return n + loc.students.length + loc.extras.length; }, 0);
+        items.push({ t: 'rect', x: padX, y: y, w: innerW, h: 34, r: 10, fill: '#eff6ff' });
+        items.push({ t: 'text', s: slot.name, x: padX + 12, y: y + 23, size: 17, weight: 800, color: '#1d4ed8', maxW: innerW - 150 });
+        items.push({ t: 'text', s: slot.tag + ' · ' + slotCount + '명', x: W - padX - 12, y: y + 22, size: 14, weight: 700, color: '#1e40af', align: 'right' });
+        y += 34 + 9;
+        slot.locs.forEach(function (loc) {
+          const people = loc.students.concat(loc.extras);
+          const miss = people.filter(function (u) { return u.status === '미탑승'; }).length;
+          const pre = (Number(loc.minutes) > 0 ? loc.minutes + '분  ·  ' : '');
+          items.push({ t: 'text', s: pre + loc.name, x: padX + 6, y: y + 17, size: 15, weight: 800, color: '#0f172a', maxW: innerW - 130 });
+          items.push({
+            t: 'text', s: people.length + '명' + (miss ? ' · 미탑승 ' + miss : ''),
+            x: W - padX - 6, y: y + 17, size: 13, weight: 700,
+            color: miss ? '#b91c1c' : '#64748b', align: 'right'
+          });
+          y += 24;
+          if (!people.length) {
+            items.push({ t: 'text', s: '배정된 수련생 없음', x: padX + 14, y: y + 15, size: 14, weight: 500, color: '#94a3b8' });
+            y += 26;
+          } else {
+            const label = people.map(function (u) {
+              return (u.status === '미탑승' ? '✕' : '') + u.name + (u.grade ? '(' + u.grade + ')' : '')
+                + (u.status === '오늘만' ? '+' : '');
+            }).join(', ');
+            const lines = weekStuWrap(label, innerW - 26);
+            lines.forEach(function (ln, i) {
+              items.push({ t: 'text', s: ln, x: padX + 14, y: y + 15 + i * 20, size: 14, weight: 500, color: '#334155', maxW: innerW - 26 });
+            });
+            y += lines.length * 20 + 2;
+          }
+          y += 9;
+        });
+        y += 11;
+      });
+      y += 12;
+      return { h: y, items: items, day: day, total: total };
+    }
+    function exportPickupWeekPng() {
+      closeModal();
+      const week = pickupWeekTotals();
+      if (!week.people) { toast('등록된 차량 일정이 없습니다'); return; }
+      const p = new ExportPainter(1200);
+      const y0 = p.header('일주일 전체 차량 · 도보 픽업',
+        ['월~토 전체', '시간대 ' + week.slots + '개', '총 ' + week.people + '명', todayKey() + ' 저장'].join('  ·  '),
+        '주간 시간표');
+      const layouts = PICKUP_DAYS.map(weekDayLayout);
+      /* 두 열 높이를 비슷하게 만드는 지점에서 나눕니다(요일 순서는 그대로). */
+      const colH = function (list) {
+        let h = 0;
+        list.forEach(function (l) { h += l.h + 22; });
+        return h;
+      };
+      let half = Math.ceil(layouts.length / 2), best = Infinity;
+      for (let k = 1; k < layouts.length; k++) {
+        const m = Math.max(colH(layouts.slice(0, k)), colH(layouts.slice(k)));
+        if (m < best - 0.5) { best = m; half = k; }
+      }
+      const cols = [layouts.slice(0, half), layouts.slice(half)];
+      const colX = [p.pad, p.pad + WEEK_CARD_W + WEEK_GAP];
+      let bottom = y0;
+      cols.forEach(function (col, ci) {
+        let cy = y0;
+        col.forEach(function (lay) {
+          const x = colX[ci];
+          /* 카드 본문(테두리) → 파란 요일 머리띠 순서로 그려 위쪽 모서리를 덮습니다. */
+          p.rect(x, cy + 44, WEEK_CARD_W, Math.max(40, lay.h - 44), 16, '#ffffff', '#cbd5e1');
+          p.rect(x, cy, WEEK_CARD_W, 54, 16, '#1d4ed8');
+          p.rect(x, cy + 38, WEEK_CARD_W, 16, 0, '#1d4ed8');
+          lay.items.forEach(function (it) {
+            if (it.t === 'rect') p.rect(x + it.x, cy + it.y, it.w, it.h, it.r, it.fill, it.stroke);
+            else p.text(it.s, x + it.x, cy + it.y, it.size, it.weight, it.color, it.align, it.maxW);
+          });
+          cy += lay.h + 22;
+        });
+        bottom = Math.max(bottom, cy - 22);
+      });
+      p.foot(bottom);
+      renderExportPng(p, '태권체크PRO_일주일_차량시간표.png').then(function () {
+        toast('이미지(PNG)로 저장했습니다 · 일주일 차량시간표');
       }).catch(function () {
         toast('이미지 저장에 실패했습니다');
       });
