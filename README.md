@@ -36,7 +36,7 @@
 | `entry.html` | 출석 전용 키오스크(입구용) — 번호 키패드·출석 확인만. **1명이어도 자동 처리하지 않고 `출석 확인`을 눌러야 등원**(v55). 가로 화면은 출석·키패드 두 칸, 높이 520px 이하에서는 자동 축소 |
 | `install.html` | 홈 화면/바탕화면 설치 안내 페이지 |
 | `manifest.json` | PWA 매니페스트 (`태권체크 PRO`, `start_url: ./`, `scope: ./`) |
-| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v59'`) |
+| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v60'`) |
 | `icon.svg`, `icon-192.png`, `icon-512.png` | 앱 아이콘 |
 
 ## 데이터

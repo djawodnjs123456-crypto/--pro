@@ -3046,7 +3046,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.59 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.60 🔄</span>
           </div>
         </div>
       </div>
@@ -6219,58 +6219,108 @@
       });
       return { days: days, rows: rows, total: total, colorGroups: group };
     }
-    /* ---------- OOXML 부품 ---------- */
+    /* ---------- OOXML 부품 (v60: 시간대 색 대비↑ · 부별 굵은 경계선 · 요일별 머리글색) ---------- */
     const XLSX_FONT = '맑은 고딕';
-    const XLSX_PALETTE = ['FFEFF6FF', 'FFFFF1F2', 'FFF0FDF4', 'FFF5F3FF', 'FFFEFCE8', 'FFFFF7ED'];
-    function xlsxStylesXml() {
-      const fnt = function (open) {
-        return '<font>' + open + '<name val="' + XLSX_FONT + '"/><family val="3"/></font>';
-      };
-      let fills = '<fills count="8">'
-        + '<fill><patternFill patternType="none"/></fill>'
-        + '<fill><patternFill patternType="gray125"/></fill>'
-        + '<fill><patternFill patternType="solid"><fgColor rgb="FF1D4ED8"/><bgColor indexed="64"/></patternFill></fill>';
-      XLSX_PALETTE.forEach(function (c) {
-        fills += '<fill><patternFill patternType="solid"><fgColor rgb="' + c + '"/><bgColor indexed="64"/></patternFill></fill>';
-      });
-      fills += '</fills>';
-      let xfs = '<cellXfs count="22">'
-        + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
-        + '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1">'
-        + '<alignment horizontal="center" vertical="center"/></xf>'
-        + '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">'
-        + '<alignment horizontal="center" vertical="center"/></xf>'
-        + '<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">'
-        + '<alignment horizontal="center" vertical="center" wrapText="1"/></xf>';
-      for (let i = 0; i < XLSX_PALETTE.length; i++) {
-        const fill = 3 + i;
-        xfs += '<xf numFmtId="0" fontId="4" fillId="' + fill + '" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">'
-          + '<alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
-          + '<xf numFmtId="0" fontId="5" fillId="' + fill + '" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">'
-          + '<alignment horizontal="left" vertical="center" wrapText="1"/></xf>'
-          + '<xf numFmtId="0" fontId="6" fillId="' + fill + '" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">'
-          + '<alignment horizontal="left" vertical="center" wrapText="1"/></xf>';
+    /* 왼쪽 시간대(부) 병합 셀 — 부마다 선명하고 짙은 파스텔. 진검정 #111827 글씨와 대비 9:1 이상 */
+    const XLSX_SLOT_COLORS = ['FF93C5FD', 'FFF9A8D4', 'FF6EE7B7', 'FFC4B5FD', 'FFFCD34D', 'FFFDBA74'];
+    /* 위치·월~금(토) 셀 — 연한 파스텔(검은 글씨 가독성 우선) */
+    const XLSX_PALETTE = ['FFEFF6FF', 'FFFDF2F8', 'FFECFDF5', 'FFF5F3FF', 'FFFFFBEB', 'FFFFF7ED'];
+    /* 요일 머리글 — 월 파랑 · 화 초록 · 수 보라 · 목 주황 · 금 로즈 · 토 슬레이트 */
+    const XLSX_DAY_HEAD = {
+      '월': 'FF1D4ED8', '화': 'FF047857', '수': 'FF6D28D9',
+      '목': 'FFC2410C', '금': 'FFBE185D', '토': 'FF475569'
+    };
+    const XLSX_DAY_HEAD_ORDER = ['월', '화', '수', '목', '금', '토'];
+    const XLSX_NAVY = 'FF1E3A8A';         /* 시간대·위치 머리글(짙은 네이비) */
+    const XLSX_BORDER_DARK = 'FF334155';  /* 부별 medium 경계선 */
+    const XLSX_BORDER_LIGHT = 'FFD1D5DB'; /* 같은 부 안의 얇은 회색 선 */
+    /* 폰트 0 기본 · 1 제목 · 2 머리글(흰 굵게) · 3 부제
+       · 4 시간대(진검정 굵게) · 5 요일(진검정) · 6 위치(진검정 굵게) */
+    const XLSX_FONT_DEFS = [
+      '<sz val="11"/><color rgb="FF1E293B"/>',
+      '<b/><sz val="18"/><color rgb="FFFFFFFF"/>',
+      '<b/><sz val="10.5"/><color rgb="FFFFFFFF"/>',
+      '<sz val="10"/><color rgb="FF475569"/>',
+      '<b/><sz val="11"/><color rgb="FF111827"/>',
+      '<sz val="10.5"/><color rgb="FF111827"/>',
+      '<b/><sz val="10.5"/><color rgb="FF111827"/>'
+    ];
+    function xlsxFillXml(rgb) {
+      return '<fill><patternFill patternType="solid"><fgColor rgb="' + rgb + '"/><bgColor indexed="64"/></patternFill></fill>';
+    }
+    /* 채우기 id — 0 없음 · 1 gray125 · 2 네이비 머리글 · 3 제목
+       · 4~9 시간대 색 · 10~15 연한 파스텔 · 16~21 요일 머리글 */
+    const XLSX_FILL_DEFS = [
+      '<fill><patternFill patternType="none"/></fill>',
+      '<fill><patternFill patternType="gray125"/></fill>',
+      xlsxFillXml(XLSX_NAVY),
+      xlsxFillXml('FF1D4ED8')
+    ].concat(XLSX_SLOT_COLORS.map(xlsxFillXml))
+      .concat(XLSX_PALETTE.map(xlsxFillXml))
+      .concat(XLSX_DAY_HEAD_ORDER.map(function (d) { return xlsxFillXml(XLSX_DAY_HEAD[d]); }));
+    /* 테두리 id — 0 없음 · 1 thin 네모 · 2 위 medium · 3 아래 medium · 4 위·아래 medium */
+    const XLSX_BORDER_DEFS = [
+      '<border><left/><right/><top/><bottom/><diagonal/></border>',
+      '<border><left style="thin"><color rgb="' + XLSX_BORDER_LIGHT + '"/></left>'
+        + '<right style="thin"><color rgb="' + XLSX_BORDER_LIGHT + '"/></right>'
+        + '<top style="thin"><color rgb="' + XLSX_BORDER_LIGHT + '"/></top>'
+        + '<bottom style="thin"><color rgb="' + XLSX_BORDER_LIGHT + '"/></bottom><diagonal/></border>',
+      '<border><left style="thin"><color rgb="' + XLSX_BORDER_LIGHT + '"/></left>'
+        + '<right style="thin"><color rgb="' + XLSX_BORDER_LIGHT + '"/></right>'
+        + '<top style="medium"><color rgb="' + XLSX_BORDER_DARK + '"/></top>'
+        + '<bottom style="thin"><color rgb="' + XLSX_BORDER_LIGHT + '"/></bottom><diagonal/></border>',
+      '<border><left style="thin"><color rgb="' + XLSX_BORDER_LIGHT + '"/></left>'
+        + '<right style="thin"><color rgb="' + XLSX_BORDER_LIGHT + '"/></right>'
+        + '<top style="thin"><color rgb="' + XLSX_BORDER_LIGHT + '"/></top>'
+        + '<bottom style="medium"><color rgb="' + XLSX_BORDER_DARK + '"/></bottom><diagonal/></border>',
+      '<border><left style="thin"><color rgb="' + XLSX_BORDER_LIGHT + '"/></left>'
+        + '<right style="thin"><color rgb="' + XLSX_BORDER_LIGHT + '"/></right>'
+        + '<top style="medium"><color rgb="' + XLSX_BORDER_DARK + '"/></top>'
+        + '<bottom style="medium"><color rgb="' + XLSX_BORDER_DARK + '"/></bottom><diagonal/></border>'
+    ];
+    /* 시간대 블록 안 행 위치 → 테두리 id (맨 위·맨 아래만 medium, 사이는 thin) */
+    function pickupXlsxBorderId(gi, span) {
+      if (span <= 1) return 4;
+      if (gi === 0) return 2;
+      if (gi === span - 1) return 3;
+      return 1;
+    }
+    /* 필요한 서식 조합만 cellXfs에 등록하고 id를 돌려줍니다(중복 없이). */
+    function pickupXlsxStyleBook() {
+      const xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];
+      const map = { '0|0|0|none': 0 };
+      function xf(fontId, fillId, borderId, align) {
+        const a = align || 'none';
+        const key = fontId + '|' + fillId + '|' + borderId + '|' + a;
+        if (Object.prototype.hasOwnProperty.call(map, key)) return map[key];
+        const al = a === 'center-wrap'
+          ? '<alignment horizontal="center" vertical="center" wrapText="1"/>'
+          : a === 'left-wrap'
+            ? '<alignment horizontal="left" vertical="center" wrapText="1"/>'
+            : a === 'center'
+              ? '<alignment horizontal="center" vertical="center"/>'
+              : '';
+        map[key] = xfs.length;
+        xfs.push('<xf numFmtId="0" fontId="' + fontId + '" fillId="' + fillId + '" borderId="' + borderId + '" xfId="0"'
+          + ' applyFont="1" applyFill="1"' + (borderId ? ' applyBorder="1"' : '')
+          + (al ? ' applyAlignment="1">' + al + '</xf>' : '/>'));
+        return map[key];
       }
-      xfs += '</cellXfs>';
+      return { xf: xf, xfs: xfs };
+    }
+    function xlsxStylesXml(book) {
+      const xfs = book ? book.xfs : pickupXlsxStyleBook().xfs;
       return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-        + '<fonts count="7">'
-        + fnt('<sz val="11"/><color rgb="FF1E293B"/>')
-        + fnt('<b/><sz val="18"/><color rgb="FFFFFFFF"/>')
-        + fnt('<b/><sz val="10.5"/><color rgb="FFFFFFFF"/>')
-        + fnt('<sz val="10"/><color rgb="FF475569"/>')
-        + fnt('<b/><sz val="10.5"/><color rgb="FF1E3A8A"/>')
-        + fnt('<b/><sz val="10"/><color rgb="FF0F172A"/>')
-        + fnt('<sz val="10"/><color rgb="FF334155"/>')
+        + '<fonts count="' + XLSX_FONT_DEFS.length + '">'
+        + XLSX_FONT_DEFS.map(function (f) {
+          return '<font>' + f + '<name val="' + XLSX_FONT + '"/><family val="3"/></font>';
+        }).join('')
         + '</fonts>'
-        + fills
-        + '<borders count="2">'
-        + '<border><left/><right/><top/><bottom/><diagonal/></border>'
-        + '<border><left style="thin"><color rgb="FFD1D5DB"/></left><right style="thin"><color rgb="FFD1D5DB"/></right>'
-        + '<top style="thin"><color rgb="FFD1D5DB"/></top><bottom style="thin"><color rgb="FFD1D5DB"/></bottom><diagonal/></border>'
-        + '</borders>'
+        + '<fills count="' + XLSX_FILL_DEFS.length + '">' + XLSX_FILL_DEFS.join('') + '</fills>'
+        + '<borders count="' + XLSX_BORDER_DEFS.length + '">' + XLSX_BORDER_DEFS.join('') + '</borders>'
         + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-        + xfs
+        + '<cellXfs count="' + xfs.length + '">' + xfs.join('') + '</cellXfs>'
         + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
         + '<dxfs count="0"/>'
         + '<tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleMedium9"/>'
@@ -6293,19 +6343,23 @@
         if (text === null || text === undefined || text === '') return '<c r="' + ref + '" s="' + style + '"/>';
         return '<c r="' + ref + '" s="' + style + '" t="s"><v>' + sstId(text) + '</v></c>';
       }
+      const bk = pickupXlsxStyleBook();
       const lastIdx = 2 + days.length - 1;
       const lastCol = xlsxCol(lastIdx);
       const merges = ['A1:' + lastCol + '1', 'A2:' + lastCol + '2'];
       const rowsXml = [];
-      rowsXml.push('<row r="1" ht="36" customHeight="1">' + cell('A1', '일주일 차량·도보 픽업 시간표', 1) + '</row>');
+      rowsXml.push('<row r="1" ht="36" customHeight="1">' + cell('A1', '일주일 차량·도보 픽업 시간표', bk.xf(1, 3, 0, 'center')) + '</row>');
       rowsXml.push('<row r="2" ht="21" customHeight="1">'
-        + cell('A2', '기준일: ' + todayKey() + ' · 총 ' + model.total + '명', 2) + '</row>');
-      const headCells = ['<c r="A3" s="3" t="s"><v>' + sstId('시간대') + '</v></c>',
-        '<c r="B3" s="3" t="s"><v>' + sstId('위치') + '</v></c>'];
+        + cell('A2', '기준일: ' + todayKey() + ' · 총 ' + model.total + '명', bk.xf(3, 0, 0, 'center')) + '</row>');
+      /* 3행: 시간대·위치는 짙은 네이비, 월~토는 요일마다 다른 색 + 흰 굵은 글씨 */
+      const headCells = [cell('A3', '시간대', bk.xf(2, 2, 1, 'center')),
+        cell('B3', '위치', bk.xf(2, 2, 1, 'center'))];
       days.forEach(function (d, i) {
-        headCells.push('<c r="' + xlsxCol(2 + i) + '3" s="3" t="s"><v>' + sstId(d) + '</v></c>');
+        const di = XLSX_DAY_HEAD_ORDER.indexOf(d);
+        const fill = 16 + (di >= 0 ? di : XLSX_DAY_HEAD_ORDER.length - 1);
+        headCells.push(cell(xlsxCol(2 + i) + '3', d, bk.xf(2, fill, 1, 'center')));
       });
-      rowsXml.push('<row r="3" ht="28" customHeight="1">' + headCells.join('') + '</row>');
+      rowsXml.push('<row r="3" ht="30" customHeight="1">' + headCells.join('') + '</row>');
 
       let r = 4;
       let i = 0;
@@ -6323,11 +6377,15 @@
           });
         });
         const ht = Math.max(24, Math.round((lines * 14.6 + 9) * 2) / 2);
-        const slotStyle = 4 + row.color * 3;
-        const locStyle = 5 + row.color * 3;
-        const dayStyle = 6 + row.color * 3;
         group.forEach(function (g, gi) {
           const rowNo = r + gi;
+          const bId = pickupXlsxBorderId(gi, span);   /* 부 맨 위·맨 아래만 medium #334155 */
+          /* A열은 세로 병합이라 안쪽 경계가 그려지지 않습니다.
+             어떤 프로그램이 병합 칸의 테두리를 "첫 칸" 기준으로 그리든 "맨 끝 칸" 기준으로 그리든
+             블록 위·아래가 모두 medium이 되도록 A열은 전 행에 위·아래 medium(4)을 준다. */
+          const slotStyle = bk.xf(4, 4 + g.color, 4, 'center-wrap');
+          const locStyle = bk.xf(6, 10 + g.color, bId, 'left-wrap');
+          const dayStyle = bk.xf(5, 10 + g.color, bId, 'center-wrap');
           const cells = [];
           cells.push(cell('A' + rowNo, gi === 0 ? g.slot : '', slotStyle));
           cells.push(cell('B' + rowNo, g.loc, locStyle));
@@ -6402,7 +6460,7 @@
         { name: '_rels/.rels', data: enc.encode(rootRels) },
         { name: 'xl/workbook.xml', data: enc.encode(workbookXml) },
         { name: 'xl/_rels/workbook.xml.rels', data: enc.encode(wbRels) },
-        { name: 'xl/styles.xml', data: enc.encode(xlsxStylesXml()) },
+        { name: 'xl/styles.xml', data: enc.encode(xlsxStylesXml(bk)) },
         { name: 'xl/sharedStrings.xml', data: enc.encode(sstXml) },
         { name: 'xl/worksheets/sheet1.xml', data: enc.encode(sheetXml) }
       ]);
