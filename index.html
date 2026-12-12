@@ -11085,6 +11085,7 @@
     function syncCopyLinkTap() {
       const link = tkpSyncBuildLink();
       if (!link) return;
+      const entryLink = tkpSyncBuildEntryLink();
       tkpSyncCopyText(link);
       openModal(''
         + '<div class="modal-head"><strong>🔗 다른 폰 연결 링크</strong>'
@@ -11093,11 +11094,31 @@
         + '<p class="sync-note box">카카오톡으로 보내면 관장님 폰에서 이 링크를 여는 것만으로 도장 코드·DB 주소·비밀번호가 채워지고 바로 연결됩니다.</p>'
         + '<div class="sync-link-box" id="syncLinkBox">' + esc(link) + '</div>'
         + '<div class="sync-actions">'
-        + '<button class="sync-btn primary sm" type="button" onclick="tkpSyncCopyAgain()">📋 링크 복사</button>'
+        + '<button class="sync-btn primary sm" type="button" onclick="tkpSyncCopyAgain()">📋 태권체크 PRO 링크 복사</button>'
         + '</div>'
+        + (entryLink ? (''
+          + '<p class="sync-note box" style="margin-top:12px;">🚪 <b>출석 전용 입구(키오스크)</b> 기기에 연결할 때는 이 링크를 쓰세요. 공기계·태블릿에서 열고 [연결]만 누르면 됩니다.</p>'
+          + '<div class="sync-link-box" id="syncEntryLinkBox">' + esc(entryLink) + '</div>'
+          + '<div class="sync-actions">'
+          + '<button class="sync-btn ghost sm" type="button" onclick="tkpSyncCopyEntryAgain()">🚪 입구 기기 링크 복사</button>'
+          + '</div>') : '')
         + '<p class="sync-note warn">이 링크를 아는 사람은 도장 기록에 접속할 수 있습니다. 사범님·관장님께만 보내 주세요.</p>'
         + '</div>'
         + '<div class="modal-actions"><button class="pro-btn ghost" type="button" onclick="closeModal()">닫기</button></div>');
+    }
+    /* 🚪 태권체크 입구(entry.html) 기기용 연결 링크 — 같은 #sync= 형식 */
+    function tkpSyncBuildEntryLink() {
+      tkpSyncReadInputs();
+      const v = tkpSyncValidate();
+      if (v.err) return '';
+      const payload = { u: v.url, c: v.code, p: v.pin };
+      const dir = location.pathname.replace(/[^\/]*$/, '');
+      return location.origin + dir + 'entry.html#sync=' + tkpSyncB64Encode(JSON.stringify(payload));
+    }
+    function tkpSyncCopyEntryAgain() {
+      const box = document.getElementById('syncEntryLinkBox');
+      if (!box) return;
+      tkpSyncCopyText(box.textContent);
     }
     function tkpSyncCopyAgain() {
       const box = document.getElementById('syncLinkBox');
