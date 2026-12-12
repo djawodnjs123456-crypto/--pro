@@ -3046,7 +3046,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.61 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.62 🔄</span>
           </div>
         </div>
       </div>
@@ -6114,11 +6114,11 @@
       if (/오전|아침/.test(s) && h === 12) h = 0;
       return h * 60 + mi;
     }
+    /* v62: 학년 표기 없이 이름만 (미탑승 '✕' · 오늘만 '+' 는 그대로) */
     function pickupXlsxPerson(u) {
       let s = String(u && u.name != null ? u.name : '').trim();
       if (!s) return '';
       if (u.status === '미탑승') s = '✕' + s;
-      if (u.grade) s += '(' + String(u.grade) + ')';
       if (u.status === '오늘만') s += '+';
       return s;
     }
@@ -6128,19 +6128,6 @@
       const t = String(s == null ? '' : s);
       for (let i = 0; i < t.length; i++) n += (t.charCodeAt(i) < 128 ? 1 : 2);
       return n;
-    }
-    /* 학생 이름은 중간에서 끊지 않고 ', ' 단위로 줄을 나눕니다. */
-    function pickupXlsxWrapNames(labels, budget) {
-      const lines = [];
-      let cur = '';
-      (labels || []).forEach(function (lbl) {
-        if (!lbl) return;
-        const next = cur ? (cur + ', ' + lbl) : lbl;
-        if (!cur || pickupXlsxUnits(next) <= budget) cur = next;
-        else { lines.push(cur); cur = lbl; }
-      });
-      if (cur) lines.push(cur);
-      return lines.length ? lines : [''];
     }
     function pickupXlsxHardWrap(text, budget) {
       const t = String(text == null ? '' : text);
@@ -6164,29 +6151,53 @@
       const words = String(name == null ? '' : name).trim().split(/\s+/).filter(Boolean);
       return words.length > 1 ? words.join(' \n') : (words[0] || '');
     }
-    /* v61: 시간대('7시 30분부' 같은 띄어쓰기)는 단어 단위로 끊어 두 줄이 되게 합니다. */
-    function pickupXlsxSlotWrap(text, budget) {
-      const words = String(text == null ? '' : text).trim().split(/\s+/).filter(Boolean);
-      if (!words.length) return [''];
+    /* v62: 시간대(부) 병합 칸에 이름이 들어가는지 확인할 줄 수 */
+    function pickupXlsxSlotLineCount(name, budget) {
+      let n = 1;
+      String(pickupXlsxSlotLabel(name)).split('\n').forEach(function (ln) {
+        const k = pickupXlsxHardWrap(ln, budget).length;
+        if (k > n) n = k;
+      });
+      return n;
+    }
+    /* v62: 정류장 라벨 — '35분·병설'(이동 0분/빈 값이면 위치명만) */
+    function pickupXlsxStopLabel(minutes, name) {
+      const nm = String(name == null ? '' : name).trim() || '위치';
+      const m = String(minutes == null ? '' : minutes).trim();
+      const n = Number(m);
+      return (m && isFinite(n) && n > 0) ? (m + '분·' + nm) : nm;
+    }
+    /* v62: 한 칸 = '[정류장] 이름1, 이름2, 이름3' — 이름은 ', ' 단위로만 끊고
+       첫 줄에 '[정류장]' 머리말을 붙입니다. 그날 명단이 없으면 '[정류장] -'. */
+    function pickupXlsxStopCell(label, names, budget) {
+      const head = (String(label == null ? '' : label).trim() || '정류장') + ':';
+      const list = (names || []).filter(Boolean);
+      if (!list.length) return head + ' -';
+      /* 첫 줄은 '[정류장]' 머리말로 시작해 그 뒤에 이름을 채우고, 넘치면 다음 줄로 넘깁니다. */
       const lines = [];
-      let cur = '';
-      words.forEach(function (w) {
-        const next = cur ? (cur + ' ' + w) : w;
-        if (!cur || pickupXlsxUnits(next) <= budget) cur = next;
-        else { lines.push(cur); cur = w; }
+      let cur = head;
+      list.forEach(function (nm) {
+        const next = cur + (cur === head ? ' ' : ', ') + nm;
+        if (pickupXlsxUnits(next) <= budget) { cur = next; return; }
+        if (cur !== head) lines.push(cur);
+        else lines.push(head);
+        cur = nm;
       });
       if (cur) lines.push(cur);
       const out = [];
       lines.forEach(function (ln) {
-        if (pickupXlsxUnits(ln) <= budget) out.push(ln);
-        else pickupXlsxHardWrap(ln, budget).forEach(function (s) { out.push(s); });
+        pickupXlsxHardWrap(ln, budget).forEach(function (s) { out.push(s); });
       });
-      return out.length ? out : [''];
+      return out.join('\n');
     }
-    /* 요일별 차량표(고정 + 오늘만)를 모아 '시간대 × 위치' 표로 만듭니다. */
+    /* v62: 부(시간대) × 요일 세로 구조 모델
+       ---------------------------------------------------------
+       모든 요일에 등장하는 시간대마다 월~금(토 일정이 있으면 토) 행을 위에서부터 차례로 만들고,
+       그 부에 등장하는 정류장을 가로 칸으로 놓습니다(최대 5칸, 넘치는 정류장은 마지막 칸에 줄바꿈으로 합침). */
+    const PICKUP_XLSX_MAX_STOPS = 5;
     function pickupXlsxWeekModel() {
       const days = ['월', '화', '수', '목', '금'];
-      if ((pickupSchedule['토'] || []).length) days.push('토');   /* 토 일정이 있을 때만 토 열 */
+      if ((pickupSchedule['토'] || []).length) days.push('토');   /* 토 일정이 있을 때만 토 행 */
       const dayData = {};
       let total = 0;
       days.forEach(function (day) {
@@ -6194,12 +6205,17 @@
         const order = [];
         pickupExportSnapshot(day).slots.forEach(function (slot) {
           const sn = String(slot.name == null ? '' : slot.name).trim() || '시간대';
-          if (!slots[sn]) { slots[sn] = { locs: {}, order: [] }; order.push(sn); }
+          if (!slots[sn]) { slots[sn] = { stops: [], byLabel: {} }; order.push(sn); }
           (slot.locs || []).forEach(function (loc) {
-            const ln = String(loc.name == null ? '' : loc.name).trim() || '위치';
-            if (!slots[sn].locs[ln]) { slots[sn].locs[ln] = []; slots[sn].order.push(ln); }
-            const people = (loc.students || []).concat(loc.extras || []);
-            if (people.length) slots[sn].locs[ln] = slots[sn].locs[ln].concat(people);
+            const lb = pickupXlsxStopLabel(loc.minutes, loc.name);
+            if (!slots[sn].byLabel[lb]) {
+              const stop = { label: lb, people: [] };
+              slots[sn].byLabel[lb] = stop;
+              slots[sn].stops.push(stop);
+            }
+            const people = (loc.students || []).concat(loc.extras || [])
+              .map(pickupXlsxPerson).filter(Boolean);
+            slots[sn].byLabel[lb].people = slots[sn].byLabel[lb].people.concat(people);
             total += people.length;
           });
         });
@@ -6214,63 +6230,73 @@
       names.sort(function (a, b) {
         return (pickupSlotMinutes(a.name) - pickupSlotMinutes(b.name)) || (a.at - b.at);
       });
-      const rows = [];
-      let group = 0;
+      const groups = [];
+      let maxStops = 0;
       names.forEach(function (nm) {
-        const locs = [], lseen = {};
+        const stops = [], lseen = {};
         days.forEach(function (day) {
           const sl = dayData[day].slots[nm.name];
           if (!sl) return;
-          sl.order.forEach(function (ln) { if (!lseen[ln]) { lseen[ln] = true; locs.push(ln); } });
+          sl.stops.forEach(function (st) {
+            if (!lseen[st.label]) { lseen[st.label] = true; stops.push({ label: st.label }); }
+          });
         });
-        const kept = locs.filter(function (ln) {
+        const kept = stops.filter(function (st) {
           return days.some(function (day) {
             const sl = dayData[day].slots[nm.name];
-            return !!(sl && sl.locs[ln] && sl.locs[ln].length);
+            return !!(sl && sl.byLabel[st.label] && sl.byLabel[st.label].people.length);
           });
         });
         if (!kept.length) return;
-        kept.forEach(function (ln, li) {
-          const cells = days.map(function (day) {
-            const sl = dayData[day].slots[nm.name];
-            const people = (sl && sl.locs[ln]) || [];
-            return people.map(pickupXlsxPerson).filter(Boolean);
-          });
-          rows.push({
-            slot: nm.name, loc: ln, cells: cells,
-            first: li === 0, span: kept.length, color: group % 6
-          });
+        const perDay = {};
+        let people = 0;
+        days.forEach(function (day) {
+          const sl = dayData[day].slots[nm.name];
+          const map = {};
+          if (sl) {
+            kept.forEach(function (st) {
+              const found = sl.byLabel[st.label];
+              const list = found ? found.people : [];
+              map[st.label] = list;
+              people += list.length;
+            });
+          }
+          perDay[day] = { exists: !!sl, map: map };
         });
-        group += 1;
+        if (!people) return;
+        groups.push({ slot: nm.name, stops: kept, perDay: perDay, color: groups.length % 6, people: people });
+        if (kept.length > maxStops) maxStops = kept.length;
       });
-      return { days: days, rows: rows, total: total, colorGroups: group };
+      const stopColCount = Math.max(1, Math.min(PICKUP_XLSX_MAX_STOPS, maxStops));
+      return { days: days, groups: groups, total: total, stopColCount: stopColCount, colorGroups: groups.length };
     }
-    /* ---------- OOXML 부품 (v60: 시간대 색 대비↑ · 부별 굵은 경계선 · 요일별 머리글색) ---------- */
+    /* ---------- OOXML 부품 (v62: 시간대 색 · 부별 굵은 경계선 · 요일별 글자색) ---------- */
     const XLSX_FONT = '맑은 고딕';
     /* 왼쪽 시간대(부) 병합 셀 — 부마다 선명하고 짙은 파스텔. 진검정 #111827 글씨와 대비 9:1 이상 */
     const XLSX_SLOT_COLORS = ['FF93C5FD', 'FFF9A8D4', 'FF6EE7B7', 'FFC4B5FD', 'FFFCD34D', 'FFFDBA74'];
-    /* 위치·월~금(토) 셀 — 연한 파스텔(검은 글씨 가독성 우선) */
+    /* 요일·정류장 칸 — 부별 연한 파스텔(검은 글씨 가독성 우선) */
     const XLSX_PALETTE = ['FFEFF6FF', 'FFFDF2F8', 'FFECFDF5', 'FFF5F3FF', 'FFFFFBEB', 'FFFFF7ED'];
-    /* 요일 머리글 — 월 파랑 · 화 초록 · 수 보라 · 목 주황 · 금 로즈 · 토 슬레이트 */
+    /* 요일 글자색 — 월 파랑 · 화 초록 · 수 보라 · 목 주황 · 금 로즈 · 토 슬레이트 */
     const XLSX_DAY_HEAD = {
       '월': 'FF1D4ED8', '화': 'FF047857', '수': 'FF6D28D9',
       '목': 'FFC2410C', '금': 'FFBE185D', '토': 'FF475569'
     };
     const XLSX_DAY_HEAD_ORDER = ['월', '화', '수', '목', '금', '토'];
-    const XLSX_NAVY = 'FF1E3A8A';         /* 시간대·위치 머리글(짙은 네이비) */
+    const XLSX_NAVY = 'FF1E3A8A';         /* 시간대·요일·정류장 머리글(짙은 네이비) */
     const XLSX_BORDER_DARK = 'FF334155';  /* 부별 medium 경계선 */
     const XLSX_BORDER_LIGHT = 'FFD1D5DB'; /* 같은 부 안의 얇은 회색 선 */
-    /* 폰트 0 기본 · 1 제목 · 2 머리글(흰 굵게) · 3 부제
-       · 4 시간대(진검정 굵게) · 5 요일(진검정) · 6 위치(진검정 굵게) */
+    /* 폰트 0 기본 · 1 제목 · 2 머리글(흰 굵게) · 3 부제 · 4 시간대(진검정 굵게) · 5 본문 이름(10pt)
+       · 6~11 요일 글자(월~토 각 색, 굵게) */
     const XLSX_FONT_DEFS = [
       '<sz val="11"/><color rgb="FF1E293B"/>',
-      '<b/><sz val="18"/><color rgb="FFFFFFFF"/>',
+      '<b/><sz val="16"/><color rgb="FFFFFFFF"/>',
       '<b/><sz val="10.5"/><color rgb="FFFFFFFF"/>',
       '<sz val="10"/><color rgb="FF475569"/>',
       '<b/><sz val="11"/><color rgb="FF111827"/>',
-      '<sz val="10.5"/><color rgb="FF111827"/>',
-      '<b/><sz val="10.5"/><color rgb="FF111827"/>'
-    ];
+      '<sz val="10"/><color rgb="FF111827"/>'
+    ].concat(XLSX_DAY_HEAD_ORDER.map(function (d) {
+      return '<b/><sz val="11"/><color rgb="' + XLSX_DAY_HEAD[d] + '"/>';
+    }));
     function xlsxFillXml(rgb) {
       return '<fill><patternFill patternType="solid"><fgColor rgb="' + rgb + '"/><bgColor indexed="64"/></patternFill></fill>';
     }
@@ -6304,7 +6330,7 @@
         + '<top style="medium"><color rgb="' + XLSX_BORDER_DARK + '"/></top>'
         + '<bottom style="medium"><color rgb="' + XLSX_BORDER_DARK + '"/></bottom><diagonal/></border>'
     ];
-    /* 시간대 블록 안 행 위치 → 테두리 id (맨 위·맨 아래만 medium, 사이는 thin) */
+    /* 부 블록 안 행 위치 → 테두리 id (맨 위·맨 아래만 medium, 사이는 thin) */
     function pickupXlsxBorderId(gi, span) {
       if (span <= 1) return 4;
       if (gi === 0) return 2;
@@ -6352,11 +6378,12 @@
         + '<tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleMedium9"/>'
         + '</styleSheet>';
     }
-    /* 리턴: { blob, filename, rows, days, total, merges } — 검증에서도 그대로 씁니다. */
+    /* 리턴: { blob, filename, rows, days, total, merges, size } — 검증에서도 그대로 씁니다. */
     function pickupXlsxWeekFile() {
       const model = pickupXlsxWeekModel();
-      if (!model.total || !model.rows.length) return null;
+      if (!model.total || !model.groups.length) return null;
       const days = model.days;
+      const nStops = model.stopColCount;
       const sstList = [], sstMap = {};
       function sstId(v) {
         const t = String(v);
@@ -6370,78 +6397,85 @@
         return '<c r="' + ref + '" s="' + style + '" t="s"><v>' + sstId(text) + '</v></c>';
       }
       const bk = pickupXlsxStyleBook();
-      const lastIdx = 2 + days.length - 1;
-      const lastCol = xlsxCol(lastIdx);
-      const merges = ['A1:' + lastCol + '1', 'A2:' + lastCol + '2'];
+      const lastCol = xlsxCol(2 + nStops - 1);
+      const merges = ['A1:' + lastCol + '1', 'A2:' + lastCol + '2', 'C3:' + lastCol + '3'];
       const rowsXml = [];
-      rowsXml.push('<row r="1" ht="36" customHeight="1">' + cell('A1', '일주일 차량·도보 픽업 시간표', bk.xf(1, 3, 0, 'center')) + '</row>');
-      rowsXml.push('<row r="2" ht="21" customHeight="1">'
-        + cell('A2', '기준일: ' + todayKey() + ' · 총 ' + model.total + '명', bk.xf(3, 0, 0, 'center')) + '</row>');
-      /* 3행: 시간대·위치는 짙은 네이비, 월~토는 요일마다 다른 색 + 흰 굵은 글씨 */
+      rowsXml.push('<row r="1" ht="34" customHeight="1">'
+        + cell('A1', '일주일 차량·도보 픽업 시간표', bk.xf(1, 3, 0, 'center')) + '</row>');
+      rowsXml.push('<row r="2" ht="22" customHeight="1">'
+        + cell('A2', '기준일: ' + todayKey() + ' · 총 ' + model.total + '명 · 학년 제외 이름만', bk.xf(3, 0, 0, 'center')) + '</row>');
+      /* 3행: 시간대·요일·정류장 머리글 — 모두 짙은 네이비 + 흰 굵은 글씨 */
       const headCells = [cell('A3', '시간대', bk.xf(2, 2, 1, 'center')),
-        cell('B3', '위치', bk.xf(2, 2, 1, 'center'))];
-      days.forEach(function (d, i) {
-        const di = XLSX_DAY_HEAD_ORDER.indexOf(d);
-        const fill = 16 + (di >= 0 ? di : XLSX_DAY_HEAD_ORDER.length - 1);
-        headCells.push(cell(xlsxCol(2 + i) + '3', d, bk.xf(2, fill, 1, 'center')));
-      });
-      rowsXml.push('<row r="3" ht="30" customHeight="1">' + headCells.join('') + '</row>');
+        cell('B3', '요일', bk.xf(2, 2, 1, 'center'))];
+      for (let hi = 0; hi < nStops; hi++) {
+        headCells.push(cell(xlsxCol(2 + hi) + '3', hi === 0 ? '차량 · 탑승 명단 (정류장별)' : '', bk.xf(2, 2, 1, 'center')));
+      }
+      rowsXml.push('<row r="3" ht="28" customHeight="1">' + headCells.join('') + '</row>');
 
-      /* ---------- v61: A4 세로 폭에 맞춘 열 너비 ----------
-         시간대 10 · 위치 14 · 요일(5개) 20 / 요일(6개, 토 포함) 17
-         좁아진 칸에 맞춰 줄바꿈 예산도 줄입니다(한글 2 · 영문 1 글자 단위).
-         예산을 넉넉히(작게) 잡아 행 높이를 크게 계산하므로 이름이 세로로 잘리지 않습니다. */
-      const dayW = days.length > 5 ? 17 : 20;
+      /* ---------- v62: A4 세로 폭에 맞춘 열 너비 ----------
+         시간대 10 · 요일 5 · 정류장 칸은 전체 폭(105~115)을 칸 수로 나눠 배분
+         (3칸 35 · 4칸 27 · 5칸 21). */
       const slotW = 10;
-      const posW = 14;
-      const dayBudget = dayW - 3;    /* 5일=17자 · 6일=14자 */
-      const posBudget = posW - 3;
-      const slotBudget = slotW - 1;
-      const LINE_PT = 14.6;          /* 10.5pt 한 줄 높이 */
+      const dayW = 5;
+      const stopW = ({ 1: 90, 2: 50, 3: 35, 4: 27, 5: 21 })[nStops] || 21;
+      const budget = Math.max(8, stopW - 2);
+      const LINE_PT = 13.5;          /* 10pt 한 줄 높이 */
+
+      /* 그 부·그 요일의 정류장 칸 내용(칸 수만큼). 정류장이 5곳을 넘으면 마지막 칸에 줄바꿈으로 합칩니다. */
+      function groupDayCells(g, day) {
+        const out = [];
+        for (let i = 0; i < nStops; i++) out.push('');
+        const info = g.perDay[day];
+        if (!info || !info.exists) return out;      /* 그 요일에 이 부 자체가 없으면 빈 칸 */
+        g.stops.forEach(function (st, i) {
+          const ci = Math.min(i, nStops - 1);
+          const txt = pickupXlsxStopCell(st.label, info.map[st.label] || [], budget);
+          out[ci] = out[ci] ? (out[ci] + '\n' + txt) : txt;
+        });
+        return out;
+      }
 
       let r = 4;
-      let i = 0;
-      while (i < model.rows.length) {
-        const row = model.rows[i];
-        const span = row.span;
-        const group = model.rows.slice(i, i + span);
-        let lines = 1;
-        group.forEach(function (g) {
-          const locLines = pickupXlsxHardWrap(g.loc, posBudget).length;
-          if (locLines > lines) lines = locLines;
-          g.cells.forEach(function (labels) {
-            const n = pickupXlsxWrapNames(labels, dayBudget).length;
-            if (n > lines) lines = n;
+      model.groups.forEach(function (g) {
+        const span = days.length;
+        const cellsByDay = days.map(function (day) { return groupDayCells(g, day); });
+        const hts = cellsByDay.map(function (arr) {
+          let lines = 1;
+          arr.forEach(function (t) {
+            if (!t) return;
+            const k = String(t).split('\n').length;
+            if (k > lines) lines = k;
           });
+          /* v62: 0.5pt 단위로 올림 — 줄 높이가 모자라 마지막 줄이 잘리는 일이 없게 */
+          return Math.max(20, Math.ceil((lines * LINE_PT + 7) * 2) / 2);
         });
-        /* v61: 반올림이 아니라 0.5pt 단위로 올림 — 줄 높이가 모자라 마지막 줄이 잘리는 일이 없게 */
-        const ht = Math.max(24, Math.ceil((lines * LINE_PT + 9) * 2) / 2);
         /* 시간대 칸은 세로 병합이라, 두 줄짜리 시간대('7시 30분부')가 부 전체 높이에 들어가는지 확인 */
-        const slotLines = pickupXlsxSlotWrap(group[0].slot, slotBudget).length;
-        const slotNeed = Math.ceil((slotLines * LINE_PT + 10) * 2) / 2;
-        const hts = group.map(function () { return ht; });
-        if (slotNeed > ht * span) hts[0] += slotNeed - ht * span;
-        group.forEach(function (g, gi) {
-          const rowNo = r + gi;
-          const bId = pickupXlsxBorderId(gi, span);   /* 부 맨 위·맨 아래만 medium #334155 */
+        const slotNeed = pickupXlsxSlotLineCount(g.slot, slotW - 1) * LINE_PT + 8;
+        const totalH = hts.reduce(function (a, b) { return a + b; }, 0);
+        if (slotNeed > totalH) hts[0] += slotNeed - totalH;
+        days.forEach(function (day, di) {
+          const rowNo = r + di;
+          const bId = pickupXlsxBorderId(di, span);   /* 부 맨 위·맨 아래만 medium #334155 */
           /* A열은 세로 병합이라 안쪽 경계가 그려지지 않습니다.
              어떤 프로그램이 병합 칸의 테두리를 "첫 칸" 기준으로 그리든 "맨 끝 칸" 기준으로 그리든
              블록 위·아래가 모두 medium이 되도록 A열은 전 행에 위·아래 medium(4)을 준다. */
           const slotStyle = bk.xf(4, 4 + g.color, 4, 'center-wrap');
-          const locStyle = bk.xf(6, 10 + g.color, bId, 'left-wrap');
-          const dayStyle = bk.xf(5, 10 + g.color, bId, 'center-wrap');
-          const cells = [];
-          cells.push(cell('A' + rowNo, gi === 0 ? pickupXlsxSlotLabel(g.slot) : '', slotStyle));
-          cells.push(cell('B' + rowNo, g.loc, locStyle));
-          g.cells.forEach(function (labels, di) {
-            cells.push(cell(xlsxCol(2 + di) + rowNo, labels.join(', '), dayStyle));
-          });
-          rowsXml.push('<row r="' + rowNo + '" ht="' + hts[gi] + '" customHeight="1">' + cells.join('') + '</row>');
+          const dayIdx = XLSX_DAY_HEAD_ORDER.indexOf(day);
+          const dayStyle = bk.xf(6 + (dayIdx >= 0 ? dayIdx : XLSX_DAY_HEAD_ORDER.length - 1),
+            10 + g.color, bId, 'center-wrap');
+          const stopStyle = bk.xf(5, 10 + g.color, bId, 'left-wrap');
+          const cells = [
+            cell('A' + rowNo, di === 0 ? pickupXlsxSlotLabel(g.slot) : '', slotStyle),
+            cell('B' + rowNo, day, dayStyle)
+          ];
+          for (let si = 0; si < nStops; si++) {
+            cells.push(cell(xlsxCol(2 + si) + rowNo, cellsByDay[di][si], stopStyle));
+          }
+          rowsXml.push('<row r="' + rowNo + '" ht="' + hts[di] + '" customHeight="1">' + cells.join('') + '</row>');
         });
-        if (span > 1) merges.push('A' + r + ':A' + (r + span - 1));
+        merges.push('A' + r + ':A' + (r + span - 1));
         r += span;
-        i += span;
-      }
+      });
       const sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
         + 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
@@ -6453,17 +6487,15 @@
         + '<sheetFormatPr defaultRowHeight="16.5"/>'
         + '<cols>'
         + '<col min="1" max="1" width="' + slotW + '" customWidth="1"/>'
-        + '<col min="2" max="2" width="' + posW + '" customWidth="1"/>'
-        + days.map(function (d, i) {
-          return '<col min="' + (3 + i) + '" max="' + (3 + i) + '" width="' + dayW + '" customWidth="1"/>';
-        }).join('')
+        + '<col min="2" max="2" width="' + dayW + '" customWidth="1"/>'
+        + '<col min="3" max="' + (2 + nStops) + '" width="' + stopW + '" customWidth="1"/>'
         + '</cols>'
         + '<sheetData>' + rowsXml.join('') + '</sheetData>'
         + '<mergeCells count="' + merges.length + '">'
         + merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join('')
         + '</mergeCells>'
         + '<printOptions horizontalCentered="1"/>'
-        + '<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>'
+        + '<pageMargins left="0.25" right="0.25" top="0.35" bottom="0.35" header="0.15" footer="0.15"/>'
         + '<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="1"/>'
         + '</worksheet>';
       const sstXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -6511,9 +6543,11 @@
       return {
         blob: new Blob([zip], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
         filename: '태권체크PRO_일주일_차량시간표.xlsx',
-        rows: model.rows.length,
+        rows: model.groups.length * days.length,
         days: days,
         total: model.total,
+        groups: model.groups.length,
+        stopColCount: nStops,
         merges: merges.length,
         size: zip.length
       };
@@ -6522,7 +6556,7 @@
       const day = PICKUP_DAYS.indexOf(pickupDay) >= 0 ? pickupDay : PICKUP_DAYS[0];
       const model = pickupXlsxWeekModel();
       const weekSub = model.total
-        ? '월~금(토 일정 있으면 토 포함) · 인쇄/편집용 표'
+        ? '월~금 세로 · 이름만 · A4 세로 1장'
         : '등록된 차량 일정이 없습니다';
       openModal('<div class="modal-head"><strong>📊 차량 시간표 엑셀 저장</strong>'
         + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
@@ -6556,7 +6590,7 @@
       if (!out) { toast('일주일 차량표에 배정된 수련생이 없습니다'); return; }
       closeModal();
       triggerDownload(out.blob, out.filename);
-      toast('엑셀(.xlsx)로 저장했습니다 · ' + out.days.join('·') + ' · 총 ' + out.total + '명');
+      toast('엑셀(.xlsx)로 저장했습니다 · 부 ' + out.groups + '개 × ' + out.days.join('·') + ' · 총 ' + out.total + '명');
     }
     /* ---------- v57: 🖼️ 이미지 저장 선택 팝업 (이 요일 / 일주일) ----------
        버튼을 누르면 바로 저장하지 않고, 지금 보고 있는 요일과 일주일 중
