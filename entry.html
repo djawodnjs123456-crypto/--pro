@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#f4f7fb" />
   <link rel="manifest" href="./manifest-entry.json" />
   <link rel="icon" type="image/svg+xml" href="./icon-pro.svg" />
-  <link rel="apple-touch-icon" href="./icon-pro-192.png?v=53" />
+  <link rel="apple-touch-icon" href="./icon-pro-192.png?v=54" />
   <script>
     /* 키패드 크기는 첫 화면이 그려지기 전에 적용합니다(깜빡임 방지). */
     (function () {
@@ -41,10 +41,11 @@
       --err-bg: #fee2e2;
       --key-h: 60px;
       --key-fs: 22px;
+      --key-scale: 1;
     }
-    html.kp-normal { --key-h: 60px; --key-fs: 22px; }
-    html.kp-large { --key-h: 74px; --key-fs: 26px; }
-    html.kp-xlarge { --key-h: 88px; --key-fs: 30px; }
+    html.kp-normal { --key-h: 60px; --key-fs: 22px; --key-scale: 1; }
+    html.kp-large { --key-h: 74px; --key-fs: 26px; --key-scale: 1.18; }
+    html.kp-xlarge { --key-h: 88px; --key-fs: 30px; --key-scale: 1.36; }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; }
@@ -94,6 +95,7 @@
       padding: 6px 11px;
       white-space: nowrap;
     }
+    .clock-chip .clock-date { font-size: 12.5px; font-weight: 800; color: var(--muted); letter-spacing: -0.2px; }
     .pill {
       display: inline-flex; align-items: center; gap: 5px;
       height: 36px; padding: 0 11px;
@@ -140,7 +142,7 @@
       min-width: 0;
     }
     .panel.kiosk { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
-    .panel.pad { display: flex; flex-direction: column; gap: 9px; justify-content: flex-start; }
+    .panel.pad { display: flex; flex-direction: column; gap: 9px; justify-content: flex-start; min-height: 0; }
 
     .pin-row { display: flex; justify-content: center; align-items: center; gap: clamp(6px, 2.2vw, 14px); }
     .pin-box {
@@ -207,7 +209,8 @@
     .keypad {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-auto-rows: var(--key-h);
+      grid-template-rows: repeat(4, var(--key-h));
+      min-height: 0;
       gap: 8px;
       padding: 9px;
       background: #eef3f9;
@@ -450,12 +453,13 @@
       .hdr-right { margin-left: auto; flex-wrap: nowrap; }
       .brand-title { font-size: 19px; }
     }
-    /* 넓은 화면(태블릿·PC): 키패드가 화면 높이를 채웁니다 (설정한 크기는 최소 높이가 됩니다) */
+    /* 넓은 화면(태블릿·PC): 키패드가 남은 높이를 채웁니다
+       · 4행은 남은 공간을 똑같이 나눠 쓰고(minmax(0, 1fr)), 절대 아래로 넘치지 않습니다. */
     @media (min-width: 600px) {
-      .panel.pad { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 9px; }
-      .keypad { height: 100%; grid-auto-rows: minmax(var(--key-h), 1fr); }
-      .key-btn { height: auto; min-height: var(--key-h); font-size: clamp(var(--key-fs), 5vh, 58px); }
-      .key-btn.sub { font-size: clamp(calc(var(--key-fs) * 0.76), 3.8vh, 44px); }
+      .panel.pad { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 9px; min-height: 0; }
+      .keypad { height: 100%; min-height: 0; grid-template-rows: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+      .key-btn { height: 100%; min-height: 0; font-size: clamp(var(--key-fs), calc(4.8vh * var(--key-scale)), 62px); }
+      .key-btn.sub { font-size: clamp(calc(var(--key-fs) * 0.76), calc(4.2vh * var(--key-scale)), 48px); }
       .pin-box { font-size: clamp(48px, 6vw, 76px); }
     }
     @media (min-width: 600px) and (orientation: portrait) {
@@ -467,6 +471,54 @@
       .pin-row { gap: 14px; }
       .candidates { max-height: 240px; }
       .success-name { font-size: 34px; }
+      /* 두 칸으로 나뉜 가로 화면은 키가 좌우로 좁아 '전체지움'이 줄바꿈되지 않게 폭도 함께 봅니다 */
+      .key-btn.sub { font-size: clamp(calc(var(--key-fs) * 0.76), calc(3.4vh * var(--key-scale)), 32px); }
+    }
+    /* ---------- 짧은 화면(가로 폰 등, 높이 520px 이하) ----------
+       키패드 4행 + [출석 확인]이 화면 안에 절대 겹치지 않도록 자동 축소합니다. */
+    @media (max-height: 520px) {
+      .top { padding: 5px 10px 4px; gap: 4px 6px; }
+      .brand-icon { width: 26px; height: 26px; border-radius: 7px; }
+      .brand-title { font-size: 15px; }
+      .brand-sub { display: none; }
+      .clock-chip { font-size: 13px; padding: 4px 9px; }
+      .clock-chip .clock-date { font-size: 11px; }
+      .pill { height: 30px; padding: 0 9px; font-size: 11px; }
+      .menu-btn { width: 34px; height: 34px; font-size: 18px; border-radius: 10px; }
+
+      main { gap: 8px; padding: 0 8px 8px; align-content: stretch; }
+      .panel { padding: 8px; border-radius: 16px; }
+
+      .panel.kiosk { justify-content: flex-start; gap: 6px; overflow: hidden; }
+      .pin-row { gap: 8px; }
+      .pin-box {
+        width: clamp(44px, 8.4vw, 74px); height: clamp(46px, 13vh, 78px);
+        font-size: clamp(24px, 7vh, 42px); border-width: 2.5px; border-radius: 14px;
+      }
+      .cand-head { font-size: 10.5px; }
+      .candidates { max-height: none; flex: 1 1 auto; min-height: 0; gap: 5px; }
+      .cand-card { padding: 6px 9px; border-radius: 11px; }
+      .cand-card .c-name { font-size: 15px; }
+      .cand-card .c-meta { font-size: 10px; }
+      .banner { font-size: 12px; padding: 6px 9px; border-radius: 11px; line-height: 1.3; }
+
+      .panel.pad { display: flex; flex-direction: column; gap: 7px; min-height: 0; }
+      .keypad {
+        flex: 1 1 auto; height: auto; min-height: 0;
+        grid-template-rows: repeat(4, minmax(0, 1fr));
+        gap: 6px; padding: 7px; border-radius: 14px;
+      }
+      .key-btn { height: 100%; min-height: 0; border-radius: 11px; box-shadow: 0 3px 0 #bfdbfe; }
+      .key-btn.sub { box-shadow: 0 3px 0 #94a3b8; }
+      .confirm-btn { height: 46px; border-radius: 13px; font-size: 18px; }
+    }
+    /* 짧고 넓은 화면은 출석·키패드를 좌우 두 칸으로 나눠 한 화면에 담습니다 */
+    @media (max-height: 520px) and (min-width: 560px) {
+      main {
+        grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        align-items: stretch; align-content: stretch;
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       * { animation: none !important; transition: none !important; }
@@ -477,17 +529,14 @@
   <div class="app">
     <header class="top">
       <div class="brand">
-        <img class="brand-icon" src="./icon-pro-192.png?v=53" alt="" width="34" height="34" />
+        <img class="brand-icon" src="./icon-pro-192.png?v=54" alt="" width="34" height="34" />
         <div class="brand-text">
           <div class="brand-title">태권체크 입구</div>
           <div class="brand-sub">출석 전용</div>
         </div>
       </div>
       <div class="hdr-right">
-        <div class="clock-chip" id="clock">--:--:--</div>
-        <button class="pill" id="voiceBtn" type="button" aria-pressed="true" aria-label="음성 안내">
-          <span class="ico" id="voiceIcon">🔊</span><span class="pill-txt" id="voiceTxt">음성 ON</span>
-        </button>
+        <div class="clock-chip" id="clock" aria-label="오늘 날짜와 시각"><span class="clock-date" id="clockDate">--/--(-)</span> <span class="clock-time" id="clockTime">--:--:--</span></div>
         <button class="pill" id="syncBtn" type="button" aria-label="실시간 연동 상태">
           <span class="ico" id="syncIcon">⚪</span><span class="pill-txt" id="syncTxt">로컬 모드</span>
         </button>
@@ -608,7 +657,7 @@
         </section>
 
         <div class="patch-row">
-          <span class="patch-tag" id="patchTag" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="dot"></i>Patch 1.0.53 🔄</span>
+          <span class="patch-tag" id="patchTag" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="dot"></i>Patch 1.0.54 🔄</span>
         </div>
       </div>
     </div>
@@ -629,7 +678,7 @@
       'use strict';
 
       /* =========================================================
-         태권체크 입구 — 출석체크만 하는 키오스크 (tkpro v53)
+         태권체크 입구 — 출석체크만 하는 키오스크 (tkpro v54)
          · 명단·출석은 PRO 앱과 같은 Firebase 저장 공간(dojangs/{도장}_{해시})을 씁니다.
          · 출석 기록은 attendanceLog(날짜별)만 씁니다. 명단은 읽기만 합니다.
          · 연결하지 않으면 이 기기에만 저장합니다.
@@ -893,10 +942,6 @@
       }
 
       function renderVoice() {
-        el('voiceIcon').textContent = state.voice ? '🔊' : '🔇';
-        el('voiceTxt').textContent = state.voice ? '음성 ON' : '음성 OFF';
-        el('voiceBtn').className = 'pill' + (state.voice ? '' : ' off');
-        el('voiceBtn').setAttribute('aria-pressed', state.voice ? 'true' : 'false');
         var sw = el('voiceSwitch');
         sw.textContent = state.voice ? 'ON' : 'OFF';
         sw.className = 'switch' + (state.voice ? ' on' : '');
@@ -1586,9 +1631,12 @@
       /* =========================================================
          시간 · 이벤트
          ========================================================= */
+      var WEEK_KO = ['일', '월', '화', '수', '목', '금', '토'];
       function tickClock() {
         var d = new Date();
-        el('clock').textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+        /* 표시만 합니다(날짜 변경 기능 없음) — 12/12(토) 11:30:23 */
+        el('clockDate').textContent = (d.getMonth() + 1) + '/' + d.getDate() + '(' + WEEK_KO[d.getDay()] + ')';
+        el('clockTime').textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
       }
 
       function bind() {
@@ -1607,7 +1655,6 @@
           if (!b) return;
           pickCandidate(b.getAttribute('data-pick'));
         });
-        el('voiceBtn').addEventListener('click', toggleVoice);
         el('voiceRow').addEventListener('click', toggleVoice);
         el('syncBtn').addEventListener('click', function () {
           openSheet();
