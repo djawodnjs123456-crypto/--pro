@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tkpro-v51';
+const CACHE_NAME = 'tkpro-v52';
 const ASSETS = ['./', './index.html', './install.html', './pickup-survey.html', './manifest-pro.json', './icon-pro.svg', './icon-pro-192.png?v=51', './icon-pro-512.png?v=51'];
 
 self.addEventListener('install', (e) => {

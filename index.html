@@ -1051,8 +1051,157 @@
       background: #38e29d;
       box-shadow: 0 0 6px rgba(56, 226, 157, 0.7);
     }
+    /* ---------- 📖 사용 설명서 (v52) ---------- */
+    .manual-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      margin: 0 0 12px;
+      padding: 11px 13px;
+      border: 1.5px solid #dbe4f0;
+      border-radius: 14px;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .manual-btn:hover { border-color: #bfd4ee; background: #f8fbff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.10); }
+    .manual-btn:active { box-shadow: none; }
+    .manual-btn .mb-ico {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #eef4ff;
+      font-size: 17px;
+      line-height: 1;
+    }
+    .manual-btn .mb-text { min-width: 0; flex: 1 1 auto; }
+    .manual-btn .mb-title {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      line-height: 1.25;
+      word-break: keep-all;
+    }
+    .manual-btn .mb-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+    .manual-btn .mb-arrow {
+      flex: 0 0 auto;
+      font-size: 20px;
+      font-weight: 900;
+      color: #94a3b8;
+      line-height: 1;
+    }
+    /* 맨 위 한눈에 안심 카드 */
+    .ma-top {
+      border: 1.5px solid #bfdbfe;
+      border-radius: 15px;
+      background: linear-gradient(180deg, #eff6ff 0%, #e7f1ff 100%);
+      padding: 13px 13px 12px;
+    }
+    .ma-top h3 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 900;
+      color: #1e3a8a;
+      letter-spacing: -0.4px;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+    .ma-top .ma-sub { margin: 3px 0 0; font-size: 12px; font-weight: 700; color: #1d4ed8; line-height: 1.5; word-break: keep-all; }
+    .ma-two { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+    .ma-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+    .ma-num {
+      flex: 0 0 auto;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 900;
+      line-height: 21px;
+      text-align: center;
+    }
+    .ma-t { font-size: 13.5px; font-weight: 900; color: #0f172a; letter-spacing: -0.3px; line-height: 1.3; }
+    .ma-d { margin-top: 1px; font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.55; word-break: keep-all; }
+    .ma-d b, .ma-body b { color: #1d4ed8; }
+    .ma-rest {
+      margin: 9px 0 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1e40af;
+      line-height: 1.55;
+      word-break: keep-all;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px dashed #93c5fd;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .ma-sec { margin: 15px 2px 7px; font-size: 12px; font-weight: 900; color: #64748b; }
+    .ma-list { display: flex; flex-direction: column; gap: 7px; }
+    /* 접이식 항목 — 닫힘 ›  /  열림 ⌄ (화살표가 90° 돌아갑니다) */
+    details.ma-acc { border: 1.5px solid #e2e8f0; border-radius: 13px; background: #ffffff; }
+    details.ma-acc[open] { border-color: #bfdbfe; background: #fbfdff; }
+    details.ma-acc > summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 12px;
+      cursor: pointer;
+      list-style: none;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+    details.ma-acc > summary::-webkit-details-marker { display: none; }
+    details.ma-acc > summary .ma-s-ico { flex: 0 0 auto; font-size: 15px; line-height: 1; }
+    details.ma-acc > summary .ma-s-t { flex: 1 1 auto; min-width: 0; }
+    details.ma-acc > summary .ma-chev {
+      flex: 0 0 auto;
+      width: 8px;
+      height: 8px;
+      margin: 0 3px 3px 1px;
+      border-right: 2px solid #94a3b8;
+      border-bottom: 2px solid #94a3b8;
+      transform: rotate(-45deg);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    details.ma-acc[open] > summary .ma-chev { transform: rotate(45deg); border-color: #1d4ed8; }
+    .ma-body { padding: 0 12px 12px; }
+    .ma-body ul { margin: 0; padding-left: 16px; }
+    .ma-body li { font-size: 12px; font-weight: 700; color: #475569; line-height: 1.65; margin-bottom: 4px; word-break: keep-all; }
+    .ma-body li:last-child { margin-bottom: 0; }
+    .ma-tip { margin: 13px 2px 0; font-size: 11px; font-weight: 700; color: #94a3b8; line-height: 1.5; word-break: keep-all; }
     @media (min-width: 760px) {
       .hub-body > .hub-card { max-width: 680px; margin-left: auto; margin-right: auto; }
+      .hub-body > .manual-btn { max-width: 680px; margin-left: auto; margin-right: auto; }
       .hub-body > .hub-lead, .hub-body > .hub-hint { max-width: 660px; margin-left: auto; margin-right: auto; }
       .hub-body > .fs-toggle { max-width: 680px; margin-left: auto; margin-right: auto; }
     }
@@ -2818,9 +2967,17 @@
             </span>
             <span class="hub-arrow" aria-hidden="true">›</span>
           </button>
+          <button class="manual-btn" type="button" onclick="openManual()" aria-label="사용 설명서 열기">
+            <span class="mb-ico" aria-hidden="true">📖</span>
+            <span class="mb-text">
+              <span class="mb-title">사용 설명서</span>
+              <span class="mb-sub">출석체크·차량 픽업 방법만 쉽게 보기</span>
+            </span>
+            <span class="mb-arrow" aria-hidden="true">›</span>
+          </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.51 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.52 🔄</span>
           </div>
         </div>
       </div>
@@ -3980,6 +4137,112 @@
       else if (activeCategory === 'fees') renderFeesSection();
       else if (activeCategory === 'sync') renderSyncSection();
       else renderAttendBody();
+    }
+
+    /* =========================================================
+       📖 사용 설명서 (v52) — 기계를 잘 모르는 관장님용
+       · = 메뉴 허브의 버튼 1개로 열리는 창
+       · 맨 위 안심 카드 + 접이식 항목 6개 (기본은 모두 접혀 있음)
+       · 전문 용어 없이, 관장님이 평소에 쓰실 동작만 짚어 줍니다.
+       ========================================================= */
+    const TKP_MANUAL_ITEMS = [
+      {
+        ico: '📋',
+        t: '출석체크 & 등·하원 문자',
+        lines: [
+          '아이가 자기 <b>4자리 번호</b>를 누르고 <b>[출석 확인]</b>을 누르면 등원이 되고, 학부모님께 등원 문자가 저절로 나가요.',
+          '명단에서 직접 하실 때는 [오늘 등·하원]에서 이름 옆 <b>[등원 처리]</b>를 한 번, 하원은 <b>[하원]</b> 버튼을 한 번만 누르면 돼요.',
+          '잘못 찍었을 때는 <b>[취소]</b>를 한 번 누르면 원래대로 돌아가요.'
+        ]
+      },
+      {
+        ico: '🚌',
+        t: '차량·도보 픽업 & 학생 찾기',
+        lines: [
+          '월~토 중 <b>오늘 요일</b>을 고르면 시간대(부)별로 어느 장소에서 몇 명을 태우는지 다 나와요.',
+          '안 태운 아이만 <b>[미탑승]</b>을 누르세요. 누른 아이는 차가 기다리지 않아요.',
+          '맨 위 검색칸에 아이 <b>이름</b>을 치면 그 아이 시간표만 모아 보여 주고, 체크를 꺼서 차량표에서 뺄 수도 있어요.'
+        ]
+      },
+      {
+        ico: '💰',
+        t: '회비·용품비 & 형제 묶기',
+        lines: [
+          '[월 회비]에서 달을 앞뒤로 넘기며 입금·미납을 봐요. 이름 옆 <b>[미납]</b>을 누르면 <b>[납부완료]</b>로 바뀌어요.',
+          '위쪽 <b>[미납]</b> 칸을 누르면 아직 안 낸 아이들만 모아 볼 수 있어요.',
+          '<b>[✅ 이름 일괄 납부]</b>에 이름만 쭉 적으면 여러 명을 한 번에 납부 처리해요.',
+          '형제·자매는 <b>[👨‍👧‍👦 형제 묶기]</b>로 묶어 두면 한 명만 처리해도 함께 납부돼요.'
+        ]
+      },
+      {
+        ico: '🎉',
+        t: '행사·특강 & 대기자 명단',
+        lines: [
+          '[+ 행사 추가]로 행사를 만들고, 행사 카드에서 아이를 눌러 신청시켜요.',
+          '이름 옆 <b>[미납]</b>을 누르면 <b>[입금완료]</b>로 바뀌고, 몇 명이 냈는지 위쪽 숫자로 보여요.',
+          '자리가 찬 행사는 <b>[⏳ 대기자 명단]</b>에 신청 순서대로 1·2·3번이 붙어요. 자리가 나면 <b>[✅ 신청으로 올리기]</b> 한 번이면 신청 명단으로 올라가요.'
+        ]
+      },
+      {
+        ico: '📱',
+        t: '학부모 차량표 조사 & 내 아이 달력',
+        lines: [
+          '[🚌 차량·도보 픽업] → <b>[📋 학부모 조사]</b>에서 <b>[💬 카톡 안내문 복사]</b>를 눌러 부모님께 그대로 붙여서 보내세요.',
+          '부모님은 앱을 깔지 않고 링크만 눌러서 30초면 요일·시간을 보내 주세요.',
+          '받은 응답 카드의 <b>[차량표에 적용]</b> 한 번이면 차량표가 바로 바뀌어요. 여러 건은 [⚡ 미적용 응답 일괄 적용]으로 한 번에 정리해요.',
+          '부모님이 <b>[📅 내 아이 달력]</b>에서 안 타는 날을 직접 표시하면, 그 날은 차량표에 미탑승으로 저절로 들어가요.'
+        ]
+      },
+      {
+        ico: '☁️',
+        t: '자동 저장 (건드리지 않으셔도 돼요)',
+        lines: [
+          '사범님 폰·도장 공기계와 이미 이어져 있어서 <b>따로 저장 버튼을 누르지 않으셔도</b> 됩니다.',
+          '관장님 폰에서 찍은 출석이 사범님 폰에도 <b>1초 안에</b> 나타나요.',
+          '위쪽에 <b>🟢</b> 표시가 보이면 잘 이어지고 있다는 뜻이에요. <b>⚪</b>가 보이면 사범님께 한 번만 말씀해 주세요.'
+        ]
+      }
+    ];
+
+    function manualHtml() {
+      let html = '';
+      html += '<div class="modal-head"><strong>📖 사용 설명서</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="사용 설명서 닫기">✕</button></div>';
+      /* ① 맨 위 한눈에 안심 카드 */
+      html += '<div class="ma-top">'
+        + '<h3>관장님이 평소 쓰실 건 딱 2가지뿐이에요!</h3>'
+        + '<p class="ma-sub">출석체크와 차량 픽업, 이 두 가지만 기억하세요 😊</p>'
+        + '<div class="ma-two">'
+        + '  <div class="ma-item"><span class="ma-num">1</span><div>'
+        + '    <div class="ma-t">출석체크</div>'
+        + '    <div class="ma-d">이름 옆 <b>[등원 처리]</b>를 한 번만 누르면 등원이 되고, 학부모님께 등원 문자가 저절로 나가요.</div>'
+        + '  </div></div>'
+        + '  <div class="ma-item"><span class="ma-num">2</span><div>'
+        + '    <div class="ma-t">차량 픽업</div>'
+        + '    <div class="ma-d">안 탄 아이만 <b>[미탑승]</b>을 누르세요. 나머지 아이는 그대로 두시면 됩니다.</div>'
+        + '  </div></div>'
+        + '</div>'
+        + '<p class="ma-rest">나머지 설정은 사범님이 다 해 두셨어요. <b>건드리지 않으셔도 괜찮습니다</b> 😊</p>'
+        + '</div>';
+      /* ② 기능별 접이식 안내 */
+      html += '<p class="ma-sec">궁금할 때 눌러 보세요</p>';
+      html += '<div class="ma-list">' + TKP_MANUAL_ITEMS.map(function (it) {
+        return '<details class="ma-acc">'
+          + '<summary>'
+          + '  <span class="ma-s-ico" aria-hidden="true">' + it.ico + '</span>'
+          + '  <span class="ma-s-t">' + it.t + '</span>'
+          + '  <span class="ma-chev" aria-hidden="true"></span>'
+          + '</summary>'
+          + '<div class="ma-body"><ul>'
+          + it.lines.map(function (l) { return '<li>' + l + '</li>'; }).join('')
+          + '</ul></div>'
+          + '</details>';
+      }).join('') + '</div>';
+      html += '<p class="ma-tip">이 설명서는 [=] → [📖 사용 설명서]에서 언제든 다시 보실 수 있어요.</p>';
+      return html;
+    }
+    function openManual() {
+      openModal(manualHtml());
     }
 
     /* =========================================================
