@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#f4f7fb" />
   <link rel="manifest" href="./manifest-entry.json" />
   <link rel="icon" type="image/svg+xml" href="./icon-pro.svg" />
-  <link rel="apple-touch-icon" href="./icon-pro-192.png?v=54" />
+  <link rel="apple-touch-icon" href="./icon-pro-192.png?v=56" />
   <script>
     /* 키패드 크기는 첫 화면이 그려지기 전에 적용합니다(깜빡임 방지). */
     (function () {
@@ -657,7 +657,7 @@
         </section>
 
         <div class="patch-row">
-          <span class="patch-tag" id="patchTag" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="dot"></i>Patch 1.0.55 🔄</span>
+          <span class="patch-tag" id="patchTag" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="dot"></i>Patch 1.0.56 🔄</span>
         </div>
       </div>
     </div>
@@ -1196,6 +1196,12 @@
         if (h === 0) h = 12;
         return ampm + ' ' + pad2(h) + ':' + pad2(d.getMinutes());
       }
+      /* v56: 동명이인 구분용 끝 영문 1글자(김유민b / 이서준A / 박민호 a)를 보호자 문자 본문에서는 뗍니다.
+         키패드·명단·성공 화면에는 원래 이름 그대로 보입니다. */
+      function formatSmsStudentName(name) {
+        var txt = String(name == null ? '' : name).trim();
+        return txt.replace(/^([가-힣]{2,6})\s*[A-Za-z]$/, '$1');
+      }
       function sendSmsFor(st, kind, timeStr, day) {
         var cfg = state.sms || {};
         if (!cfg.autoSmsUrl || !String(cfg.autoSmsUrl).trim()) return;
@@ -1203,10 +1209,11 @@
         var tpl = kind === 'out'
           ? (cfg.outTemplate || SMS_DEFAULT_TEMPLATES.outTemplate)
           : (cfg.inTemplate || SMS_DEFAULT_TEMPLATES.inTemplate);
+        var smsName = formatSmsStudentName(st.name);
         var msg = String(tpl)
-          .replace(/\{\s*name\s*\}/gi, st.name)
+          .replace(/\{\s*name\s*\}/gi, smsName)
           .replace(/\{\s*time\s*\}/gi, formatSmsTime(timeStr));
-        sendAutoSms(String(cfg.autoSmsUrl).trim(), String(st.phone || '').replace(/\D/g, ''), st.name, kind, timeStr, day, msg).catch(function () {});
+        sendAutoSms(String(cfg.autoSmsUrl).trim(), String(st.phone || '').replace(/\D/g, ''), smsName, kind, timeStr, day, msg).catch(function () {});
       }
       function sendAutoSms(rawUrl, cleanPhone, studentName, eventType, timeStr, dayStr, msg) {
         var url = String(rawUrl || '').trim();

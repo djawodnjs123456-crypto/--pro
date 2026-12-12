@@ -1413,6 +1413,18 @@
     .pro-btn.danger:hover { background: #fef2f2; }
     .pro-btn.sm { font-size: 11.5px; padding: 6px 10px; border-radius: 9px; }
 
+    /* ---------- 📊 엑셀 · 🖼️ 이미지 저장 버튼 줄 ---------- */
+    .exp-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 10px 0 4px; }
+    .exp-row .pro-btn {
+      width: 100%;
+      min-width: 0;
+      padding: 9px 4px;
+      font-size: 12.5px;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
+    }
+    .exp-row .pro-btn.ghost { border-color: #c7d2fe; color: #1e40af; background: #f8fafc; }
+
     /* ---------- 배지 ---------- */
     .badge.b-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
     .badge.b-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
@@ -2992,7 +3004,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.55 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.56 🔄</span>
           </div>
         </div>
       </div>
@@ -4004,8 +4016,11 @@
       const timeStr = document.getElementById('clock').textContent.slice(0, 5);
       const smsTimeStr = formatSmsTime(timeStr); /* v41: 문자에는 AM/PM hh:mm */
       const isCheckoutEvent = Boolean(existing && ((now - existing.inTs) / 60000 >= 30));
+      /* v56: 보호자 문자에는 동명이인 구분용 끝 영문(김유민b)을 떼고 '김유민'으로만 넣습니다.
+         앱 화면·출석부에는 원래 이름(st.name) 그대로 둡니다. */
+      const smsName = formatSmsStudentName(st.name);
       const msg = (isCheckoutEvent ? smsConfig.outTemplate : smsConfig.inTemplate)
-        .replace(/\{\s*name\s*\}/gi, st.name).replace(/\{\s*time\s*\}/gi, smsTimeStr);
+        .replace(/\{\s*name\s*\}/gi, smsName).replace(/\{\s*time\s*\}/gi, smsTimeStr);
       /* v55: 다른 날짜(과거·미래)일 때는 배너에 '문자가 안 갔다'는 것을 짧게 붙입니다. */
       const noSmsNote = isToday ? '' : ' · 다른 날짜라 문자 없이 기록';
       let action = '';
@@ -4036,7 +4051,7 @@
       /* v55: 오늘 날짜일 때만 문자를 보냅니다. */
       if (isToday && !shouldSkipOut && smsConfig.autoSmsUrl && smsConfig.autoSmsUrl.trim()) {
         /* v38: 실패는 출석 처리에 영향을 주지 않도록 여기서만 조용히 무시합니다. */
-        sendAutoSms(smsConfig.autoSmsUrl.trim(), cleanPhone, st.name, isCheckoutEvent ? 'out' : 'in', timeStr, day, msg).catch(function () {});
+        sendAutoSms(smsConfig.autoSmsUrl.trim(), cleanPhone, smsName, isCheckoutEvent ? 'out' : 'in', timeStr, day, msg).catch(function () {});
       }
       renderPin();
       /* v55: renderPin이 배너를 '선택됨'으로 되돌리기 때문에, 다른 날짜일 때는 문자를
@@ -4577,10 +4592,11 @@
         /* 기록된 하원 시각(timeStr)을 그대로 AM/PM으로 바꿉니다 — 배지와 문자 시각이 어깋나지 않게(등원 문자와 같은 규칙). */
         const smsTimeStr = formatSmsTime(timeStr);
         const outTpl = smsConfig.outTemplate || SMS_DEFAULT_TEMPLATES.outTemplate;
-        const msg = outTpl.replace(/\{\s*name\s*\}/gi, s.name).replace(/\{\s*time\s*\}/gi, smsTimeStr);
+        const smsName = formatSmsStudentName(s.name); /* v56: 문자에는 '김유민'만 */
+        const msg = outTpl.replace(/\{\s*name\s*\}/gi, smsName).replace(/\{\s*time\s*\}/gi, smsTimeStr);
         const cleanPhone = String(s.phone || '').replace(/\D/g, '');
         /* v38: 실패는 하원 처리에 영향을 주지 않도록 조용히 무시합니다. */
-        sendAutoSms(smsConfig.autoSmsUrl.trim(), cleanPhone, s.name, 'out', timeStr, day, msg).catch(function () {});
+        sendAutoSms(smsConfig.autoSmsUrl.trim(), cleanPhone, smsName, 'out', timeStr, day, msg).catch(function () {});
       }
       /* v55: 목록(서랍)에서 다른 날짜로 하원 처리할 때는 문자를 안 보낸 것을 토스트로 알립니다. */
       if (!isToday) toast('과거 날짜라 문자는 보내지 않고 출석표에만 하원 기록했습니다');
@@ -4673,6 +4689,186 @@
       a.href = URL.createObjectURL(blob);
       a.download = '태권체크PRO_' + selectedMonth + '_월간출석부.csv';
       a.click();
+    }
+
+    /* =========================================================
+       📊 엑셀(CSV) · 🖼️ 이미지(PNG) 저장 (v56)
+       · 외부 CDN 없이 내장 JS + Canvas만 써서 오프라인 PWA에서도 바로 동작합니다.
+       · CSV는 UTF-8 BOM + 쉼표/따옴표/줄바꿈 이스케이프(csvCell)를 철저히 적용합니다.
+       ========================================================= */
+    /* 동명이인 구분용 끝 영문 1글자(김유민b / 이서준A / 박민호 a)를
+       **보호자 문자 본문에서만** 떼어 냅니다. 출석부·키패드·관리 화면은 원래 이름 그대로 둡니다. */
+    function formatSmsStudentName(name) {
+      const txt = String(name == null ? '' : name).trim();
+      return txt.replace(/^([가-힣]{2,6})\s*[A-Za-z]$/, '$1');
+    }
+    function csvCell(v) {
+      let s = (v === null || v === undefined) ? '' : String(v);
+      if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+    /* 파일 이름에 쓸 수 없는 문자만 걸러 냅니다(행사명·수련생 이름 등). */
+    function safeFilePart(v, fallback) {
+      const s = String(v == null ? '' : v).replace(/[\\/:*?"<>|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+      return s || String(fallback || '내보내기');
+    }
+    function triggerDownload(blob, filename) {
+      const a = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      a.href = url;
+      a.download = filename;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      /* 아이폰 사파리가 파일을 다 읽을 시간을 넉넉히 둔 뒤 정리합니다. */
+      setTimeout(function () {
+        try { URL.revokeObjectURL(url); } catch (e) {}
+        if (a.parentNode) a.parentNode.removeChild(a);
+      }, 60000);
+    }
+    function downloadCsv(filename, header, rows) {
+      const lines = [header].concat(rows || []).map(function (r) {
+        return (r || []).map(csvCell).join(',');
+      });
+      triggerDownload(new Blob(['\uFEFF' + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8;' }), filename);
+      return filename;
+    }
+    function downloadCanvasPng(canvas, filename) {
+      return new Promise(function (resolve, reject) {
+        const fallback = function () {
+          try {
+            const bin = atob(canvas.toDataURL('image/png').split(',')[1]);
+            const buf = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+            triggerDownload(new Blob([buf], { type: 'image/png' }), filename);
+            resolve(filename);
+          } catch (e) { reject(e); }
+        };
+        if (typeof canvas.toBlob === 'function') {
+          canvas.toBlob(function (b) {
+            if (!b) { fallback(); return; }
+            triggerDownload(b, filename);
+            resolve(filename);
+          }, 'image/png');
+        } else { fallback(); }
+      });
+    }
+
+    /* ---------- Canvas로 그리는 ‘한눈에 보는 카드’ ----------
+       측정(probe) → 높이 계산 → 2배 해상도 캔버스에 다시 그리기 순서입니다. */
+    const EXPORT_FONT = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,-apple-system,sans-serif';
+    function expFont(size, weight) { return String(weight || 400) + ' ' + Number(size) + 'px ' + EXPORT_FONT; }
+    function expFit(ctx, txt, maxW, font) {
+      let s = String(txt == null ? '' : txt);
+      if (!maxW || ctx.measureText(s).width <= maxW) return s;
+      while (s.length > 1 && ctx.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+      return s + '…';
+    }
+    function expRound(ctx, x, y, w, h, r) {
+      const rr = Math.max(0, Math.min(r || 0, Math.min(w, h) / 2));
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.lineTo(x + w - rr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+      ctx.lineTo(x + w, y + h - rr);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      ctx.lineTo(x + rr, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+      ctx.lineTo(x, y + rr);
+      ctx.quadraticCurveTo(x, y, x + rr, y);
+      ctx.closePath();
+    }
+    function ExportPainter(width) {
+      this.w = Math.round(width || 980);
+      this.pad = 44;
+      this.h = 0;
+      this.ops = [];
+      this.probe = document.createElement('canvas').getContext('2d');
+    }
+    ExportPainter.prototype.setH = function (y) { if (y > this.h) this.h = y; };
+    ExportPainter.prototype.text = function (txt, x, y, size, weight, color, align, maxW) {
+      const font = expFont(size, weight);
+      this.probe.font = font;
+      const s = maxW ? expFit(this.probe, txt, maxW, font) : String(txt == null ? '' : txt);
+      this.ops.push({ t: 'text', s: s, x: x, y: y, font: font, color: color || '#0f172a', align: align || 'left' });
+      this.setH(y + 6);
+      return s;
+    };
+    ExportPainter.prototype.widthOf = function (txt, size, weight) {
+      this.probe.font = expFont(size, weight);
+      return this.probe.measureText(String(txt == null ? '' : txt)).width;
+    };
+    ExportPainter.prototype.rect = function (x, y, w, h, r, fill, stroke) {
+      this.ops.push({ t: 'rect', x: x, y: y, w: w, h: h, r: r || 0, fill: fill || null, stroke: stroke || null });
+      this.setH(y + h);
+    };
+    ExportPainter.prototype.line = function (x1, y1, x2, y2, color, lw) {
+      this.ops.push({ t: 'line', x1: x1, y1: y1, x2: x2, y2: y2, color: color || '#e2e8f0', lw: lw || 1 });
+      this.setH(y2);
+    };
+    /* 파란 머리띠 + 제목 + 부제 */
+    ExportPainter.prototype.header = function (title, sub, badge) {
+      const p = this;
+      p.rect(0, 0, p.w, 100, 0, '#1d4ed8');
+      p.text(title, p.pad, 62, 33, 800, '#ffffff', 'left', p.w - p.pad * 2 - (badge ? 190 : 0));
+      if (badge) p.text(badge, p.w - p.pad, 61, 19, 700, '#dbeafe', 'right', 180);
+      let y = 100 + 40;
+      if (sub) { p.text(sub, p.pad, y, 19, 600, '#475569', 'left', p.w - p.pad * 2); y += 30; }
+      return y;
+    };
+    ExportPainter.prototype.foot = function (y) {
+      const p = this;
+      y += 14;
+      p.line(p.pad, y, p.w - p.pad, y, '#e2e8f0', 1);
+      y += 28;
+      p.text('태권체크 PRO · ' + fmtDate(todayKey()) + ' ' + nowTime() + ' 저장', p.pad, y, 15, 500, '#94a3b8', 'left', p.w - p.pad * 2);
+      p.setH(y + 6);
+      return y;
+    };
+    function renderExportPng(painter, filename) {
+      const w = painter.w;
+      const h = Math.ceil(Math.max(painter.h, 320) + painter.pad);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(w * 2);
+      canvas.height = Math.round(h * 2);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(2, 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      painter.ops.forEach(function (op) {
+        if (op.t === 'text') {
+          ctx.font = op.font;
+          ctx.fillStyle = op.color;
+          ctx.textAlign = op.align;
+          ctx.fillText(op.s, op.x, op.y);
+        } else if (op.t === 'rect') {
+          ctx.beginPath();
+          if (op.r) expRound(ctx, op.x, op.y, op.w, op.h, op.r);
+          else ctx.rect(op.x, op.y, op.w, op.h);
+          if (op.fill) { ctx.fillStyle = op.fill; ctx.fill(); }
+          if (op.stroke) { ctx.strokeStyle = op.stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+        } else if (op.t === 'line') {
+          ctx.beginPath();
+          ctx.moveTo(op.x1, op.y1);
+          ctx.lineTo(op.x2, op.y2);
+          ctx.strokeStyle = op.color;
+          ctx.lineWidth = op.lw;
+          ctx.stroke();
+        }
+      });
+      return downloadCanvasPng(canvas, filename);
+    }
+    /* 차량표·행사·회비 명단에서 학년·연락처를 찾을 때 쓰는 공용 조회 */
+    function studentByKeyOrName(key, name) {
+      const k = String(key == null ? '' : key);
+      const byId = students.find(function (s) { return s.id === k; });
+      if (byId) return byId;
+      let nm = String(name || '').trim();
+      if (!nm && k.indexOf('c:') === 0) nm = k.slice(2).trim();
+      if (!nm) return null;
+      const compact = nm.replace(/\s+/g, '');
+      return students.find(function (s) { return String(s.name || '').replace(/\s+/g, '') === compact; }) || null;
     }
 
     /* ---------- 수련생 관리 ---------- */
@@ -5354,6 +5550,10 @@
         + '  <input id="shuttleFileInput" type="file" accept=".json,application/json" style="display:none;" onchange="handleShuttleFile(this.files && this.files[0]); this.value=\'\';" />'
         + '</div>'
         + summaryHtml
+        + '<div class="exp-row">'
+        + '  <button class="pro-btn ghost" type="button" id="pickupExpCsv" onclick="exportPickupCsv()" title="' + esc(pickupDay) + '요일 차량표를 엑셀(CSV)로 저장합니다">📊 엑셀 저장</button>'
+        + '  <button class="pro-btn ghost" type="button" id="pickupExpPng" onclick="exportPickupPng()" title="' + esc(pickupDay) + '요일 차량표를 이미지(PNG)로 저장합니다">🖼️ 이미지 저장</button>'
+        + '</div>'
         + '<div class="slot-list">' + slotsHtml + '</div>';
 
       body.scrollTop = scrollTop;
@@ -5658,6 +5858,134 @@
         + '</div>'
         + (rows || extraRows ? '<div class="loc-stu">' + rows + extraRows + '</div>' : '')
         + '</div>';
+    }
+
+    /* ---------- 📊 차량표 엑셀(CSV) · 🖼️ 차량표 이미지(PNG) ----------
+       고정 배정 + 오늘만 추가 인원을 함께 담고, 미탑승 표시는 문자 그대로 살립니다.
+       학년·보호자 연락처는 수련생 명단(students)에서 이름/키로 찾아 붙입니다. */
+    function pickupExportSnapshot(day) {
+      const date = todayKey();
+      const ready = pickupCheckReady() && pickupDay === day;
+      const slots = (pickupSchedule[day] || []).map(function (slot) {
+        const stuLog = ((pickupLogV2[date] || {})[slot.id] || {}).students || {};
+        const extras = ready ? pickupExtrasFor(date, slot.id) : {};
+        const locs = (slot.locations || []).map(function (loc) {
+          const studentsOut = (loc.students || []).map(function (su) {
+            const st = studentByKeyOrName(su.key, su.name);
+            const rec = stuLog[locKey(loc.id, su.key)];
+            return {
+              name: String(su.name || ''),
+              grade: st ? String(st.grade || '') : '',
+              phone: st ? String(st.phone || '') : '',
+              status: (rec && rec.status === '미탑승') ? '미탑승' : '탑승'
+            };
+          });
+          const extrasOut = (extras[loc.id] || []).map(function (x) {
+            const st = studentByKeyOrName(x.key, x.name);
+            return {
+              name: String(x.name || ''),
+              grade: st ? String(st.grade || '') : '',
+              phone: st ? String(st.phone || '') : '',
+              status: '오늘만'
+            };
+          });
+          return {
+            name: String(loc.name || '위치'),
+            minutes: (loc.minutes === null || loc.minutes === undefined || loc.minutes === '') ? '' : String(loc.minutes),
+            students: studentsOut,
+            extras: extrasOut
+          };
+        });
+        return {
+          name: String(slot.name || '시간대'),
+          tag: String(slot.tag || '차량'),
+          note: String(slot.note || ''),
+          locs: locs
+        };
+      });
+      return { day: day, date: date, ready: ready, slots: slots };
+    }
+    function pickupSnapshotTotal(snap) {
+      let n = 0;
+      snap.slots.forEach(function (slot) {
+        slot.locs.forEach(function (loc) { n += loc.students.length + loc.extras.length; });
+      });
+      return n;
+    }
+    function exportPickupCsv() {
+      const snap = pickupExportSnapshot(pickupDay);
+      if (pickupSnapshotTotal(snap) === 0) {
+        toast(snap.day + '요일 차량표에 배정된 수련생이 없습니다');
+        return;
+      }
+      const header = ['요일', '시간대', '구분', '위치', '이동(분)', '수련생', '학년', '보호자 연락처', '탑승 상태'];
+      const rows = [];
+      snap.slots.forEach(function (slot) {
+        slot.locs.forEach(function (loc) {
+          loc.students.concat(loc.extras).forEach(function (su) {
+            rows.push([snap.day + '요일', slot.name, slot.tag, loc.name, loc.minutes, su.name, su.grade, su.phone, su.status]);
+          });
+        });
+      });
+      const filename = '태권체크PRO_차량표_' + snap.day + '요일_' + snap.date + '.csv';
+      downloadCsv(filename, header, rows);
+      toast('엑셀(CSV)로 저장했습니다 · ' + snap.day + '요일 ' + rows.length + '명');
+    }
+    function exportPickupPng() {
+      const snap = pickupExportSnapshot(pickupDay);
+      const total = pickupSnapshotTotal(snap);
+      if (total === 0) {
+        toast(snap.day + '요일 차량표에 배정된 수련생이 없습니다');
+        return;
+      }
+      let miss = 0;
+      snap.slots.forEach(function (slot) {
+        slot.locs.forEach(function (loc) {
+          (loc.students.concat(loc.extras)).forEach(function (su) { if (su.status === '미탑승') miss += 1; });
+        });
+      });
+      const p = new ExportPainter(980);
+      const subParts = [snap.day + '요일 차량표', '시간대 ' + snap.slots.length + '개', '탑승 ' + (total - miss) + '명'];
+      if (miss) subParts.push('미탑승 ' + miss + '명');
+      subParts.push(fmtDate(snap.date) + ' 기준');
+      let y = p.header('차량 · 도보 픽업', subParts.join('  ·  '), snap.day + '요일');
+      const innerW = p.w - p.pad * 2;
+      const cellW = innerW / 4;
+      snap.slots.forEach(function (slot) {
+        const slotCount = slot.locs.reduce(function (n, loc) { return n + loc.students.length + loc.extras.length; }, 0);
+        p.rect(p.pad, y, innerW, 48, 12, '#eff6ff');
+        p.text(slot.name + (slot.note ? '  ·  ' + slot.note : ''), p.pad + 18, y + 32, 22, 800, '#1d4ed8', 'left', innerW - 230);
+        p.text(slot.tag + '  ·  ' + slotCount + '명', p.w - p.pad - 18, y + 31, 18, 700, '#1e40af', 'right', 210);
+        y += 48 + 14;
+        slot.locs.forEach(function (loc) {
+          const people = loc.students.concat(loc.extras);
+          const locLeft = Number(loc.minutes) > 0 ? loc.minutes + '분  ·  ' : '';
+          const locLabel = locLeft + loc.name;
+          p.text(locLabel, p.pad + 8, y + 18, 18, 800, '#0f172a', 'left', innerW - 160);
+          p.text(people.length + '명', p.w - p.pad - 8, y + 18, 16, 700, '#64748b', 'right', 120);
+          y += 30;
+          if (!people.length) {
+            p.text('배정된 수련생 없음', p.pad + 20, y + 16, 16, 500, '#94a3b8', 'left', innerW - 40);
+            y += 28;
+            return;
+          }
+          people.forEach(function (su, i) {
+            const col = i % 4;
+            const row = Math.floor(i / 4);
+            const label = '· ' + su.name + (su.grade ? ' (' + su.grade + ')' : '') + (su.status === '오늘만' ? ' +' : '');
+            const color = su.status === '미탑승' ? '#b91c1c' : (su.status === '오늘만' ? '#1d4ed8' : '#334155');
+            p.text(label, p.pad + 8 + col * cellW, y + 19 + row * 27, 17, su.status === '탑승' ? 500 : 700, color, 'left', cellW - 12);
+          });
+          y += Math.ceil(people.length / 4) * 27 + 8;
+        });
+        y += 12;
+      });
+      p.foot(y);
+      renderExportPng(p, '태권체크PRO_차량표_' + snap.day + '요일.png').then(function () {
+        toast('이미지(PNG)로 저장했습니다 · ' + snap.day + '요일 차량표');
+      }).catch(function () {
+        toast('이미지 저장에 실패했습니다');
+      });
     }
 
     function selectPickupDay(day) {
@@ -7837,6 +8165,110 @@
       return ev.startDate || t;
     }
 
+    /* ---------- 📊 행사 명단 엑셀(CSV) · 🖼️ 행사 카드 이미지(PNG) ---------- */
+    function eventExportSnapshot(ev) {
+      const attDate = eventAttDateFor(ev);
+      const applied = (ev.students || []).map(function (su) {
+        const st = studentByKeyOrName(su.key, su.name);
+        return {
+          name: String(su.name || ''),
+          grade: st ? String(st.grade || '') : '',
+          phone: st ? String(st.phone || '') : '',
+          paid: !!su.paid,
+          memo: String(su.memo || ''),
+          attended: !!(su.attend && su.attend[attDate])
+        };
+      });
+      const waiting = eventWaitlist(ev).map(function (w) {
+        const st = studentByKeyOrName(w.key, w.name);
+        return { name: String(w.name || ''), grade: st ? String(st.grade || '') : '', phone: st ? String(st.phone || '') : '' };
+      });
+      const period = fmtDate(ev.startDate) + (ev.endDate && ev.endDate !== ev.startDate ? ' ~ ' + fmtDate(ev.endDate) : '');
+      return { ev: ev, attDate: attDate, applied: applied, waiting: waiting, period: period, stats: enrollStats(ev) };
+    }
+    function exportEventCsv(evId) {
+      let ev = null;
+      events.forEach(function (e) { if (e.id === evId) ev = e; });
+      if (!ev) { toast('행사를 먼저 선택해 주세요'); return; }
+      const snap = eventExportSnapshot(ev);
+      if (!snap.applied.length && !snap.waiting.length) {
+        toast('이 행사에는 아직 신청 명단이 없습니다');
+        return;
+      }
+      const header = ['순번', '구분', '이름', '학년', '보호자 연락처', '납부상태', '비고'];
+      const rows = [];
+      snap.applied.forEach(function (su, i) {
+        rows.push([i + 1, '신청', su.name, su.grade, su.phone, su.paid ? '입금완료' : '미납', su.memo]);
+      });
+      snap.waiting.forEach(function (w, i) {
+        rows.push([snap.applied.length + i + 1, '대기', w.name, w.grade, w.phone, '', '대기 ' + (i + 1) + '번']);
+      });
+      const filename = '태권체크PRO_' + safeFilePart(ev.title, '행사') + '_명단.csv';
+      downloadCsv(filename, header, rows);
+      toast('엑셀(CSV)로 저장했습니다 · 신청 ' + snap.applied.length + '명' + (snap.waiting.length ? ' · 대기 ' + snap.waiting.length + '명' : ''));
+    }
+    function exportEventPng(evId) {
+      let ev = null;
+      events.forEach(function (e) { if (e.id === evId) ev = e; });
+      if (!ev) { toast('행사를 먼저 선택해 주세요'); return; }
+      const snap = eventExportSnapshot(ev);
+      if (!snap.applied.length && !snap.waiting.length) {
+        toast('이 행사에는 아직 신청 명단이 없습니다');
+        return;
+      }
+      const st = snap.stats;
+      const p = new ExportPainter(980);
+      const innerW = p.w - p.pad * 2;
+      let y = p.header(ev.title, [ev.category, snap.period, '참가비 ' + won(ev.fee)].join('  ·  '), '행사 · 특강');
+      const boxes = [
+        { label: '신청 인원', value: st.count + '명', color: '#0f172a' },
+        { label: '입금 완료', value: won(st.paidAmount), color: '#166534' },
+        { label: '미납 인원', value: st.unpaidCount + '명', color: '#92400e' },
+        { label: '미납 금액', value: won(st.unpaidAmount), color: '#92400e' }
+      ];
+      const boxW = (innerW - 18 * 3) / 4;
+      boxes.forEach(function (b, i) {
+        const x = p.pad + i * (boxW + 18);
+        p.rect(x, y, boxW, 82, 12, '#f8fafc', '#e2e8f0');
+        p.text(b.value, x + boxW / 2, y + 40, 22, 800, b.color, 'center', boxW - 16);
+        p.text(b.label, x + boxW / 2, y + 66, 15, 600, '#64748b', 'center', boxW - 16);
+      });
+      y += 82 + 30;
+      const colGap = 22;
+      const cellW = (innerW - colGap) / 2;
+      function drawNameList(titleText, list, mode) {
+        p.text(titleText, p.pad, y + 20, 20, 800, '#1d4ed8', 'left', innerW);
+        y += 34;
+        if (!list.length) {
+          p.text('없음', p.pad + 6, y + 18, 17, 500, '#94a3b8', 'left', innerW);
+          y += 30;
+          return;
+        }
+        list.forEach(function (su, i) {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const x = p.pad + col * (cellW + colGap);
+          const yy = y + row * 34;
+          const no = String(i + 1) + '.';
+          p.text(no, x + 4, yy + 21, 16, 700, '#94a3b8', 'left', 26);
+          p.text(su.name + (su.grade ? ' (' + su.grade + ')' : ''), x + 32, yy + 21, 18, 700, '#0f172a', 'left', cellW - 32 - (mode === 'applied' ? 86 : 0));
+          if (mode === 'applied') {
+            p.text(su.paid ? '입금완료' : '미납', x + cellW - 4, yy + 21, 15, 800, su.paid ? '#166534' : '#b45309', 'right', 80);
+          }
+          if (col === 0 && row > 0) p.line(p.pad, yy, p.pad + innerW, yy, '#eef2f7', 1);
+        });
+        y += Math.ceil(list.length / 2) * 34 + 18;
+      }
+      drawNameList('신청 명단  ' + snap.applied.length + '명', snap.applied, 'applied');
+      if (snap.waiting.length) drawNameList('대기자 명단  ' + snap.waiting.length + '명 (등록 순)', snap.waiting, 'wait');
+      p.foot(y);
+      renderExportPng(p, '태권체크PRO_' + safeFilePart(ev.title, '행사') + '_명단.png').then(function () {
+        toast('이미지(PNG)로 저장했습니다 · ' + ev.title);
+      }).catch(function () {
+        toast('이미지 저장에 실패했습니다');
+      });
+    }
+
     function renderEventsSection() {
       const body = document.getElementById('drawerBody');
       if (!events.some(function (e) { return e.id === activeEventId; })) {
@@ -7967,6 +8399,10 @@
         + '  <div class="stat-box ok"><div class="stat-num">' + won(s.paidAmount) + '</div><div class="stat-lbl">입금 완료 합계</div></div>'
         + '  <div class="stat-box warn"><div class="stat-num">' + s.unpaidCount + '명</div><div class="stat-lbl">미납 인원</div></div>'
         + '  <div class="stat-box warn"><div class="stat-num">' + won(s.unpaidAmount) + '</div><div class="stat-lbl">미납 금액</div></div>'
+        + '</div>'
+        + '<div class="exp-row">'
+        + '  <button class="pro-btn ghost" type="button" id="eventExpCsv" onclick="exportEventCsv(\'' + esc(ev.id) + '\')">📊 엑셀 저장</button>'
+        + '  <button class="pro-btn ghost" type="button" id="eventExpPng" onclick="exportEventPng(\'' + esc(ev.id) + '\')">🖼️ 이미지 저장</button>'
         + '</div>'
         + '<div class="row-between mt12"><strong style="font-size:13px;">신청 명단</strong>'
         + '<button class="pro-btn sm" type="button" onclick="openEnrollPicker(\'' + esc(ev.id) + '\')">+ 수련생 추가</button></div>'
@@ -8724,6 +9160,110 @@
       paintTuitionFilterPills(st);
       paintFeeHeadHint();
     }
+    /* ---------- 📊 회비·미납 엑셀(CSV) · 🖼️ 회비 요약 이미지(PNG) ---------- */
+    function tuitionExportRows(month) {
+      const bucket = tuition[month] || {};
+      const rows = [];
+      students.forEach(function (s) {
+        if (isPausedStudent(s)) return;
+        const rec = bucket[s.id] || null;
+        const paid = !!(rec && rec.paid);
+        const plan = tuitionStudentPlan(s.id);
+        const amount = (paid && rec && typeof rec.amount === 'number' && rec.amount >= 0)
+          ? Math.round(rec.amount) : tuitionEffectiveFee(s.id);
+        rows.push({
+          name: String(s.name || ''),
+          grade: String(s.grade || ''),
+          plan: plan ? String(plan.name || '') : '',
+          paid: paid,
+          amount: amount,
+          paidAt: (paid && rec && rec.paidAt) ? String(rec.paidAt) : '',
+          memo: String((rec && rec.memo) || ''),
+          num: Number(s.num) || 0
+        });
+      });
+      /* 미납을 먼저 보여 주고, 같은 상태끼리는 명단 번호 순서로 둡니다. */
+      rows.sort(function (a, b) {
+        if (!!a.paid !== !!b.paid) return a.paid ? 1 : -1;
+        return a.num - b.num;
+      });
+      return rows;
+    }
+    function exportTuitionCsv() {
+      const month = tuitionMonth;
+      const rows = tuitionExportRows(month);
+      if (!rows.length) { toast('회비 명단이 비어 있습니다'); return; }
+      const header = ['이름', '학년', '반', '납부상태', '금액', '납부일', '비고'];
+      const body = rows.map(function (r) {
+        return [r.name, r.grade, r.plan, r.paid ? '납부완료' : '미납', r.amount, r.paidAt, r.memo];
+      });
+      const filename = '태권체크PRO_' + month + '_회비미납.csv';
+      downloadCsv(filename, header, body);
+      const st = tuitionStats(month);
+      toast('엑셀(CSV)로 저장했습니다 · ' + monthText(month) + ' · 미납 ' + st.unpaidCnt + '명');
+    }
+    function exportTuitionPng() {
+      const month = tuitionMonth;
+      const rows = tuitionExportRows(month);
+      if (!rows.length) { toast('회비 명단이 비어 있습니다'); return; }
+      const st = tuitionStats(month);
+      const unpaid = rows.filter(function (r) { return !r.paid; });
+      const paid = rows.filter(function (r) { return r.paid; });
+      const p = new ExportPainter(980);
+      const innerW = p.w - p.pad * 2;
+      let y = p.header(monthText(month) + ' 회비 · 미납',
+        ['대상 ' + st.total + '명', '입금 ' + st.paidCnt + '명', '미납 ' + st.unpaidCnt + '명'].join('  ·  '),
+        '월 회비');
+      const boxes = [
+        { label: '입금 완료 합계', value: won(st.paidAmt), color: '#166534' },
+        { label: '미납 인원', value: st.unpaidCnt + '명', color: '#92400e' },
+        { label: '미납 금액', value: won(st.unpaidAmt), color: '#92400e' },
+        { label: '입금 인원', value: st.paidCnt + '명', color: '#0f172a' }
+      ];
+      const boxW = (innerW - 18 * 3) / 4;
+      boxes.forEach(function (b, i) {
+        const x = p.pad + i * (boxW + 18);
+        p.rect(x, y, boxW, 82, 12, '#f8fafc', '#e2e8f0');
+        p.text(b.value, x + boxW / 2, y + 40, 21, 800, b.color, 'center', boxW - 16);
+        p.text(b.label, x + boxW / 2, y + 66, 15, 600, '#64748b', 'center', boxW - 16);
+      });
+      y += 82 + 30;
+      p.text('미납 명단  ' + unpaid.length + '명', p.pad, y + 20, 20, 800, '#b45309', 'left', innerW);
+      y += 36;
+      const iw = innerW - 180; /* 이름 영역 */
+      const colW = (innerW - 24) / 2;
+      if (!unpaid.length) {
+        p.text('미납이 없습니다. 이번 달 회비가 모두 입금되었습니다.', p.pad + 6, y + 20, 18, 700, '#166534', 'left', innerW);
+        y += 34;
+      } else {
+        unpaid.forEach(function (r, i) {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const x = p.pad + col * (colW + 24);
+          const yy = y + row * 36;
+          p.text(r.name + (r.grade ? ' · ' + r.grade : ''), x + 6, yy + 23, 18, 700, '#0f172a', 'left', colW - 140);
+          p.text(won(r.amount), x + colW - 6, yy + 23, 17, 800, '#b45309', 'right', 130);
+          if (col === 0 && row > 0) p.line(p.pad, yy, p.pad + innerW, yy, '#eef2f7', 1);
+        });
+        y += Math.ceil(unpaid.length / 2) * 36 + 20;
+      }
+      p.text('입금 완료  ' + paid.length + '명', p.pad, y + 20, 20, 800, '#166534', 'left', innerW);
+      y += 34;
+      const cellW = (innerW - 12) / 4;
+      paid.forEach(function (r, i) {
+        const col = i % 4;
+        const row = Math.floor(i / 4);
+        p.text('· ' + r.name, p.pad + 6 + col * cellW, y + 20 + row * 28, 17, 500, '#334155', 'left', cellW - 12);
+      });
+      y += Math.ceil(paid.length / 4) * 28 + 18;
+      p.foot(y);
+      renderExportPng(p, '태권체크PRO_' + month + '_회비미납.png').then(function () {
+        toast('이미지(PNG)로 저장했습니다 · ' + monthText(month) + ' 회비·미납');
+      }).catch(function () {
+        toast('이미지 저장에 실패했습니다');
+      });
+    }
+
     function bindTuitionSearch() {
       tuitionComposing = false;
       const input = document.getElementById('tuitionSearch');
@@ -9407,6 +9947,10 @@
         + '<button class="pro-btn ghost sm" type="button" onclick="openTuitionPlanEditor()">⚙ 반별 회비 설정</button>'
         + '<button class="pro-btn ghost sm" type="button" onclick="openSiblingGroupEditor()">👨‍👧‍👦 형제 묶기</button>'
         + '<button class="pro-btn ghost sm span2" type="button" onclick="openBatchTuitionModal()">✅ 이름 일괄 납부</button>'
+        + '</div>'
+        + '<div class="exp-row">'
+        + '<button class="pro-btn ghost" type="button" id="tuitionExpCsv" onclick="exportTuitionCsv()">📊 엑셀 저장</button>'
+        + '<button class="pro-btn ghost" type="button" id="tuitionExpPng" onclick="exportTuitionPng()">🖼️ 이미지 저장</button>'
         + '</div>'
         + '<div class="hint" style="margin-bottom:9px;">수련생 행에서 반을 바꾸면 이번 달부터 적용됩니다</div>'
         + '<div class="stat-grid four" id="tuitionStatGrid"></div>'
