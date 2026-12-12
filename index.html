@@ -3967,11 +3967,12 @@
         const pausedLabel = isPausedStudent(s) ? '휴관' : s.status;
         const metaInfo = [s.grade, pausedLabel].filter(Boolean).join(' · ');
         const tagText = rec ? (rec.outTime ? '등원 ' + rec.inTime + ' · 하원 ' + rec.outTime : '등원 ' + rec.inTime + ' · 취소') : '';
+        /* v55: 이미 출석한 카드는 우측 '선택됨/선택' 글자가 출석 배지와 겹쳐서 숨깁니다(선택은 테두리 색으로 표시). */
         return ''
           + '<div class="candidate-card ' + (isSel ? 'selected' : '') + '" onclick="selectCandidate(\'' + s.id + '\')">'
           + (rec ? '<span class="checked-dot" onclick="event.stopPropagation(); cancelAttendance(\'' + s.id + '\')">' + tagText + '</span>' : '')
           + '<div><div class="name">' + (idx + 1) + '. ' + esc(s.name) + '</div><div class="meta">' + esc(metaInfo) + '</div></div>'
-          + '<div style="font-weight:800; color:' + (isSel ? '#60a5fa' : '#64748b') + ';">' + (isSel ? '선택됨' : '선택') + '</div>'
+          + '<div style="font-weight:800; color:' + (isSel ? '#60a5fa' : '#64748b') + ';">' + (rec ? '' : (isSel ? '선택됨' : '선택')) + '</div>'
           + '</div>';
       }).join('');
       confirmBtn.disabled = false;
