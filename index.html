@@ -1446,6 +1446,12 @@
     .png-pick-btn:active { transform: translateY(1px); }
     .png-pick-btn.week { border-color: #c7d2fe; background: #f5f3ff; }
     .png-pick-btn.week:hover { background: #ede9fe; border-color: #a5b4fc; }
+    .png-pick-btn.xlsx { border-color: #bbf7d0; background: #f0fdf4; }
+    .png-pick-btn.xlsx:hover { background: #dcfce7; border-color: #86efac; }
+    .png-pick-btn.xlsx .png-pick-t { color: #166534; }
+    .png-pick-btn.xlsx .png-pick-go { border-color: #86efac; color: #15803d; }
+    .png-pick-btn.csv { border-color: #c7d2fe; background: #f5f3ff; }
+    .png-pick-btn.csv:hover { background: #ede9fe; border-color: #a5b4fc; }
     .png-pick-ico { flex: 0 0 auto; font-size: 22px; line-height: 1; }
     .png-pick-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
     .png-pick-t { font-size: 15px; font-weight: 900; letter-spacing: -0.3px; color: #1e3a8a; word-break: keep-all; }
@@ -3040,7 +3046,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.58 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.59 🔄</span>
           </div>
         </div>
       </div>
@@ -5603,7 +5609,7 @@
         + '</div>'
         + summaryHtml
         + '<div class="exp-row">'
-        + '  <button class="pro-btn ghost" type="button" id="pickupExpCsv" onclick="exportPickupCsv()" title="' + esc(pickupDay) + '요일 차량표를 엑셀(CSV)로 저장합니다">📊 엑셀 저장</button>'
+        + '  <button class="pro-btn ghost" type="button" id="pickupExpCsv" onclick="openPickupExcelChooser()" title="일주일 차량시간표(.xlsx) 또는 ' + esc(pickupDay) + '요일 전체 명단(.csv)으로 저장합니다">📊 엑셀 저장</button>'
         + '  <button class="pro-btn ghost" type="button" id="pickupExpPng" onclick="openPickupPngChooser()" title="' + esc(pickupDay) + '요일 또는 일주일 차량표를 이미지(PNG)로 저장합니다">🖼️ 이미지 저장</button>'
         + '</div>'
         + '<div class="slot-list">' + slotsHtml + '</div>';
@@ -5982,6 +5988,473 @@
       const filename = '태권체크PRO_차량표_' + snap.day + '요일_' + snap.date + '.csv';
       downloadCsv(filename, header, rows);
       toast('엑셀(CSV)로 저장했습니다 · ' + snap.day + '요일 ' + rows.length + '명');
+    }
+    /* =========================================================
+       📊 v59: 엑셀 저장 선택 팝업 + 순수 JS .xlsx 생성기
+       ---------------------------------------------------------
+       버튼을 누르면 바로 저장하지 않고,
+         (1) 🗓️ 일주일 차량시간표 (.xlsx)  — 인쇄·편집용 표
+         (2) 📋 {요일} 전체 명단 (.csv)   — 보호자 연락처 포함 데이터용
+       중에서 고르게 합니다. (🖼️ 이미지 저장 팝업과 같은 모양)
+       xlsx는 외부 라이브러리(CDN)를 쓰지 않고 OOXML 부품을 직접 조립합니다
+       (Stored ZIP + CRC32). 오프라인 PWA에서도 그대로 동작합니다.
+       ========================================================= */
+    const XLSX_CRC_TABLE = (function () {
+      const t = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[n] = c >>> 0;
+      }
+      return t;
+    })();
+    function xlsxCrc32(bytes) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) c = XLSX_CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+    /* files: [{ name, data: Uint8Array }] → ZIP 바이트(무압축/stored) */
+    function xlsxZipStore(files) {
+      const enc = new TextEncoder();
+      const local = [];
+      const central = [];
+      let offset = 0;
+      const now = new Date();
+      const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+      const dosDate = (((now.getFullYear() - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+      function le16(a, v) { a.push(v & 255, (v >>> 8) & 255); }
+      function le32(a, v) { a.push(v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255); }
+      files.forEach(function (f) {
+        const nameBytes = enc.encode(f.name);
+        const data = f.data;
+        const crc = xlsxCrc32(data);
+        const head = [];
+        le32(head, 0x04034B50);
+        le16(head, 20);            /* version needed */
+        le16(head, 0x0800);        /* flag: UTF-8 이름 */
+        le16(head, 0);             /* method: stored */
+        le16(head, dosTime);
+        le16(head, dosDate);
+        le32(head, crc);
+        le32(head, data.length);
+        le32(head, data.length);
+        le16(head, nameBytes.length);
+        le16(head, 0);             /* extra len */
+        const headBytes = new Uint8Array(head.length + nameBytes.length);
+        headBytes.set(head, 0);
+        headBytes.set(nameBytes, head.length);
+        local.push(headBytes, data);
+
+        const cent = [];
+        le32(cent, 0x02014B50);
+        le16(cent, 20);            /* version made by */
+        le16(cent, 20);            /* version needed */
+        le16(cent, 0x0800);
+        le16(cent, 0);
+        le16(cent, dosTime);
+        le16(cent, dosDate);
+        le32(cent, crc);
+        le32(cent, data.length);
+        le32(cent, data.length);
+        le16(cent, nameBytes.length);
+        le16(cent, 0);             /* extra */
+        le16(cent, 0);             /* comment */
+        le16(cent, 0);             /* disk */
+        le16(cent, 0);             /* internal attr */
+        le32(cent, 0);             /* external attr */
+        le32(cent, offset);
+        const centBytes = new Uint8Array(cent.length + nameBytes.length);
+        centBytes.set(cent, 0);
+        centBytes.set(nameBytes, cent.length);
+        central.push(centBytes);
+        offset += headBytes.length + data.length;
+      });
+      const cdStart = offset;
+      let cdSize = 0;
+      central.forEach(function (c) { cdSize += c.length; });
+      const eocd = [];
+      le32(eocd, 0x06054B50);
+      le16(eocd, 0);
+      le16(eocd, 0);
+      le16(eocd, files.length);
+      le16(eocd, files.length);
+      le32(eocd, cdSize);
+      le32(eocd, cdStart);
+      le16(eocd, 0);
+      const eocdBytes = new Uint8Array(eocd);
+      const buf = new Uint8Array(cdStart + cdSize + eocdBytes.length);
+      let p = 0;
+      local.forEach(function (b) { buf.set(b, p); p += b.length; });
+      central.forEach(function (c) { buf.set(c, p); p += c.length; });
+      buf.set(eocdBytes, p);
+      return buf;
+    }
+    function xlsxEsc(s) {
+      return String(s == null ? '' : s)
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/\n/g, '&#10;');
+    }
+    function xlsxCol(i) {
+      let s = '', n = i + 1;
+      while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+      return s;
+    }
+    /* '2시부' → 120 · '7시 30분부' → 450 처럼 시간순 정렬용 분 단위 값 */
+    function pickupSlotMinutes(name) {
+      const s = String(name == null ? '' : name);
+      const hm = s.match(/(\d{1,2})\s*(?:시|:)\s*(\d{1,2})?/);
+      if (!hm) return 99999;
+      let h = Number(hm[1]);
+      const mi = Number(hm[2] || 0);
+      if (/오후|저녁|밤/.test(s) && h < 12) h += 12;
+      if (/오전|아침/.test(s) && h === 12) h = 0;
+      return h * 60 + mi;
+    }
+    function pickupXlsxPerson(u) {
+      let s = String(u && u.name != null ? u.name : '').trim();
+      if (!s) return '';
+      if (u.status === '미탑승') s = '✕' + s;
+      if (u.grade) s += '(' + String(u.grade) + ')';
+      if (u.status === '오늘만') s += '+';
+      return s;
+    }
+    /* 엑셀 열 너비 기준 글자 폭(한글 2 · 영문 1) */
+    function pickupXlsxUnits(s) {
+      let n = 0;
+      const t = String(s == null ? '' : s);
+      for (let i = 0; i < t.length; i++) n += (t.charCodeAt(i) < 128 ? 1 : 2);
+      return n;
+    }
+    /* 학생 이름은 중간에서 끊지 않고 ', ' 단위로 줄을 나눕니다. */
+    function pickupXlsxWrapNames(labels, budget) {
+      const lines = [];
+      let cur = '';
+      (labels || []).forEach(function (lbl) {
+        if (!lbl) return;
+        const next = cur ? (cur + ', ' + lbl) : lbl;
+        if (!cur || pickupXlsxUnits(next) <= budget) cur = next;
+        else { lines.push(cur); cur = lbl; }
+      });
+      if (cur) lines.push(cur);
+      return lines.length ? lines : [''];
+    }
+    function pickupXlsxHardWrap(text, budget) {
+      const t = String(text == null ? '' : text);
+      if (!t) return [''];
+      const out = [];
+      let cur = '', w = 0;
+      for (let i = 0; i < t.length; i++) {
+        const ch = t.charAt(i);
+        const u = ch.charCodeAt(0) < 128 ? 1 : 2;
+        if (cur && w + u > budget) { out.push(cur); cur = ''; w = 0; }
+        cur += ch;
+        w += u;
+      }
+      if (cur) out.push(cur);
+      return out;
+    }
+    /* 요일별 차량표(고정 + 오늘만)를 모아 '시간대 × 위치' 표로 만듭니다. */
+    function pickupXlsxWeekModel() {
+      const days = ['월', '화', '수', '목', '금'];
+      if ((pickupSchedule['토'] || []).length) days.push('토');   /* 토 일정이 있을 때만 토 열 */
+      const dayData = {};
+      let total = 0;
+      days.forEach(function (day) {
+        const slots = {};
+        const order = [];
+        pickupExportSnapshot(day).slots.forEach(function (slot) {
+          const sn = String(slot.name == null ? '' : slot.name).trim() || '시간대';
+          if (!slots[sn]) { slots[sn] = { locs: {}, order: [] }; order.push(sn); }
+          (slot.locs || []).forEach(function (loc) {
+            const ln = String(loc.name == null ? '' : loc.name).trim() || '위치';
+            if (!slots[sn].locs[ln]) { slots[sn].locs[ln] = []; slots[sn].order.push(ln); }
+            const people = (loc.students || []).concat(loc.extras || []);
+            if (people.length) slots[sn].locs[ln] = slots[sn].locs[ln].concat(people);
+            total += people.length;
+          });
+        });
+        dayData[day] = { slots: slots, order: order };
+      });
+      const names = [], seen = {};
+      days.forEach(function (day) {
+        dayData[day].order.forEach(function (sn) {
+          if (!seen[sn]) { seen[sn] = true; names.push({ name: sn, at: names.length }); }
+        });
+      });
+      names.sort(function (a, b) {
+        return (pickupSlotMinutes(a.name) - pickupSlotMinutes(b.name)) || (a.at - b.at);
+      });
+      const rows = [];
+      let group = 0;
+      names.forEach(function (nm) {
+        const locs = [], lseen = {};
+        days.forEach(function (day) {
+          const sl = dayData[day].slots[nm.name];
+          if (!sl) return;
+          sl.order.forEach(function (ln) { if (!lseen[ln]) { lseen[ln] = true; locs.push(ln); } });
+        });
+        const kept = locs.filter(function (ln) {
+          return days.some(function (day) {
+            const sl = dayData[day].slots[nm.name];
+            return !!(sl && sl.locs[ln] && sl.locs[ln].length);
+          });
+        });
+        if (!kept.length) return;
+        kept.forEach(function (ln, li) {
+          const cells = days.map(function (day) {
+            const sl = dayData[day].slots[nm.name];
+            const people = (sl && sl.locs[ln]) || [];
+            return people.map(pickupXlsxPerson).filter(Boolean);
+          });
+          rows.push({
+            slot: nm.name, loc: ln, cells: cells,
+            first: li === 0, span: kept.length, color: group % 6
+          });
+        });
+        group += 1;
+      });
+      return { days: days, rows: rows, total: total, colorGroups: group };
+    }
+    /* ---------- OOXML 부품 ---------- */
+    const XLSX_FONT = '맑은 고딕';
+    const XLSX_PALETTE = ['FFEFF6FF', 'FFFFF1F2', 'FFF0FDF4', 'FFF5F3FF', 'FFFEFCE8', 'FFFFF7ED'];
+    function xlsxStylesXml() {
+      const fnt = function (open) {
+        return '<font>' + open + '<name val="' + XLSX_FONT + '"/><family val="3"/></font>';
+      };
+      let fills = '<fills count="8">'
+        + '<fill><patternFill patternType="none"/></fill>'
+        + '<fill><patternFill patternType="gray125"/></fill>'
+        + '<fill><patternFill patternType="solid"><fgColor rgb="FF1D4ED8"/><bgColor indexed="64"/></patternFill></fill>';
+      XLSX_PALETTE.forEach(function (c) {
+        fills += '<fill><patternFill patternType="solid"><fgColor rgb="' + c + '"/><bgColor indexed="64"/></patternFill></fill>';
+      });
+      fills += '</fills>';
+      let xfs = '<cellXfs count="22">'
+        + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+        + '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1">'
+        + '<alignment horizontal="center" vertical="center"/></xf>'
+        + '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">'
+        + '<alignment horizontal="center" vertical="center"/></xf>'
+        + '<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">'
+        + '<alignment horizontal="center" vertical="center" wrapText="1"/></xf>';
+      for (let i = 0; i < XLSX_PALETTE.length; i++) {
+        const fill = 3 + i;
+        xfs += '<xf numFmtId="0" fontId="4" fillId="' + fill + '" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">'
+          + '<alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+          + '<xf numFmtId="0" fontId="5" fillId="' + fill + '" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">'
+          + '<alignment horizontal="left" vertical="center" wrapText="1"/></xf>'
+          + '<xf numFmtId="0" fontId="6" fillId="' + fill + '" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">'
+          + '<alignment horizontal="left" vertical="center" wrapText="1"/></xf>';
+      }
+      xfs += '</cellXfs>';
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        + '<fonts count="7">'
+        + fnt('<sz val="11"/><color rgb="FF1E293B"/>')
+        + fnt('<b/><sz val="18"/><color rgb="FFFFFFFF"/>')
+        + fnt('<b/><sz val="10.5"/><color rgb="FFFFFFFF"/>')
+        + fnt('<sz val="10"/><color rgb="FF475569"/>')
+        + fnt('<b/><sz val="10.5"/><color rgb="FF1E3A8A"/>')
+        + fnt('<b/><sz val="10"/><color rgb="FF0F172A"/>')
+        + fnt('<sz val="10"/><color rgb="FF334155"/>')
+        + '</fonts>'
+        + fills
+        + '<borders count="2">'
+        + '<border><left/><right/><top/><bottom/><diagonal/></border>'
+        + '<border><left style="thin"><color rgb="FFD1D5DB"/></left><right style="thin"><color rgb="FFD1D5DB"/></right>'
+        + '<top style="thin"><color rgb="FFD1D5DB"/></top><bottom style="thin"><color rgb="FFD1D5DB"/></bottom><diagonal/></border>'
+        + '</borders>'
+        + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+        + xfs
+        + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+        + '<dxfs count="0"/>'
+        + '<tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleMedium9"/>'
+        + '</styleSheet>';
+    }
+    /* 리턴: { blob, filename, rows, days, total, merges } — 검증에서도 그대로 씁니다. */
+    function pickupXlsxWeekFile() {
+      const model = pickupXlsxWeekModel();
+      if (!model.total || !model.rows.length) return null;
+      const days = model.days;
+      const sstList = [], sstMap = {};
+      function sstId(v) {
+        const t = String(v);
+        if (Object.prototype.hasOwnProperty.call(sstMap, t)) return sstMap[t];
+        sstMap[t] = sstList.length;
+        sstList.push(t);
+        return sstMap[t];
+      }
+      function cell(ref, text, style) {
+        if (text === null || text === undefined || text === '') return '<c r="' + ref + '" s="' + style + '"/>';
+        return '<c r="' + ref + '" s="' + style + '" t="s"><v>' + sstId(text) + '</v></c>';
+      }
+      const lastIdx = 2 + days.length - 1;
+      const lastCol = xlsxCol(lastIdx);
+      const merges = ['A1:' + lastCol + '1', 'A2:' + lastCol + '2'];
+      const rowsXml = [];
+      rowsXml.push('<row r="1" ht="36" customHeight="1">' + cell('A1', '일주일 차량·도보 픽업 시간표', 1) + '</row>');
+      rowsXml.push('<row r="2" ht="21" customHeight="1">'
+        + cell('A2', '기준일: ' + todayKey() + ' · 총 ' + model.total + '명', 2) + '</row>');
+      const headCells = ['<c r="A3" s="3" t="s"><v>' + sstId('시간대') + '</v></c>',
+        '<c r="B3" s="3" t="s"><v>' + sstId('위치') + '</v></c>'];
+      days.forEach(function (d, i) {
+        headCells.push('<c r="' + xlsxCol(2 + i) + '3" s="3" t="s"><v>' + sstId(d) + '</v></c>');
+      });
+      rowsXml.push('<row r="3" ht="28" customHeight="1">' + headCells.join('') + '</row>');
+
+      let r = 4;
+      let i = 0;
+      while (i < model.rows.length) {
+        const row = model.rows[i];
+        const span = row.span;
+        const group = model.rows.slice(i, i + span);
+        let lines = 1;
+        group.forEach(function (g) {
+          const locLines = pickupXlsxHardWrap(g.loc, 17).length;
+          if (locLines > lines) lines = locLines;
+          g.cells.forEach(function (labels) {
+            const n = pickupXlsxWrapNames(labels, 24).length;
+            if (n > lines) lines = n;
+          });
+        });
+        const ht = Math.max(24, Math.round((lines * 14.6 + 9) * 2) / 2);
+        const slotStyle = 4 + row.color * 3;
+        const locStyle = 5 + row.color * 3;
+        const dayStyle = 6 + row.color * 3;
+        group.forEach(function (g, gi) {
+          const rowNo = r + gi;
+          const cells = [];
+          cells.push(cell('A' + rowNo, gi === 0 ? g.slot : '', slotStyle));
+          cells.push(cell('B' + rowNo, g.loc, locStyle));
+          g.cells.forEach(function (labels, di) {
+            cells.push(cell(xlsxCol(2 + di) + rowNo, labels.join(', '), dayStyle));
+          });
+          rowsXml.push('<row r="' + rowNo + '" ht="' + ht + '" customHeight="1">' + cells.join('') + '</row>');
+        });
+        if (span > 1) merges.push('A' + r + ':A' + (r + span - 1));
+        r += span;
+        i += span;
+      }
+      const sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+        + 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        + '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
+        + '<dimension ref="A1:' + lastCol + (r - 1) + '"/>'
+        + '<sheetViews><sheetView showGridLines="0" tabSelected="1" workbookViewId="0">'
+        + '<pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/>'
+        + '<selection pane="bottomLeft" activeCell="A4" sqref="A4"/></sheetView></sheetViews>'
+        + '<sheetFormatPr defaultRowHeight="16.5"/>'
+        + '<cols>'
+        + '<col min="1" max="1" width="14" customWidth="1"/>'
+        + '<col min="2" max="2" width="20" customWidth="1"/>'
+        + days.map(function (d, i) {
+          return '<col min="' + (3 + i) + '" max="' + (3 + i) + '" width="26" customWidth="1"/>';
+        }).join('')
+        + '</cols>'
+        + '<sheetData>' + rowsXml.join('') + '</sheetData>'
+        + '<mergeCells count="' + merges.length + '">'
+        + merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join('')
+        + '</mergeCells>'
+        + '<printOptions horizontalCentered="1"/>'
+        + '<pageMargins left="0.3" right="0.3" top="0.45" bottom="0.45" header="0.2" footer="0.2"/>'
+        + '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="1"/>'
+        + '</worksheet>';
+      const sstXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="' + sstList.length
+        + '" uniqueCount="' + sstList.length + '">'
+        + sstList.map(function (t) { return '<si><t xml:space="preserve">' + xlsxEsc(t) + '</t></si>'; }).join('')
+        + '</sst>';
+      const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        + '<Default Extension="xml" ContentType="application/xml"/>'
+        + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+        + '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+        + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+        + '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>'
+        + '</Types>';
+      const rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+        + '</Relationships>';
+      const wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+        + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+        + '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>'
+        + '</Relationships>';
+      const workbookXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+        + 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        + '<workbookPr/>'
+        + '<bookViews><workbookView xWindow="0" yWindow="0" windowWidth="24000" windowHeight="14000" activeTab="0"/></bookViews>'
+        + '<sheets><sheet name="주간 차량시간표" sheetId="1" r:id="rId1"/></sheets>'
+        + '<calcPr calcId="191029"/>'
+        + '</workbook>';
+      const enc = new TextEncoder();
+      const zip = xlsxZipStore([
+        { name: '[Content_Types].xml', data: enc.encode(contentTypes) },
+        { name: '_rels/.rels', data: enc.encode(rootRels) },
+        { name: 'xl/workbook.xml', data: enc.encode(workbookXml) },
+        { name: 'xl/_rels/workbook.xml.rels', data: enc.encode(wbRels) },
+        { name: 'xl/styles.xml', data: enc.encode(xlsxStylesXml()) },
+        { name: 'xl/sharedStrings.xml', data: enc.encode(sstXml) },
+        { name: 'xl/worksheets/sheet1.xml', data: enc.encode(sheetXml) }
+      ]);
+      return {
+        blob: new Blob([zip], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+        filename: '태권체크PRO_일주일_차량시간표.xlsx',
+        rows: model.rows.length,
+        days: days,
+        total: model.total,
+        merges: merges.length,
+        size: zip.length
+      };
+    }
+    function openPickupExcelChooser() {
+      const day = PICKUP_DAYS.indexOf(pickupDay) >= 0 ? pickupDay : PICKUP_DAYS[0];
+      const model = pickupXlsxWeekModel();
+      const weekSub = model.total
+        ? '월~금(토 일정 있으면 토 포함) · 인쇄/편집용 표'
+        : '등록된 차량 일정이 없습니다';
+      openModal('<div class="modal-head"><strong>📊 차량 시간표 엑셀 저장</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="hint">어떤 형식으로 받을까요?</div>'
+        + '<div class="png-pick">'
+        + '  <button class="png-pick-btn xlsx" type="button" id="pickupXlsxWeek" onclick="exportPickupWeekXlsx()">'
+        + '    <span class="png-pick-ico">🗓️</span>'
+        + '    <span class="png-pick-txt">'
+        + '      <span class="png-pick-t">일주일 차량시간표 (.xlsx)</span>'
+        + '      <span class="png-pick-s">' + weekSub + '</span>'
+        + '    </span>'
+        + '    <span class="png-pick-go">저장</span>'
+        + '  </button>'
+        + '  <button class="png-pick-btn csv" type="button" id="pickupXlsxDayCsv" onclick="exportPickupCsvFromChooser()">'
+        + '    <span class="png-pick-ico">📋</span>'
+        + '    <span class="png-pick-txt">'
+        + '      <span class="png-pick-t">' + day + ' 전체 명단 (.csv)</span>'
+        + '      <span class="png-pick-s">보호자 연락처 포함 · 데이터용</span>'
+        + '    </span>'
+        + '    <span class="png-pick-go">저장</span>'
+        + '  </button>'
+        + '</div>'
+        + '<div class="hint">.xlsx는 엑셀에서 바로 열어 인쇄·수정할 수 있고, .csv는 연락처까지 담은 명단 자료입니다.</div>');
+    }
+    function exportPickupCsvFromChooser() {
+      closeModal();
+      exportPickupCsv();
+    }
+    function exportPickupWeekXlsx() {
+      const out = pickupXlsxWeekFile();
+      if (!out) { toast('일주일 차량표에 배정된 수련생이 없습니다'); return; }
+      closeModal();
+      triggerDownload(out.blob, out.filename);
+      toast('엑셀(.xlsx)로 저장했습니다 · ' + out.days.join('·') + ' · 총 ' + out.total + '명');
     }
     /* ---------- v57: 🖼️ 이미지 저장 선택 팝업 (이 요일 / 일주일) ----------
        버튼을 누르면 바로 저장하지 않고, 지금 보고 있는 요일과 일주일 중
