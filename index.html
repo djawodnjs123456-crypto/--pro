@@ -1107,6 +1107,13 @@
       color: #94a3b8;
       line-height: 1;
     }
+    /* 🚪 출석 전용 모드(입구용) — v53 */
+    .manual-btn.entry-btn {
+      background: linear-gradient(180deg, #f6f8ff 0%, #eef2ff 100%);
+      border-color: #c7d2fe;
+    }
+    .manual-btn.entry-btn .mb-ico { background: #e0e7ff; }
+    .manual-btn.entry-btn:hover { background: #eef2ff; border-color: #a5b4fc; }
     /* 맨 위 한눈에 안심 카드 */
     .ma-top {
       border: 1.5px solid #bfdbfe;
@@ -2967,6 +2974,14 @@
             </span>
             <span class="hub-arrow" aria-hidden="true">›</span>
           </button>
+          <button class="manual-btn entry-btn" type="button" onclick="openEntryMode()" aria-label="출석 전용 모드(입구용) 열기">
+            <span class="mb-ico" aria-hidden="true">🚪</span>
+            <span class="mb-text">
+              <span class="mb-title">출석 전용 모드 (입구용)</span>
+              <span class="mb-sub">출석체크만 하는 키오스크 화면으로 이동</span>
+            </span>
+            <span class="mb-arrow" aria-hidden="true">›</span>
+          </button>
           <button class="manual-btn" type="button" onclick="openManual()" aria-label="사용 설명서 열기">
             <span class="mb-ico" aria-hidden="true">📖</span>
             <span class="mb-text">
@@ -2977,7 +2992,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.52 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.53 🔄</span>
           </div>
         </div>
       </div>
@@ -4243,6 +4258,10 @@
     }
     function openManual() {
       openModal(manualHtml());
+    }
+    /* 🚪 태권체크 입구(출석 전용 키오스크)로 이동 */
+    function openEntryMode() {
+      location.href = './entry.html';
     }
 
     /* =========================================================

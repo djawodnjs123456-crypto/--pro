@@ -351,6 +351,30 @@
       word-break: keep-all;
     }
 
+    /* 🚪 태권체크 입구(출석 전용) 카드 — v53 */
+    .entry-card {
+      margin-top: 16px;
+      background: linear-gradient(180deg, #f6f8ff 0%, #eef2ff 100%);
+      border: 1.5px solid #c7d2fe;
+      border-radius: 20px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.07);
+    }
+    .entry-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 13px; }
+    .entry-head img { width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0; box-shadow: 0 6px 14px rgba(37, 99, 235, 0.16); }
+    .entry-title { font-size: 17px; font-weight: 900; letter-spacing: -0.4px; color: var(--text); }
+    .entry-title .tag-sm {
+      display: inline-block; margin-left: 5px; padding: 1px 7px 2px; vertical-align: 2px;
+      border-radius: 999px; background: #e0e7ff; border: 1px solid #c7d2fe;
+      color: #3730a3; font-size: 10.5px; font-weight: 900; letter-spacing: 0;
+    }
+    .entry-sub {
+      margin: 5px 0 0; font-size: 12.5px; font-weight: 600; color: var(--text-sub);
+      line-height: 1.55; word-break: keep-all;
+    }
+    .entry-card .btn-secondary { min-height: 50px; font-size: 15px; border-color: #a5b4fc; color: #3730a3; background: #ffffff; }
+    .entry-card .btn-secondary:hover { background: #eef2ff; border-color: #818cf8; }
+
     .privacy {
       margin-top: 26px;
       display: flex;
@@ -435,6 +459,24 @@
         </a>
         <p class="btn-hint">설치하지 않아도 브라우저에서 바로 사용할 수 있습니다.</p>
       </div>
+    </section>
+
+    <section class="entry-card">
+      <div class="entry-head">
+        <img src="./icon-pro-192.png?v=53" alt="태권체크 입구 아이콘" width="52" height="52" />
+        <div>
+          <div class="entry-title">🚪 태권체크 입구 <span class="tag-sm">출석 전용 키오스크</span></div>
+          <p class="entry-sub">
+            태권체크 PRO (통합 관리용)와 함께 쓰는 앱입니다. 출석체크만 하는 화면이라
+            공기계·태블릿을 입구에 두고 아이들이 4자리 번호만 누르면, 사범님 폰에 바로 등원이 찍히고 보호자 문자도 나갑니다.
+          </p>
+        </div>
+      </div>
+      <a class="btn-secondary" href="./entry.html">
+        🚪 태권체크 입구 열기 (출석 전용)
+        <span aria-hidden="true">→</span>
+      </a>
+      <p class="btn-hint">입구 기기에서 열고 <b>= 설정 → ☁️ 실시간 연동</b>만 켜 두면 됩니다.</p>
     </section>
 
     <div class="section-head">

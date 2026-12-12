@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="ko" class="kp-normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>태권체크 입구</title>
+  <meta name="description" content="출석체크만 하는 태권도장 입구용 키오스크 · 4자리 번호를 누르면 사범님 폰에 실시간 등원" />
+  <meta name="application-name" content="태권체크 입구" />
+  <meta name="apple-mobile-web-app-title" content="태권체크 입구" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#f4f7fb" />
+  <link rel="manifest" href="./manifest-entry.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon-pro.svg" />
+  <link rel="apple-touch-icon" href="./icon-pro-192.png?v=53" />
+  <script>
+    /* 키패드 크기는 첫 화면이 그려지기 전에 적용합니다(깜빡임 방지). */
+    (function () {
+      try {
+        var s = localStorage.getItem('tk_entry_keypad_size');
+        if (s === 'large' || s === 'xlarge') document.documentElement.className = 'kp-' + s;
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text: #0f172a;
+      --sub: #334155;
+      --muted: #64748b;
+      --border: #dbe4f0;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --warn: #92400e;
+      --warn-bg: #fef3c7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --key-h: 60px;
+      --key-fs: 22px;
+    }
+    html.kp-normal { --key-h: 60px; --key-fs: 22px; }
+    html.kp-large { --key-h: 74px; --key-fs: 26px; }
+    html.kp-xlarge { --key-h: 88px; --key-fs: 30px; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background: linear-gradient(180deg, #f9fbff 0%, #eef3f9 100%);
+      color: var(--text);
+      overflow: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+    button { font-family: inherit; }
+    .app {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+    }
+
+    /* ---------- 상단 ---------- */
+    .top {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "brand menu" "right right";
+      align-items: center;
+      gap: 7px 8px;
+      padding: 8px 10px 6px;
+      min-width: 0;
+    }
+    .brand { grid-area: brand; display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-icon { width: 34px; height: 34px; border-radius: 9px; flex: 0 0 auto; display: block; }
+    .brand-text { min-width: 0; }
+    .brand-title {
+      font-size: 17px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.15;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand-sub { font-size: 10.5px; font-weight: 800; color: var(--muted); letter-spacing: 0.2px; margin-top: 1px; }
+    .hdr-right { grid-area: right; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-start; }
+    .clock-chip {
+      font-variant-numeric: tabular-nums;
+      font-size: 15px; font-weight: 900; letter-spacing: -0.3px;
+      color: var(--primary-dark);
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 11px;
+      white-space: nowrap;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 36px; padding: 0 11px;
+      border: 1.5px solid #cbd5e1; border-radius: 999px;
+      background: #ffffff; color: var(--sub);
+      font-size: 12.5px; font-weight: 800; letter-spacing: -0.2px;
+      cursor: pointer; white-space: nowrap;
+    }
+    .pill .ico { font-size: 14px; line-height: 1; }
+    .pill[data-tone="online"] { background: #ecfdf5; border-color: #86efac; color: #166534; }
+    .pill[data-tone="connecting"] { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    .pill[data-tone="offline"] { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+    .pill[data-tone="error"] { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+    .pill.off { color: #94a3b8; }
+    .menu-btn {
+      grid-area: menu;
+      width: 40px; height: 40px; flex: 0 0 auto;
+      border: 1.5px solid #cbd5e1; border-radius: 12px;
+      background: #ffffff; color: var(--text);
+      font-size: 21px; font-weight: 900; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .menu-btn:active { background: #eff6ff; border-color: #93c5fd; }
+
+    /* ---------- 본문 ---------- */
+    main {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto auto;
+      align-content: center;
+      gap: 10px;
+      padding: 0 10px 10px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .panel {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      min-width: 0;
+    }
+    .panel.kiosk { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+    .panel.pad { display: flex; flex-direction: column; gap: 9px; justify-content: flex-start; }
+
+    .pin-row { display: flex; justify-content: center; align-items: center; gap: clamp(6px, 2.2vw, 14px); }
+    .pin-box {
+      width: clamp(56px, 17.5vw, 104px);
+      height: clamp(64px, 19vw, 112px);
+      border-radius: 20px;
+      border: 3px solid #94a3b8;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: clamp(30px, 9.6vw, 58px);
+      font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+    .pin-box.active { border-color: var(--primary); background: #eff6ff; color: var(--primary-dark); }
+    .pin-box.shake { border-color: #ef4444; background: #fef2f2; color: var(--err); animation: shakeX 0.34s ease; }
+    @keyframes shakeX { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+    .cand-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 0 3px;
+      font-size: 11.5px; font-weight: 800; color: var(--muted);
+    }
+    .cand-head .today-count { color: var(--primary-dark); }
+    .candidates { display: flex; flex-direction: column; gap: 7px; max-height: 206px; overflow-y: auto; }
+    .cand-empty {
+      padding: 12px 10px; border-radius: 14px; background: #f8fafc; border: 1.5px dashed #cbd5e1;
+      font-size: 13px; font-weight: 700; color: var(--muted); text-align: center; line-height: 1.45;
+      word-break: keep-all;
+    }
+    .cand-empty.err { background: var(--err-bg); border-color: #fca5a5; color: var(--err); }
+    .cand-card {
+      position: relative;
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 13px;
+      border: 2px solid #dbe4f0; border-radius: 15px;
+      background: #f8fafc;
+      cursor: pointer; text-align: left;
+      transition: border-color 0.13s ease, background 0.13s ease;
+      width: 100%;
+    }
+    .cand-card.on { border-color: var(--primary); background: #eff6ff; }
+    .cand-card .c-name { font-size: 19px; font-weight: 900; letter-spacing: -0.4px; color: var(--text); }
+    .cand-card .c-meta { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 1px; }
+    .cand-card .c-flag {
+      margin-left: auto; flex: 0 0 auto;
+      font-size: 10.5px; font-weight: 900; color: #1e40af;
+      background: #dbeafe; border: 1px solid #93c5fd; border-radius: 999px;
+      padding: 3px 8px; white-space: nowrap;
+    }
+    .cand-card .c-flag.out { color: #065f46; background: #d1fae5; border-color: #6ee7b7; }
+
+    .banner {
+      padding: 10px 12px; border-radius: 14px;
+      background: #f8fafc; border: 1.5px solid #cbd5e1;
+      font-size: 14.5px; font-weight: 800; color: var(--text); text-align: center;
+      line-height: 1.35; word-break: keep-all;
+    }
+    .banner.ok { background: var(--ok-bg); border-color: #34d399; color: var(--ok); }
+    .banner.warn { background: var(--warn-bg); border-color: #f59e0b; color: var(--warn); }
+    .banner.err { background: var(--err-bg); border-color: #f87171; color: var(--err); }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: var(--key-h);
+      gap: 8px;
+      padding: 9px;
+      background: #eef3f9;
+      border: 1.5px solid #d5e0ee;
+      border-radius: 18px;
+    }
+    .key-btn {
+      height: var(--key-h);
+      border: 2px solid #93c5fd;
+      border-radius: 15px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: var(--key-fs);
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: 0 4px 0 #bfdbfe;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      user-select: none;
+    }
+    .key-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #93c5fd; background: #dbeafe; }
+    .key-btn.sub {
+      background: #e2e8f0; border-color: #94a3b8; color: var(--text);
+      box-shadow: 0 4px 0 #94a3b8;
+      font-size: calc(var(--key-fs) * 0.76);
+      letter-spacing: -0.5px;
+    }
+    .key-btn.sub:active { background: #cbd5e1; }
+    .confirm-btn {
+      height: 58px; flex: 0 0 auto;
+      border: none; border-radius: 16px;
+      background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%);
+      color: #ffffff; font-size: 21px; font-weight: 900; letter-spacing: -0.3px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    }
+    .confirm-btn:disabled { background: #e2e8f0; color: #94a3b8; box-shadow: none; cursor: default; }
+
+    /* ---------- 설정 시트 ---------- */
+    .sheet-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(2, 6, 23, 0.5);
+      display: none;
+      align-items: flex-end; justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet-backdrop { isolation: isolate; }
+    .sheet {
+      width: 100%; max-width: 720px;
+      max-height: 90dvh;
+      background: #f4f7fb;
+      border-radius: 22px 22px 0 0;
+      display: flex; flex-direction: column;
+      animation: sheetUp 0.22s ease;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      transform: translateZ(0);
+      will-change: transform;
+    }
+    @keyframes sheetUp { from { transform: translateY(18px); opacity: 0.4; } to { transform: translateY(0); opacity: 1; } }
+    .sheet-head {
+      flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 14px 16px 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .sheet-head strong { font-size: 16.5px; font-weight: 900; letter-spacing: -0.4px; }
+    .sheet-close {
+      border: 1.5px solid #cbd5e1; background: #ffffff; color: var(--sub);
+      border-radius: 10px; padding: 7px 11px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .sheet-body { flex: 1 1 auto; overflow-y: auto; padding: 12px 14px 22px; }
+
+    .card {
+      background: #ffffff; border: 1.5px solid var(--border); border-radius: 18px;
+      padding: 13px 14px 14px; margin-bottom: 11px;
+    }
+    .card h3 {
+      margin: 0 0 10px; font-size: 14.5px; font-weight: 900; letter-spacing: -0.35px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .card h3 .right { margin-left: auto; font-size: 11px; font-weight: 800; color: var(--muted); }
+    .note { margin: 9px 0 0; font-size: 11.5px; font-weight: 700; color: var(--muted); line-height: 1.55; word-break: keep-all; }
+    .note b { color: var(--sub); }
+
+    .sync-hero {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 12px; border-radius: 14px;
+      background: #f8fafc; border: 1.5px solid #cbd5e1;
+    }
+    .sync-hero .ico { font-size: 19px; line-height: 1; flex: 0 0 auto; }
+    .sync-hero .t1 { font-size: 14px; font-weight: 900; letter-spacing: -0.3px; }
+    .sync-hero .t2 { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 2px; line-height: 1.4; word-break: keep-all; }
+    .sync-hero.on { background: #ecfdf5; border-color: #86efac; }
+    .sync-hero.on .t1 { color: #166534; }
+    .sync-hero.busy { background: #fffbeb; border-color: #fcd34d; }
+    .sync-hero.err { background: #fef2f2; border-color: #fca5a5; }
+    .sync-hero.err .t1 { color: #b91c1c; }
+
+    .field { margin-top: 10px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 900; color: var(--sub); margin-bottom: 5px; }
+    .inp {
+      width: 100%; height: 46px; padding: 0 12px;
+      border: 1.5px solid #cbd5e1; border-radius: 12px;
+      background: #ffffff; color: var(--text);
+      font-family: inherit; font-size: 14px; font-weight: 700;
+      outline: none;
+    }
+    .inp:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .row2 { display: flex; gap: 8px; margin-top: 8px; }
+    .row2 .inp { flex: 1 1 0; min-width: 0; }
+    .btn-row { display: flex; gap: 8px; margin-top: 9px; }
+    .btn {
+      flex: 1 1 0; min-width: 0; min-height: 46px; padding: 10px 8px;
+      border-radius: 13px; border: 1.5px solid #cbd5e1; background: #ffffff; color: var(--sub);
+      font-size: 13px; font-weight: 900; letter-spacing: -0.2px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      line-height: 1.25;
+    }
+    .btn.primary { background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%); border-color: transparent; color: #ffffff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22); }
+    .btn.primary:disabled { background: #cbd5e1; box-shadow: none; color: #ffffff; }
+    .btn.ghost { background: #f8fafc; }
+    .btn.danger { color: #b91c1c; border-color: #fca5a5; background: #fef2f2; }
+    .link-box {
+      display: none; margin-top: 9px; padding: 9px 10px;
+      border: 1.5px dashed #93c5fd; border-radius: 12px; background: #eff6ff;
+      font-size: 11px; font-weight: 700; color: #1e3a8a; word-break: break-all; line-height: 1.5;
+      -webkit-user-select: all; user-select: all;
+    }
+    .link-box.show { display: block; }
+
+    .seg { display: flex; gap: 6px; }
+    .seg button {
+      flex: 1 1 0; min-width: 0;
+      height: 46px; border-radius: 12px; border: 1.5px solid #cbd5e1; background: #f8fafc;
+      color: var(--sub); font-size: 13.5px; font-weight: 900; cursor: pointer;
+    }
+    .seg button.on { background: #eff6ff; border-color: var(--primary); color: var(--primary-dark); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12); }
+
+    .toggle-row {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 10px 12px; border-radius: 13px; border: 1.5px solid #cbd5e1; background: #f8fafc;
+      cursor: pointer; text-align: left;
+    }
+    .toggle-row .tr-text { flex: 1 1 auto; min-width: 0; }
+    .toggle-row .tr-title { font-size: 13px; font-weight: 900; color: var(--text); }
+    .toggle-row .tr-sub { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .switch {
+      flex: 0 0 auto; min-width: 62px; height: 32px; padding: 0 10px;
+      border-radius: 999px; background: #e2e8f0; color: #64748b;
+      font-size: 12px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .switch.on { background: #dcfce7; color: #166534; }
+
+    .today-list { display: flex; flex-direction: column; gap: 7px; margin-top: 9px; }
+    .today-empty { padding: 10px; border-radius: 12px; background: #f8fafc; border: 1.5px dashed #cbd5e1; text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .today-row {
+      display: flex; align-items: center; gap: 9px;
+      padding: 8px 10px; border-radius: 12px; border: 1.5px solid #e2e8f0; background: #f8fafc;
+    }
+    .today-row .t-time { flex: 0 0 auto; font-size: 12.5px; font-weight: 900; color: var(--primary-dark); font-variant-numeric: tabular-nums; }
+    .today-row .t-main { flex: 1 1 auto; min-width: 0; }
+    .today-row .t-name { font-size: 13.5px; font-weight: 900; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .today-row .t-sub { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 1px; }
+    .today-row .t-cancel {
+      flex: 0 0 auto; padding: 6px 9px; border-radius: 9px;
+      border: 1.5px solid #fca5a5; background: #fff; color: #b91c1c;
+      font-size: 11px; font-weight: 900; cursor: pointer;
+    }
+    .patch-row { display: flex; justify-content: flex-end; margin: 2px 2px 0; }
+    .patch-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      background: #eef3f9; border: 1px solid #dbe4f0; color: #7b8798;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.02em; cursor: pointer; user-select: none;
+    }
+    .patch-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: #38e29d; box-shadow: 0 0 6px rgba(56, 226, 157, 0.7); }
+
+    /* ---------- 토스트 · 성공 연출 ---------- */
+    .toast {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(10px);
+      z-index: 90; max-width: min(84vw, 460px);
+      padding: 10px 15px; border-radius: 12px;
+      background: #0f172a; color: #ffffff;
+      font-size: 12.5px; font-weight: 800; line-height: 1.45; text-align: center;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      word-break: keep-all;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .success {
+      position: fixed; inset: 0; z-index: 80;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(15, 23, 42, 0.32);
+      padding: 20px;
+    }
+    .success.show { display: flex; animation: fadeIn 0.14s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .success-card {
+      width: min(360px, 88vw);
+      background: #ffffff; border-radius: 26px;
+      padding: 26px 22px 24px; text-align: center;
+      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.3);
+      animation: popCard 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popCard { from { transform: scale(0.82); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .success-check {
+      width: 72px; height: 72px; margin: 0 auto 14px;
+      border-radius: 50%;
+      background: var(--ok-bg); color: #15803d;
+      font-size: 38px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.12);
+    }
+    .success-card.out .success-check { background: #e0f2fe; color: #0369a1; box-shadow: 0 0 0 8px rgba(56, 189, 248, 0.14); }
+    .success-name { font-size: 29px; font-weight: 900; letter-spacing: -0.8px; color: var(--text); }
+    .success-kind { margin-top: 6px; font-size: 14px; font-weight: 800; color: var(--muted); }
+    .success-card.out .success-kind { color: #0369a1; }
+
+    /* ---------- 화면 폭에 따른 배치 ---------- */
+    @media (max-height: 740px) {
+      main { align-content: start; }
+    }
+    @media (max-width: 430px) {
+      .clock-chip { font-size: 14px; padding: 6px 10px; }
+      .brand-title { font-size: 16px; }
+      .candidates { max-height: 176px; }
+    }
+    @media (max-height: 620px) {
+      .panel { padding: 10px; border-radius: 18px; }
+      .brand-icon { width: 30px; height: 30px; }
+      .candidates { max-height: 120px; }
+      .banner { font-size: 13px; padding: 8px 10px; }
+    }
+    /* 태블릿·PC: 한 줄 헤더 + 왼쪽 출석 · 오른쪽 키패드 */
+    @media (min-width: 641px) {
+      .top { display: flex; align-items: center; gap: 8px; }
+      .hdr-right { margin-left: auto; flex-wrap: nowrap; }
+      .brand-title { font-size: 19px; }
+    }
+    /* 넓은 화면(태블릿·PC): 키패드가 화면 높이를 채웁니다 (설정한 크기는 최소 높이가 됩니다) */
+    @media (min-width: 600px) {
+      .panel.pad { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 9px; }
+      .keypad { height: 100%; grid-auto-rows: minmax(var(--key-h), 1fr); }
+      .key-btn { height: auto; min-height: var(--key-h); font-size: clamp(var(--key-fs), 5vh, 58px); }
+      .key-btn.sub { font-size: clamp(calc(var(--key-fs) * 0.76), 3.8vh, 44px); }
+      .pin-box { font-size: clamp(48px, 6vw, 76px); }
+    }
+    @media (min-width: 600px) and (orientation: portrait) {
+      main { grid-template-rows: auto minmax(0, 1fr); }
+    }
+    @media (min-width: 760px) and (orientation: landscape) {
+      main { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+      .panel.kiosk { justify-content: center; }
+      .pin-row { gap: 14px; }
+      .candidates { max-height: 240px; }
+      .success-name { font-size: 34px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <img class="brand-icon" src="./icon-pro-192.png?v=53" alt="" width="34" height="34" />
+        <div class="brand-text">
+          <div class="brand-title">태권체크 입구</div>
+          <div class="brand-sub">출석 전용</div>
+        </div>
+      </div>
+      <div class="hdr-right">
+        <div class="clock-chip" id="clock">--:--:--</div>
+        <button class="pill" id="voiceBtn" type="button" aria-pressed="true" aria-label="음성 안내">
+          <span class="ico" id="voiceIcon">🔊</span><span class="pill-txt" id="voiceTxt">음성 ON</span>
+        </button>
+        <button class="pill" id="syncBtn" type="button" aria-label="실시간 연동 상태">
+          <span class="ico" id="syncIcon">⚪</span><span class="pill-txt" id="syncTxt">로컬 모드</span>
+        </button>
+      </div>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="간단 설정">=</button>
+    </header>
+
+    <main>
+      <section class="panel kiosk">
+        <div class="pin-row" id="pinRow">
+          <div class="pin-box active" data-i="0"></div>
+          <div class="pin-box" data-i="1"></div>
+          <div class="pin-box" data-i="2"></div>
+          <div class="pin-box" data-i="3"></div>
+        </div>
+        <div class="cand-head">
+          <span id="candLabel">번호를 누르면 이름이 나옵니다</span>
+          <span class="today-count" id="todayCount">오늘 등원 0명</span>
+        </div>
+        <div class="candidates" id="candidates"></div>
+        <div class="banner" id="banner">대기 중 · 번호를 입력해 주세요</div>
+      </section>
+
+      <section class="panel pad">
+        <div class="keypad" id="keypad">
+          <button class="key-btn" type="button" data-key="1">1</button>
+          <button class="key-btn" type="button" data-key="2">2</button>
+          <button class="key-btn" type="button" data-key="3">3</button>
+          <button class="key-btn" type="button" data-key="4">4</button>
+          <button class="key-btn" type="button" data-key="5">5</button>
+          <button class="key-btn" type="button" data-key="6">6</button>
+          <button class="key-btn" type="button" data-key="7">7</button>
+          <button class="key-btn" type="button" data-key="8">8</button>
+          <button class="key-btn" type="button" data-key="9">9</button>
+          <button class="key-btn sub" type="button" data-key="clear">전체지움</button>
+          <button class="key-btn" type="button" data-key="0">0</button>
+          <button class="key-btn sub" type="button" data-key="back">← 지움</button>
+        </div>
+        <button class="confirm-btn" id="confirmBtn" type="button" disabled>출석 확인</button>
+      </section>
+    </main>
+  </div>
+
+  <!-- 간단 설정 -->
+  <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-head">
+        <strong id="sheetTitle">⚙️ 간단 설정</strong>
+        <button class="sheet-close" id="sheetClose" type="button">닫기 ✕</button>
+      </div>
+      <div class="sheet-body">
+        <!-- 1. 실시간 연동 -->
+        <section class="card" id="secSync">
+          <h3>☁️ 실시간 연동 (도장 연결)</h3>
+          <div class="sync-hero" id="syncHero">
+            <span class="ico" id="heroIcon">⚪</span>
+            <div>
+              <div class="t1" id="heroTitle">⚪ 이 기기만 저장</div>
+              <div class="t2" id="heroSub">연결하면 사범님 폰과 같은 명단으로 출석합니다.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="syncUrl">Firebase DB 주소</label>
+            <input class="inp" id="syncUrl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://내프로젝트-default-rtdb.firebaseio.com" />
+          </div>
+          <div class="row2">
+            <input class="inp" id="syncCode" type="text" autocomplete="off" placeholder="도장 코드 (예: 0000)" aria-label="도장 코드" />
+            <input class="inp" id="syncPin" type="tel" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="비밀번호 4~6자리" aria-label="비밀번호" />
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="syncConnectBtn" type="button">연결 및 실시간 동기화 시작</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn ghost" id="syncLinkBtn" type="button">🔗 이 기기 연결 링크</button>
+            <button class="btn danger" id="syncOffBtn" type="button">연동 해제</button>
+          </div>
+          <div class="link-box" id="linkBox"></div>
+          <p class="note">사범님 PRO 앱의 <b>☁️ 실시간 연동</b>과 <b>같은 DB 주소·도장 코드·비밀번호</b>를 넣으면 수련생 명단이 그대로 뜹니다. 아이가 번호를 누르면 사범님 폰에 즉시 등원이 찍히고, 관장님 폰으로 보호자 문자가 자동 전송됩니다.</p>
+        </section>
+
+        <!-- 2. 키패드 크기 -->
+        <section class="card">
+          <h3>🔢 키패드 크기</h3>
+          <div class="seg" id="sizeSeg">
+            <button type="button" data-size="normal">보통</button>
+            <button type="button" data-size="large">크게</button>
+            <button type="button" data-size="xlarge">아주 크게</button>
+          </div>
+          <p class="note">누르는 즉시 뒤쪽 키패드가 바뀌고, 앱을 다시 켜도 그대로 유지됩니다.</p>
+        </section>
+
+        <!-- 3. 오늘 등·하원 -->
+        <section class="card">
+          <h3>📋 오늘 등·하원 <span class="right" id="todayHead">0명</span></h3>
+          <div class="today-list" id="todayList"></div>
+          <p class="note">실수로 찍었으면 <b>[등원 취소]</b>를 눌러 주세요. 사범님 폰에서도 함께 지워집니다.</p>
+        </section>
+
+        <!-- 4. 음성 안내 -->
+        <section class="card">
+          <h3>🔊 음성 안내</h3>
+          <button class="toggle-row" id="voiceRow" type="button" aria-pressed="true">
+            <span class="tr-text">
+              <span class="tr-title">출석할 때 이름을 읽어 줍니다</span>
+              <span class="tr-sub">끄면 화면으로만 알려 줍니다</span>
+            </span>
+            <span class="switch on" id="voiceSwitch">ON</span>
+          </button>
+        </section>
+
+        <!-- 5. 새로고침 -->
+        <section class="card">
+          <h3>🔄 새로고침</h3>
+          <div class="btn-row" style="margin-top:0;">
+            <button class="btn ghost" id="reloadBtn" type="button">최신 버전으로 새로고침</button>
+          </div>
+          <p class="note">명단·출석 기록은 그대로 두고 화면만 새로 불러옵니다.</p>
+        </section>
+
+        <div class="patch-row">
+          <span class="patch-tag" id="patchTag" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="dot"></i>Patch 1.0.53 🔄</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="success" id="success">
+    <div class="success-card" id="successCard">
+      <div class="success-check">✓</div>
+      <div class="success-name" id="successName"></div>
+      <div class="success-kind" id="successKind"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         태권체크 입구 — 출석체크만 하는 키오스크 (tkpro v53)
+         · 명단·출석은 PRO 앱과 같은 Firebase 저장 공간(dojangs/{도장}_{해시})을 씁니다.
+         · 출석 기록은 attendanceLog(날짜별)만 씁니다. 명단은 읽기만 합니다.
+         · 연결하지 않으면 이 기기에만 저장합니다.
+         ========================================================= */
+
+      var K = {
+        cfg: 'tk_entry_sync_cfg_v1',
+        device: 'tk_entry_device_v1',
+        att: 'tk_entry_attendance_v1',
+        size: 'tk_entry_keypad_size',
+        voice: 'tk_entry_voice_v1',
+        stuCache: 'tk_entry_students_cache_v1',
+        smsCache: 'tk_entry_sms_cache_v1'
+      };
+      var PRO_KEYS = { students: 'tkp_students_v1', sms: 'tkp_sms_cfg_v1' };
+      var SYNC_SDK_APP = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js';
+      var SYNC_SDK_DB = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js';
+      var SMS_DEFAULT_TEMPLATES = {
+        inTemplate: '[차오름 태권도] {time} {name} 학생이 등원하였습니다.',
+        outTemplate: '[차오름 태권도] {time} {name} 학생이 하원하였습니다.'
+      };
+      var BANNER_IDLE = '대기 중 · 번호를 입력해 주세요';
+
+      /* ---------- 작은 도구 ---------- */
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+      function todayKey(d) {
+        d = d || new Date();
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+      function hhmm(d) { return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+      function clone(o) { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return {}; } }
+      function lsGet(k, d) {
+        try {
+          var v = localStorage.getItem(k);
+          return v === null ? d : JSON.parse(v);
+        } catch (e) { return d; }
+      }
+      function lsSet(k, v) {
+        try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+      }
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function el(id) { return document.getElementById(id); }
+
+      /* ---------- 상태 ---------- */
+      var state = {
+        students: [],
+        byId: {},
+        attendance: {},
+        sms: null,
+        pin: '',
+        selectedId: null,
+        voice: true,
+        size: 'normal'
+      };
+      var SYNC = { app: null, db: null, status: 'local', cfg: null, listeners: false, attempt: 0, appNo: 0, device: '' };
+      var autoTimer = null;
+      var mismatchTimer = null;
+      var successTimer = null;
+      var sheetOpen = false;
+      var toastTimer = null;
+      var audioCtx = null;
+
+      /* =========================================================
+         저장값 읽기
+         ========================================================= */
+      function bootLocal() {
+        var size = '';
+        try { size = localStorage.getItem(K.size) || ''; } catch (e) {}
+        if (size !== 'large' && size !== 'xlarge') size = 'normal';
+        state.size = size;
+        applyKeypadSize(size, true);
+
+        var voice = lsGet(K.voice, null);
+        state.voice = (voice === false) ? false : true;
+
+        var att = lsGet(K.att, null);
+        if (!att || typeof att !== 'object' || Array.isArray(att)) att = {};
+        state.attendance = att;
+
+        var stu = lsGet(K.stuCache, null);
+        if (!Array.isArray(stu)) stu = lsGet(PRO_KEYS.students, null);
+        setStudents(Array.isArray(stu) ? stu : [], false);
+
+        var sms = lsGet(K.smsCache, null);
+        if (!sms) sms = lsGet(PRO_KEYS.sms, null);
+        if (sms && typeof sms === 'object') state.sms = sms;
+
+        try {
+          SYNC.device = localStorage.getItem(K.device) || '';
+          if (!SYNC.device) {
+            SYNC.device = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            localStorage.setItem(K.device, SYNC.device);
+          }
+        } catch (e) {
+          SYNC.device = 'e' + Math.random().toString(36).slice(2, 10);
+        }
+
+        var cfg = lsGet(K.cfg, null);
+        if (cfg && typeof cfg === 'object' && cfg.room) SYNC.cfg = cfg;
+      }
+
+      /* =========================================================
+         명단
+         ========================================================= */
+      function normalizeStudent(s, i) {
+        s = s || {};
+        var digits = String(s.d4 || '').replace(/\D/g, '');
+        return {
+          id: String(s.id || ('S' + String(i + 1).padStart(3, '0'))),
+          num: Number(s.num) || (i + 1),
+          name: String(s.name || '').trim(),
+          belt: String(s.belt || ''),
+          grade: String(s.grade || ''),
+          phone: String(s.phone || ''),
+          d4: digits ? digits.slice(-4).padStart(4, '0') : '',
+          status: String(s.status || '유지')
+        };
+      }
+      function setStudents(arr, cache) {
+        var out = [];
+        for (var i = 0; i < arr.length; i++) {
+          var st = normalizeStudent(arr[i], i);
+          if (st.name) out.push(st);
+        }
+        state.students = out;
+        var map = {};
+        for (var j = 0; j < out.length; j++) map[out[j].id] = out[j];
+        state.byId = map;
+        if (cache !== false) lsSet(K.stuCache, out);
+        renderStudents();
+      }
+      function isPaused(s) {
+        var st = String((s && s.status) || '').trim();
+        return st.indexOf('휴관') >= 0;
+      }
+      function matchStudents() {
+        if (state.pin.length !== 4) return [];
+        var out = [];
+        for (var i = 0; i < state.students.length; i++) {
+          var s = state.students[i];
+          if (s.d4 && s.d4 === state.pin) out.push(s);
+        }
+        return out;
+      }
+
+      /* =========================================================
+         화면
+         ========================================================= */
+      function applyKeypadSize(size, silent) {
+        if (size !== 'large' && size !== 'xlarge') size = 'normal';
+        state.size = size;
+        document.documentElement.className = 'kp-' + size;
+        try { localStorage.setItem(K.size, size); } catch (e) {}
+        var seg = el('sizeSeg');
+        if (seg) {
+          var btns = seg.querySelectorAll('button[data-size]');
+          for (var i = 0; i < btns.length; i++) {
+            btns[i].classList.toggle('on', btns[i].getAttribute('data-size') === size);
+          }
+        }
+        if (!silent) toast('키패드 크기: ' + (size === 'normal' ? '보통' : size === 'large' ? '크게' : '아주 크게'));
+      }
+
+      function setBanner(text, tone) {
+        var b = el('banner');
+        if (!b) return;
+        b.textContent = text;
+        b.className = 'banner' + (tone ? ' ' + tone : '');
+      }
+
+      function renderPin() {
+        var boxes = el('pinRow').children;
+        for (var i = 0; i < boxes.length; i++) {
+          boxes[i].textContent = state.pin.charAt(i) || '';
+          boxes[i].classList.toggle('active', i === state.pin.length);
+          boxes[i].classList.remove('shake');
+        }
+        el('confirmBtn').disabled = !(state.selectedId && state.pin.length === 4);
+      }
+
+      function renderStudents() {
+        var wrap = el('candidates');
+        if (!wrap) return;
+        var matches = matchStudents();
+        var html = '';
+        if (!state.students.length) {
+          html = '<div class="cand-empty">수련생 명단이 아직 없습니다.<br>= 설정 → ☁️ 실시간 연동을 켜 주세요.</div>';
+          el('candLabel').textContent = '명단 없음';
+        } else if (state.pin.length < 4) {
+          html = '<div class="cand-empty">4자리 번호를 누르면 이름이 나타납니다</div>';
+          el('candLabel').textContent = '번호를 누르면 이름이 나옵니다';
+        } else if (!matches.length) {
+          html = '<div class="cand-empty err">일치하는 번호가 없습니다 · 다시 눌러 주세요</div>';
+          el('candLabel').textContent = '일치하는 번호 없음';
+        } else {
+          el('candLabel').textContent = matches.length > 1 ? ('같은 번호 ' + matches.length + '명 · 이름을 고르세요') : '확인해 주세요';
+          for (var i = 0; i < matches.length; i++) {
+            var s = matches[i];
+            var on = s.id === state.selectedId;
+            var rec = (state.attendance[todayKey()] || {})[s.id];
+            var flag = '';
+            if (rec) flag = rec.outTime ? '<span class="c-flag out">하원 ' + esc(rec.outTime) + '</span>' : '<span class="c-flag">등원 ' + esc(rec.inTime) + '</span>';
+            else if (isPaused(s)) flag = '<span class="c-flag" style="color:#92400e;background:#fef3c7;border-color:#fcd34d;">휴관</span>';
+            var meta = [s.grade, s.belt].filter(Boolean).join(' · ');
+            html += '<button class="cand-card' + (on ? ' on' : '') + '" type="button" data-pick="' + esc(s.id) + '">'
+              + '<span><span class="c-name">' + esc(s.name) + '</span>'
+              + (meta ? '<span class="c-meta" style="display:block;">' + esc(meta) + '</span>' : '')
+              + '</span>' + flag + '</button>';
+          }
+        }
+        wrap.innerHTML = html;
+        renderTodayCount();
+      }
+
+      function renderTodayCount() {
+        var rec = state.attendance[todayKey()] || {};
+        var n = 0, out = 0;
+        for (var k in rec) {
+          if (!Object.prototype.hasOwnProperty.call(rec, k)) continue;
+          n++;
+          if (rec[k] && rec[k].outTime) out++;
+        }
+        var t = el('todayCount');
+        if (t) t.textContent = '오늘 등원 ' + n + '명' + (out ? ' · 하원 ' + out + '명' : '');
+        var h = el('todayHead');
+        if (h) h.textContent = n + '명';
+      }
+
+      function renderTodayList() {
+        var box = el('todayList');
+        if (!box) return;
+        var rec = state.attendance[todayKey()] || {};
+        var rows = [];
+        for (var sid in rec) {
+          if (!Object.prototype.hasOwnProperty.call(rec, sid)) continue;
+          var r = rec[sid] || {};
+          rows.push({ sid: sid, r: r, name: (state.byId[sid] && state.byId[sid].name) || ('번호 ' + sid) });
+        }
+        rows.sort(function (a, b) { return (Number(a.r.inTs) || 0) - (Number(b.r.inTs) || 0); });
+        renderTodayCount();
+        if (!rows.length) {
+          box.innerHTML = '<div class="today-empty">아직 오늘 등원한 수련생이 없습니다</div>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < rows.length; i++) {
+          var x = rows[i];
+          var sub = '등원 ' + (x.r.inTime || '-');
+          if (x.r.outTime) sub += ' · 하원 ' + x.r.outTime;
+          html += '<div class="today-row">'
+            + '<div class="t-time">' + esc(x.r.inTime || '--:--') + '</div>'
+            + '<div class="t-main"><div class="t-name">' + esc(x.name) + '</div><div class="t-sub">' + esc(sub) + '</div></div>'
+            + '<button class="t-cancel" type="button" data-cancel="' + esc(x.sid) + '">등원 취소</button>'
+            + '</div>';
+        }
+        box.innerHTML = html;
+      }
+
+      function renderVoice() {
+        el('voiceIcon').textContent = state.voice ? '🔊' : '🔇';
+        el('voiceTxt').textContent = state.voice ? '음성 ON' : '음성 OFF';
+        el('voiceBtn').className = 'pill' + (state.voice ? '' : ' off');
+        el('voiceBtn').setAttribute('aria-pressed', state.voice ? 'true' : 'false');
+        var sw = el('voiceSwitch');
+        sw.textContent = state.voice ? 'ON' : 'OFF';
+        sw.className = 'switch' + (state.voice ? ' on' : '');
+        el('voiceRow').setAttribute('aria-pressed', state.voice ? 'true' : 'false');
+      }
+
+      function syncInfo() {
+        var st = SYNC.status;
+        if (st === 'online') return { key: 'online', icon: '🟢', short: '실시간 동기화', title: '🟢 실시간 동기화 중', desc: '아이 번호를 누르면 사범님 폰에 바로 등원이 찍힙니다.', cls: 'on' };
+        if (st === 'connecting') return { key: 'connecting', icon: '🟡', short: '연결 중…', title: '🟡 연결 중…', desc: 'Firebase 서버와 연결하고 있습니다.', cls: 'busy' };
+        if (st === 'offline') return { key: 'offline', icon: '🟠', short: '재연결 중', title: '🟠 연결이 끊겼습니다', desc: '인터넷이 돌아오면 다시 연결됩니다. 그동안 기록도 함께 올라갑니다.', cls: 'err' };
+        if (st === 'error') return { key: 'error', icon: '🔴', short: '연결 오류', title: '🔴 연결하지 못했습니다', desc: 'DB 주소·도장 코드·비밀번호를 확인하고 다시 연결해 주세요.', cls: 'err' };
+        return { key: 'local', icon: '⚪', short: '로컬 모드', title: '⚪ 이 기기만 저장', desc: '연결하면 사범님 폰과 같은 명단으로 출석합니다.', cls: '' };
+      }
+      function renderSync() {
+        var info = syncInfo();
+        var btn = el('syncBtn');
+        btn.setAttribute('data-tone', info.key);
+        el('syncIcon').textContent = info.icon;
+        el('syncTxt').textContent = info.short;
+        btn.setAttribute('aria-label', '실시간 연동 상태: ' + info.short);
+        var hero = el('syncHero');
+        hero.className = 'sync-hero' + (info.cls ? ' ' + info.cls : '');
+        el('heroIcon').textContent = info.icon;
+        el('heroTitle').textContent = info.title;
+        el('heroSub').textContent = info.desc;
+        el('syncConnectBtn').textContent = (SYNC.status === 'online' || SYNC.status === 'connecting' || SYNC.status === 'offline')
+          ? '연결 다시 확인' : '연결 및 실시간 동기화 시작';
+        el('syncConnectBtn').disabled = SYNC.status === 'connecting';
+        el('syncOffBtn').disabled = SYNC.status === 'local';
+      }
+      function renderAll() {
+        renderPin();
+        renderStudents();
+        renderVoice();
+        renderSync();
+        if (sheetOpen) renderTodayList();
+      }
+
+      /* =========================================================
+         숫자 입력 · 출석 처리
+         ========================================================= */
+      function setPinBoxesShake() {
+        var boxes = el('pinRow').children;
+        for (var i = 0; i < boxes.length; i++) boxes[i].classList.add('shake');
+      }
+      function resetPin(silent) {
+        state.pin = '';
+        state.selectedId = null;
+        clearTimeout(autoTimer);
+        renderPin();
+        renderStudents();
+        if (!silent) setBanner(BANNER_IDLE);
+      }
+      function pressDigit(d) {
+        if (state.pin.length >= 4) return;
+        state.pin += d;
+        renderPin();
+        renderStudents();
+        if (state.pin.length !== 4) return;
+        var matches = matchStudents();
+        if (!matches.length) {
+          setBanner('일치하는 번호가 없습니다 · 다시 눌러 주세요', 'err');
+          setPinBoxesShake();
+          clearTimeout(mismatchTimer);
+          mismatchTimer = setTimeout(function () { resetPin(); }, 1700);
+          return;
+        }
+        if (matches.length > 1 && state.selectedId && !matches.some(function (m) { return m.id === state.selectedId; })) {
+          state.selectedId = null;
+        }
+        if (!state.selectedId) state.selectedId = matches[0].id;
+        renderStudents();
+        renderPin();
+        if (matches.length === 1) {
+          setBanner(matches[0].name + ' · 잠시만요', 'ok');
+          clearTimeout(autoTimer);
+          autoTimer = setTimeout(function () {
+            if (state.pin.length === 4) confirmAttendance();
+          }, 550);
+        } else {
+          setBanner('같은 번호 ' + matches.length + '명 · 이름을 고른 뒤 [출석 확인]', 'warn');
+        }
+      }
+      function backspacePin() {
+        clearTimeout(autoTimer);
+        state.pin = state.pin.slice(0, -1);
+        state.selectedId = null;
+        renderPin();
+        renderStudents();
+        setBanner(BANNER_IDLE);
+      }
+      function clearPin() {
+        clearTimeout(autoTimer);
+        clearTimeout(mismatchTimer);
+        resetPin(false);
+      }
+      function pickCandidate(id) {
+        state.selectedId = id;
+        renderStudents();
+        renderPin();
+        var s = state.byId[id];
+        if (s) setBanner(s.name + ' 선택 · [출석 확인]을 눌러 주세요', 'ok');
+      }
+
+      function confirmAttendance() {
+        if (!state.selectedId) return;
+        var st = state.byId[state.selectedId];
+        if (!st) return;
+        clearTimeout(autoTimer);
+        if (isPaused(st)) {
+          setBanner(st.name + ' 수련생은 휴관 상태입니다', 'warn');
+          speak(st.name + ' 수련생은 휴관 상태입니다');
+          return;
+        }
+        var day = todayKey();
+        var now = Date.now();
+        var timeStr = hhmm(new Date(now));
+        if (!state.attendance[day]) state.attendance[day] = {};
+        var dayObj = state.attendance[day];
+        var existing = dayObj[st.id];
+        var kind;
+        if (!existing) {
+          dayObj[st.id] = { inTime: timeStr, inTs: now, outTime: null, outTs: null };
+          kind = 'in';
+        } else {
+          var diffMin = (now - (Number(existing.inTs) || now)) / 60000;
+          if (existing.outTime || diffMin >= 30) {
+            existing.outTime = timeStr;
+            existing.outTs = now;
+            kind = 'out';
+          } else {
+            setBanner(st.name + ' 이미 등원 (' + existing.inTime + ') · 30분 뒤 하원 가능', 'warn');
+            speak(st.name + ' 이미 등원했습니다');
+            return;
+          }
+        }
+        saveAttendance();
+        pushDay(day);
+        showSuccess(st.name, kind, timeStr);
+        speak(st.name + (kind === 'in' ? ' 등원하였습니다' : ' 하원하였습니다'));
+        sendSmsFor(st, kind, timeStr, day);
+        resetPin(true);
+        setBanner(kind === 'in'
+          ? (st.name + ' 등원 완료 · ' + timeStr)
+          : (st.name + ' 하원 완료 · ' + timeStr), 'ok');
+        clearTimeout(mismatchTimer);
+        mismatchTimer = setTimeout(function () {
+          if (!state.pin) setBanner(BANNER_IDLE);
+        }, 4200);
+      }
+
+      function cancelRecord(sid) {
+        var day = todayKey();
+        var dayObj = state.attendance[day];
+        if (!dayObj || !dayObj[sid]) return;
+        var name = (state.byId[sid] && state.byId[sid].name) || '수련생';
+        delete dayObj[sid];
+        if (!Object.keys(dayObj).length) delete state.attendance[day];
+        saveAttendance();
+        pushDay(day);
+        renderTodayList();
+        renderStudents();
+        toast(name + ' 등원을 취소했습니다');
+      }
+
+      function saveAttendance() { lsSet(K.att, state.attendance); }
+
+      /* =========================================================
+         성공 연출 · 소리 · 음성
+         ========================================================= */
+      function showSuccess(name, kind, timeStr) {
+        var box = el('success');
+        var card = el('successCard');
+        card.classList.toggle('out', kind === 'out');
+        el('successName').textContent = name;
+        el('successKind').textContent = (kind === 'in' ? '등원 완료' : '하원 완료') + ' · ' + timeStr;
+        box.classList.add('show');
+        clearTimeout(successTimer);
+        successTimer = setTimeout(function () { box.classList.remove('show'); }, 1400);
+        ding(kind);
+        try { if (navigator.vibrate) navigator.vibrate(kind === 'in' ? 35 : 18); } catch (e) {}
+      }
+      function audio() {
+        if (audioCtx) return audioCtx;
+        try {
+          var C = window.AudioContext || window.webkitAudioContext;
+          if (!C) return null;
+          audioCtx = new C();
+        } catch (e) { audioCtx = null; }
+        return audioCtx;
+      }
+      function ding(kind) {
+        var ctx = audio();
+        if (!ctx) return;
+        try {
+          if (ctx.state === 'suspended') ctx.resume();
+          var freqs = kind === 'in' ? [880, 1320] : [660, 990];
+          freqs.forEach(function (f, i) {
+            var o = ctx.createOscillator();
+            var g = ctx.createGain();
+            o.type = 'sine';
+            o.frequency.value = f;
+            var t = ctx.currentTime + i * 0.1;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+            o.connect(g); g.connect(ctx.destination);
+            o.start(t); o.stop(t + 0.3);
+          });
+        } catch (e) {}
+      }
+      function speak(text) {
+        if (!state.voice || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ko-KR';
+          u.rate = 1;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+      function toggleVoice() {
+        state.voice = !state.voice;
+        lsSet(K.voice, state.voice);
+        renderVoice();
+        toast(state.voice ? '음성 안내를 켰습니다' : '음성 안내를 껐습니다');
+        if (state.voice) speak('음성 안내를 켰습니다');
+      }
+
+      function toast(msg) {
+        var t = el('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+      }
+
+      /* =========================================================
+         보호자 문자 (PRO와 같은 Automate 웹훅)
+         ========================================================= */
+      function formatSmsTime(dateOrTs) {
+        var d = null;
+        if (dateOrTs instanceof Date) d = dateOrTs;
+        else if (typeof dateOrTs === 'number') d = new Date(dateOrTs);
+        else if (typeof dateOrTs === 'string' && dateOrTs.trim()) {
+          var m = dateOrTs.trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+          if (m) { d = new Date(); d.setHours(Number(m[1]), Number(m[2]), 0, 0); }
+          else d = new Date(dateOrTs);
+        }
+        if (!d || isNaN(d.getTime())) d = new Date();
+        var ampm = d.getHours() < 12 ? 'AM' : 'PM';
+        var h = d.getHours() % 12;
+        if (h === 0) h = 12;
+        return ampm + ' ' + pad2(h) + ':' + pad2(d.getMinutes());
+      }
+      function sendSmsFor(st, kind, timeStr, day) {
+        var cfg = state.sms || {};
+        if (!cfg.autoSmsUrl || !String(cfg.autoSmsUrl).trim()) return;
+        if (kind === 'out' && cfg.checkInOnly !== false) return;
+        var tpl = kind === 'out'
+          ? (cfg.outTemplate || SMS_DEFAULT_TEMPLATES.outTemplate)
+          : (cfg.inTemplate || SMS_DEFAULT_TEMPLATES.inTemplate);
+        var msg = String(tpl)
+          .replace(/\{\s*name\s*\}/gi, st.name)
+          .replace(/\{\s*time\s*\}/gi, formatSmsTime(timeStr));
+        sendAutoSms(String(cfg.autoSmsUrl).trim(), String(st.phone || '').replace(/\D/g, ''), st.name, kind, timeStr, day, msg).catch(function () {});
+      }
+      function sendAutoSms(rawUrl, cleanPhone, studentName, eventType, timeStr, dayStr, msg) {
+        var url = String(rawUrl || '').trim();
+        if (!url) return Promise.resolve();
+        var isAutomate = /llamalab\.com\/automate\/cloud\/message/i.test(url);
+        if (isAutomate) {
+          var secret = '', recipient = '';
+          try {
+            var u = new URL(url);
+            secret = u.searchParams.get('secret') || '';
+            recipient = u.searchParams.get('to') || '';
+          } catch (e) {}
+          var form = new URLSearchParams();
+          form.set('secret', secret);
+          form.set('to', recipient);
+          form.set('priority', 'high');
+          form.set('payload', (cleanPhone || '') + '|' + encodeURIComponent(msg || ''));
+          return fetch('https://llamalab.com/automate/cloud/message', {
+            method: 'POST',
+            mode: 'no-cors',
+            keepalive: true,
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: form.toString()
+          });
+        }
+        var isMacroDroid = /trigger\.macrodroid\.com/i.test(url);
+        if (isMacroDroid) {
+          var target = url;
+          try {
+            var u2 = new URL(url);
+            u2.searchParams.set('to', cleanPhone || '');
+            u2.searchParams.set('message', msg || '');
+            u2.searchParams.set('studentName', studentName || '');
+            u2.searchParams.set('eventType', eventType || 'in');
+            u2.searchParams.set('time', timeStr || '');
+            u2.searchParams.set('date', dayStr || '');
+            target = u2.toString();
+          } catch (e) {
+            var sep = url.indexOf('?') >= 0 ? '&' : '?';
+            target = url + sep + 'to=' + encodeURIComponent(cleanPhone || '') + '&message=' + encodeURIComponent(msg || '');
+          }
+          return fetch(target, { method: 'GET', mode: 'no-cors', keepalive: true });
+        }
+        return fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            to: cleanPhone || '',
+            studentName: studentName || '',
+            eventType: eventType || 'in',
+            time: timeStr || '',
+            date: dayStr || '',
+            message: msg || ''
+          })
+        });
+      }
+
+      /* =========================================================
+         ☁️ 실시간 연동 — Firebase Realtime Database
+         · PRO 앱과 같은 저장 구조: dojangs/{도장코드}_{비밀번호해시}/{슬라이스}/{노드}
+         · 여기서는 students(읽기) · attendanceLog(쓰기) · smsConfig(읽기)만 씁니다.
+         ========================================================= */
+      function syncHash(str) {
+        var h = 5381;
+        for (var i = 0; i < str.length; i++) h = (((h << 5) + h) ^ str.charCodeAt(i)) >>> 0;
+        return h.toString(36);
+      }
+      function syncRoomName(code, pin) {
+        var safe = String(code || '').trim().replace(/[.#$\[\]\/]/g, '_').slice(0, 24) || 'dojang';
+        return safe + '_' + syncHash(String(code || '').trim() + '|' + String(pin || ''));
+      }
+      function syncBasePath() { return (SYNC.cfg && SYNC.cfg.room) ? ('dojangs/' + SYNC.cfg.room) : ''; }
+      function syncParseDbUrl(raw) {
+        var s = String(raw || '').trim();
+        if (!s) return '';
+        if (s.charAt(0) === '{') {
+          try {
+            var o = JSON.parse(s);
+            s = String((o && o.databaseURL) || '').trim();
+            if (!s && o && o.projectId) s = 'https://' + String(o.projectId).trim() + '-default-rtdb.firebaseio.com';
+          } catch (e) { return ''; }
+        }
+        s = s.replace(/^[\s"']+|[\s"',]+$/g, '');
+        s = s.replace(/^(databaseURL|databaseUrl|url)\s*[:=]\s*/i, '');
+        s = s.replace(/^[\s"']+|[\s"',]+$/g, '');
+        if (!s) return '';
+        if (!/^https?:\/\//i.test(s)) s = 'https://' + s.replace(/^\/+/, '');
+        s = s.replace(/\/+$/, '');
+        if (!/(\.firebaseio\.com|\.firebasedatabase\.app)$/i.test(s)) return '';
+        if (!/^https:\/\//i.test(s)) return '';
+        return s;
+      }
+      function withTimeout(promise, ms, msg) {
+        return new Promise(function (resolve, reject) {
+          var done = false;
+          var timer = setTimeout(function () { if (!done) { done = true; reject(new Error(msg)); } }, ms);
+          promise.then(function (v) {
+            if (done) return;
+            done = true; clearTimeout(timer); resolve(v);
+          }, function (e) {
+            if (done) return;
+            done = true; clearTimeout(timer); reject(e);
+          });
+        });
+      }
+      function loadScript(src) {
+        return new Promise(function (resolve, reject) {
+          var ex = document.querySelector('script[data-src="' + src + '"]');
+          if (ex) {
+            if (ex.getAttribute('data-loaded') === '1') return resolve();
+            ex.addEventListener('load', function () { resolve(); });
+            ex.addEventListener('error', function () { reject(new Error('sdk')); });
+            return;
+          }
+          var s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.setAttribute('data-src', src);
+          s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
+          s.onerror = function () { reject(new Error('sdk')); };
+          document.head.appendChild(s);
+        });
+      }
+
+      function setSyncStatus(st) {
+        SYNC.status = st;
+        renderSync();
+      }
+
+      function syncConnect(opts) {
+        opts = opts || {};
+        if (SYNC.status === 'connecting') return Promise.resolve(false);
+        var url = syncParseDbUrl(el('syncUrl') ? el('syncUrl').value : '');
+        var code = el('syncCode') ? String(el('syncCode').value).trim() : '';
+        var pin = el('syncPin') ? String(el('syncPin').value).trim() : '';
+        if (!url) { toast('Firebase DB 주소를 확인해 주세요'); return Promise.resolve(false); }
+        if (!code) { toast('도장 코드를 입력해 주세요'); return Promise.resolve(false); }
+        if (!/^\d{4,6}$/.test(pin)) { toast('비밀번호는 숫자 4~6자리입니다'); return Promise.resolve(false); }
+
+        var attempt = ++SYNC.attempt;
+        var stale = function () { return SYNC.attempt !== attempt; };
+        setSyncStatus('connecting');
+        var localBefore = clone(state.attendance);
+        var prevStudents = state.students.slice();
+
+        return openDb(url).then(function (db) {
+          if (stale()) return false;
+          if (!db) throw new Error('DB');
+          SYNC.cfg = { url: url, code: code, pin: pin, room: syncRoomName(code, pin), on: true, at: Date.now() };
+          return withTimeout(db.ref(syncBasePath()).once('value'), 15000, 'timeout');
+        }).then(function (snap) {
+          if (stale()) return false;
+          var val = (snap && typeof snap.val === 'function') ? snap.val() : null;
+          var serverAtt = readAttendanceSlice(val && val.attendanceLog);
+          /* 서버 데이터를 먼저 받습니다(명단·출석·문자 설정). */
+          var srvStudents = readStudentsSlice(val && val.students);
+          if (srvStudents.length) setStudents(srvStudents, true);
+          if (val && val.smsConfig) readSmsSlice(val.smsConfig);
+          state.attendance = serverAtt;
+          saveAttendance();
+
+          /* 이 기기에만 있던 출석은 이름이 같은 수련생일 때만 서버에 합칩니다. */
+          var pushes = mergeLocalDays(localBefore, serverAtt, prevStudents, state.students);
+          for (var i = 0; i < pushes.length; i++) {
+            state.attendance[pushes[i].day] = pushes[i].merged;
+            pushDay(pushes[i].day);
+          }
+          if (pushes.length) {
+            saveAttendance();
+            var n = 0;
+            for (var p = 0; p < pushes.length; p++) n += pushes[p].added;
+            toast('이 기기에만 있던 출석 ' + n + '건을 서버에 함께 올렸습니다');
+          }
+
+          lsSet(K.cfg, SYNC.cfg);
+          attachListeners();
+          setSyncStatus('online');
+          renderAll();
+          if (!opts.silent) toast('실시간 연동이 연결되었습니다');
+          return true;
+        }).catch(function (err) {
+          if (stale()) return false;
+          var msg = String((err && (err.code || err.message)) || '');
+          setSyncStatus('error');
+          if (/PERMISSION|permission/i.test(msg)) toast('Firebase 규칙에서 읽기·쓰기를 허용해야 합니다');
+          else if (/timeout/i.test(msg)) toast('DB 주소를 찾지 못했습니다 · 주소를 확인해 주세요');
+          else if (/sdk/i.test(msg)) toast('Firebase 연결 파일을 받지 못했습니다 · 인터넷을 확인해 주세요');
+          else toast('서버에 연결하지 못했습니다 · 인터넷과 DB 주소를 확인해 주세요');
+          return false;
+        });
+      }
+
+      function openDb(url) {
+        return loadScript(SYNC_SDK_APP).then(function () {
+          return loadScript(SYNC_SDK_DB);
+        }).then(function () {
+          if (!window.firebase || typeof window.firebase.initializeApp !== 'function') throw new Error('SDK');
+          if (SYNC.app) {
+            try {
+              var p = SYNC.app.delete();
+              if (p && p.catch) p.catch(function () {});
+            } catch (e) {}
+            SYNC.app = null;
+            SYNC.db = null;
+          }
+          SYNC.app = window.firebase.initializeApp({ databaseURL: url }, 'tkentry' + (++SYNC.appNo));
+          SYNC.db = SYNC.app.database();
+          return SYNC.db;
+        });
+      }
+
+      function readStudentsSlice(val) {
+        if (!val || typeof val !== 'object') return [];
+        var node = val[PRO_KEYS.students];
+        var arr = node && node.v;
+        return Array.isArray(arr) ? arr : [];
+      }
+      function readAttendanceSlice(val) {
+        var out = {};
+        if (!val || typeof val !== 'object') return out;
+        for (var day in val) {
+          if (!Object.prototype.hasOwnProperty.call(val, day)) continue;
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
+          var node = val[day];
+          var v = node && node.v;
+          if (v && typeof v === 'object' && Object.keys(v).length) out[day] = v;
+        }
+        return out;
+      }
+      function readSmsSlice(val) {
+        if (!val || typeof val !== 'object') return;
+        var node = val[PRO_KEYS.sms];
+        var v = node && node.v;
+        if (v && typeof v === 'object') {
+          state.sms = v;
+          lsSet(K.smsCache, v);
+        }
+      }
+      function mergeLocalDays(localAtt, serverAtt, prevStudents, serverStudents) {
+        var prev = {}, srv = {};
+        for (var i = 0; i < prevStudents.length; i++) prev[prevStudents[i].id] = prevStudents[i].name;
+        for (var j = 0; j < serverStudents.length; j++) srv[serverStudents[j].id] = serverStudents[j].name;
+        var pushes = [];
+        for (var day in localAtt) {
+          if (!Object.prototype.hasOwnProperty.call(localAtt, day)) continue;
+          var local = localAtt[day] || {};
+          var sday = serverAtt[day] || {};
+          var add = {};
+          var count = 0;
+          for (var sid in local) {
+            if (!Object.prototype.hasOwnProperty.call(local, sid)) continue;
+            if (sday[sid]) continue;
+            if (!srv[sid]) continue;
+            if (!prev[sid] || prev[sid] !== srv[sid]) continue;
+            add[sid] = local[sid];
+            count++;
+          }
+          if (count) pushes.push({ day: day, merged: Object.assign({}, sday, add), added: count });
+        }
+        return pushes;
+      }
+
+      function attachListeners() {
+        if (!SYNC.db || SYNC.listeners) return;
+        var base = syncBasePath();
+        SYNC.db.ref(base + '/students').on('value', function (snap) {
+          var arr = readStudentsSlice(snap && typeof snap.val === 'function' ? snap.val() : null);
+          if (arr.length) setStudents(arr, true);
+        }, function () { if (SYNC.status !== 'local') setSyncStatus('offline'); });
+        SYNC.db.ref(base + '/attendanceLog').on('value', function (snap) {
+          var next = readAttendanceSlice(snap && typeof snap.val === 'function' ? snap.val() : null);
+          state.attendance = next;
+          saveAttendance();
+          renderStudents();
+          if (sheetOpen) renderTodayList();
+          renderPin();
+        }, function () { if (SYNC.status !== 'local') setSyncStatus('offline'); });
+        SYNC.db.ref(base + '/smsConfig').on('value', function (snap) {
+          readSmsSlice(snap && typeof snap.val === 'function' ? snap.val() : null);
+        }, function () {});
+        SYNC.db.ref('.info/connected').on('value', function (snap) {
+          var on = !!(snap && typeof snap.val === 'function' && snap.val());
+          if (SYNC.status === 'local' || SYNC.status === 'connecting' || SYNC.status === 'error') return;
+          setSyncStatus(on ? 'online' : 'offline');
+        });
+        SYNC.listeners = true;
+      }
+
+      function pushDay(day) {
+        if (!SYNC.db || SYNC.status === 'local') return;
+        var base = syncBasePath();
+        if (!base) return;
+        var v = state.attendance[day] || {};
+        var ref = SYNC.db.ref(base + '/attendanceLog/' + day);
+        var done;
+        if (!Object.keys(v).length) done = ref.set(null);
+        else done = ref.set({ updatedAt: Date.now(), deviceId: SYNC.device, v: clone(v) });
+        if (done && done.catch) done.catch(function () {
+          toast('서버에 저장하지 못했습니다 · ☁️ 연결을 확인해 주세요');
+        });
+      }
+
+      function syncDisconnect() {
+        SYNC.attempt++;
+        try { if (SYNC.db) SYNC.db.ref().off(); } catch (e) {}
+        try {
+          if (SYNC.app) {
+            var p = SYNC.app.delete();
+            if (p && p.catch) p.catch(function () {});
+          }
+        } catch (e) {}
+        SYNC.db = null;
+        SYNC.app = null;
+        SYNC.listeners = false;
+        if (SYNC.cfg) { SYNC.cfg.on = false; lsSet(K.cfg, SYNC.cfg); }
+        setSyncStatus('local');
+        toast('연동을 해제했습니다 · 이 기기에만 저장합니다');
+      }
+
+      function syncAutoStart() {
+        var cfg = SYNC.cfg;
+        if (!cfg || !cfg.on || !cfg.url || !cfg.room) return;
+        el('syncUrl').value = cfg.url;
+        el('syncCode').value = cfg.code || '';
+        el('syncPin').value = cfg.pin || '';
+        syncConnect({ silent: true });
+      }
+
+      /* ---------- #sync= 연결 링크 ---------- */
+      function b64Encode(str) {
+        var b = btoa(unescape(encodeURIComponent(str)));
+        return b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+      function b64Decode(s) {
+        var t = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+        while (t.length % 4) t += '=';
+        return decodeURIComponent(escape(atob(t)));
+      }
+      function handleSyncHash() {
+        var h = location.hash || '';
+        if (h.indexOf('#sync=') !== 0) return false;
+        var obj = null;
+        try { obj = JSON.parse(b64Decode(h.slice(6))); } catch (e) { obj = null; }
+        try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+        if (!obj || !obj.u) { toast('연결 링크를 읽지 못했습니다'); return false; }
+        var url = syncParseDbUrl(obj.u);
+        var code = String(obj.c || '').trim();
+        var pin = String(obj.p || '').trim();
+        if (!url || !code || !/^\d{4,6}$/.test(pin)) { toast('연결 링크에 도장 정보가 부족합니다'); return false; }
+        el('syncUrl').value = url;
+        el('syncCode').value = code;
+        el('syncPin').value = pin;
+        openSheet();
+        toast('연결 링크를 읽었습니다 · [연결]을 눌러 주세요');
+        return true;
+      }
+      function copyLink() {
+        var url = syncParseDbUrl(el('syncUrl').value);
+        var code = String(el('syncCode').value).trim();
+        var pin = String(el('syncPin').value).trim();
+        if (!url || !code || !/^\d{4,6}$/.test(pin)) { toast('DB 주소·도장 코드·비밀번호를 먼저 채워 주세요'); return; }
+        var link = location.origin + location.pathname + '#sync=' + b64Encode(JSON.stringify({ u: url, c: code, p: pin }));
+        var box = el('linkBox');
+        box.textContent = link;
+        box.classList.add('show');
+        var ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(link);
+            ok = true;
+          }
+        } catch (e) { ok = false; }
+        if (!ok) {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = link;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            ok = true;
+          } catch (e2) { ok = false; }
+        }
+        toast(ok ? '연결 링크를 복사했습니다 · 공기계에서 여세요' : '링크를 길게 눌러 복사해 주세요');
+      }
+
+      /* =========================================================
+         설정 시트 · 새로고침
+         ========================================================= */
+      function openSheet() {
+        sheetOpen = true;
+        el('sheetBackdrop').classList.add('open');
+        el('sheetBackdrop').setAttribute('aria-hidden', 'false');
+        renderSync();
+        renderTodayList();
+        applyKeypadSize(state.size, true);
+      }
+      function closeSheet() {
+        sheetOpen = false;
+        el('sheetBackdrop').classList.remove('open');
+        el('sheetBackdrop').setAttribute('aria-hidden', 'true');
+      }
+      function hardRefresh() {
+        toast('최신 버전으로 새로고침합니다');
+        var jobs = [];
+        try {
+          if ('caches' in window) {
+            jobs.push(caches.keys().then(function (keys) {
+              return Promise.all(keys.filter(function (k) { return k.indexOf('tkpro-') === 0; }).map(function (k) { return caches.delete(k); }));
+            }).catch(function () {}));
+          }
+        } catch (e) {}
+        Promise.all(jobs).then(function () {
+          setTimeout(function () { location.reload(); }, 160);
+        });
+      }
+
+      /* =========================================================
+         시간 · 이벤트
+         ========================================================= */
+      function tickClock() {
+        var d = new Date();
+        el('clock').textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+      }
+
+      function bind() {
+        el('keypad').addEventListener('click', function (e) {
+          var b = e.target.closest ? e.target.closest('[data-key]') : null;
+          if (!b) return;
+          var k = b.getAttribute('data-key');
+          try { if (navigator.vibrate) navigator.vibrate(8); } catch (er) {}
+          if (k === 'clear') clearPin();
+          else if (k === 'back') backspacePin();
+          else pressDigit(k);
+        });
+        el('confirmBtn').addEventListener('click', confirmAttendance);
+        el('candidates').addEventListener('click', function (e) {
+          var b = e.target.closest ? e.target.closest('[data-pick]') : null;
+          if (!b) return;
+          pickCandidate(b.getAttribute('data-pick'));
+        });
+        el('voiceBtn').addEventListener('click', toggleVoice);
+        el('voiceRow').addEventListener('click', toggleVoice);
+        el('syncBtn').addEventListener('click', function () {
+          openSheet();
+          el('secSync').scrollIntoView({ block: 'start', behavior: 'smooth' });
+        });
+        el('menuBtn').addEventListener('click', openSheet);
+        el('sheetClose').addEventListener('click', closeSheet);
+        el('sheetBackdrop').addEventListener('click', function (e) {
+          if (e.target === el('sheetBackdrop')) closeSheet();
+        });
+        el('sizeSeg').addEventListener('click', function (e) {
+          var b = e.target.closest ? e.target.closest('[data-size]') : null;
+          if (!b) return;
+          applyKeypadSize(b.getAttribute('data-size'), false);
+        });
+        el('todayList').addEventListener('click', function (e) {
+          var b = e.target.closest ? e.target.closest('[data-cancel]') : null;
+          if (!b) return;
+          cancelRecord(b.getAttribute('data-cancel'));
+        });
+        el('syncConnectBtn').addEventListener('click', function () { syncConnect({}); });
+        el('syncOffBtn').addEventListener('click', syncDisconnect);
+        el('syncLinkBtn').addEventListener('click', copyLink);
+        el('reloadBtn').addEventListener('click', hardRefresh);
+        var pat = el('patchTag');
+        pat.addEventListener('click', hardRefresh);
+        pat.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hardRefresh(); } });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            if (sheetOpen) { closeSheet(); return; }
+            clearPin();
+            return;
+          }
+          if (sheetOpen) return;
+          if (/^[0-9]$/.test(e.key)) { pressDigit(e.key); return; }
+          if (e.key === 'Backspace') { e.preventDefault(); backspacePin(); return; }
+          if (e.key === 'Enter') { confirmAttendance(); }
+        });
+
+        window.addEventListener('offline', function () {
+          if (SYNC.status === 'online') setSyncStatus('offline');
+        });
+        window.addEventListener('online', function () {
+          if (SYNC.status === 'offline') setSyncStatus('online');
+        });
+      }
+
+      /* =========================================================
+         시작
+         ========================================================= */
+      bootLocal();
+      bind();
+      renderAll();
+      renderTodayList();
+      tickClock();
+      setInterval(tickClock, 1000);
+      setInterval(function () { if (!state.pin) renderTodayCount(); }, 20000);
+
+      var hashHandled = handleSyncHash();
+      if (!hashHandled) syncAutoStart();
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
