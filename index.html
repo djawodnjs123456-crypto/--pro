@@ -3040,7 +3040,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.57 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.58 🔄</span>
           </div>
         </div>
       </div>
@@ -5988,14 +5988,15 @@
        무엇을 사진으로 받을지 먼저 고르게 합니다. (요일 탭을 바꾸면 첫 선택지도 바뀝니다) */
     function pickupWeekTotals() {
       let people = 0, slots = 0, days = 0;
+      const list = [];
       PICKUP_DAYS.forEach(function (d) {
         const snap = pickupExportSnapshot(d);
         const n = pickupSnapshotTotal(snap);
-        if ((pickupSchedule[d] || []).length) days += 1;
+        if ((pickupSchedule[d] || []).length) { days += 1; list.push(d); }
         slots += snap.slots.length;
         people += n;
       });
-      return { people: people, slots: slots, days: days };
+      return { people: people, slots: slots, days: days, list: list };
     }
     function openPickupPngChooser() {
       const day = PICKUP_DAYS.indexOf(pickupDay) >= 0 ? pickupDay : PICKUP_DAYS[0];
@@ -6005,8 +6006,10 @@
       const daySub = dayTotal
         ? ('시간대 ' + snap.slots.length + '개 · ' + dayTotal + '명 · 이 요일만')
         : (day + '요일에 배정된 수련생이 없습니다');
+      /* v58: 일정 없는 요일(토 등)은 카드에서 빼므로 부제도 실제 담기는 요일만 적습니다. */
       const weekSub = week.people
-        ? ('월~토 전체 · 시간대 ' + week.slots + '개 · 총 ' + week.people + '명')
+        ? ((week.days >= PICKUP_DAYS.length ? '월~토 전체' : week.list.join('·') + ' ' + week.days + '일')
+          + ' · 시간대 ' + week.slots + '개 · 총 ' + week.people + '명')
         : '등록된 차량 일정이 없습니다';
       openModal('<div class="modal-head"><strong>🖼️ 차량 시간표 이미지 저장</strong>'
         + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
@@ -6052,22 +6055,23 @@
       let y = p.headerDay(snap.day, '차량 · 도보 픽업', subParts.join('  ·  '));
       const innerW = p.w - p.pad * 2;
       const cellW = innerW / 4;
+      /* v58: 하루 시간표도 세로로 길어지지 않게 안쪽 여백만 컴팩트하게 (글씨 크기는 그대로) */
       snap.slots.forEach(function (slot) {
         const slotCount = slot.locs.reduce(function (n, loc) { return n + loc.students.length + loc.extras.length; }, 0);
-        p.rect(p.pad, y, innerW, 48, 12, '#eff6ff');
-        p.text(slot.name + (slot.note ? '  ·  ' + slot.note : ''), p.pad + 18, y + 32, 22, 800, '#1d4ed8', 'left', innerW - 230);
-        p.text(slot.tag + '  ·  ' + slotCount + '명', p.w - p.pad - 18, y + 31, 18, 700, '#1e40af', 'right', 210);
-        y += 48 + 14;
+        p.rect(p.pad, y, innerW, 42, 12, '#eff6ff');
+        p.text(slot.name + (slot.note ? '  ·  ' + slot.note : ''), p.pad + 16, y + 28, 21, 800, '#1d4ed8', 'left', innerW - 220);
+        p.text(slot.tag + '  ·  ' + slotCount + '명', p.w - p.pad - 16, y + 27.5, 17, 700, '#1e40af', 'right', 200);
+        y += 42 + 10;
         slot.locs.forEach(function (loc) {
           const people = loc.students.concat(loc.extras);
           const locLeft = Number(loc.minutes) > 0 ? loc.minutes + '분  ·  ' : '';
           const locLabel = locLeft + loc.name;
-          p.text(locLabel, p.pad + 8, y + 18, 18, 800, '#0f172a', 'left', innerW - 160);
-          p.text(people.length + '명', p.w - p.pad - 8, y + 18, 16, 700, '#64748b', 'right', 120);
-          y += 30;
+          p.text(locLabel, p.pad + 8, y + 17, 17.5, 800, '#0f172a', 'left', innerW - 150);
+          p.text(people.length + '명', p.w - p.pad - 8, y + 17, 15.5, 700, '#64748b', 'right', 110);
+          y += 26;
           if (!people.length) {
-            p.text('배정된 수련생 없음', p.pad + 20, y + 16, 16, 500, '#94a3b8', 'left', innerW - 40);
-            y += 28;
+            p.text('배정된 수련생 없음', p.pad + 20, y + 15, 15.5, 500, '#94a3b8', 'left', innerW - 40);
+            y += 24;
             return;
           }
           people.forEach(function (su, i) {
@@ -6075,11 +6079,11 @@
             const row = Math.floor(i / 4);
             const label = '· ' + su.name + (su.grade ? ' (' + su.grade + ')' : '') + (su.status === '오늘만' ? ' +' : '');
             const color = su.status === '미탑승' ? '#b91c1c' : (su.status === '오늘만' ? '#1d4ed8' : '#334155');
-            p.text(label, p.pad + 8 + col * cellW, y + 19 + row * 27, 17, su.status === '탑승' ? 500 : 700, color, 'left', cellW - 12);
+            p.text(label, p.pad + 8 + col * cellW, y + 17.5 + row * 23, 16.5, su.status === '탑승' ? 500 : 700, color, 'left', cellW - 12);
           });
-          y += Math.ceil(people.length / 4) * 27 + 8;
+          y += Math.ceil(people.length / 4) * 23 + 8;
         });
-        y += 12;
+        y += 10;
       });
       p.foot(y);
       renderExportPng(p, '태권체크PRO_' + snap.day + '요일_차량시간표.png').then(function () {
@@ -6089,14 +6093,22 @@
       });
     }
 
-    /* ---------- v57: 🗓️ 일주일 차량시간표 (월~토를 한 장에) ----------
-       요일마다 카드를 만들고, 내용 높이를 먼저 계산한 뒤 2열로 배치합니다.
-       (겹침·잘림 없이 2배 해상도 Canvas PNG 한 장) */
-    const WEEK_CARD_W = 544;
-    const WEEK_GAP = 28;
+    /* ---------- v58: 🗓️ 일주일 차량시간표 (3열 컴팩트 한 장) ----------
+       - 캔버스 1650px(2배 해상도 3300px) · 요일 카드를 3열로 배치해
+         세로 길이를 2열 대비 절반 이하로 줄였습니다(한눈에 들어오는 비율).
+       - 일정이 0건인 요일(예: 토요일)은 카드를 만들지 않고 아래 각주 한 줄로만 표시.
+       - 카드 안쪽 여백·줄간격은 35~40% 압축, 이름·학년 글씨는 읽기 좋게 유지. */
+    const WEEK_COLS = 3;
+    const WEEK_GAP_X = 24;
+    const WEEK_GAP_Y = 20;
+    const WEEK_HEAD = 46;                 /* 카드 위 파란 요일 띠 높이(슬림) */
     const weekProbeCtx = document.createElement('canvas').getContext('2d');
+    function weekCardWidth(canvasW, pad) {
+      const inner = canvasW - pad * 2 - WEEK_GAP_X * (WEEK_COLS - 1);
+      return Math.floor(inner / WEEK_COLS);
+    }
     function weekStuWrap(txt, maxW) {
-      weekProbeCtx.font = expFont(14, 500);
+      weekProbeCtx.font = expFont(13.5, 500);
       const parts = String(txt == null ? '' : txt).split(', ');
       const lines = [];
       let cur = '';
@@ -6108,100 +6120,110 @@
       if (cur) lines.push(cur);
       return lines.length ? lines : [''];
     }
-    function weekDayLayout(day) {
-      const W = WEEK_CARD_W;
-      const padX = 16;
-      const innerW = W - padX * 2 - 8;
+    /* 한 요일 카드의 높이와 그릴 것들을 먼저 계산합니다(겹침·잘림 0). */
+    function weekDayLayout(day, W) {
+      const padX = 14;
+      const innerW = W - padX * 2 - 4;
       const snap = pickupExportSnapshot(day);
       const total = pickupSnapshotTotal(snap);
       const today = pickupTodayWeekday();
       const items = [];
-      let y = 62;
-      const rightLabel = (snap.slots.length ? snap.slots.length + '개 시간대 · ' : '') + total + '명'
+      let y = WEEK_HEAD + 8;
+      const rightLabel = (snap.slots.length ? snap.slots.length + '개 · ' : '') + total + '명'
         + (day === today ? ' · 오늘' : '');
-      items.push({ t: 'text', s: day + '요일', x: padX, y: 36, size: 21, weight: 900, color: '#ffffff' });
-      items.push({ t: 'text', s: rightLabel, x: W - padX - 4, y: 35, size: 14.5, weight: 700, color: '#dbeafe', align: 'right' });
-      if (!snap.slots.length) {
-        items.push({ t: 'text', s: '등록된 일정 없음', x: padX, y: y + 15, size: 15, weight: 600, color: '#94a3b8' });
-        y += 34;
-      }
+      items.push({ t: 'text', s: day + '요일', x: padX, y: 30, size: 19, weight: 900, color: '#ffffff' });
+      items.push({ t: 'text', s: rightLabel, x: W - padX, y: 29, size: 13, weight: 700, color: '#dbeafe', align: 'right' });
       snap.slots.forEach(function (slot) {
         const slotCount = slot.locs.reduce(function (n, loc) { return n + loc.students.length + loc.extras.length; }, 0);
-        items.push({ t: 'rect', x: padX, y: y, w: innerW, h: 34, r: 10, fill: '#eff6ff' });
-        items.push({ t: 'text', s: slot.name, x: padX + 12, y: y + 23, size: 17, weight: 800, color: '#1d4ed8', maxW: innerW - 150 });
-        items.push({ t: 'text', s: slot.tag + ' · ' + slotCount + '명', x: W - padX - 12, y: y + 22, size: 14, weight: 700, color: '#1e40af', align: 'right' });
-        y += 34 + 9;
+        items.push({ t: 'rect', x: padX, y: y, w: innerW, h: 28, r: 8, fill: '#eff6ff' });
+        items.push({
+          t: 'text', s: slot.name + (slot.note ? ' · ' + slot.note : ''),
+          x: padX + 10, y: y + 19, size: 15.5, weight: 800, color: '#1d4ed8', maxW: innerW - 96
+        });
+        items.push({
+          t: 'text', s: slot.tag + ' · ' + slotCount + '명',
+          x: W - padX - 10, y: y + 18.5, size: 12.5, weight: 700, color: '#1e40af', align: 'right'
+        });
+        y += 28 + 6;
         slot.locs.forEach(function (loc) {
           const people = loc.students.concat(loc.extras);
           const miss = people.filter(function (u) { return u.status === '미탑승'; }).length;
-          const pre = (Number(loc.minutes) > 0 ? loc.minutes + '분  ·  ' : '');
-          items.push({ t: 'text', s: pre + loc.name, x: padX + 6, y: y + 17, size: 15, weight: 800, color: '#0f172a', maxW: innerW - 130 });
+          const pre = (Number(loc.minutes) > 0 ? loc.minutes + '분 · ' : '');
+          /* 위치명과 인원수는 한 줄에 (이름 왼쪽, 6명 오른쪽) */
+          items.push({ t: 'text', s: pre + loc.name, x: padX + 5, y: y + 14, size: 13.5, weight: 800, color: '#0f172a', maxW: innerW - 104 });
           items.push({
             t: 'text', s: people.length + '명' + (miss ? ' · 미탑승 ' + miss : ''),
-            x: W - padX - 6, y: y + 17, size: 13, weight: 700,
+            x: W - padX - 5, y: y + 14, size: 12, weight: 700,
             color: miss ? '#b91c1c' : '#64748b', align: 'right'
           });
-          y += 24;
+          y += 20;
           if (!people.length) {
-            items.push({ t: 'text', s: '배정된 수련생 없음', x: padX + 14, y: y + 15, size: 14, weight: 500, color: '#94a3b8' });
-            y += 26;
+            items.push({ t: 'text', s: '배정된 수련생 없음', x: padX + 12, y: y + 12, size: 12.5, weight: 500, color: '#94a3b8' });
+            y += 20;
           } else {
             const label = people.map(function (u) {
               return (u.status === '미탑승' ? '✕' : '') + u.name + (u.grade ? '(' + u.grade + ')' : '')
                 + (u.status === '오늘만' ? '+' : '');
             }).join(', ');
-            const lines = weekStuWrap(label, innerW - 26);
+            const lines = weekStuWrap(label, innerW - 20);
             lines.forEach(function (ln, i) {
-              items.push({ t: 'text', s: ln, x: padX + 14, y: y + 15 + i * 20, size: 14, weight: 500, color: '#334155', maxW: innerW - 26 });
+              items.push({ t: 'text', s: ln, x: padX + 12, y: y + 12 + i * 17.5, size: 13.5, weight: 500, color: '#334155', maxW: innerW - 20 });
             });
-            y += lines.length * 20 + 2;
+            y += lines.length * 17.5;
           }
-          y += 9;
+          y += 6;
         });
-        y += 11;
+        y += 7;
       });
-      y += 12;
-      return { h: y, items: items, day: day, total: total };
+      y += 10;
+      return {
+        h: y, items: items, day: day, total: total,
+        slots: snap.slots.length, hasSched: snap.slots.length > 0
+      };
     }
     function exportPickupWeekPng() {
       closeModal();
       const week = pickupWeekTotals();
       if (!week.people) { toast('등록된 차량 일정이 없습니다'); return; }
-      const p = new ExportPainter(1200);
-      const y0 = p.header('일주일 전체 차량 · 도보 픽업',
-        ['월~토 전체', '시간대 ' + week.slots + '개', '총 ' + week.people + '명', todayKey() + ' 저장'].join('  ·  '),
-        '주간 시간표');
-      const layouts = PICKUP_DAYS.map(weekDayLayout);
-      /* 두 열 높이를 비슷하게 만드는 지점에서 나눕니다(요일 순서는 그대로). */
-      const colH = function (list) {
-        let h = 0;
-        list.forEach(function (l) { h += l.h + 22; });
-        return h;
-      };
-      let half = Math.ceil(layouts.length / 2), best = Infinity;
-      for (let k = 1; k < layouts.length; k++) {
-        const m = Math.max(colH(layouts.slice(0, k)), colH(layouts.slice(k)));
-        if (m < best - 0.5) { best = m; half = k; }
-      }
-      const cols = [layouts.slice(0, half), layouts.slice(half)];
-      const colX = [p.pad, p.pad + WEEK_CARD_W + WEEK_GAP];
+      const p = new ExportPainter(1650);            /* 2배 해상도 3300px */
+      const cardW = weekCardWidth(p.w, p.pad);
+      const all = PICKUP_DAYS.map(function (d) { return weekDayLayout(d, cardW); });
+      const shown = all.filter(function (l) { return l.hasSched; });
+      const hidden = all.filter(function (l) { return !l.hasSched; });
+      const sub = [];
+      sub.push(shown.map(function (l) { return l.day; }).join('·'));
+      sub.push('시간대 ' + week.slots + '개');
+      sub.push('총 ' + week.people + '명');
+      sub.push(todayKey() + ' 저장');
+      const y0 = p.header('일주일 전체 차량 · 도보 픽업', sub.join('  ·  '), '주간 시간표');
+      let cy = y0;
       let bottom = y0;
-      cols.forEach(function (col, ci) {
-        let cy = y0;
-        col.forEach(function (lay) {
-          const x = colX[ci];
-          /* 카드 본문(테두리) → 파란 요일 머리띠 순서로 그려 위쪽 모서리를 덮습니다. */
-          p.rect(x, cy + 44, WEEK_CARD_W, Math.max(40, lay.h - 44), 16, '#ffffff', '#cbd5e1');
-          p.rect(x, cy, WEEK_CARD_W, 54, 16, '#1d4ed8');
-          p.rect(x, cy + 38, WEEK_CARD_W, 16, 0, '#1d4ed8');
+      for (let i = 0; i < shown.length; i += WEEK_COLS) {
+        const rowDays = shown.slice(i, i + WEEK_COLS);
+        let rowH = 0;
+        rowDays.forEach(function (l) { if (l.h > rowH) rowH = l.h; });
+        rowDays.forEach(function (lay, ci) {
+          const x = p.pad + ci * (cardW + WEEK_GAP_X);
+          /* 본문(테두리)을 먼저 → 그 위에 파란 머리띠를 덮어 위쪽 모서리를 정리합니다. */
+          p.rect(x, cy + WEEK_HEAD - 10, cardW, rowH - WEEK_HEAD + 10, 16, '#ffffff', '#cbd5e1');
+          p.rect(x, cy, cardW, WEEK_HEAD, 16, '#1d4ed8');
+          p.rect(x, cy + WEEK_HEAD - 16, cardW, 16, 0, '#1d4ed8');
           lay.items.forEach(function (it) {
             if (it.t === 'rect') p.rect(x + it.x, cy + it.y, it.w, it.h, it.r, it.fill, it.stroke);
             else p.text(it.s, x + it.x, cy + it.y, it.size, it.weight, it.color, it.align, it.maxW);
           });
-          cy += lay.h + 22;
         });
-        bottom = Math.max(bottom, cy - 22);
-      });
+        bottom = cy + rowH;
+        cy += rowH + WEEK_GAP_Y;
+      }
+      /* 일정이 없는 요일은 카드 없이 각주 한 줄로만 */
+      if (hidden.length) {
+        const noteY = bottom + 12;
+        p.rect(p.pad, noteY, p.w - p.pad * 2, 40, 10, '#f1f5f9');
+        p.text('※ ' + hidden.map(function (l) { return l.day + '요일'; }).join(' · ') + ' — 등록된 차량 일정이 없습니다',
+          p.pad + 16, noteY + 26, 15, 600, '#64748b', 'left', p.w - p.pad * 2 - 32);
+        bottom = noteY + 40;
+      }
       p.foot(bottom);
       renderExportPng(p, '태권체크PRO_일주일_차량시간표.png').then(function () {
         toast('이미지(PNG)로 저장했습니다 · 일주일 차량시간표');
