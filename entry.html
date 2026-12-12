@@ -657,7 +657,7 @@
         </section>
 
         <div class="patch-row">
-          <span class="patch-tag" id="patchTag" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="dot"></i>Patch 1.0.54 🔄</span>
+          <span class="patch-tag" id="patchTag" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="dot"></i>Patch 1.0.55 🔄</span>
         </div>
       </div>
     </div>
@@ -738,7 +738,7 @@
         size: 'normal'
       };
       var SYNC = { app: null, db: null, status: 'local', cfg: null, listeners: false, attempt: 0, appNo: 0, device: '' };
-      var autoTimer = null;
+      var autoTimer = null; /* v55: 자동 출석 제거(1명이어도 [출석 확인] 필요) — 호환용으로 남김 */
       var mismatchTimer = null;
       var successTimer = null;
       var sheetOpen = false;
@@ -1017,11 +1017,9 @@
         renderStudents();
         renderPin();
         if (matches.length === 1) {
-          setBanner(matches[0].name + ' · 잠시만요', 'ok');
-          clearTimeout(autoTimer);
-          autoTimer = setTimeout(function () {
-            if (state.pin.length === 4) confirmAttendance();
-          }, 550);
+          /* v55: 1명이라도 자동으로는 처리하지 않습니다(입구에서 실수로 눌렀을 때 대비).
+             이름을 선택된 상태로 띄워 두고 [출석 확인]을 눌러야만 등원·문자가 됩니다. */
+          setBanner(matches[0].name + ' 수련생 선택됨 · [출석 확인]을 눌러주세요', 'ok');
         } else {
           setBanner('같은 번호 ' + matches.length + '명 · 이름을 고른 뒤 [출석 확인]', 'warn');
         }
@@ -1213,6 +1211,8 @@
       function sendAutoSms(rawUrl, cleanPhone, studentName, eventType, timeStr, dayStr, msg) {
         var url = String(rawUrl || '').trim();
         if (!url) return Promise.resolve();
+        /* v55 안전망: 출석 날짜가 오늘이 아니면 문자를 절대 보내지 않습니다. */
+        if (String(dayStr || todayKey()) !== todayKey()) return Promise.resolve();
         var isAutomate = /llamalab\.com\/automate\/cloud\/message/i.test(url);
         if (isAutomate) {
           var secret = '', recipient = '';

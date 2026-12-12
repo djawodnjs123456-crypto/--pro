@@ -2992,7 +2992,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.54 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.55 🔄</span>
           </div>
         </div>
       </div>
@@ -3830,6 +3830,12 @@
       const d = new Date();
       return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
     }
+    /* v55: 보호자 문자는 기준일이 '오늘'일 때만 나갑니다.
+       과거(또는 미래) 날짜로 바꿔 등·하원을 찍으면 문자는 절대 보내지 않고
+       출석표(attendanceLog)에만 기록합니다. */
+    function isTodayDay(dayStr) {
+      return String(dayStr || '') === todayKey();
+    }
     function formatKoreanDayLabel(dateStr) {
       if (!dateStr) return '';
       const [y, m, d] = dateStr.split('-').map(Number);
@@ -3990,6 +3996,7 @@
         return;
       }
       const day = activeDate || todayKey();
+      const isToday = isTodayDay(day); /* v55: 다른 날짜면 문자 없이 기록만 */
       if (!attendanceLog[day]) attendanceLog[day] = {};
       const existing = attendanceLog[day][st.id];
       const now = Date.now();
@@ -3998,34 +4005,47 @@
       const isCheckoutEvent = Boolean(existing && ((now - existing.inTs) / 60000 >= 30));
       const msg = (isCheckoutEvent ? smsConfig.outTemplate : smsConfig.inTemplate)
         .replace(/\{\s*name\s*\}/gi, st.name).replace(/\{\s*time\s*\}/gi, smsTimeStr);
+      /* v55: 다른 날짜(과거·미래)일 때는 배너에 '문자가 안 갔다'는 것을 짧게 붙입니다. */
+      const noSmsNote = isToday ? '' : ' · 다른 날짜라 문자 없이 기록';
+      let action = '';
       if (!existing) {
         attendanceLog[day][st.id] = { inTime: timeStr, inTs: now, outTime: null, outTs: null };
         st.lastDate = day;
         saveAll();
-        setBanner(st.name + ' 등원하였습니다 (' + timeStr + ')', 'ok');
+        setBanner(st.name + ' 등원하였습니다 (' + timeStr + ')' + noSmsNote, 'ok');
         speak(st.name + ' 등원하였습니다');
+        action = 'in';
       } else {
         const diffMin = (now - existing.inTs) / 60000;
         if (diffMin >= 30) {
           existing.outTime = timeStr;
           existing.outTs = now;
           saveAll();
-          setBanner(st.name + ' 하원하였습니다 (' + timeStr + ')', 'ok');
+          setBanner(st.name + ' 하원하였습니다 (' + timeStr + ')' + noSmsNote, 'ok');
           speak(st.name + ' 하원하였습니다');
+          action = 'out';
         } else {
           setBanner(st.name + ' 이미 등원 (' + existing.inTime + ') · 30분 뒤 하원 가능', 'warn');
-          return;
+          return null;
         }
       }
       const cleanPhone = String(st.phone || '').replace(/\D/g, '');
       const checkInOnly = smsConfig.checkInOnly !== false;
       const shouldSkipOut = checkInOnly && isCheckoutEvent;
-      if (!shouldSkipOut && smsConfig.autoSmsUrl && smsConfig.autoSmsUrl.trim()) {
+      /* v55: 오늘 날짜일 때만 문자를 보냅니다. */
+      if (isToday && !shouldSkipOut && smsConfig.autoSmsUrl && smsConfig.autoSmsUrl.trim()) {
         /* v38: 실패는 출석 처리에 영향을 주지 않도록 여기서만 조용히 무시합니다. */
         sendAutoSms(smsConfig.autoSmsUrl.trim(), cleanPhone, st.name, isCheckoutEvent ? 'out' : 'in', timeStr, day, msg).catch(function () {});
       }
       renderPin();
+      /* v55: renderPin이 배너를 '선택됨'으로 되돌리기 때문에, 다른 날짜일 때는 문자를
+         안 보냈다는 안내를 배너·토스트로 다시 띄워 줍니다. */
+      if (!isToday && action) {
+        setBanner(st.name + (action === 'out' ? ' 하원' : ' 등원') + ' 기록 (' + timeStr + ') · 과거 날짜라 문자는 보내지 않았습니다', 'ok');
+        toast('과거 날짜 · 보호자 문자는 보내지 않고 출석표에만 기록했습니다');
+      }
       setTimeout(clearPin, 1400);
+      return { action: action, isToday: isToday };
     }
     function cancelAttendance(id) {
       const day = activeDate || todayKey();
@@ -4318,6 +4338,9 @@
         const unattendedStudents = activeStudents.filter(function (s) { return !todayRec[s.id]; });
 
         body.innerHTML = ''
+          + (isTodayDay(day)
+            ? ''
+            : '<div class="hint" style="margin:0 0 8px;color:#b45309;font-weight:900;">기준일이 ' + esc(formatKoreanDayLabel(day)) + ' 입니다 · 오늘이 아니라 이 날짜로 등·하원을 찍으면 보호자 문자는 보내지 않고 출석표에만 기록됩니다</div>')
           + '<div class="stat-grid four">'
           + '  <div class="stat-box"><div class="stat-num">' + checkedIds.length + '명</div><div class="stat-lbl">오늘 등원</div></div>'
           + '  <div class="stat-box"><div class="stat-num" style="color:#dc2626;">' + unattendedStudents.length + '명</div><div class="stat-lbl">미등원</div></div>'
@@ -4406,7 +4429,7 @@
       if (activeTab === 'sms') {
         const isCheckInOnlyChecked = smsConfig.checkInOnly !== false ? 'checked' : '';
         body.innerHTML = ''
-          + '<div class="info-card"><strong>📱 부모님 문자 연동 (등원 중심)</strong><br/><span style="font-size:12px;color:#475569;">Automate(<code>llamalab.com/automate/cloud/message?secret=...&amp;to=...</code>) 또는 MacroDroid(<code>trigger.macrodroid.com</code>) 주소를 넣으면 자동 발송됩니다. 비어 있으면 출석만 처리합니다.</span></div>'
+          + '<div class="info-card"><strong>📱 부모님 문자 연동 (등원 중심)</strong><br/><span style="font-size:12px;color:#475569;">Automate(<code>llamalab.com/automate/cloud/message?secret=...&amp;to=...</code>) 또는 MacroDroid(<code>trigger.macrodroid.com</code>) 주소를 넣으면 자동 발송됩니다. 비어 있으면 출석만 처리합니다.<br/>🔕 <b>오늘 날짜가 아닌 날</b>(과거·미래 날짜를 골라 놓은 경우)에 등·하원을 찍으면 문자는 보내지 않고 출석표에만 기록합니다.</span></div>'
           + '<div class="form-row"><label style="width:100%;">자동 문자 웹훅/API 주소</label><input id="smsUrlInput" value="' + esc(smsConfig.autoSmsUrl || '') + '" placeholder="https://llamalab.com/automate/cloud/message?secret=...&amp;to=..." /></div>'
           + '<div class="form-row"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:800;"><input type="checkbox" id="smsCheckInOnlyInput" ' + isCheckInOnlyChecked + ' /> 등원 시에만 문자 발송 (하원 문자는 CCTV 확인으로 생략)</label></div>'
           + '<div class="form-row"><label style="width:100%;">등원 문자 문구</label><input id="smsInInput" value="' + esc(smsConfig.inTemplate) + '" placeholder="' + esc(SMS_DEFAULT_TEMPLATES.inTemplate) + '" /></div>'
@@ -4521,9 +4544,13 @@
       selectedStudentId = id;
       const s = students.find(function (x) { return x.id === id; });
       if (s) { currentPin = s.d4 || ''; }
-      confirmAttendance();
+      const res = confirmAttendance();
       renderPin();
       renderDrawer();
+      /* v55: 목록에서 다른 날짜로 등원 처리할 때는 문자를 안 보낸 것을 토스트로 알립니다. */
+      if (res && res.action && !res.isToday) {
+        toast('과거 날짜라 문자는 보내지 않고 출석표에만 기록했습니다');
+      }
     }
     function quickCancel(id) { cancelAttendance(id); renderDrawer(); }
     /* v42: 오늘 등·하원 목록의 [하원] 버튼 — 수동으로 누른 것이라 30분 대기 제한 없이 바로 하원 처리합니다.
@@ -4532,6 +4559,7 @@
       const s = students.find(function (x) { return x.id === id; });
       if (!s) return;
       const day = activeDate || todayKey();
+      const isToday = isTodayDay(day); /* v55 */
       const existing = (attendanceLog[day] || {})[s.id];
       if (!existing) { toast('등원 기록이 없습니다'); return; }
       if (existing.outTime) { toast(s.name + ' 수련생은 이미 하원 처리되었습니다 (' + existing.outTime + ')'); return; }
@@ -4540,10 +4568,11 @@
       existing.outTime = timeStr;
       existing.outTs = now;
       saveAll();
-      setBanner(s.name + ' 하원하였습니다 (' + timeStr + ')', 'ok');
+      setBanner(s.name + ' 하원하였습니다 (' + timeStr + ')' + (isToday ? '' : ' · 다른 날짜라 문자 없이 기록'), 'ok');
       speak(s.name + ' 하원하였습니다');
       const checkInOnly = smsConfig.checkInOnly !== false;
-      if (!checkInOnly && smsConfig.autoSmsUrl && smsConfig.autoSmsUrl.trim()) {
+      /* v55: 오늘 날짜일 때만 문자를 보냅니다. */
+      if (isToday && !checkInOnly && smsConfig.autoSmsUrl && smsConfig.autoSmsUrl.trim()) {
         /* 기록된 하원 시각(timeStr)을 그대로 AM/PM으로 바꿉니다 — 배지와 문자 시각이 어깋나지 않게(등원 문자와 같은 규칙). */
         const smsTimeStr = formatSmsTime(timeStr);
         const outTpl = smsConfig.outTemplate || SMS_DEFAULT_TEMPLATES.outTemplate;
@@ -4552,6 +4581,8 @@
         /* v38: 실패는 하원 처리에 영향을 주지 않도록 조용히 무시합니다. */
         sendAutoSms(smsConfig.autoSmsUrl.trim(), cleanPhone, s.name, 'out', timeStr, day, msg).catch(function () {});
       }
+      /* v55: 목록(서랍)에서 다른 날짜로 하원 처리할 때는 문자를 안 보낸 것을 토스트로 알립니다. */
+      if (!isToday) toast('과거 날짜라 문자는 보내지 않고 출석표에만 하원 기록했습니다');
       renderPin();
       renderDrawer();
     }
@@ -4764,6 +4795,9 @@
     function sendAutoSms(rawUrl, cleanPhone, studentName, eventType, timeStr, dayStr, msg) {
       const url = String(rawUrl || '').trim();
       if (!url) return Promise.resolve();
+      /* v55 안전망: 출석 날짜가 오늘이 아니면 어떤 경로에서 불려도 문자를 보내지 않습니다.
+         (테스트 문자는 항상 todayKey()로 보내므로 그대로 동작합니다.) */
+      if (String(dayStr || todayKey()) !== todayKey()) return Promise.resolve();
       const isAutomate = /llamalab\.com\/automate\/cloud\/message/i.test(url);
       if (isAutomate) {
         let secret = '', recipient = '';
