@@ -657,7 +657,7 @@
         </section>
 
         <div class="patch-row">
-          <span class="patch-tag" id="patchTag" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="dot"></i>Patch 1.0.65 🔄</span>
+          <span class="patch-tag" id="patchTag" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="dot"></i>Patch 1.0.66 🔄</span>
         </div>
       </div>
     </div>
@@ -811,12 +811,89 @@
         var map = {};
         for (var j = 0; j < out.length; j++) map[out[j].id] = out[j];
         state.byId = map;
+        rebuildNameTags();
         if (cache !== false) lsSet(K.stuCache, out);
         renderStudents();
       }
       function isPaused(s) {
         var st = String((s && s.status) || '').trim();
         return st.indexOf('휴관') >= 0;
+      }
+      /* =========================================================
+         동명이인 자동 A·B·C (v66 · PRO와 같은 규칙)
+           · 같은 이름이 2명 이상이면 학년이 높은 순으로 A, B, C…
+           · 손으로 붙인 '김유민A'는 기본 이름('김유민')으로 묶습니다.
+           · 저장된 명단은 그대로 두고 화면에만 붙입니다.
+         ========================================================= */
+      function baseStudentName(raw) {
+        var s = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+        var m = s.match(/^([가-힣]{2,6})([A-Za-z]{1,2})$/);
+        return m ? m[1] : s;
+      }
+      function gradeScore(grade) {
+        var raw = String(grade == null ? '' : grade).trim();
+        if (!raw) return -1;
+        var best = -1;
+        raw.split(/[\s,·\/|]+/).forEach(function (tok) {
+          var t = tok.replace(/\s+/g, '');
+          var sc = -1, m;
+          if (!t) return;
+          if (/^(성인|성인반|성인부|일반|일반반|일반부|어른|어른반|성년)$/.test(t)) sc = 100;
+          else if ((m = t.match(/^고(?:등|등부|등학교|학교|학교부)?([1-3])(?:학년|학년생|년|반|부)?$/))) sc = 90 + Number(m[1]);
+          else if ((m = t.match(/^중(?:등|등부|등학교|학교|학교부)?([1-3])(?:학년|학년생|년|반|부)?$/))) sc = 80 + Number(m[1]);
+          else if ((m = t.match(/^(?:초|초등|초등부|초등학교)?([1-6])(?:학년|학년생|년|반|부)?$/))) sc = 60 + Number(m[1]);
+          else if ((m = t.match(/^([5-9])세$/))) sc = Number(m[1]);
+          else if (/^(유|유치|유치원|유치부|유아|유아부|유치반)$/.test(t)) sc = 3;
+          if (sc > best) best = sc;
+        });
+        return best;
+      }
+      var nameTags = {};
+      function rebuildNameTags() {
+        nameTags = {};
+        var groups = {}, rawCount = {};
+        (state.students || []).forEach(function (s) {
+          var b = baseStudentName(s.name);
+          if (!b) return;
+          (groups[b] = groups[b] || []).push(s);
+          var rk = String(s.name == null ? '' : s.name).trim();
+          rawCount[rk] = (rawCount[rk] || 0) + 1;
+        });
+        Object.keys(groups).forEach(function (b) {
+          var arr = groups[b].slice();
+          if (arr.length < 2) return;
+          var n = arr.length;
+          function manualLetter(s) {
+            var m = String(s.name == null ? '' : s.name).trim().match(/^[가-힣]{2,6}([A-Za-z])$/);
+            return m ? m[1].toUpperCase() : '';
+          }
+          /* 학년(나이) 높은 순 — 같거나 학년을 모르면 손으로 붙인 A·B 순서, 그다음 번호 순 */
+          arr.sort(function (a, c) {
+            var sa = gradeScore(a.grade), sc = gradeScore(c.grade);
+            if (sa !== sc) return sc - sa;
+            var la = manualLetter(a), lc = manualLetter(c);
+            if (la && lc && la !== lc) return la < lc ? -1 : 1;
+            var na = Number(a.num) || 0, nc = Number(c.num) || 0;
+            if (na !== nc) return na - nc;
+            return String(a.id) < String(c.id) ? -1 : (String(a.id) > String(c.id) ? 1 : 0);
+          });
+          arr.forEach(function (s, i) {
+            if (!s) return;
+            var tag = i < 26 ? String.fromCharCode(65 + i) : 'A' + String.fromCharCode(65 + (i % 26));
+            nameTags[String(s.id)] = tag;
+            var rk = String(s.name == null ? '' : s.name).trim();
+            if (rawCount[rk] === 1) nameTags['n:' + rk] = tag;
+          });
+        });
+      }
+      function displayName(ref) {
+        if (!ref) return '';
+        if (typeof ref === 'string') {
+          return baseStudentName(ref) + (nameTags[ref] || nameTags['n:' + ref.trim()] || '');
+        }
+        var id = (ref.id != null && ref.id !== '') ? String(ref.id) : String(ref.key || '');
+        var rk = String(ref.name == null ? '' : ref.name).trim();
+        return baseStudentName(ref.name) + ((id && nameTags[id]) || nameTags['n:' + rk] || '');
       }
       function matchStudents() {
         if (state.pin.length !== 4) return [];
@@ -888,7 +965,7 @@
             else if (isPaused(s)) flag = '<span class="c-flag" style="color:#92400e;background:#fef3c7;border-color:#fcd34d;">휴관</span>';
             var meta = [s.grade, s.belt].filter(Boolean).join(' · ');
             html += '<button class="cand-card' + (on ? ' on' : '') + '" type="button" data-pick="' + esc(s.id) + '">'
-              + '<span><span class="c-name">' + esc(s.name) + '</span>'
+              + '<span><span class="c-name">' + esc(displayName(s)) + '</span>'
               + (meta ? '<span class="c-meta" style="display:block;">' + esc(meta) + '</span>' : '')
               + '</span>' + flag + '</button>';
           }
@@ -919,7 +996,7 @@
         for (var sid in rec) {
           if (!Object.prototype.hasOwnProperty.call(rec, sid)) continue;
           var r = rec[sid] || {};
-          rows.push({ sid: sid, r: r, name: (state.byId[sid] && state.byId[sid].name) || ('번호 ' + sid) });
+          rows.push({ sid: sid, r: r, name: displayName(state.byId[sid] || '') || ('번호 ' + sid) });
         }
         rows.sort(function (a, b) { return (Number(a.r.inTs) || 0) - (Number(b.r.inTs) || 0); });
         renderTodayCount();
@@ -1019,7 +1096,7 @@
         if (matches.length === 1) {
           /* v55: 1명이라도 자동으로는 처리하지 않습니다(입구에서 실수로 눌렀을 때 대비).
              이름을 선택된 상태로 띄워 두고 [출석 확인]을 눌러야만 등원·문자가 됩니다. */
-          setBanner(matches[0].name + ' 수련생 선택됨 · [출석 확인]을 눌러주세요', 'ok');
+          setBanner(displayName(matches[0]) + ' 수련생 선택됨 · [출석 확인]을 눌러주세요', 'ok');
         } else {
           setBanner('같은 번호 ' + matches.length + '명 · 이름을 고른 뒤 [출석 확인]', 'warn');
         }
@@ -1042,7 +1119,7 @@
         renderStudents();
         renderPin();
         var s = state.byId[id];
-        if (s) setBanner(s.name + ' 선택 · [출석 확인]을 눌러 주세요', 'ok');
+        if (s) setBanner(displayName(s) + ' 선택 · [출석 확인]을 눌러 주세요', 'ok');
       }
 
       function confirmAttendance() {
@@ -1051,8 +1128,8 @@
         if (!st) return;
         clearTimeout(autoTimer);
         if (isPaused(st)) {
-          setBanner(st.name + ' 수련생은 휴관 상태입니다', 'warn');
-          speak(st.name + ' 수련생은 휴관 상태입니다');
+          setBanner(displayName(st) + ' 수련생은 휴관 상태입니다', 'warn');
+          speak(displayName(st) + ' 수련생은 휴관 상태입니다');
           return;
         }
         var day = todayKey();
@@ -1072,20 +1149,20 @@
             existing.outTs = now;
             kind = 'out';
           } else {
-            setBanner(st.name + ' 이미 등원 (' + existing.inTime + ') · 30분 뒤 하원 가능', 'warn');
-            speak(st.name + ' 이미 등원했습니다');
+            setBanner(displayName(st) + ' 이미 등원 (' + existing.inTime + ') · 30분 뒤 하원 가능', 'warn');
+            speak(displayName(st) + ' 이미 등원했습니다');
             return;
           }
         }
         saveAttendance();
         pushDay(day);
-        showSuccess(st.name, kind, timeStr);
-        speak(st.name + (kind === 'in' ? ' 등원하였습니다' : ' 하원하였습니다'));
+        showSuccess(displayName(st), kind, timeStr);
+        speak(displayName(st) + (kind === 'in' ? ' 등원하였습니다' : ' 하원하였습니다'));
         sendSmsFor(st, kind, timeStr, day);
         resetPin(true);
         setBanner(kind === 'in'
-          ? (st.name + ' 등원 완료 · ' + timeStr)
-          : (st.name + ' 하원 완료 · ' + timeStr), 'ok');
+          ? (displayName(st) + ' 등원 완료 · ' + timeStr)
+          : (displayName(st) + ' 하원 완료 · ' + timeStr), 'ok');
         clearTimeout(mismatchTimer);
         mismatchTimer = setTimeout(function () {
           if (!state.pin) setBanner(BANNER_IDLE);
@@ -1096,7 +1173,7 @@
         var day = todayKey();
         var dayObj = state.attendance[day];
         if (!dayObj || !dayObj[sid]) return;
-        var name = (state.byId[sid] && state.byId[sid].name) || '수련생';
+        var name = displayName(state.byId[sid] || '') || '수련생';
         delete dayObj[sid];
         if (!Object.keys(dayObj).length) delete state.attendance[day];
         saveAttendance();
@@ -1200,7 +1277,7 @@
          키패드·명단·성공 화면에는 원래 이름 그대로 보입니다. */
       function formatSmsStudentName(name) {
         var txt = String(name == null ? '' : name).trim();
-        return txt.replace(/^([가-힣]{2,6})\s*[A-Za-z]$/, '$1');
+        return txt.replace(/^([가-힣]{2,6})\s*[A-Za-z]{1,2}$/, '$1');
       }
       function sendSmsFor(st, kind, timeStr, day) {
         var cfg = state.sms || {};

@@ -3046,7 +3046,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.65 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.66 🔄</span>
           </div>
         </div>
       </div>
@@ -4025,16 +4025,16 @@
         return ''
           + '<div class="candidate-card ' + (isSel ? 'selected' : '') + '" onclick="selectCandidate(\'' + s.id + '\')">'
           + (rec ? '<span class="checked-dot" onclick="event.stopPropagation(); cancelAttendance(\'' + s.id + '\')">' + tagText + '</span>' : '')
-          + '<div><div class="name">' + (idx + 1) + '. ' + esc(s.name) + '</div><div class="meta">' + esc(metaInfo) + '</div></div>'
+          + '<div><div class="name">' + (idx + 1) + '. ' + esc(tkpDisplayName(s)) + '</div><div class="meta">' + esc(metaInfo) + '</div></div>'
           + '<div style="font-weight:800; color:' + (isSel ? '#60a5fa' : '#64748b') + ';">' + (rec ? '' : (isSel ? '선택됨' : '선택')) + '</div>'
           + '</div>';
       }).join('');
       confirmBtn.disabled = false;
       const selObj = matches.find(function (m) { return m.id === selectedStudentId; });
       if (matches.length > 1) {
-        setBanner('동일 번호 ' + matches.length + '명 표시됨 · 대상 선택 후 [출석 확인] (' + selObj.name + ' 선택됨)');
+        setBanner('동일 번호 ' + matches.length + '명 표시됨 · 대상 선택 후 [출석 확인] (' + tkpDisplayName(selObj) + ' 선택됨)');
       } else {
-        setBanner(selObj.name + ' 수련생 선택됨 · [출석 확인]을 눌러주세요');
+        setBanner(tkpDisplayName(selObj) + ' 수련생 선택됨 · [출석 확인]을 눌러주세요');
       }
     }
     function selectCandidate(id) { selectedStudentId = id; renderPin(); }
@@ -4046,8 +4046,8 @@
       const st = students.find(function (s) { return s.id === selectedStudentId; });
       if (!st) return;
       if (isPausedStudent(st)) {
-        setBanner(st.name + ' 수련생은 현재 [휴관] 상태입니다.', 'warn');
-        speak(st.name + ' 수련생은 휴관 상태입니다');
+        setBanner(tkpDisplayName(st) + ' 수련생은 현재 [휴관] 상태입니다.', 'warn');
+        speak(tkpDisplayName(st) + ' 수련생은 휴관 상태입니다');
         return;
       }
       const day = activeDate || todayKey();
@@ -4070,8 +4070,8 @@
         attendanceLog[day][st.id] = { inTime: timeStr, inTs: now, outTime: null, outTs: null };
         st.lastDate = day;
         saveAll();
-        setBanner(st.name + ' 등원하였습니다 (' + timeStr + ')' + noSmsNote, 'ok');
-        speak(st.name + ' 등원하였습니다');
+        setBanner(tkpDisplayName(st) + ' 등원하였습니다 (' + timeStr + ')' + noSmsNote, 'ok');
+        speak(tkpDisplayName(st) + ' 등원하였습니다');
         action = 'in';
       } else {
         const diffMin = (now - existing.inTs) / 60000;
@@ -4079,11 +4079,11 @@
           existing.outTime = timeStr;
           existing.outTs = now;
           saveAll();
-          setBanner(st.name + ' 하원하였습니다 (' + timeStr + ')' + noSmsNote, 'ok');
-          speak(st.name + ' 하원하였습니다');
+          setBanner(tkpDisplayName(st) + ' 하원하였습니다 (' + timeStr + ')' + noSmsNote, 'ok');
+          speak(tkpDisplayName(st) + ' 하원하였습니다');
           action = 'out';
         } else {
-          setBanner(st.name + ' 이미 등원 (' + existing.inTime + ') · 30분 뒤 하원 가능', 'warn');
+          setBanner(tkpDisplayName(st) + ' 이미 등원 (' + existing.inTime + ') · 30분 뒤 하원 가능', 'warn');
           return null;
         }
       }
@@ -4099,7 +4099,7 @@
       /* v55: renderPin이 배너를 '선택됨'으로 되돌리기 때문에, 다른 날짜일 때는 문자를
          안 보냈다는 안내를 배너·토스트로 다시 띄워 줍니다. */
       if (!isToday && action) {
-        setBanner(st.name + (action === 'out' ? ' 하원' : ' 등원') + ' 기록 (' + timeStr + ') · 과거 날짜라 문자는 보내지 않았습니다', 'ok');
+        setBanner(tkpDisplayName(st) + (action === 'out' ? ' 하원' : ' 등원') + ' 기록 (' + timeStr + ') · 과거 날짜라 문자는 보내지 않았습니다', 'ok');
         toast('과거 날짜 · 보호자 문자는 보내지 않고 출석표에만 기록했습니다');
       }
       setTimeout(clearPin, 1400);
@@ -4476,7 +4476,7 @@
                   if (r) { total++; return '<td class="' + (r.outTime ? 'day-out' : 'day-hit') + '">' + (r.outTime ? '하' : '출') + '</td>'; }
                   return '<td style="color:#64748b;">·</td>';
                 }).join('');
-                return '<tr><td class="name-col">' + esc(s.name) + '</td><td style="color:#475569;font-size:11px;">' + esc(s.grade || '-') + '</td><td style="font-weight:800;color:#1d4ed8;">' + total + '</td>' + cells + '</tr>';
+                return '<tr><td class="name-col">' + esc(tkpDisplayName(s)) + '</td><td style="color:#475569;font-size:11px;">' + esc(s.grade || '-') + '</td><td style="font-weight:800;color:#1d4ed8;">' + total + '</td>' + cells + '</tr>';
               }).join(''))
           + '    </tbody>'
           + '  </table>'
@@ -4525,7 +4525,7 @@
                   const diffDays = Math.floor((todayMidnight - new Date(y, m - 1, d)) / 86400000);
                   diffText = '최근출석: ' + latestStr + ' (' + diffDays + '일 전)';
                 }
-                return '<div class="list-row"><strong>' + esc(s.name) + '</strong> <span style="color:#64748b;font-size:12px;">' + esc(s.grade || '') + '</span><span class="badge abs">' + diffText + '</span></div>';
+                return '<div class="list-row"><strong>' + esc(tkpDisplayName(s)) + '</strong> <span style="color:#64748b;font-size:12px;">' + esc(s.grade || '') + '</span><span class="badge abs">' + diffText + '</span></div>';
               }).join('');
         return;
       }
@@ -4568,7 +4568,7 @@
         if (todayStatusFilter === 'UNATTENDED' && isAttended) return false;
         if (todayStatusFilter === 'ATTENDED' && !isAttended) return false;
         if (!kw) return true;
-        const hay = (String(s.name || '') + ' ' + String(s.d4 || '') + ' ' + String(s.grade || '') + ' ' + String(s.belt || '')).toLowerCase();
+        const hay = (String(s.name || '') + ' ' + tkpDisplayName(s) + ' ' + String(s.d4 || '') + ' ' + String(s.grade || '') + ' ' + String(s.belt || '')).toLowerCase();
         return hay.indexOf(kw) >= 0;
       });
 
@@ -4581,14 +4581,14 @@
         const rec = todayRec[s.id];
         if (!rec) {
           return '<div class="list-row">'
-            + '<div><strong>' + esc(s.name) + '</strong> <span style="color:#64748b;font-size:12px;">' + esc(s.grade || '-') + ' · 번호 ' + esc(s.d4 || '-') + '</span></div>'
+            + '<div><strong>' + esc(tkpDisplayName(s)) + '</strong> <span style="color:#64748b;font-size:12px;">' + esc(s.grade || '-') + ' · 번호 ' + esc(s.d4 || '-') + '</span></div>'
             + '<div style="display:flex; gap:6px; align-items:center;">'
             + '<span class="badge abs">미등원</span>'
             + '<button class="small-btn green" type="button" onclick="quickCheckIn(\'' + s.id + '\')">등원 처리</button>'
             + '</div></div>';
         }
         return '<div class="list-row">'
-          + '<div><strong>' + esc(s.name) + '</strong> <span style="color:#64748b;font-size:12px;">' + esc(s.grade || '-') + ' · 번호 ' + esc(s.d4 || '-') + '</span></div>'
+          + '<div><strong>' + esc(tkpDisplayName(s)) + '</strong> <span style="color:#64748b;font-size:12px;">' + esc(s.grade || '-') + ' · 번호 ' + esc(s.d4 || '-') + '</span></div>'
           + '<div class="today-row-actions">'
           + '<span class="badge ok">등원 ' + rec.inTime + '</span>'
           + (rec.outTime
@@ -4620,14 +4620,14 @@
       const isToday = isTodayDay(day); /* v55 */
       const existing = (attendanceLog[day] || {})[s.id];
       if (!existing) { toast('등원 기록이 없습니다'); return; }
-      if (existing.outTime) { toast(s.name + ' 수련생은 이미 하원 처리되었습니다 (' + existing.outTime + ')'); return; }
+      if (existing.outTime) { toast(tkpDisplayName(s) + ' 수련생은 이미 하원 처리되었습니다 (' + existing.outTime + ')'); return; }
       const now = Date.now();
       const timeStr = (document.getElementById('clock') ? document.getElementById('clock').textContent.slice(0, 5) : formatSmsTime(now));
       existing.outTime = timeStr;
       existing.outTs = now;
       saveAll();
-      setBanner(s.name + ' 하원하였습니다 (' + timeStr + ')' + (isToday ? '' : ' · 다른 날짜라 문자 없이 기록'), 'ok');
-      speak(s.name + ' 하원하였습니다');
+      setBanner(tkpDisplayName(s) + ' 하원하였습니다 (' + timeStr + ')' + (isToday ? '' : ' · 다른 날짜라 문자 없이 기록'), 'ok');
+      speak(tkpDisplayName(s) + ' 하원하였습니다');
       const checkInOnly = smsConfig.checkInOnly !== false;
       /* v55: 오늘 날짜일 때만 문자를 보냅니다. */
       if (isToday && !checkInOnly && smsConfig.autoSmsUrl && smsConfig.autoSmsUrl.trim()) {
@@ -4652,6 +4652,7 @@
       if (kw === '휴관' || kw === '휴관중') return students.filter(isPausedStudent);
       return students.filter(function (s) {
         return String(s.name || '').indexOf(kw) >= 0 ||
+          tkpDisplayName(s).indexOf(kw) >= 0 ||
           String(s.d4 || '').indexOf(kw) >= 0 ||
           String(s.grade || '').indexOf(kw) >= 0 ||
           String(s.belt || '').indexOf(kw) >= 0 ||
@@ -4670,7 +4671,7 @@
         const paused = isPausedStudent(s);
         return ''
           + '<div class="list-row">'
-          + '  <div><strong>' + esc(s.name) + '</strong> <span style="color:#64748b;font-size:12px;">' + esc(s.grade || '') + '</span></div>'
+          + '  <div><strong>' + esc(tkpDisplayName(s)) + '</strong> <span style="color:#64748b;font-size:12px;">' + esc(s.grade || '') + '</span></div>'
           + '  <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">'
           + '    <input class="phone-edit-input" value="' + esc(s.phone || '') + '" placeholder="보호자 010-0000-0000" oninput="onRowPhoneInput(\'' + s.id + '\', this.value)" onchange="updateStudentPhone(\'' + s.id + '\', this.value)" />'
           + '    <input id="rowPin_' + s.id + '" class="pin-edit-input" maxlength="4" value="' + esc(s.d4) + '" onchange="updateStudentPin(\'' + s.id + '\', this.value)" />'
@@ -4742,7 +4743,122 @@
        **보호자 문자 본문에서만** 떼어 냅니다. 출석부·키패드·관리 화면은 원래 이름 그대로 둡니다. */
     function formatSmsStudentName(name) {
       const txt = String(name == null ? '' : name).trim();
-      return txt.replace(/^([가-힣]{2,6})\s*[A-Za-z]$/, '$1');
+      return txt.replace(/^([가-힣]{2,6})\s*[A-Za-z]{1,2}$/, '$1');
+    }
+
+    /* =========================================================
+       🧑‍🤝‍🧑 동명이인 자동 A·B·C 표시 (v66)
+         · 같은 이름이 2명 이상이면 학년(나이)이 높은 순으로 A, B, C…
+           (성인/일반 > 고3 > … > 중1 > 초6 > … > 초1 > 7세 > 6세 > 5세 > 유치부 > 미입력)
+         · 손으로 붙여 둔 '김유민A'·'김유민B'는 기본 이름('김유민')으로 묶어
+           알파벳이 두 번 붙지 않습니다. (저장 데이터는 그대로, 화면에서만)
+         · 같은 이름이 한 명만 남으면 알파벳 없이 원래 이름으로 보입니다.
+         · 보호자 문자는 formatSmsStudentName()이 알파벳을 떼고 순수 이름만 보냅니다.
+       ========================================================= */
+    function tkpBaseStudentName(raw) {
+      let s = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+      const m = s.match(/^([가-힣]{2,6})([A-Za-z]{1,2})$/);
+      if (m) s = m[1];
+      return s;
+    }
+    /* 학년 표기 하나의 순서 점수 — 클수록 나이가 많습니다.
+       판매용 앱(Patch 1.0.15)과 같은 눈금을 씁니다. */
+    function tkpGradeScore(grade) {
+      const raw = String(grade == null ? '' : grade).trim();
+      if (!raw) return -1;                     /* 미입력 */
+      let best = -1;
+      raw.split(/[\s,·\/|]+/).filter(Boolean).forEach(function (tok) {
+        const t = tok.replace(/\s+/g, '');
+        let sc = -1;
+        let m;
+        if (/^(성인|성인반|성인부|일반|일반반|일반부|어른|어른반|성년)$/.test(t)) sc = 100;
+        else if ((m = t.match(/^고(?:등|등부|등학교|학교|학교부)?([1-3])(?:학년|학년생|년|반|부)?$/))) sc = 90 + Number(m[1]);
+        else if ((m = t.match(/^중(?:등|등부|등학교|학교|학교부)?([1-3])(?:학년|학년생|년|반|부)?$/))) sc = 80 + Number(m[1]);
+        else if ((m = t.match(/^(?:초|초등|초등부|초등학교)?([1-6])(?:학년|학년생|년|반|부)?$/))) sc = 60 + Number(m[1]);
+        else if ((m = t.match(/^([5-9])세$/))) sc = Number(m[1]);
+        else if (/^(유|유치|유치원|유치부|유아|유아부|유치반)$/.test(t)) sc = 3;
+        if (sc > best) best = sc;
+      });
+      return best;    /* '줄'처럼 학년이 아닌 표기만 있으면 미입력과 같이 맨 뒤 */
+    }
+    let tkpNameTagById = {};    /* 수련생 id → 'A' */
+    let tkpNameTagByRaw = {};   /* 저장된 이름(유일할 때) → 'A' */
+    let tkpNameTagSig = '';
+    function tkpRebuildNameTags() {
+      tkpNameTagById = {};
+      tkpNameTagByRaw = {};
+      const groups = {};
+      const rawCount = {};
+      (Array.isArray(students) ? students : []).forEach(function (s) {
+        const base = tkpBaseStudentName(s.name);
+        if (!base) return;
+        (groups[base] = groups[base] || []).push(s);
+        const rk = String(s.name == null ? '' : s.name).trim();
+        rawCount[rk] = (rawCount[rk] || 0) + 1;
+      });
+      Object.keys(groups).forEach(function (base) {
+        const arr = groups[base].slice();
+        if (arr.length < 2) return;   /* 한 명뿐이면 알파벳 없이 원래 이름 */
+        const n = arr.length;
+        /* 학년(나이) 높은 순 — 같거나 학년을 모르면 예전에 손으로 붙여 둔 A·B 순서, 그다음 번호 순 */
+        const manualLetter = function (s) {
+          const m = String(s.name == null ? '' : s.name).trim().match(/^[가-힣]{2,6}([A-Za-z])$/);
+          return m ? m[1].toUpperCase() : '';
+        };
+        arr.sort(function (a, b) {
+          const sa = tkpGradeScore(a.grade);
+          const sb = tkpGradeScore(b.grade);
+          if (sa !== sb) return sb - sa;
+          const la = manualLetter(a);
+          const lb = manualLetter(b);
+          if (la && lb && la !== lb) return la < lb ? -1 : 1;
+          if (la && !lb) return -1;
+          if (!la && lb) return 1;
+          const na = Number(a.num) || 0;
+          const nb = Number(b.num) || 0;
+          if (na !== nb) return na - nb;
+          return String(a.id) < String(b.id) ? -1 : (String(a.id) > String(b.id) ? 1 : 0);
+        });
+        arr.forEach(function (s, i) {
+          if (!s) return;
+          const tag = i < 26 ? String.fromCharCode(65 + i)
+            : 'A' + String.fromCharCode(65 + (i % 26));
+          tkpNameTagById[String(s.id)] = tag;
+          const rk = String(s.name == null ? '' : s.name).trim();
+          if (rawCount[rk] === 1) tkpNameTagByRaw[rk] = tag;
+        });
+      });
+    }
+    /* 명단(이름·학년·번호)이 바뀌었을 때만 다시 계산합니다. */
+    function tkpEnsureNameTags() {
+      const list = Array.isArray(students) ? students : [];
+      let sig = list.length + '|';
+      for (let i = 0; i < list.length; i++) {
+        sig += list[i].id + '\u0001' + list[i].name + '\u0001' + list[i].grade + '\u0001' + list[i].num + '\u0002';
+      }
+      if (sig !== tkpNameTagSig) { tkpNameTagSig = sig; tkpRebuildNameTags(); }
+    }
+    function tkpNameTagFor(ref) {
+      tkpEnsureNameTags();
+      if (!ref) return '';
+      if (typeof ref === 'string') {
+        return tkpNameTagById[ref] || tkpNameTagByRaw[ref.trim()] || '';
+      }
+      const keys = [ref.id, ref.key, ref.sid, ref.studentId, ref.stuId];
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        if (k != null && k !== '' && tkpNameTagById[String(k)]) return tkpNameTagById[String(k)];
+      }
+      const rk = String(ref.name == null ? '' : ref.name).trim();
+      return tkpNameTagByRaw[rk] || '';
+    }
+    /* 화면에 보일 이름 — 기본 이름 + (동명이인일 때만) A·B·C */
+    function tkpDisplayName(ref) {
+      if (ref && typeof ref === 'object') {
+        return tkpBaseStudentName(ref.name) + tkpNameTagFor(ref);
+      }
+      const raw = String(ref == null ? '' : ref).trim();
+      return tkpBaseStudentName(raw) + (tkpNameTagById[raw] || tkpNameTagByRaw[raw] || '');
     }
     function csvCell(v) {
       let s = (v === null || v === undefined) ? '' : String(v);
@@ -4997,7 +5113,7 @@
     function deleteStudent(id) {
       const s = students.find(function (x) { return x.id === id; });
       if (!s) return;
-      if (!confirm(s.name + ' 수련생을 삭제하시겠습니까?\n차량·행사 배정에서도 함께 빠집니다.')) return;
+      if (!confirm(tkpDisplayName(s) + ' 수련생을 삭제하시겠습니까?\n차량·행사 배정에서도 함께 빠집니다.')) return;
       students = students.filter(function (x) { return x.id !== id; });
       PICKUP_DAYS.forEach(function (day) {
         (pickupSchedule[day] || []).forEach(function (slot) {
@@ -5040,7 +5156,7 @@
       writeJSON(LS_KEYS.events, events);
       writeJSON(LS_KEYS.pickupV2, pickupLogV2);
       renderStudentRowsOnly();
-      showStudentToast(s.name + ' 수련생이 삭제되었습니다');
+      showStudentToast(tkpDisplayName(s) + ' 수련생이 삭제되었습니다');
     }
     function togglePause(id) {
       const s = students.find(function (x) { return x.id === id; });
@@ -5659,7 +5775,7 @@
         ? list.slice(0, CAP).map(function (x) {
             const days = Object.keys(parentCalDaysFor(x)).join('');
             return '<button class="pk-find-row" type="button" onclick="openStudentPickupModal(\'' + esc(x.id) + '\')">'
-              + '<span class="n">' + esc(x.name) + '</span>'
+              + '<span class="n">' + esc(tkpDisplayName(x)) + '</span>'
               + '<span class="d">' + esc(days) + '</span></button>';
           }).join('')
         : '<div class="pk-find-empty">일치하는 수련생이 없습니다</div>';
@@ -5755,7 +5871,7 @@
             + '</label>';
         }).join('') + '</div>';
       }
-      openModal('<div class="modal-head"><strong>🚌 ' + esc(d.stu.name) + '</strong>'
+      openModal('<div class="modal-head"><strong>🚌 ' + esc(tkpDisplayName(d.stu)) + '</strong>'
         + '<button class="modal-x" type="button" onclick="closeStuPick()" aria-label="닫기">✕</button></div>'
         + '<div class="modal-body">'
         + '<div class="sp-seg">'
@@ -5896,11 +6012,11 @@
             ? ' onclick="togglePickupMiss(\'' + esc(slot.id) + '\',\'' + esc(loc.id) + '\',\'' + esc(su.key) + '\')"'
             : ' disabled title="오늘 운행에서만 표시할 수 있습니다"')
           + '>' + (isMiss ? '✓ 미탑승' : '미탑승') + '</button>';
-        return '<div class="pkc-stu' + (isMiss ? ' miss' : '') + '"><span class="nm">' + esc(su.name) + '</span>' + btn + '</div>';
+        return '<div class="pkc-stu' + (isMiss ? ' miss' : '') + '"><span class="nm">' + esc(tkpDisplayName(su)) + '</span>' + btn + '</div>';
       }).join('');
       const extraRows = extras.map(function (x) {
-        return '<div class="pkc-stu only"><span class="nm">' + esc(x.name) + '<span class="badge-only">오늘만</span></span>'
-          + '<button class="pkc-only-x" type="button" aria-label="' + esc(x.name) + ' 오늘만 추가 취소"'
+        return '<div class="pkc-stu only"><span class="nm">' + esc(tkpDisplayName(x)) + '<span class="badge-only">오늘만</span></span>'
+          + '<button class="pkc-only-x" type="button" aria-label="' + esc(tkpDisplayName(x)) + ' 오늘만 추가 취소"'
           + ' onclick="removePickupExtra(\'' + esc(slot.id) + '\',\'' + esc(loc.id) + '\',\'' + esc(x.key) + '\')">✕</button></div>';
       }).join('');
       const total = list.length + extras.length;
@@ -6132,7 +6248,8 @@
     }
     /* v64: 학년 표기('(3)'·'(유)')를 빼고 이름만 — 미탑승 '✕' · 오늘만 '+' 는 그대로 */
     function pickupXlsxPerson(u) {
-      let s = String(u && u.name != null ? u.name : '').trim();
+      /* v66: 동명이인이면 이름 뒤에 A·B가 붙은 채로 나갑니다. */
+      let s = tkpDisplayName(u).trim();
       if (!s) return '';
       s = s.replace(/\s*\((?:[^()]*)\)\s*$/, '');   /* 이름 끝에 붙은 학년 괄호는 한 번 더 걷어냅니다 */
       if (u.status === '미탑승') s = '✕' + s;
@@ -6669,7 +6786,7 @@
           people.forEach(function (su, i) {
             const col = i % 4;
             const row = Math.floor(i / 4);
-            const label = '· ' + su.name + (su.grade ? ' (' + su.grade + ')' : '') + (su.status === '오늘만' ? ' +' : '');
+            const label = '· ' + tkpDisplayName(su) + (su.grade ? ' (' + su.grade + ')' : '') + (su.status === '오늘만' ? ' +' : '');
             const color = su.status === '미탑승' ? '#b91c1c' : (su.status === '오늘만' ? '#1d4ed8' : '#334155');
             p.text(label, p.pad + 8 + col * cellW, y + 17.5 + row * 23, 16.5, su.status === '탑승' ? 500 : 700, color, 'left', cellW - 12);
           });
@@ -6754,7 +6871,7 @@
             y += 20;
           } else {
             const label = people.map(function (u) {
-              return (u.status === '미탑승' ? '✕' : '') + u.name + (u.grade ? '(' + u.grade + ')' : '')
+              return (u.status === '미탑승' ? '✕' : '') + tkpDisplayName(u) + (u.grade ? '(' + u.grade + ')' : '')
                 + (u.status === '오늘만' ? '+' : '');
             }).join(', ');
             const lines = weekStuWrap(label, innerW - 20);
@@ -6937,7 +7054,7 @@
       if (!box) return;
       box.innerHTML = list.length
         ? list.map(function (x) {
-            return '<span class="chip">' + esc(x.name)
+            return '<span class="chip">' + esc(tkpDisplayName(x))
               + '<button type="button" onclick="removeExtraFromPicker(\'' + esc(x.key) + '\')" aria-label="빼기">✕</button></span>';
           }).join('')
         : '<span class="hint">아직 없습니다. 아래 명단을 누르면 바로 추가됩니다.</span>';
@@ -6960,7 +7077,7 @@
       box.innerHTML = rows.length
         ? rows.map(function (s) {
             return '<div class="pick-row pk-add" onclick="addPickupExtraByKey(\'' + esc(s.id) + '\')">'
-              + '<span class="pick-name">' + esc(s.name) + '</span>'
+              + '<span class="pick-name">' + esc(tkpDisplayName(s)) + '</span>'
               + '<span class="hint">' + esc(s.grade || '-') + ' · ' + esc(s.d4 || '-') + '</span>'
               + '<span class="pk-plus" aria-hidden="true">＋</span></div>';
           }).join('')
@@ -7565,7 +7682,7 @@
       if (!box) return;
       box.innerHTML = locDraft.students.length
         ? locDraft.students.map(function (su, i) {
-            return '<span class="chip">' + esc(su.name)
+            return '<span class="chip">' + esc(tkpDisplayName(su))
               + '<button type="button" onclick="removeLocStudent(' + i + ')" aria-label="빼기">✕</button></span>';
           }).join('')
         : '<span class="hint">아직 배정된 수련생이 없습니다. 아래 명단에서 눌러 추가하세요.</span>';
@@ -7587,7 +7704,7 @@
       box.innerHTML = rows.length
         ? rows.map(function (s) {
             return '<div class="pick-row pk-add" onclick="addLocStudentByKey(\'' + esc(s.id) + '\')">'
-              + '<span class="pick-name">' + esc(s.name) + '</span>'
+              + '<span class="pick-name">' + esc(tkpDisplayName(s)) + '</span>'
               + '<span class="hint">' + esc(s.grade || '-') + ' · ' + esc(s.d4 || '-') + '</span>'
               + '<span class="pk-plus" aria-hidden="true">＋</span></div>';
           }).join('')
@@ -8178,7 +8295,7 @@
         if (x.grade) bits.push(esc(x.grade) + '학년');
         if (isPausedStudent(x)) bits.push('휴관중');
         return '<button class="sv-pick" type="button" onclick="surveyPickLink(\'' + esc(x.id) + '\')">'
-          + '<span class="n">' + esc(x.name) + '</span>'
+          + '<span class="n">' + esc(tkpDisplayName(x)) + '</span>'
           + '<span class="g">' + bits.join(' · ') + '</span></button>';
       }).join('');
       if (list.length > CAP) {
@@ -8540,7 +8657,7 @@
       }
       if (surveyMissingOpen) {
         html += '<div class="sv-miss-list">' + (missing.length
-          ? missing.map(function (x) { return '<span>' + esc(x.name) + '</span>'; }).join('')
+          ? missing.map(function (x) { return '<span>' + esc(tkpDisplayName(x)) + '</span>'; }).join('')
           : '<span>모두 제출했습니다 🎉</span>') + '</div>'
           + '<p class="sv-note">재원생 ' + activeStu.length + '명 중 ' + missing.length + '명이 아직 제출하지 않았습니다. (휴관생 제외)</p>';
       }
@@ -8583,7 +8700,7 @@
           if (r.at) metaBits.push(esc(surveyTimeText(Number(r.at) || 0)));
           let nameBadge;
           if (it.stu) {
-            nameBadge = '<span class="badge ' + (it.forced ? 'b-info' : 'b-ok') + '">↔ ' + esc(it.stu.name) + '</span>';
+            nameBadge = '<span class="badge ' + (it.forced ? 'b-info' : 'b-ok') + '">↔ ' + esc(tkpDisplayName(it.stu)) + '</span>';
           } else if (it.cands.length > 1) {
             nameBadge = '<span class="badge b-warn">동명이인 ' + it.cands.length + '명</span>';
           } else {
@@ -8620,7 +8737,7 @@
               const cD4 = String(c.d4 || '').replace(/\D/g, '').slice(-4)
                 || String(c.phone || '').replace(/\D/g, '').slice(-4);
               return '<button class="sv-chip" type="button" onclick="surveyForceMatch(\'' + esc(r.id) + '\',\'' + esc(c.id) + '\')">'
-                + esc(c.name) + ' · ' + esc(c.grade || '-')
+                + esc(tkpDisplayName(c)) + ' · ' + esc(c.grade || '-')
                 + (cD4 ? ' · ' + esc(cD4) : '') + '</button>';
             }).join('');
           }
@@ -9235,7 +9352,7 @@
       const attended = !!(su.attend && su.attend[attDate]);
       const fromRoster = students.some(function (s) { return s.id === su.key; });
       return '<div class="enroll-row">'
-        + '<div class="enroll-who"><span class="enroll-name">' + esc(su.name) + '</span>'
+        + '<div class="enroll-who"><span class="enroll-name">' + esc(tkpDisplayName(su)) + '</span>'
         + '<span class="badge b-muted">' + (fromRoster ? '명단' : '직접 추가') + '</span></div>'
         + '<div class="row-flex">'
         + '<button class="pro-btn sm ' + (su.paid ? 'ok' : 'warn') + '" type="button" onclick="togglePaid(\'' + esc(ev.id) + '\', \'' + esc(su.key) + '\')">' + (su.paid ? '입금완료' : '미납') + '</button>'
@@ -9338,7 +9455,7 @@
     function waitRow(ev, w, idx) {
       return '<div class="wait-row">'
         + '<span class="wait-no">' + (idx + 1) + '</span>'
-        + '<div class="wait-who"><span class="wait-name">' + esc(w.name) + '</span></div>'
+        + '<div class="wait-who"><span class="wait-name">' + esc(tkpDisplayName(w)) + '</span></div>'
         + '<div class="wait-acts">'
         + '<button class="pro-btn sm ok" type="button" onclick="promoteWait(\'' + esc(ev.id) + '\', ' + idx + ')" title="대기자에서 빼고 신청 명단으로 올립니다">✅ 신청으로 올리기</button>'
         + '<button class="pro-btn danger sm" type="button" onclick="removeWait(\'' + esc(ev.id) + '\', ' + idx + ')" aria-label="대기자에서 빼기">✕</button>'
@@ -9683,7 +9800,7 @@
       if (!list.length) return '<div class="empty-box">추가할 수 있는 수련생이 없습니다. 아래에서 이름을 직접 추가할 수 있어요.</div>';
       return list.map(function (s) {
         return '<label class="pick-row"><input type="checkbox" value="' + esc(s.id) + '" />'
-          + '<span class="pick-name">' + esc(s.name) + '</span>'
+          + '<span class="pick-name">' + esc(tkpDisplayName(s)) + '</span>'
           + '<span class="hint">' + esc(s.belt || '') + (isPausedStudent(s) ? ' · 휴관중' : '') + '</span></label>';
       }).join('');
     }
@@ -9985,12 +10102,12 @@
             + (isSib ? '형제 포함 ' : '') + won((isSib ? siblingUnpaidTuitionSum(group) : row.amount) + gearAmt) + ')</button>')
         : '';
       return '<div class="fee-row' + (row.paid ? ' paid' : '') + (isSib ? ' sib' : '') + '">'
-        + '<div class="fee-who"><span class="fee-name">' + esc(s.name) + '</span>'
+        + '<div class="fee-who"><span class="fee-name">' + esc(tkpDisplayName(s)) + '</span>'
         + '<span class="hint">' + meta.join(' · ') + '</span>'
         + sibBadge + gearBadge + '</div>'
         + '<div class="fee-acts">'
-        + '<select class="plan-sel" aria-label="' + esc(s.name) + ' 반 선택" onchange="setStudentPlan(\'' + esc(s.id) + '\', this.value)">' + planOpts + '</select>'
-        + '<button class="fee-amt' + (hasTuitionOverride(s.id) ? ' override' : '') + '" type="button" onclick="openTuitionAmountEditor(\'' + esc(s.id) + '\')" aria-label="' + esc(s.name) + ' 회비 금액 변경">' + won(row.amount) + '</button>'
+        + '<select class="plan-sel" aria-label="' + esc(tkpDisplayName(s)) + ' 반 선택" onchange="setStudentPlan(\'' + esc(s.id) + '\', this.value)">' + planOpts + '</select>'
+        + '<button class="fee-amt' + (hasTuitionOverride(s.id) ? ' override' : '') + '" type="button" onclick="openTuitionAmountEditor(\'' + esc(s.id) + '\')" aria-label="' + esc(tkpDisplayName(s)) + ' 회비 금액 변경">' + won(row.amount) + '</button>'
         + '<button class="pro-btn sm ' + (row.paid ? 'ok' : 'warn') + '" type="button" aria-pressed="' + (row.paid ? 'true' : 'false') + '" onclick="toggleTuitionPaid(\'' + esc(s.id) + '\')">' + (row.paid ? '납부완료' : '미납') + '</button>'
         + '</div>' + gearBtn + '</div>';
     }
@@ -10360,8 +10477,8 @@
             return '<label class="batch-pick' + (on ? ' on' : '') + '">'
               + '<input type="checkbox" class="batch-cb"' + (on ? ' checked' : '')
               + ' onchange="batchPayTogglePick(' + idx + ', \'' + esc(c.id) + '\')"'
-              + ' aria-label="' + esc(c.name + (meta ? ' ' + meta : '')) + '">'
-              + '<span class="batch-pick-name">' + esc(c.name) + '</span>'
+              + ' aria-label="' + esc(tkpDisplayName(c) + (meta ? ' ' + meta : '')) + '">'
+              + '<span class="batch-pick-name">' + esc(tkpDisplayName(c)) + '</span>'
               + '<span class="batch-pick-meta">' + esc(meta) + '</span></label>';
           }).join('') + '</div>';
         });
@@ -10401,12 +10518,12 @@
             }
             const ownerIdx = model.owner[id];
             return '<div class="batch-row' + (done ? ' done' : '') + '">'
-              + '<span class="batch-row-name">' + esc(s.name) + '</span>'
+              + '<span class="batch-row-name">' + esc(tkpDisplayName(s)) + '</span>'
               + (meta ? '<span class="batch-row-meta">' + esc(meta) + '</span>' : '')
               + tag
               + (done ? '<span class="batch-tag ok">이미 납부완료</span>' : '')
               + (ownerIdx !== undefined
-                ? '<button class="batch-row-x" type="button" aria-label="' + esc(s.name) + ' 선택 빼기"'
+                ? '<button class="batch-row-x" type="button" aria-label="' + esc(tkpDisplayName(s)) + ' 선택 빼기"'
                   + ' onclick="batchPayRemovePick(' + ownerIdx + ', \'' + esc(id) + '\')">×</button>'
                 : '')
               + '<span class="batch-row-amt">' + won(done ? tuitionRowAmount(id) : tuitionEffectiveFee(id)) + '</span>'
@@ -10644,7 +10761,7 @@
         const chips = (g.memberIds || []).map(function (id) {
           const st = studentById(id);
           if (!st) return '';
-          return '<span class="chip">' + esc(st.name)
+          return '<span class="chip">' + esc(tkpDisplayName(st))
             + (isPausedStudent(st) ? ' <span style="font-size:9.5px;font-weight:800;">휴관</span>' : '') + '</span>';
         }).join('');
         return '<div class="sib-card">'
@@ -10686,10 +10803,10 @@
         else { const pl = tuitionStudentPlan(st.id); if (pl) info.push(pl.name); }
         if (other) info.push('다른 묶음에 있음');
         return '<label class="pick-row' + (other ? ' off' : '') + '" data-name="'
-          + esc((String(st.name || '') + ' ' + String(st.num || '') + ' ' + String(st.belt || '')).toLowerCase()) + '">'
+          + esc((String(st.name || '') + ' ' + tkpDisplayName(st) + ' ' + String(st.num || '') + ' ' + String(st.belt || '')).toLowerCase()) + '">'
           + '<input type="checkbox" value="' + esc(st.id) + '"' + (checked ? ' checked' : '') + (other ? ' disabled' : '')
           + ' onchange="toggleSiblingDraftMember(this)" />'
-          + '<span class="pick-name">' + esc(st.name) + '</span>'
+          + '<span class="pick-name">' + esc(tkpDisplayName(st)) + '</span>'
           + '<span class="hint">' + esc(info.join(' · ')) + '</span>'
           + '</label>';
       }).join('');
@@ -10780,7 +10897,7 @@
       if (!s) return;
       const eff = tuitionEffectiveFee(sid);
       const plan = tuitionStudentPlan(sid);
-      openModal('<div class="modal-head"><strong>' + esc(s.name) + ' 회비 금액</strong>'
+      openModal('<div class="modal-head"><strong>' + esc(tkpDisplayName(s)) + ' 회비 금액</strong>'
         + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
         + '<div class="modal-body">'
         + '<div class="hint">이 수련생에게만 적용할 월 회비입니다. 배정된 반(' + esc(plan ? plan.name : '기본') + ') 금액은 ' + won(plan ? plan.price : tuitionCfg.defaultFee) + '입니다.</div>'
@@ -10887,17 +11004,17 @@
         const on = !!gearSelIds[g.id];
         return '<label class="fee-row sel-mode' + (g.paid ? ' paid' : '') + (on ? ' picked' : '') + '">'
           + '<input class="gear-sel-box" type="checkbox" value="' + esc(g.id) + '"' + (on ? ' checked' : '')
-          + ' onchange="toggleGearSel(\'' + esc(g.id) + '\', this.checked)" aria-label="' + esc(g.name) + ' ' + esc(g.item) + ' 항목 선택" />'
-          + '<div class="fee-who"><span class="fee-name">' + esc(g.name) + '</span>'
+          + ' onchange="toggleGearSel(\'' + esc(g.id) + '\', this.checked)" aria-label="' + esc(tkpDisplayName(g)) + ' ' + esc(g.item) + ' 항목 선택" />'
+          + '<div class="fee-who"><span class="fee-name">' + esc(tkpDisplayName(g)) + '</span>'
           + '<span class="hint">' + meta.join(' · ') + '</span></div></label>';
       }
       return '<div class="fee-row' + (g.paid ? ' paid' : '') + '">'
-        + '<div class="fee-who"><span class="fee-name">' + esc(g.name) + '</span>'
+        + '<div class="fee-who"><span class="fee-name">' + esc(tkpDisplayName(g)) + '</span>'
         + '<span class="hint">' + meta.join(' · ') + '</span></div>'
         + '<div class="fee-acts">'
         + '<button class="pro-btn sm ' + (g.paid ? 'ok' : 'warn') + '" type="button" aria-pressed="' + (g.paid ? 'true' : 'false') + '" onclick="toggleGearPaid(\'' + esc(g.id) + '\')">' + (g.paid ? '납부완료' : '미납') + '</button>'
         + '<button class="pro-btn ghost sm" type="button" onclick="openGearEditor(\'' + esc(g.id) + '\')">편집</button>'
-        + '<button class="pro-btn danger sm" type="button" onclick="deleteGearFee(\'' + esc(g.id) + '\')" aria-label="' + esc(g.name) + ' ' + esc(g.item) + ' 항목 삭제">✕</button>'
+        + '<button class="pro-btn danger sm" type="button" onclick="deleteGearFee(\'' + esc(g.id) + '\')" aria-label="' + esc(tkpDisplayName(g)) + ' ' + esc(g.item) + ' 항목 삭제">✕</button>'
         + '</div></div>';
     }
     function paintGearFilterPills(st) {
@@ -11084,7 +11201,7 @@
       return list.map(function (s) {
         return '<label class="pick-row"><input type="radio" name="gearPick" value="' + esc(s.id) + '"'
           + (s.id === preKey ? ' checked' : '') + ' onchange="gearPickChanged(this.value)" />'
-          + '<span class="pick-name">' + esc(s.name) + '</span>'
+          + '<span class="pick-name">' + esc(tkpDisplayName(s)) + '</span>'
           + '<span class="hint">' + esc(s.grade || '') + (isPausedStudent(s) ? ' · 휴관중' : '') + '</span></label>';
       }).join('');
     }
@@ -11098,7 +11215,7 @@
         const on = !!(picked && picked[s.id]);
         return '<label class="pick-row' + (on ? ' picked' : '') + '"><input type="checkbox" name="gearPickM" value="' + esc(s.id) + '"'
           + (on ? ' checked' : '') + ' onchange="gearMultiPickChanged(this.value, this.checked, this)" />'
-          + '<span class="pick-name">' + esc(s.name) + '</span>'
+          + '<span class="pick-name">' + esc(tkpDisplayName(s)) + '</span>'
           + '<span class="hint">' + esc(s.grade || '') + (isPausedStudent(s) ? ' · 휴관중' : '') + '</span></label>';
       }).join('');
     }
