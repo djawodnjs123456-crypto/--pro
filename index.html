@@ -3046,7 +3046,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.64 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.65 🔄</span>
           </div>
         </div>
       </div>
@@ -5006,6 +5006,8 @@
           });
         });
       });
+      /* 🧹 삭제한 수련생 때문에 0명이 된 장소는 차량표에서 함께 정리합니다. */
+      sweepEmptyLocations();
       events.forEach(function (ev) {
         ev.students = (ev.students || []).filter(function (su) { return su.key !== id; });
       });
@@ -5679,7 +5681,8 @@
         (slot.locations || []).forEach(function (loc) {
           const hit = spHit(loc, stu);
           if (!hit) return;
-          out.push({ day: day, slotId: slot.id, locId: loc.id, slotName: slot.name, locName: loc.name || '', key: hit.key });
+          out.push({ day: day, slotId: slot.id, locId: loc.id, slotName: slot.name, locName: loc.name || '',
+            locMinutes: (loc.minutes === null || loc.minutes === undefined) ? null : loc.minutes, key: hit.key });
         });
       });
       return out;
@@ -5778,8 +5781,15 @@
       if (!d) return;
       const slot = (pickupSchedule[day] || []).filter(function (s) { return s.id === slotId; })[0];
       if (!slot) return;
-      const loc = (slot.locations || []).filter(function (l) { return l.id === locId; })[0];
-      if (!loc) return;
+      let loc = (slot.locations || []).filter(function (l) { return l.id === locId; })[0];
+      const row = d.rows.filter(function (r) { return r.day === day && r.slotId === slotId && r.locId === locId; })[0];
+      if (!loc) {
+        /* 🧹 0명이 되어 자동 정리된 위치를 다시 켜면 그 자리에 되살립니다. */
+        if (!checked) return;
+        if (!Array.isArray(slot.locations)) slot.locations = [];
+        loc = { id: locId, minutes: (row ? row.locMinutes : null), name: (row && row.locName) || '위치', students: [] };
+        slot.locations.push(loc);
+      }
       if (!Array.isArray(loc.students)) loc.students = [];
       if (checked) {
         if (!spHit(loc, d.stu)) loc.students.push({ key: String(d.stu.id), name: d.stu.name });
@@ -5789,9 +5799,13 @@
       d.rows.forEach(function (r) {
         if (r.day === day && r.slotId === slotId && r.locId === locId) r.on = !!checked;
       });
+      /* 🧹 수련생을 빼서 0명이 된 장소는 차량표에서 바로 사라집니다. */
+      const cleaned = sweepEmptyLocations();
       writeJSON(LS_KEYS.schedule, pickupSchedule);
+      if (cleaned.count) writeJSON(LS_KEYS.pickupV2, pickupLogV2);
       renderPickupSection();
       renderStuPick();
+      if (cleaned.count) toast('🧹 빈 장소 ' + cleaned.count + '곳을 정리했습니다');
     }
 
     /* 특정 날만 미탑승 — 차량표는 그대로 두고 그 날짜에만 미탑승으로 기록합니다. */
@@ -7079,6 +7093,38 @@
       if (!Object.keys(byDate).length) delete pickupLogV2[PICKUP_EXTRA_KEY];
     }
 
+    /* =========================================================
+       🧹 0명이 된 위치 자동 정리 (v65)
+       ---------------------------------------------------------
+       수련생을 빼거나 다른 요일·위치로 옮겨서 그 위치에 아무도 남지 않으면
+       '배정된 수련생 없음' 빈 장소 카드가 차량표에 남지 않도록 위치를 지웁니다.
+       · [+ 위치 추가]로 방금 만든 빈 위치는 이 화면을 쓰는 동안은 그대로 둡니다.
+       · 그 위치에 수련생이 다시 들어오면 보호는 풀립니다(나중에 0명이 되면 정리).
+       ========================================================= */
+    let pkFreshLocIds = {};
+    function pkMarkFreshLoc(id) { if (id) pkFreshLocIds[String(id)] = true; }
+    function pkDropFreshLoc(id) { if (id) delete pkFreshLocIds[String(id)]; }
+    function sweepEmptyLocations(days) {
+      const out = { count: 0, names: [] };
+      (Array.isArray(days) && days.length ? days : PICKUP_DAYS).forEach(function (day) {
+        if (!Array.isArray(pickupSchedule[day])) return;
+        pickupSchedule[day].forEach(function (slot) {
+          if (!slot || !Array.isArray(slot.locations)) return;
+          slot.locations = slot.locations.filter(function (loc) {
+            if (!loc) return false;
+            const n = (loc.students || []).length;
+            if (n > 0) { pkDropFreshLoc(loc.id); return true; }
+            if (pkFreshLocIds[String(loc.id)]) return true;
+            purgePickupLog(slot.id, loc.id);
+            out.count++;
+            if (out.names.length < 3) out.names.push(String(loc.name || '위치'));
+            return false;
+          });
+        });
+      });
+      return out;
+    }
+
     /* ---------- 알람 ---------- */
     function renderPickupAlarmBar() {
       const on = pickupAlarmCfg.on !== false;
@@ -7601,12 +7647,30 @@
       const save = { id: locDraft.id, minutes: minutes, name: name, students: locDraft.students.slice() };
       let idx = -1;
       slot.locations.forEach(function (l, i) { if (l.id === save.id) idx = i; });
+      /* 🧹 배정 수련생을 모두 뺀 위치는 저장하는 순간 정리합니다(0명 빈 장소가 남지 않게). */
+      if (idx >= 0 && !save.students.length && ((slot.locations[idx].students || []).length > 0)) {
+        slot.locations.splice(idx, 1);
+        purgePickupLog(slot.id, save.id);
+        pkDropFreshLoc(save.id);
+        writeJSON(LS_KEYS.schedule, pickupSchedule);
+        writeJSON(LS_KEYS.pickupV2, pickupLogV2);
+        closeModal();
+        renderPickupSection();
+        toast('배정 수련생이 없어 [' + name + '] 위치를 정리했습니다');
+        return;
+      }
       if (idx >= 0) slot.locations[idx] = save;
       else slot.locations.push(save);
+      /* 방금 저장한 위치가 0명이면 이 화면을 쓰는 동안은 그대로 둡니다. */
+      if (!save.students.length) pkMarkFreshLoc(save.id);
+      /* 🧹 예전에 이미 남아 있던 0명 빈 장소도 함께 정리합니다. */
+      const cleaned = sweepEmptyLocations();
       writeJSON(LS_KEYS.schedule, pickupSchedule);
+      if (cleaned.count) writeJSON(LS_KEYS.pickupV2, pickupLogV2);
       closeModal();
       renderPickupSection();
-      toast(idx >= 0 ? '위치를 수정했습니다' : '위치를 추가했습니다');
+      toast((idx >= 0 ? '위치를 수정했습니다' : '위치를 추가했습니다')
+        + (cleaned.count ? ' · 빈 장소 ' + cleaned.count + '곳 정리' : ''));
     }
 
     function deletePickupLocation(slotId, locId) {
@@ -8286,6 +8350,9 @@
           });
         });
       });
+      /* 🧹 이 수련생이 빠져 0명이 된 장소는 차량표에서 함께 정리합니다. */
+      const cleaned = sweepEmptyLocations();
+      if (cleaned.count) writeJSON(LS_KEYS.pickupV2, pickupLogV2);
       /* 2) 조사에서 고른 요일·시간대·위치로 새로 넣습니다. */
       let added = 0;
       const days = (s.meta && Array.isArray(s.meta.days) && s.meta.days.length) ? s.meta.days : PICKUP_DAYS;
@@ -8300,7 +8367,7 @@
           added++;
         }
       });
-      if (touched || added) writeJSON(LS_KEYS.schedule, pickupSchedule);
+      if (touched || added || cleaned.count) writeJSON(LS_KEYS.schedule, pickupSchedule);
       surveyMarkApplied(rid);
       if (!silent) {
         toast(stu.name + ' · 차량표에 반영했습니다' + (added ? ' (' + added + '일)' : ''));
