@@ -2124,6 +2124,49 @@
     }
     .fee-amt.override { border-style: solid; border-color: #bfdbfe; background: #eff6ff; color: #1d4ed8; }
     .fee-amt:active { transform: translateY(1px); }
+
+    /* ---------- 💳 다음 달 회비 선납 (v67) ---------- */
+    .prepay-chip {
+      flex: 0 0 auto;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 9px;
+      background: #f8fafc;
+      color: #64748b;
+      padding: 5px 8px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .prepay-chip:active { transform: translateY(1px); }
+    .prepay-chip.on {
+      border-style: solid;
+      border-color: #0e7490;
+      background: #ecfeff;
+      color: #0b5f75;
+      box-shadow: 0 1px 4px rgba(14, 116, 144, 0.18);
+    }
+    .filter-pill.prepay.on { background: #0e7490; border-color: #0e7490; }
+    .prepay-summary {
+      margin-top: 7px;
+      padding: 6px 10px;
+      border: 1.5px solid #a5f3fc;
+      border-radius: 10px;
+      background: #ecfeff;
+      color: #0b5f75;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.4;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .prepay-summary[hidden] { display: none; }
+
     .plan-sel {
       flex: 0 0 auto;
       max-width: 92px;
@@ -3046,7 +3089,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.66 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.67 🔄</span>
           </div>
         </div>
       </div>
@@ -9919,6 +9962,77 @@
       renderTuitionTab();
       paintFeeHeadHint();
     }
+    /* =========================================================
+       💳 다음 달 회비 선납 (v67)
+         · 지금 보고 있는 달(tuitionMonth) 화면에서 **다음 달 회비를 미리 낸**
+           수련생을 1탭으로 켜고 끕니다.
+         · 저장 위치는 기존과 같은 tkp_tuition_v1 의 '다음 달' 칸이라,
+           상단 › 로 다음 달에 넘어가면 그 수련생은 그대로 '납부완료'로 보입니다.
+         · 형제 묶음(siblingGroupOf)이 있으면 toggleTuitionPaid 와 똑같이
+           재원 형제 전원이 함께 선납/해제됩니다.
+         · 이번 달 통계·엑셀·이미지는 지금처럼 이번 달(tuitionMonth) 기준입니다.
+       ========================================================= */
+    function nextMonthOf(month) {
+      const p = String(month || tuitionMonth || '').split('-');
+      let year = Number(p[0]);
+      let mon = Number(p[1]);
+      if (!year || !mon) { const d = new Date(); year = d.getFullYear(); mon = d.getMonth() + 1; }
+      mon += 1;
+      if (mon > 12) { mon -= 12; year += 1; }
+      return year + '-' + pad2(mon);
+    }
+    /* 화면에 짧게 쓰는 이름 — 2027-01 → '1월' */
+    function prepayMonthShort(month) {
+      const p = String(nextMonthOf(month) || '').split('-');
+      return (Number(p[1]) || 0) + '월';
+    }
+    function tuitionPrepayRecord(sid) {
+      return tuitionRecord(sid, nextMonthOf(tuitionMonth));
+    }
+    function isTuitionPrepaid(sid) {
+      const rec = tuitionPrepayRecord(sid);
+      return !!(rec && rec.paid);
+    }
+    /* 다음 달 회비를 미리 낸 인원·금액 (이번 달 통계와 섞지 않습니다) */
+    function tuitionPrepayStats(month) {
+      const bucket = tuition[nextMonthOf(month || tuitionMonth)] || {};
+      let cnt = 0, amt = 0;
+      students.forEach(function (s) {
+        if (isPausedStudent(s)) return;
+        const rec = bucket[s.id];
+        if (!rec || !rec.paid) return;
+        cnt += 1;
+        amt += (typeof rec.amount === 'number' && rec.amount >= 0) ? Math.round(rec.amount) : tuitionEffectiveFee(s.id);
+      });
+      return { cnt: cnt, amt: amt };
+    }
+    /* 선납 켜기/끄기 — 형제 묶음이면 다음 달도 형제 전원이 함께 바뀝니다. */
+    function toggleTuitionPrepay(sid) {
+      const s = studentById(sid);
+      if (!s) return;
+      const month = nextMonthOf(tuitionMonth);
+      if (!tuition[month] || typeof tuition[month] !== 'object') tuition[month] = {};
+      const group = siblingGroupOf(sid);
+      const groupIds = siblingActiveIds(group);
+      const ids = groupIds.length >= 2 ? groupIds : [sid];
+      const toPaid = ids.some(function (id) {
+        const r = tuition[month][id];
+        return !(r && r.paid);
+      });
+      let sum = 0;
+      ids.forEach(function (id) {
+        const cur = tuition[month][id] || null;
+        if (!toPaid) { delete tuition[month][id]; return; }
+        const amt = tuitionEffectiveFee(id);
+        sum += amt;
+        tuition[month][id] = { paid: true, amount: amt, paidAt: todayKey(), memo: String((cur && cur.memo) || '선납') };
+      });
+      writeJSON(LS_KEYS.tuition, tuition);
+      paintTuitionView();
+      const who = ids.length >= 2 ? (s.name + ' 외 ' + (ids.length - 1) + '명') : s.name;
+      toast(who + ' · ' + monthText(month) + ' 회비 선납 '
+        + (toPaid ? '완료 (' + won(sum) + ')' : '해제'));
+    }
     function tuitionPlanById(id) {
       let found = null;
       (tuitionCfg.plans || []).forEach(function (p) { if (p.id === id) found = p; });
@@ -10032,13 +10146,15 @@
         if (isPausedStudent(s)) return;
         const rec = bucket[s.id] || null;
         const paid = !!(rec && rec.paid);
+        const prepaid = isTuitionPrepaid(s.id);
         if (tuitionFilter === 'unpaid' && paid) return;
         if (tuitionFilter === 'paid' && !paid) return;
+        if (tuitionFilter === 'prepay' && !prepaid) return;
         if (q) {
           const hay = (String(s.name || '') + String(s.grade || '') + String(s.belt || '') + String(s.d4 || '')).toLowerCase().replace(/\s+/g, '');
           if (hay.indexOf(q) < 0) return;
         }
-        rows.push({ s: s, rec: rec, paid: paid, amount: tuitionRowAmount(s.id) });
+        rows.push({ s: s, rec: rec, paid: paid, prepaid: prepaid, amount: tuitionRowAmount(s.id) });
       });
       return rows;
     }
@@ -10101,6 +10217,13 @@
           : '<button class="pro-btn sm gear-combined" type="button" onclick="payTuitionWithGear(\'' + esc(s.id) + '\')">도복 포함 납부 ('
             + (isSib ? '형제 포함 ' : '') + won((isSib ? siblingUnpaidTuitionSum(group) : row.amount) + gearAmt) + ')</button>')
         : '';
+      /* 💳 다음 달 선납 — 이번 달 화면에서 바로 켜고 끕니다. */
+      const prepaid = !!row.prepaid;
+      const prepayBtn = '<button class="prepay-chip' + (prepaid ? ' on' : '') + '" type="button"'
+        + ' aria-pressed="' + (prepaid ? 'true' : 'false') + '"'
+        + ' title="' + esc(monthText(nextMonthOf(tuitionMonth))) + ' 회비 선납"'
+        + ' onclick="toggleTuitionPrepay(\'' + esc(s.id) + '\')">'
+        + esc(prepayMonthShort()) + ' 선납' + (prepaid ? ' ✓' : '') + '</button>';
       return '<div class="fee-row' + (row.paid ? ' paid' : '') + (isSib ? ' sib' : '') + '">'
         + '<div class="fee-who"><span class="fee-name">' + esc(tkpDisplayName(s)) + '</span>'
         + '<span class="hint">' + meta.join(' · ') + '</span>'
@@ -10109,6 +10232,7 @@
         + '<select class="plan-sel" aria-label="' + esc(tkpDisplayName(s)) + ' 반 선택" onchange="setStudentPlan(\'' + esc(s.id) + '\', this.value)">' + planOpts + '</select>'
         + '<button class="fee-amt' + (hasTuitionOverride(s.id) ? ' override' : '') + '" type="button" onclick="openTuitionAmountEditor(\'' + esc(s.id) + '\')" aria-label="' + esc(tkpDisplayName(s)) + ' 회비 금액 변경">' + won(row.amount) + '</button>'
         + '<button class="pro-btn sm ' + (row.paid ? 'ok' : 'warn') + '" type="button" aria-pressed="' + (row.paid ? 'true' : 'false') + '" onclick="toggleTuitionPaid(\'' + esc(s.id) + '\')">' + (row.paid ? '납부완료' : '미납') + '</button>'
+        + prepayBtn
         + '</div>' + gearBtn + '</div>';
     }
     /* 수련생의 반 배정 — 달이 바뀌어도 그대로 유지됩니다. */
@@ -10127,13 +10251,18 @@
       return '<div class="empty-box">조건에 맞는 수련생이 없습니다.<br>검색어를 지우거나 [초기화]를 눌러 주세요.</div>';
     }
     function paintTuitionFilterPills(st) {
+      const pre = tuitionPrepayStats(tuitionMonth);
       Array.prototype.forEach.call(document.querySelectorAll('#tuitionFilters [data-tu-filter]'), function (b) {
         const key = b.getAttribute('data-tu-filter');
         const on = key === tuitionFilter;
         b.classList.toggle('on', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        const label = key === 'unpaid' ? '미납' : key === 'paid' ? '납부완료' : '전체';
-        const n = key === 'unpaid' ? st.unpaidCnt : key === 'paid' ? st.paidCnt : st.total;
+        const label = key === 'unpaid' ? '미납'
+          : key === 'paid' ? '납부완료'
+            : key === 'prepay' ? '선납' : '전체';
+        const n = key === 'unpaid' ? st.unpaidCnt
+          : key === 'paid' ? st.paidCnt
+            : key === 'prepay' ? pre.cnt : st.total;
         b.textContent = label + ' (' + n + ')';
       });
     }
@@ -10162,6 +10291,15 @@
       if (hint) {
         hint.hidden = !hasQuery;
         hint.textContent = hasQuery ? rows.length + '명 표시 / 전체 ' + st.total + '명' : '';
+      }
+      /* 💳 다음 달 선납 요약 — 미리 낸 사람이 있을 때만 한 줄 (없으면 자리도 차지하지 않습니다) */
+      const pre = tuitionPrepayStats(tuitionMonth);
+      const preEl = document.getElementById('tuitionPrepaySummary');
+      if (preEl) {
+        preEl.hidden = !pre.cnt;
+        preEl.textContent = pre.cnt
+          ? '💳 ' + prepayMonthShort() + ' 회비 선납 ' + pre.cnt + '명 · ' + won(pre.amt)
+          : '';
       }
       paintTuitionFilterPills(st);
       paintFeeHeadHint();
@@ -10287,7 +10425,7 @@
       });
     }
     function setTuitionFilter(key) {
-      tuitionFilter = (key === 'unpaid' || key === 'paid') ? key : 'ALL';
+      tuitionFilter = (key === 'unpaid' || key === 'paid' || key === 'prepay') ? key : 'ALL';
       paintTuitionView();
     }
     function resetTuitionFilter() {
@@ -10960,6 +11098,7 @@
         + '</div>'
         + '<div class="hint" style="margin-bottom:9px;">수련생 행에서 반을 바꾸면 이번 달부터 적용됩니다</div>'
         + '<div class="stat-grid four" id="tuitionStatGrid"></div>'
+        + '<div class="prepay-summary" id="tuitionPrepaySummary" hidden></div>'
         + '<div class="enroll-search mt8">'
         + '<input id="tuitionSearch" class="pk-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="이름 검색..." aria-label="월 회비 명단 이름 검색" value="' + esc(tuitionSearchKeyword) + '" />'
         + '<button class="pro-btn ghost sm" type="button" onclick="resetTuitionFilter()">초기화</button>'
@@ -10968,6 +11107,7 @@
         + '<button class="filter-pill all" type="button" data-tu-filter="ALL" onclick="setTuitionFilter(\'ALL\')">전체</button>'
         + '<button class="filter-pill unpaid" type="button" data-tu-filter="unpaid" onclick="setTuitionFilter(\'unpaid\')">미납</button>'
         + '<button class="filter-pill paid" type="button" data-tu-filter="paid" onclick="setTuitionFilter(\'paid\')">납부완료</button>'
+        + '<button class="filter-pill prepay" type="button" data-tu-filter="prepay" onclick="setTuitionFilter(\'prepay\')">선납</button>'
         + '</div>'
         + '<div class="hint mt6" id="tuitionCountHint" hidden></div>'
         + '<div class="fee-list mt8" id="tuitionList"></div>';
