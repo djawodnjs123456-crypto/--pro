@@ -5501,9 +5501,12 @@
       var head = line.slice(0, colon);
       var value = line.slice(colon + 1);
       var parts = head.split(';');
-      var name = String(parts[0] || '').replace(/^.*\./, '').trim().toUpperCase();
+      var headName = String(parts[0] || '');
+      var dot = headName.indexOf('.');            /* 아이폰은 item1.TEL 처럼 그룹으로 묶어 내보냅니다 */
+      var group = dot > 0 ? headName.slice(0, dot).trim().toUpperCase() : '';
+      var name = (dot > 0 ? headName.slice(dot + 1) : headName).trim().toUpperCase();
       var params = parts.slice(1);
-      return { name: name, params: params, upper: params.join(';').toUpperCase(), value: value };
+      return { name: name, group: group, params: params, upper: params.join(';').toUpperCase(), value: value };
     }
     function ctPropText(p) {
       var v = String(p.value == null ? '' : p.value);
@@ -5517,10 +5520,20 @@
     }
     function ctTelKind(upper) {
       var t = String(upper || '').toUpperCase();
+      if (/FAX|팩스/.test(t)) return 'fax';
       if (/CELL|MOBILE|무선|휴대|PCS/.test(t)) return 'cell';
       if (/HOME|집|자택/.test(t)) return 'home';
       if (/WORK|OFFICE|회사|직장/.test(t)) return 'work';
       return 'other';
+    }
+    /* 아이폰은 TEL 옆 줄(X-ABLabel)에 'Mobile'·'iPhone' 같은 이름표를 따로 적습니다. */
+    function ctLabelKind(label) {
+      var t = String(label || '').toLowerCase();
+      if (/mobile|cell|iphone|휴대|무선|핸드폰/.test(t)) return 'cell';
+      if (/home|집|자택/.test(t)) return 'home';
+      if (/work|office|회사|직장/.test(t)) return 'work';
+      if (/fax|팩스/.test(t)) return 'fax';
+      return '';
     }
     function ctNameFromN(raw) {
       var parts = String(raw || '').split(';').map(function (x) { return x.trim(); });
@@ -5530,9 +5543,17 @@
       return fam || giv;
     }
     function ctPickTel(tels) {
-      var order = ['cell', 'home', 'other', 'work'];
-      for (var o = 0; o < order.length; o++) {
-        for (var i = 0; i < (tels || []).length; i++) {
+      var order = ['cell', 'home', 'other', 'work', 'fax'];
+      var i, o;
+      /* ① 휴대폰 번호(01x)를 먼저 — 집·회사·팩스 번호보다 보호자 문자에 맞습니다. */
+      for (o = 0; o < order.length; o++) {
+        for (i = 0; i < (tels || []).length; i++) {
+          if (tels[i].kind === order[o] && /^01\d/.test(tels[i].value)) return tels[i].value;
+        }
+      }
+      /* ② 휴대폰 번호가 없으면 유선 번호라도 씁니다(팩스는 맨 뒤). */
+      for (o = 0; o < order.length; o++) {
+        for (i = 0; i < (tels || []).length; i++) {
           if (tels[i].kind === order[o] && tels[i].value) return tels[i].value;
         }
       }
@@ -5560,7 +5581,18 @@
         if (p.name === 'N' && !cur.n) { cur.n = ctPropText(p); continue; }
         if (p.name === 'TEL') {
           var tel = ctNormPhone(ctPropText(p));
-          if (tel) cur.tels.push({ value: tel, kind: ctTelKind(p.upper) });
+          if (tel) cur.tels.push({ value: tel, kind: ctTelKind(p.upper), group: p.group });
+          continue;
+        }
+        if (p.name === 'X-ABLABEL') {
+          /* 같은 그룹(item1 등)의 TEL 이름표로 종류를 정합니다. */
+          var lbl = ctLabelKind(ctPropText(p).replace(/[_$!<>]/g, ''));
+          if (lbl && cur.tels.length) {
+            for (var ti = cur.tels.length - 1; ti >= 0; ti--) {
+              if (cur.tels[ti].group === p.group) { cur.tels[ti].kind = lbl; break; }
+            }
+          }
+          continue;
         }
       }
       if (cur) cards.push(cur);            /* END:VCARD 없이 끝난 파일도 살립니다 */
@@ -5593,6 +5625,11 @@
         if (s.indexOf('02') === 0) return s.slice(0, 2) + '-' + s.slice(2, 6) + '-' + s.slice(6);
         return s.slice(0, 3) + '-' + s.slice(3, 6) + '-' + s.slice(6);
       }
+      if (s.length === 9) {                       /* 02-123-4567 같은 서울 번호 */
+        if (s.indexOf('02') === 0) return s.slice(0, 2) + '-' + s.slice(2, 5) + '-' + s.slice(5);
+        return s.slice(0, 3) + '-' + s.slice(3, 6) + '-' + s.slice(6);
+      }
+      if (s.length === 8) return s.slice(0, 4) + '-' + s.slice(4);
       return s;
     }
     function ctNormName(s) {
