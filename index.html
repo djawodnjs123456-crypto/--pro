@@ -2970,6 +2970,7 @@
     .ct-tels span + span::before { content: ' · '; color: #94a3b8; }
     .ct-grade { grid-column: 2; }
     .ct-grade select { width: 100%; padding: 8px 9px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 13px; font-weight: 800; color: #0f172a; background: #fff; }
+    .ct-p2 { font-size: 11px; font-weight: 800; color: #64748b; white-space: nowrap; }
     .ct-foot { display: flex; gap: 6px; }
     .ct-foot .small-btn { flex: 1 1 auto; padding: 12px 8px; font-size: 14px; border-radius: 11px; white-space: normal; }
   </style>
@@ -3367,6 +3368,7 @@
         nextBelt: String(s.nextBelt || ''),
         grade: String(s.grade || ''),
         phone: String(s.phone || ''),
+        phone2: String(s.phone2 || ''),
         d4: digits ? digits.slice(-4).padStart(4, '0') : '',
         status: String(s.status || '유지'),
         lastDate: String(s.lastDate || '')
@@ -4762,6 +4764,7 @@
           + '  <div><strong>' + esc(tkpDisplayName(s)) + '</strong> <span style="color:#64748b;font-size:12px;">' + esc(s.grade || '') + '</span></div>'
           + '  <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">'
           + '    <input class="phone-edit-input" value="' + esc(s.phone || '') + '" placeholder="보호자 010-0000-0000" oninput="onRowPhoneInput(\'' + s.id + '\', this.value)" onchange="updateStudentPhone(\'' + s.id + '\', this.value)" />'
+          + (s.phone2 ? '    <span class="ct-p2">아버님 ' + esc(s.phone2) + '</span>' : '')
           + '    <input id="rowPin_' + s.id + '" class="pin-edit-input" maxlength="4" value="' + esc(s.d4) + '" onchange="updateStudentPin(\'' + s.id + '\', this.value)" />'
           + '    <span class="badge ' + (paused ? 'pause' : 'ok') + '">' + (paused ? '휴관' : '재원') + '</span>'
           + '    <button class="small-btn gray" type="button" onclick="togglePause(\'' + s.id + '\')">' + (paused ? '복귀' : '휴관') + '</button>'
@@ -5428,6 +5431,8 @@
           belt: '흰띠',
           nextBelt: '',
           phone: r.phone || '',
+          /* 어머님 번호를 보호자 번호로 쓸 때, 아버님 번호는 보호자2(phone2)로 함께 보관합니다. */
+          phone2: (r.tel.dad && ctFmtPhone(r.tel.dad) !== (r.phone || '')) ? ctFmtPhone(r.tel.dad) : '',
           d4: r.d4,
           status: '유지',
           lastDate: ''
