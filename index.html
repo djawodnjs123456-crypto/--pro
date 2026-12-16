@@ -2997,7 +2997,7 @@
     .ct-arrow { color: #94a3b8; font-weight: 900; }
     .ct-fill { color: #047857; font-weight: 900; }
 
-    /* ===== 📊 총출결 · 학년 묶기 (v71) ===== */
+    /* ===== 📊 총출결 · 학년 묶기 (v72) ===== */
     .tkg-badge-btn {
       display: flex; align-items: center; gap: 7px; width: 100%; min-width: 0;
       margin: 0 0 8px; padding: 9px 11px; border-radius: 12px;
@@ -3028,34 +3028,71 @@
     .tkg-sec .matrix-wrap { border-radius: 0 0 12px 12px; border-top: 0; margin-top: -1px; max-height: 340px; }
     .tkg-gcol { color: #475569; font-size: 11px; }
     .tkg-sum { font-weight: 800; color: #1d4ed8; }
-    .tkg-presets { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-    .tkg-preset {
-      display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0;
-      padding: 11px 12px; border-radius: 12px; border: 1.5px solid #dbe3ef; background: #f8fafc;
-      font-family: inherit; text-align: left; cursor: pointer;
+    /* 현재 추가된 시트 목록 (v72) */
+    .tkg-sheet-block { margin-top: 8px; }
+    .tkg-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 6px 1px; color: #1e3a8a; }
+    .tkg-sheet-head strong { font-size: 13px; font-weight: 900; letter-spacing: -0.3px; }
+    .tkg-sheet-head span { flex: 0 0 auto; font-size: 11px; font-weight: 900; color: #1d4ed8; background: #dbeafe; border-radius: 999px; padding: 2px 8px; }
+    .tkg-sheet-list { display: flex; flex-direction: column; gap: 5px; max-height: 36dvh; overflow-y: auto; padding-right: 2px; -webkit-overflow-scrolling: touch; }
+    .tkg-sheet-row {
+      display: flex; align-items: center; gap: 6px; min-width: 0; flex: 0 0 auto;
+      padding: 6px 7px 6px 9px; border-radius: 10px; border: 1.2px solid #dbe3ef; background: #f8fafc;
     }
-    .tkg-preset:hover { border-color: #93c5fd; background: #f1f7ff; }
-    .tkg-preset.on { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.13); }
-    .tkg-preset-n { flex: 0 0 auto; font-size: 13.5px; font-weight: 900; color: #1e3a8a; letter-spacing: -0.3px; }
-    .tkg-preset-d { flex: 1 1 auto; min-width: 0; font-size: 11px; font-weight: 700; color: #64748b; line-height: 1.35; word-break: keep-all; }
-    .tkg-preset-c { flex: 0 0 auto; font-size: 11px; font-weight: 900; color: #1d4ed8; background: #dbeafe; border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
-    .tkg-custom { margin-top: 10px; border-radius: 12px; border: 1.5px dashed #cbd5e1; padding: 9px; }
+    .tkg-sheet-row.editing { border-color: #2563eb; background: #eff6ff; }
+    .tkg-sheet-ico { flex: 0 0 auto; font-size: 13px; line-height: 1; }
+    .tkg-sheet-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .tkg-sheet-name { font-size: 13px; font-weight: 900; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+    .tkg-sheet-meta { font-size: 10.5px; font-weight: 700; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+    .tkg-sheet-btn {
+      flex: 0 0 auto; padding: 5px 8px; border-radius: 8px; font-family: inherit; font-size: 11px; font-weight: 900;
+      cursor: pointer; border: 1.2px solid #cbd5e1; background: #ffffff; color: #334155; line-height: 1.2;
+    }
+    .tkg-sheet-btn.edit { border-color: #bfdbfe; color: #1d4ed8; background: #eff6ff; }
+    .tkg-sheet-btn.del { border-color: #fecaca; color: #b91c1c; background: #fef2f2; }
+    .tkg-sheet-btn.save { border-color: #86efac; color: #166534; background: #f0fdf4; }
+    .tkg-sheet-btn.cancel { color: #475569; background: #ffffff; }
+    .tkg-rename-in {
+      flex: 1 1 auto; min-width: 0; padding: 6px 8px; border-radius: 8px;
+      border: 1.5px solid #2563eb; background: #ffffff; color: #0f172a;
+      font-family: inherit; font-size: 13px; font-weight: 800; outline: none;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
+    }
+    .tkg-empty-sheets { padding: 10px 8px; border-radius: 10px; border: 1.2px dashed #cbd5e1; background: #f8fafc; text-align: center; font-size: 11.5px; font-weight: 700; color: #64748b; line-height: 1.5; }
+    .tkg-hidden-line { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; font-size: 11px; font-weight: 800; color: #64748b; }
+    .tkg-restore-btn { padding: 4px 8px; border-radius: 999px; border: 1.2px solid #cbd5e1; background: #ffffff; color: #334155; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
+    /* 빠른 설정 — 프리셋 한 줄 칩 */
+    .tkg-quick { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 9px; min-width: 0; }
+    .tkg-quick-lbl { flex: 0 0 auto; font-size: 11px; font-weight: 900; color: #64748b; }
+    .tkg-quick-chips { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+    .tkg-quick-btn {
+      flex: 0 0 auto; white-space: nowrap; padding: 6px 9px; border-radius: 999px;
+      border: 1.4px solid #dbe3ef; background: #f8fafc; color: #334155;
+      font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .tkg-quick-btn.on { border-color: #2563eb; background: #2563eb; color: #ffffff; }
+    .tkg-quick-btn b { font-weight: 900; opacity: 0.8; margin-left: 3px; }
+    /* ⚙️ 직접 묶기 */
+    .tkg-custom { margin-top: 9px; border-radius: 12px; border: 1.5px dashed #cbd5e1; padding: 9px; }
     .tkg-custom.on { border-style: solid; border-color: #2563eb; background: #f8fbff; }
     .tkg-custom-h { width: 100%; border: 0; background: transparent; padding: 2px; font-family: inherit; font-size: 13px; font-weight: 900; color: #1e3a8a; text-align: left; cursor: pointer; }
     .tkg-custom-h span { font-size: 11px; font-weight: 700; color: #64748b; margin-left: 4px; }
-    .tkg-g { margin-top: 9px; border-radius: 10px; background: #ffffff; border: 1.2px solid #dbe3ef; padding: 8px; }
+    .tkg-g { margin-top: 9px; border-radius: 10px; background: #ffffff; border: 1.2px solid #bfdbfe; padding: 9px; }
+    .tkg-g-lbl { font-size: 11.5px; font-weight: 900; color: #1e3a8a; margin: 0 0 4px 1px; letter-spacing: -0.2px; }
+    .tkg-g-lbl span { font-weight: 700; color: #64748b; }
     .tkg-g-top { display: flex; gap: 6px; align-items: center; }
     .tkg-g-name {
-      flex: 1 1 auto; min-width: 0; padding: 7px 9px; border-radius: 9px;
-      border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a;
-      font-family: inherit; font-size: 12.5px; font-weight: 800;
+      flex: 1 1 auto; min-width: 0; padding: 10px 11px; border-radius: 10px;
+      border: 1.5px solid #93c5fd; background: #f8fbff; color: #0f172a;
+      font-family: inherit; font-size: 14px; font-weight: 800;
     }
+    .tkg-g-name::placeholder { color: #94a3b8; font-weight: 700; }
+    .tkg-g-name:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); background: #ffffff; }
     .tkg-g-del {
-      flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px;
+      flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px;
       border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c;
       font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer;
     }
-    .tkg-g-grades { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .tkg-g-grades { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
     .tkg-chip {
       padding: 6px 9px; border-radius: 999px; border: 1.4px solid #dbe3ef; background: #f8fafc;
       color: #475569; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
@@ -3221,7 +3258,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.71 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.72 🔄</span>
           </div>
         </div>
       </div>
@@ -4436,8 +4473,8 @@
         steps: [
           { text: '수련생 탭 맨 위 <b>[📇 연락처에서 가져오기]</b>를 누릅니다.', img: './manual/contacts-1.webp?v=70', alt: '연락처에서 가져오기 카드' },
           { text: '안드로이드는 <b>[📱 폰 연락처에서 바로 고르기]</b>, 아이폰·PC는 <b>[📁 연락처 파일(.vcf)]</b>을 눌러요. 아이폰은 연락처 앱에서 <b>모든 연락처 길게 → 내보내기 → 파일에 저장</b> 4단계를 거쳐 파일을 만들고 불러옵니다.', img: './manual/contacts-2.webp?v=70', alt: '연락처 가져오기 창과 아이폰 4단계' },
-          { text: '확인 창이 뜨면 <b>📞 기존 수련생 번호 업데이트</b>(번호만 채울 아이)와 <b>🎓 새로 추가할 아이</b>로 나뉘어 보여요. 형제는 이렇게 <b>두 이름</b>으로 따로 나옵니다.', img: './manual/contacts-3.webp?v=70', alt: '연락처 확인 창 — 형제 분리와 기존 번호 보완' },
-          { text: '새 아이 학년을 고르고 <b>[✅ 적용하기]</b>를 누르면 명단에 번호와 출석번호가 채워져요. 형제는 같은 번호를 쓰니 출석번호(뒷 4자리)를 누르면 <b>두 이름이 함께</b> 떠요.', img: './manual/contacts-4.webp?v=70', alt: '명단에 반영된 형제 번호' }
+          { text: '확인 창이 뜨면 <b>📞 기존 수련생 번호 업데이트</b>(번호만 채울 아이)와 <b>🎓 새로 추가할 아이</b>로 나뉘어 보여요. 형제는 이렇게 <b>두 이름</b>으로 따로 나옵니다.', img: './manual/contacts-3.webp?v=72', alt: '연락처 확인 창 — 형제 분리와 기존 번호 보완' },
+          { text: '새 아이 학년을 고르고 <b>[✅ 적용하기]</b>를 누르면 명단에 번호와 출석번호가 채워져요. 형제는 같은 번호를 쓰니 출석번호(뒷 4자리)를 누르면 <b>두 이름이 함께</b> 떠요.', img: './manual/contacts-4.webp?v=72', alt: '명단에 반영된 형제 번호' }
         ]
       },
       {
@@ -4497,15 +4534,15 @@
         ico: '📊',
         t: '총출결 · 엑셀 시트 학년 묶기 (중등부·고등부)',
         lines: [
-          '[📋 출석체크] → <b>[월별 출석현황·저장]</b> 맨 위 <b>[📊 학년 묶기]</b>를 누르면 학년을 어떻게 묶어 볼지 고를 수 있어요.',
-          '<b>따로 보기</b>는 유치·초1~초6·중1~중3·고1~고3·성인을 각각 따로, <b>중등·고등 묶기</b>는 중1~중3을 <b>중등부</b>, 고1~고3을 <b>고등부</b>로, <b>중고등 한 번에</b>는 중1~고3을 <b>중고등부</b> 하나로 묶어요.',
-          '<b>[⚙️ 직접 묶기]</b>에서는 원하는 학년만 체크하고 이름을 붙여 <b>고학년부</b> 같은 묶음을 만들 수 있어요. <b>[+ 묶음 추가]</b>로 여러 개도 됩니다.',
-          '묶은 그대로 <b>[📥 이 달 출석부 저장]</b>에서 <b>엑셀(.xlsx)</b>을 받으면 <b>묶음마다 시트가 한 장씩</b> 생겨요. 묶으면 시트가 줄고, 풀면 다시 늘어나요. (수련생이 없는 묶음은 시트를 만들지 않아요)'
+          '[📋 출석체크] → <b>[월별 출석현황·저장]</b> 맨 위 <b>[📊 학년 묶기]</b>를 누르면 지금 들어간 시트가 쭉 보이고, 이름·묶음을 바꿀 수 있어요.',
+          '맨 위 <b>[📄 현재 추가된 시트]</b>에서 줄마다 <b>[수정]</b>으로 이름을 바꾸고(예: 초1 → 1학년), <b>[삭제]</b>로 묶음을 풀거나 그 시트를 숨겨요. 숨긴 시트는 <b>[되살리기]</b>로 돌아와요.',
+          '<b>따로 보기</b>는 유치부·초1~초6·중1~중3·고1~고3·성인을 각각 따로, <b>중등·고등 묶기</b>는 중1~중3을 <b>중등부</b>, 고1~고3을 <b>고등부</b>로, <b>중고등 한 번에</b>는 중고등부 하나로 묶어요. <b>[⚙️ 직접 묶기]</b>에서는 원하는 학년을 체크하고 <b>시트 이름</b>(예: 고학년부)을 적어 새 시트로 묶고, <b>[+ 묶음 추가]</b>로 여러 개도 됩니다.',
+          '바꾼 그대로 <b>[📥 이 달 출석부 저장]</b>에서 <b>엑셀(.xlsx)</b>을 받으면 <b>시트가 한 장씩</b> 생겨요. 이름을 바꾼 시트는 화면 제목과 엑셀 시트 이름에 똑같이 들어가요. (수련생이 없는 시트는 만들지 않아요)'
         ],
         steps: [
-          { text: '<b>[📊 학년 묶기]</b> 버튼에 지금 묶기와 묶음 수가 보여요. 누르면 설정 창이 열립니다.', img: './manual/grades-1.webp?v=71', alt: '월별 출석현황의 학년 묶기 버튼과 묶음별 섹션' },
-          { text: '프리셋을 고르면 아래 <b>묶음 수</b>가 바로 바뀌어요. <b>[중등·고등 묶기]</b>는 중1~중3 → 중등부, 고1~고3 → 고등부로 합칩니다.', img: './manual/grades-2.webp?v=71', alt: '학년 묶기 창의 프리셋 세 가지' },
-          { text: '<b>[⚙️ 직접 묶기]</b>에서 학년을 체크하고 <b>고학년부</b>처럼 이름을 붙인 뒤 <b>[✅ 이 묶음으로 보기]</b>를 누르면 화면과 엑셀 시트가 그 묶음대로 바뀌어요.', img: './manual/grades-3.webp?v=71', alt: '직접 묶기 — 학년 체크와 묶음 이름' }
+          { text: '<b>[📊 학년 묶기]</b> 버튼에 지금 묶기와 묶음 수가 보여요. 누르면 설정 창에 <b>현재 추가된 시트</b>가 한 줄씩 보입니다.', img: './manual/grades-1.webp?v=72', alt: '월별 출석현황의 학년 묶기 버튼과 묶음별 섹션' },
+          { text: '<b>[현재 추가된 시트]</b>에서 <b>[수정]</b>을 눌러 이름을 바꾸거나(예: 초1 → 1학년), <b>[삭제]</b>로 묶음을 풀거나 시트를 숨길 수 있어요.', img: './manual/grades-2.webp?v=72', alt: '학년 묶기 창의 프리셋 세 가지' },
+          { text: '<b>[⚙️ 직접 묶기]</b>에서 학년을 체크하고 <b>시트 이름</b>(예: 고학년부)을 적은 뒤 <b>[✅ 이 묶음으로 보기]</b>를 누르면 화면과 엑셀 시트가 그 묶음대로 바뀌어요.', img: './manual/grades-3.webp?v=72', alt: '직접 묶기 — 학년 체크와 묶음 이름' }
         ]
       },
       {
@@ -4575,19 +4612,21 @@
        📋 출석체크 — v10 6개 서브탭
        ========================================================= */
     /* =========================================================
-       📊 총출결 · 학년 묶기 (v71)
-         · 학년을 16칸(유치 · 초1~초6 · 중등 · 중1~중3 · 고등 · 고1~고3 · 성인)으로 나눕니다.
+       📊 총출결 · 학년 묶기 (v72)
+         · 학년을 16칸(유치부 · 초1~초6 · 중등 · 중1~중3 · 고등 · 고1~고3 · 성인)으로 나눕니다.
            '중등'·'고등' 칸은 예전 명단 표기와의 호환용이라, 그 표기가 없으면 화면에도 시트에도 나오지 않습니다.
-         · 월별 출석현황의 그룹/섹션과 엑셀(.xlsx) 시트 구성이 이 묶기를 1:1로 따라갑니다.
-           묶으면 시트가 합쳐져 줄고, 풀면 다시 늘어납니다. (수련생 0명인 묶음은 시트를 만들지 않음)
+         · 설정 창 맨 위 [현재 추가된 시트]에서 지금 들어간 시트를 한 줄씩 보고,
+           [수정]으로 이름을 바꾸거나(예: 초1 → 1학년) [삭제]로 묶음을 풀거나 시트를 숨깁니다.
+           숨긴 시트는 [되살리기]로 돌아옵니다.
+         · 월별 출석현황의 그룹/섹션과 엑셀(.xlsx) 시트 이름·구성이 이 설정을 1:1로 따라갑니다.
          · 설정은 이 기기의 localStorage(tkp_grade_group_v1)에만 저장합니다.
        ========================================================= */
-    const TKG_BUCKETS = ['유치', '초1', '초2', '초3', '초4', '초5', '초6', '중등', '중1', '중2', '중3', '고등', '고1', '고2', '고3', '성인'];
+    const TKG_BUCKETS = ['유치부', '초1', '초2', '초3', '초4', '초5', '초6', '중등', '중1', '중2', '중3', '고등', '고1', '고2', '고3', '성인'];
     const TKG_OTHER = '기타';
     const TKG_ALL = TKG_BUCKETS.concat([TKG_OTHER]);
     const TKG_CFG_KEY = 'tkp_grade_group_v1';
     const TKG_PRESETS = [
-      { id: 'separate', name: '따로 보기', desc: '유치 · 초1~초6 · 중1~중3 · 고1~고3 · 성인을 각각 따로', merges: [] },
+      { id: 'separate', name: '따로 보기', desc: '유치부 · 초1~초6 · 중1~중3 · 고1~고3 · 성인을 각각 따로', merges: [] },
       {
         id: 'midhigh', name: '중등·고등 묶기', desc: '중1~중3 → 중등부 · 고1~고3 → 고등부', merges: [
           { name: '중등부', grades: ['중등', '중1', '중2', '중3'] },
@@ -4604,12 +4643,12 @@
       if (b === TKG_OTHER) return '기타';   /* 학년이 비었거나 '줄넘기'처럼 학년이 아닌 표기 */
       return String(b || '');
     }
-    /* 학년 토큰 하나 → 칸(유치·초1~초6·중등·중1~중3·고등·고1~고3·성인). 모르는 표기는 '' */
+    /* 학년 토큰 하나 → 칸(유치부·초1~초6·중등·중1~중3·고등·고1~고3·성인). 모르는 표기는 '' */
     function tkgGradeBucketToken(tok) {
       const t = String(tok == null ? '' : tok).replace(/\s+/g, '');
       if (!t) return '';
       let m;
-      if (/^(유|유치|유치원|유치부|유아|유아부|유치반|5세|6세|7세)$/.test(t)) return '유치';
+      if (/^(유|유치|유치원|유치부|유아|유아부|유치반|5세|6세|7세)$/.test(t)) return '유치부';
       if (/^(성인|성인반|성인부|일반|일반반|일반부|어른|어른반|성년)$/.test(t)) return '성인';
       if (/^(중등|중등부|중학교)$/.test(t)) return '중등';
       if (/^(고등|고등부|고등학교)$/.test(t)) return '고등';
@@ -4631,30 +4670,50 @@
       });
       return best || TKG_OTHER;
     }
-    function tkgDefaultCfg() { return { mode: 'preset', preset: 'separate', custom: [] }; }
+    function tkgDefaultCfg() { return { mode: 'preset', preset: 'separate', custom: [], names: {}, hidden: [] }; }
     function tkgNormCfg(raw) {
       const cfg = tkgDefaultCfg();
       if (!raw || typeof raw !== 'object') return cfg;
       if (raw.mode === 'custom') {
-        const custom = (Array.isArray(raw.custom) ? raw.custom : []).map(function (g, i) {
-          const grades = (Array.isArray(g && g.grades) ? g.grades : []).filter(function (b) { return TKG_BUCKETS.indexOf(b) >= 0; });
-          return { id: 'c' + i, name: String((g && g.name) || '').slice(0, 20), grades: grades };
-        }).filter(function (g) { return g.grades.length; });
-        if (custom.length) { cfg.mode = 'custom'; cfg.custom = custom; }
-        return cfg;
+        cfg.mode = 'custom';
+        cfg.preset = 'separate';
+        cfg.custom = (Array.isArray(raw.custom) ? raw.custom : []).map(function (g, i) {
+          /* 옛 저장 설정의 '유치' 칸과 이름은 '유치부'로 옮겨 줍니다. */
+          const grades = (Array.isArray(g && g.grades) ? g.grades : [])
+            .map(function (b) { return (b === '유치' || b === '유') ? '유치부' : b; })
+            .filter(function (b, bi, arr) { return TKG_BUCKETS.indexOf(b) >= 0 && arr.indexOf(b) === bi; });
+          let nm = String((g && g.name) || '');
+          if (nm === '유치' || nm === '유') nm = '유치부';
+          else if (nm.indexOf('유치~') === 0) nm = '유치부' + nm.slice(2);
+          return { id: 'c' + i, name: nm.slice(0, 20), grades: grades };
+        });
+      } else if (raw.preset && TKG_PRESETS.some(function (p) { return p.id === raw.preset; })) {
+        cfg.preset = raw.preset;
       }
-      if (raw.preset && TKG_PRESETS.some(function (p) { return p.id === raw.preset; })) cfg.preset = raw.preset;
+      /* 시트 이름 바꾸기 — 그룹 id별 이름 (예: b_초1 → '1학년') */
+      if (raw.names && typeof raw.names === 'object') {
+        Object.keys(raw.names).forEach(function (k) {
+          const v = String(raw.names[k] == null ? '' : raw.names[k]).replace(/\s+/g, ' ').trim().slice(0, 20);
+          if (v) cfg.names[String(k)] = v;
+        });
+      }
+      /* 숨긴 시트(삭제) — 학년 칸 목록 */
+      (Array.isArray(raw.hidden) ? raw.hidden : []).forEach(function (b) {
+        const x = (b === '유치' || b === '유') ? '유치부' : b;
+        if (TKG_ALL.indexOf(x) >= 0 && cfg.hidden.indexOf(x) < 0) cfg.hidden.push(x);
+      });
       return cfg;
     }
     let tkgCfg = tkgNormCfg(readJSON(TKG_CFG_KEY, null));
     let tkgDraft = null;
+    let tkgEditRow = null;   /* 이름을 고치는 중인 시트의 그룹 id */
     function tkgSaveCfg(cfg) {
       tkgCfg = tkgNormCfg(cfg);
       writeLocalJSON(TKG_CFG_KEY, tkgCfg);
       monthlyGradeFilter = 'ALL';
     }
     /* 학교 학년 순서 — '중등'·'고등'(옛 표기)은 중1·고1 자리로 봅니다. */
-    const TKG_SEQ = ['유치', '초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3', '성인'];
+    const TKG_SEQ = ['유치부', '초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3', '성인'];
     function tkgAutoName(grades) {
       const picked = (Array.isArray(grades) ? grades : []).filter(function (b) { return TKG_SEQ.indexOf(b) >= 0; });
       const legacy = (Array.isArray(grades) ? grades : []).filter(function (b) { return b === '중등' || b === '고등'; });
@@ -4675,13 +4734,15 @@
         return g.grades.some(function (b) { return buckets[b]; });
       }).length;
     }
-    /* 설정 하나 → 묶음 목록 [{ id, name, grades }] (학년 순서, '학년 미입력'은 맨 뒤) */
+    /* 설정 하나 → 묶음 목록 [{ id, name, grades }] (학년 순서, '기타'는 맨 뒤) */
     function tkgGroupsFor(cfg) {
       const c = tkgNormCfg(cfg);
+      const hidden = {};
+      (c.hidden || []).forEach(function (b) { hidden[b] = true; });
       const merge = {};
       if (c.mode === 'custom') {
-        c.custom.forEach(function (g, gi) {
-          g.grades.forEach(function (b) {
+        (c.custom || []).forEach(function (g, gi) {
+          (g.grades || []).forEach(function (b) {
             if (!merge[b]) merge[b] = { id: 'c' + gi, name: g.name || tkgAutoName(g.grades) };
           });
         });
@@ -4693,9 +4754,10 @@
       }
       const groups = [], byId = {};
       TKG_ALL.forEach(function (b) {
+        if (hidden[b]) return;   /* 삭제(숨김)한 시트의 학년 */
         const m = merge[b];
         const id = m ? m.id : ('b_' + b);
-        const name = m ? m.name : tkgBucketLabel(b);
+        const name = (c.names && c.names[id]) || (m ? m.name : tkgBucketLabel(b));
         if (!byId[id]) {
           byId[id] = { id: id, name: name, grades: [], order: TKG_ALL.indexOf(b) };
           groups.push(byId[id]);
@@ -4708,7 +4770,7 @@
     function tkgCfgLabel() {
       const c = tkgCfg || tkgDefaultCfg();
       if (c.mode === 'custom') {
-        const names = (c.custom || []).map(function (g) { return g.name || tkgAutoName(g.grades); }).filter(Boolean);
+        const names = (c.custom || []).map(function (g) { return (g.grades && g.grades.length) ? (g.name || tkgAutoName(g.grades)) : ''; }).filter(Boolean);
         return names.length ? '직접 묶기 · ' + names.join(' · ') : '직접 묶기';
       }
       const p = TKG_PRESETS.filter(function (x) { return x.id === c.preset; })[0];
@@ -4764,10 +4826,13 @@
       const draft = {
         mode: c.mode,
         preset: c.preset,
-        custom: (c.custom || []).map(function (g) { return { name: g.name, grades: g.grades.slice() }; })
+        custom: (c.custom || []).map(function (g) { return { name: g.name, grades: g.grades.slice() }; }),
+        names: Object.assign({}, c.names || {}),
+        hidden: (c.hidden || []).slice()
       };
       if (draft.mode === 'custom' && !draft.custom.length) draft.custom = [{ name: '', grades: [] }];
       tkgDraft = draft;
+      tkgEditRow = null;
       tkgRenderModal();
     }
     function tkgDraftUsedGrades(exceptIdx) {
@@ -4782,6 +4847,125 @@
       const set = {};
       (Array.isArray(students) ? students : []).forEach(function (s) { set[tkgGradeBucket(s)] = true; });
       return set;
+    }
+    /* 지금 초안(draft)에서 수련생이 있는 시트만 — 설정 창 맨 위 [현재 추가된 시트] 목록 */
+    function tkgDraftLiveGroups() {
+      const list = Array.isArray(students) ? students : [];
+      const buckets = {};
+      list.forEach(function (s) { buckets[tkgGradeBucket(s)] = true; });
+      return tkgGroupsFor(tkgDraft).filter(function (g) {
+        return g.grades.some(function (b) { return buckets[b]; });
+      }).map(function (g) {
+        const studs = list.filter(function (s) { return g.grades.indexOf(tkgGradeBucket(s)) >= 0; });
+        return { id: g.id, name: g.name, grades: g.grades, count: studs.length };
+      });
+    }
+    function tkgSheetListHtml() {
+      const d = tkgDraft || tkgDefaultCfg();
+      const live = tkgDraftLiveGroups();
+      let html = '<div class="tkg-sheet-block">'
+        + '<div class="tkg-sheet-head"><strong>📄 현재 추가된 시트</strong><span id="tkgSheetCount">' + live.length + '장</span></div>';
+      if (!live.length) {
+        html += '<div class="tkg-empty-sheets">아직 추가된 시트가 없어요.<br/>아래 [⚙️ 직접 묶기]에서 학년을 골라 시트를 만들어 보세요.</div>';
+      } else {
+        html += '<div class="tkg-sheet-list" id="tkgSheetList">';
+        live.forEach(function (g) {
+          const meta = g.grades.map(tkgBucketLabel).join('·') + ' · ' + g.count + '명';
+          if (tkgEditRow === g.id) {
+            html += '<div class="tkg-sheet-row editing" data-gid="' + esc(g.id) + '">'
+              + '<input id="tkgRenameInput" class="tkg-rename-in" type="text" maxlength="20" value="' + esc(g.name) + '" aria-label="시트 이름" onkeydown="if(event.key===\'Enter\'){event.preventDefault();tkgCommitRename();}" />'
+              + '<button class="tkg-sheet-btn save" type="button" id="tkgRenameSaveBtn" onclick="tkgCommitRename()">저장</button>'
+              + '<button class="tkg-sheet-btn cancel" type="button" onclick="tkgCancelRename()">취소</button>'
+              + '</div>';
+          } else {
+            html += '<div class="tkg-sheet-row" data-gid="' + esc(g.id) + '">'
+              + '<span class="tkg-sheet-ico" aria-hidden="true">📄</span>'
+              + '<span class="tkg-sheet-info"><span class="tkg-sheet-name">' + esc(g.name) + '</span>'
+              + '<span class="tkg-sheet-meta">' + esc(meta) + '</span></span>'
+              + '<button class="tkg-sheet-btn edit" type="button" onclick="tkgStartRename(\'' + g.id + '\')">수정</button>'
+              + '<button class="tkg-sheet-btn del" type="button" onclick="tkgDeleteSheet(\'' + g.id + '\')">삭제</button>'
+              + '</div>';
+          }
+        });
+        html += '</div>';
+      }
+      if (d.hidden && d.hidden.length) {
+        html += '<div class="tkg-hidden-line"><span>숨긴 시트</span>'
+          + d.hidden.map(function (b) {
+              return '<button class="tkg-restore-btn" type="button" onclick="tkgRestoreBucket(\'' + b + '\')">' + esc(tkgBucketLabel(b)) + ' 되살리기</button>';
+            }).join('')
+          + '</div>';
+      }
+      html += '</div>';
+      return html;
+    }
+    function tkgStartRename(id) {
+      tkgEditRow = id;
+      tkgRenderModal();
+    }
+    function tkgCancelRename() {
+      tkgEditRow = null;
+      tkgRenderModal();
+    }
+    function tkgCommitRename() {
+      if (!tkgDraft || !tkgEditRow) return;
+      const inp = document.getElementById('tkgRenameInput');
+      const val = String(inp ? inp.value : '').replace(/\s+/g, ' ').trim().slice(0, 20);
+      if (!val) { toast('시트 이름을 적어 주세요'); return; }
+      const id = tkgEditRow;
+      if (tkgDraft.mode === 'custom' && /^c\d+$/.test(id)) {
+        const idx = Number(id.slice(1));
+        if (tkgDraft.custom && tkgDraft.custom[idx]) tkgDraft.custom[idx].name = val;
+      } else {
+        tkgDraft.names = tkgDraft.names || {};
+        tkgDraft.names[id] = val;
+      }
+      tkgEditRow = null;
+      tkgRenderModal();
+    }
+    /* 삭제 — 묶음이면 풀어서 개별 시트로, 개별 학년 시트면 숨김(명단은 그대로) */
+    function tkgDeleteSheet(id) {
+      if (!tkgDraft) return;
+      const g = tkgGroupsFor(tkgDraft).filter(function (x) { return x.id === id; })[0];
+      if (!g) return;
+      if (g.grades.length > 1) {
+        if (!confirm('"' + g.name + '" 묶음을 풀어서 ' + g.grades.map(tkgBucketLabel).join('·') + ' 개별 시트로 나눌까요?')) return;
+        if (tkgDraft.mode === 'custom' && /^c\d+$/.test(id)) {
+          const idx = Number(id.slice(1));
+          if (tkgDraft.custom && tkgDraft.custom[idx]) tkgDraft.custom.splice(idx, 1);
+        } else {
+          /* 프리셋의 묶음 하나만 풀기 — 남은 묶음은 직접 묶기로 옮겨 그대로 유지 */
+          const cur = TKG_PRESETS.filter(function (p) { return p.id === tkgDraft.preset; })[0] || TKG_PRESETS[0];
+          const keep = [];
+          cur.merges.forEach(function (m, mi) {
+            if ('p' + mi === id) return;
+            keep.push({ name: (tkgDraft.names && tkgDraft.names['p' + mi]) || m.name, grades: m.grades.slice() });
+          });
+          const names = {};
+          Object.keys(tkgDraft.names || {}).forEach(function (k) { if (k.indexOf('p') !== 0) names[k] = tkgDraft.names[k]; });
+          tkgDraft.mode = 'custom';
+          tkgDraft.preset = 'separate';
+          tkgDraft.custom = keep;
+          tkgDraft.names = names;
+        }
+      } else {
+        if (!confirm('"' + g.name + '" 시트를 숨길까요?\n수련생 명단은 그대로 남아요.')) return;
+        const b = g.grades[0];
+        tkgDraft.hidden = tkgDraft.hidden || [];
+        if (tkgDraft.hidden.indexOf(b) < 0) tkgDraft.hidden.push(b);
+        if (tkgDraft.mode === 'custom' && /^c\d+$/.test(id)) {
+          const idx = Number(id.slice(1));
+          if (tkgDraft.custom && tkgDraft.custom[idx]) tkgDraft.custom.splice(idx, 1);
+        }
+      }
+      tkgEditRow = null;
+      tkgRenderModal();
+    }
+    function tkgRestoreBucket(b) {
+      if (!tkgDraft) return;
+      tkgDraft.hidden = (tkgDraft.hidden || []).filter(function (x) { return x !== b; });
+      tkgEditRow = null;
+      tkgRenderModal();
     }
     function tkgCustomGroupHtml(g, gi) {
       const used = tkgDraftUsedGrades(gi);
@@ -4798,10 +4982,12 @@
           + tkgBucketLabel(b) + '</button>';
       }).join('');
       return '<div class="tkg-g" data-gi="' + gi + '">'
+        + '<div class="tkg-g-lbl">📄 시트 이름</div>'
         + '<div class="tkg-g-top">'
-        + '<input class="tkg-g-name" type="text" maxlength="20" placeholder="묶음 이름 (예: 고학년부)" value="' + esc(g.name || '') + '" oninput="tkgDraftName(' + gi + ', this.value)" />'
-        + '<button class="tkg-g-del" type="button" onclick="tkgDelGroup(' + gi + ')" aria-label="이 묶음 지우기">✕</button>'
+        + '<input class="tkg-g-name" type="text" maxlength="20" placeholder="시트 이름 (예: 고학년부)" value="' + esc(g.name || '') + '" oninput="tkgDraftName(' + gi + ', this.value)" />'
+        + '<button class="tkg-g-del" type="button" onclick="tkgDelGroup(' + gi + ')" aria-label="이 시트 묶기 지우기">✕</button>'
         + '</div>'
+        + '<div class="tkg-g-lbl" style="margin-top:8px;">학년 선택 <span style="font-weight:700;color:#64748b;">(여러 개 체크)</span></div>'
         + '<div class="tkg-g-grades">' + chips + '</div>'
         + '</div>';
     }
@@ -4810,19 +4996,17 @@
       const custom = d.mode === 'custom';
       let html = '<div class="modal-head"><strong>📊 학년 묶기</strong>'
         + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="학년 묶기 닫기">✕</button></div>'
-        + '<div class="hint">월별 출석현황의 <b>묶음</b>과 엑셀(.xlsx) <b>시트</b>가 이 설정을 그대로 따라가요. 묶으면 시트가 합쳐지고, 풀면 다시 나뉘어요.</div>'
-        + '<div class="tkg-presets">';
+        + '<div class="hint">월별 출석현황의 <b>묶음</b>과 엑셀(.xlsx) <b>시트</b>가 이 설정을 그대로 따라가요. 이름을 바꾸거나 묶으면 화면 제목과 시트 이름이 똑같이 바뀌어요.</div>'
+        + tkgSheetListHtml()
+        + '<div class="tkg-quick"><span class="tkg-quick-lbl">빠른 설정</span><div class="tkg-quick-chips">';
       TKG_PRESETS.forEach(function (p) {
-        const n = tkgLiveGroupCount({ mode: 'preset', preset: p.id, custom: [] });
-        html += '<button class="tkg-preset' + ((!custom && d.preset === p.id) ? ' on' : '') + '" type="button" id="tkgPreset-' + p.id + '" onclick="tkgPickPreset(\'' + p.id + '\')">'
-          + '<span class="tkg-preset-n">' + p.name + '</span>'
-          + '<span class="tkg-preset-d">' + p.desc + '</span>'
-          + '<span class="tkg-preset-c">' + n + '묶음</span>'
-          + '</button>';
+        const n = tkgLiveGroupCount({ mode: 'preset', preset: p.id, custom: [], names: {}, hidden: [] });
+        html += '<button class="tkg-quick-btn' + ((!custom && d.preset === p.id) ? ' on' : '') + '" type="button" id="tkgPreset-' + p.id + '" onclick="tkgPickPreset(\'' + p.id + '\')" title="' + p.desc + '">'
+          + p.name + '<b>' + n + '</b></button>';
       });
-      html += '</div>'
+      html += '</div></div>'
         + '<div class="tkg-custom' + (custom ? ' on' : '') + '">'
-        + '<button class="tkg-custom-h" type="button" id="tkgCustomBtn" onclick="tkgPickCustom()">⚙️ 직접 묶기 <span>원하는 학년끼리 이름 붙여 묶기</span></button>';
+        + '<button class="tkg-custom-h" type="button" id="tkgCustomBtn" onclick="tkgPickCustom()">⚙️ 직접 묶기 <span>원하는 학년끼리 이름 붙여 새 시트로 묶기</span></button>';
       if (custom) {
         html += (d.custom || []).map(function (g, gi) { return tkgCustomGroupHtml(g, gi); }).join('');
         html += '<button class="small-btn gray" type="button" style="margin-top:9px;width:100%;" onclick="tkgAddGroup()">+ 묶음 추가</button>';
@@ -4833,54 +5017,81 @@
         + '<button class="small-btn green" type="button" id="tkgApplyBtn" onclick="tkgApplyModal()">✅ 이 묶음으로 보기</button>'
         + '</div>';
       openModal(html);
+      if (tkgEditRow) {
+        const inp = document.getElementById('tkgRenameInput');
+        if (inp) { try { inp.focus(); inp.select(); } catch (e) {} }
+      }
     }
     function tkgPickPreset(id) {
-      if (!tkgDraft) tkgDraft = tkgDefaultCfg();
-      tkgDraft.mode = 'preset';
-      tkgDraft.preset = id;
+      tkgDraft = { mode: 'preset', preset: id, custom: [], names: {}, hidden: [] };
+      tkgEditRow = null;
       tkgRenderModal();
     }
     function tkgPickCustom() {
       if (!tkgDraft) tkgDraft = tkgDefaultCfg();
-      tkgDraft.mode = 'custom';
+      if (tkgDraft.mode !== 'custom') {
+        tkgDraft.mode = 'custom';
+        tkgDraft.preset = 'separate';
+        tkgDraft.custom = [{ name: '', grades: [] }];
+        /* 프리셋 묶음(p0…) 이름은 풀리고, 개별 학년(b_…) 이름은 그대로 둡니다. */
+        const names = {};
+        Object.keys(tkgDraft.names || {}).forEach(function (k) { if (k.indexOf('p') !== 0) names[k] = tkgDraft.names[k]; });
+        tkgDraft.names = names;
+      }
       if (!tkgDraft.custom || !tkgDraft.custom.length) tkgDraft.custom = [{ name: '', grades: [] }];
+      tkgEditRow = null;
       tkgRenderModal();
     }
     function tkgAddGroup() {
       if (!tkgDraft || tkgDraft.mode !== 'custom') return;
       tkgDraft.custom.push({ name: '', grades: [] });
+      tkgEditRow = null;
       tkgRenderModal();
     }
     function tkgDelGroup(gi) {
       if (!tkgDraft || tkgDraft.mode !== 'custom') return;
       tkgDraft.custom.splice(gi, 1);
       if (!tkgDraft.custom.length) tkgDraft.custom = [{ name: '', grades: [] }];
+      tkgEditRow = null;
       tkgRenderModal();
     }
     function tkgDraftName(gi, v) {
       if (!tkgDraft || !tkgDraft.custom[gi]) return;
       tkgDraft.custom[gi].name = String(v || '').slice(0, 20);
+      const label = document.querySelector('.tkg-sheet-row[data-gid="c' + gi + '"] .tkg-sheet-name');
+      if (label) label.textContent = tkgDraft.custom[gi].name.trim() || tkgAutoName(tkgDraft.custom[gi].grades);
     }
     function tkgToggleGrade(gi, b) {
       if (!tkgDraft || !tkgDraft.custom[gi]) return;
       const arr = tkgDraft.custom[gi].grades;
       const at = arr.indexOf(b);
-      if (at >= 0) arr.splice(at, 1); else arr.push(b);
+      if (at >= 0) arr.splice(at, 1);
+      else {
+        arr.push(b);
+        tkgDraft.hidden = (tkgDraft.hidden || []).filter(function (x) { return x !== b; });
+      }
+      tkgEditRow = null;
       tkgRenderModal();
     }
     function tkgApplyModal() {
       const d = tkgDraft;
       if (!d) { closeModal(); return; }
+      const names = {};
+      Object.keys(d.names || {}).forEach(function (k) {
+        const v = String(d.names[k] == null ? '' : d.names[k]).replace(/\s+/g, ' ').trim().slice(0, 20);
+        if (v) names[k] = v;
+      });
+      const hidden = (d.hidden || []).slice();
       if (d.mode === 'custom') {
         const custom = (d.custom || []).map(function (g, i) {
           return { id: 'c' + i, name: String(g.name || '').trim() || tkgAutoName(g.grades), grades: (g.grades || []).slice() };
         }).filter(function (g) { return g.grades.length; });
-        if (!custom.length) { toast('묶을 학년을 하나 이상 체크해 주세요'); return; }
-        tkgSaveCfg({ mode: 'custom', preset: 'separate', custom: custom });
+        tkgSaveCfg({ mode: 'custom', preset: 'separate', custom: custom, names: names, hidden: hidden });
       } else {
-        tkgSaveCfg({ mode: 'preset', preset: d.preset || 'separate', custom: [] });
+        tkgSaveCfg({ mode: 'preset', preset: d.preset || 'separate', custom: [], names: names, hidden: hidden });
       }
       tkgDraft = null;
+      tkgEditRow = null;
       closeModal();
       if (drawerLevelOpen) renderDrawer();
       toast('📊 학년 묶기 · ' + tkgCfgLabel());
@@ -5015,7 +5226,7 @@
         size: zip.length
       };
     }
-    /* v71 총출결: 지금 묶음 그대로 시트 1장씩 — 묶으면 줄고, 풀면 늘어납니다. */
+    /* v72 총출결: 지금 시트 그대로 시트 1장씩 — 이름 변경·묶기·숨김을 그대로 따라갑니다. */
     function saveMonthlyAttendanceXlsx() {
       const days = getMonthDays(selectedMonth);
       const groups = tkgMonthGroups().filter(function (g) { return g.students.length; });
@@ -5098,7 +5309,7 @@
           + '  <input id="newName" type="text" placeholder="이름" />'
           + '  <input id="newGrade" type="text" list="gradeOptions" placeholder="학년/부" />'
           + '  <datalist id="gradeOptions">'
-          + ['유', '1', '2', '3', '4', '5', '6', '중1', '중2', '중3', '고1', '고2', '고3', '성인', '줄', '줄넘기', '유,줄', '2,줄']
+          + ['유치부', '1', '2', '3', '4', '5', '6', '중1', '중2', '중3', '고1', '고2', '고3', '성인', '줄', '줄넘기', '유치부,줄', '2,줄']
             .map(function (g) { return '<option value="' + g + '"></option>'; }).join('')
           + '  </datalist>'
           + '  <input id="newBelt" type="hidden" value="" />'
@@ -5867,7 +6078,7 @@
        · 같은 이름이 여러 개면 수련생 한 명으로 합치고(어머님 → 아버님 → 본인 순서로
          보호자 번호 1개), 방금 들어온 아이들만 모아 학년을 고르게 합니다.
        ========================================================= */
-    var CT_GRADES = ['유치', '초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3', '성인'];
+    var CT_GRADES = ['유치부', '초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3', '성인'];
     var CT_ROLE_WORD = /^(엄마|어머니|어머님|아빠|아버지|아버님|모|부|mother|mom|father|dad|학생|수련생)$/i;
     var ctState = null;
 
