@@ -2932,6 +2932,46 @@
     .sp-row.abs { border-color: #fecaca; background: #fff7f7; }
     .sp-row.abs .d, .sp-row.abs .t, .sp-row.abs .p { color: #b91c1c; }
     .sp-empty { padding: 28px 10px; text-align: center; font-size: 12.5px; font-weight: 800; color: #94a3b8; line-height: 1.6; }
+    /* ---------- 📇 연락처에서 가져오기 (v68) ---------- */
+    .ct-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 12px 11px; margin: 0 0 10px; }
+    .ct-card-t { min-width: 0; margin-bottom: 8px; }
+    .ct-card-t b { display: block; font-size: 13.5px; color: #0f172a; }
+    .ct-card-t span { display: block; font-size: 11.5px; color: #64748b; font-weight: 700; margin-top: 2px; word-break: keep-all; }
+    .ct-card .small-btn { display: block; width: 100%; padding: 11px 12px; font-size: 14px; border-radius: 11px; }
+    .ct-head { margin-bottom: 10px; }
+    .ct-head span { display: block; font-size: 12.5px; color: #475569; font-weight: 700; line-height: 1.55; word-break: keep-all; }
+    .ct-head b { color: #0f172a; }
+    .ct-btnrow { display: flex; flex-direction: column; gap: 8px; }
+    .ct-btnrow .small-btn { width: 100%; padding: 12px 10px; font-size: 14px; border-radius: 11px; white-space: normal; }
+    .ct-details { margin-top: 10px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 11px; background: #fff; }
+    .ct-details > summary { cursor: pointer; font-size: 13px; font-weight: 900; color: #0f172a; list-style: none; }
+    .ct-details > summary::-webkit-details-marker { display: none; }
+    .ct-details[open] > summary { margin-bottom: 8px; }
+    .ct-note { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 8px 10px; font-size: 11.5px; font-weight: 800; color: #1e3a8a; line-height: 1.5; word-break: keep-all; }
+    .ct-steps { margin: 8px 0 0; padding-left: 20px; }
+    .ct-steps li { font-size: 12.5px; font-weight: 700; color: #334155; line-height: 1.6; margin-bottom: 6px; word-break: keep-all; }
+    .ct-steps li b { color: #0f172a; }
+    .ct-tip { font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.55; margin-top: 9px; word-break: keep-all; }
+    .ct-tip b { color: #1d4ed8; }
+    .ct-err { background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 10px 11px; font-size: 12.5px; font-weight: 800; color: #b91c1c; line-height: 1.5; word-break: keep-all; }
+    .ct-sum { font-size: 12px; font-weight: 800; color: #475569; line-height: 1.55; margin-bottom: 9px; word-break: keep-all; }
+    .ct-sum b { color: #0f172a; }
+    .ct-quick { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    .ct-quick-lbl { font-size: 11.5px; font-weight: 900; color: #64748b; margin-right: 2px; }
+    .ct-quick button { border: 1px solid #cbd5e1; background: #fff; color: #334155; font-weight: 800; font-size: 11.5px; padding: 6px 9px; border-radius: 8px; cursor: pointer; }
+    .ct-quick button:active { background: #e2e8f0; }
+    .ct-list { max-height: 44vh; overflow-y: auto; margin: 0 0 10px; -webkit-overflow-scrolling: touch; border-top: 1px solid #eef2f7; }
+    .ct-row { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; align-items: center; padding: 9px 2px; border-bottom: 1px solid #eef2f7; }
+    .ct-row.off { opacity: .4; }
+    .ct-row .ct-chk { width: 20px; height: 20px; margin: 0; accent-color: #059669; }
+    .ct-nm { font-size: 14.5px; font-weight: 900; color: #0f172a; cursor: pointer; word-break: keep-all; }
+    .ct-tels { grid-column: 2; font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.6; }
+    .ct-tels span { white-space: nowrap; }
+    .ct-tels span + span::before { content: ' · '; color: #94a3b8; }
+    .ct-grade { grid-column: 2; }
+    .ct-grade select { width: 100%; padding: 8px 9px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 13px; font-weight: 800; color: #0f172a; background: #fff; }
+    .ct-foot { display: flex; gap: 6px; }
+    .ct-foot .small-btn { flex: 1 1 auto; padding: 12px 8px; font-size: 14px; border-radius: 11px; white-space: normal; }
   </style>
 </head>
 <body>
@@ -3089,7 +3129,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.67 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.68 🔄</span>
           </div>
         </div>
       </div>
@@ -4406,6 +4446,10 @@
           + '  <input id="newPin" type="text" maxlength="4" placeholder="출석번호 4자리" />'
           + '  <button class="small-btn" type="button" onclick="addStudent()">+ 추가</button>'
           + '</div>'
+          + '<div class="ct-card">'
+          + '  <div class="ct-card-t"><b>📇 연락처에서 가져오기</b><span>폰 연락처에서 아이 이름·어머님·아버님 번호를 한 번에 명단으로</span></div>'
+          + '  <button class="small-btn green" type="button" onclick="ctOpenImport()">📇 연락처에서 가져오기</button>'
+          + '</div>'
           + '<div class="form-row">'
           + '  <input id="searchBox" type="text" placeholder="이름, 상태(예: 휴관), 학년, 번호 검색..." />'
           + '  <button class="small-btn amber" type="button" id="filterPauseBtn">휴관만 보기</button>'
@@ -4816,6 +4860,8 @@
         let sc = -1;
         let m;
         if (/^(성인|성인반|성인부|일반|일반반|일반부|어른|어른반|성년)$/.test(t)) sc = 100;
+        else if (/^(고등|고등부)$/.test(t)) sc = 95;
+        else if (/^(중등|중등부)$/.test(t)) sc = 85;
         else if ((m = t.match(/^고(?:등|등부|등학교|학교|학교부)?([1-3])(?:학년|학년생|년|반|부)?$/))) sc = 90 + Number(m[1]);
         else if ((m = t.match(/^중(?:등|등부|등학교|학교|학교부)?([1-3])(?:학년|학년생|년|반|부)?$/))) sc = 80 + Number(m[1]);
         else if ((m = t.match(/^(?:초|초등|초등부|초등학교)?([1-6])(?:학년|학년생|년|반|부)?$/))) sc = 60 + Number(m[1]);
@@ -5154,6 +5200,465 @@
       renderStudentRowsOnly();
       showStudentToast('추가되었습니다');
     }
+    /* =========================================================
+       📇 연락처에서 가져오기 (v68)
+       · 안드로이드 크롬·삼성 인터넷 → Contact Picker 로 폰 연락처에서 바로 고르기
+       · 아이폰 사파리·PC → 연락처 앱에서 내보낸 .vcf 파일 (vCard 2.1/3.0/4.0)
+         (UTF-8 · QUOTED-PRINTABLE(EUC-KR 포함) 한글 이름 모두 읽습니다)
+       · 이름 매칭:  홍길동 어머님·어머니·엄마·모 → 어머님 번호
+                     홍길동 아버님·아버지·아빠·부 → 아버님 번호
+                     홍길동(일반 이름)           → 본인 번호
+       · 같은 이름이 여러 개면 수련생 한 명으로 합치고(어머님 → 아버님 → 본인 순서로
+         보호자 번호 1개), 방금 들어온 아이들만 모아 학년을 고르게 합니다.
+       ========================================================= */
+    var CT_GRADES = ['유치', '초1', '초2', '초3', '초4', '초5', '초6', '중등', '고등', '성인'];
+    var CT_ROLE_WORD = /^(엄마|어머니|어머님|아빠|아버지|아버님|모|부|mother|mom|father|dad|학생|수련생)$/i;
+    var ctState = null;
+
+    function ctIsIOS() {
+      var ua = navigator.userAgent || '';
+      return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+    function ctPickerSupported() {
+      return !!(navigator.contacts && typeof navigator.contacts.select === 'function');
+    }
+
+    /* ---------- ① 진입: 연락처 가져오기 창 ---------- */
+    function ctOpenImport() {
+      var ios = ctIsIOS();
+      var picker = ctPickerSupported();
+      var html = ''
+        + '<div class="modal-head"><strong>📇 연락처에서 가져오기</strong>'
+        + '  <button class="modal-x" type="button" onclick="closeModal()">✕</button></div>'
+        + '<div class="ct-head"><span>폰 연락처에서 아이 이름과 어머님·아버님 번호를 한 번에 명단으로 가져옵니다. '
+        + '이름이 <b>홍길동 어머님</b>이면 어머님 번호, <b>홍길동 아버님</b>이면 아버님 번호로 들어가요.</span></div>'
+        + '<div class="ct-btnrow">'
+        + (picker ? '<button class="small-btn" type="button" onclick="ctPickPhone()">📱 폰 연락처에서 바로 고르기</button>' : '')
+        + '<button class="small-btn green" type="button" onclick="ctPickFile()">📁 연락처 파일(.vcf) 불러오기</button>'
+        + '</div>'
+        + ctIosGuideHtml(ios)
+        + '<div class="ct-tip">💡 아이폰도 한 번에 고르고 싶으면 <b>설정 &gt; Safari &gt; 고급 &gt; Feature Flags &gt; Contact Picker API</b>를 켜 두세요. '
+        + '(iOS 18 이상 · 켜 두면 위에 <b>📱 폰 연락처에서 바로 고르기</b>가 생깁니다)</div>'
+        + '<input type="file" id="ctFileInput" accept=".vcf,text/vcard,text/x-vcard,text/directory" hidden onchange="ctOnFileChange(this)" />'
+        + '<div id="ctResult"></div>';
+      openModal(html);
+    }
+    /* 아이폰 4단계 안내 — 아이폰에서는 펼친 채로, 그 밖에는 접어 둡니다. */
+    function ctIosGuideHtml(ios) {
+      var steps = [
+        '아이폰 <b>연락처</b> 앱을 엽니다 → 왼쪽 위 <b>&lt; 목록</b>을 누릅니다',
+        '<b>모든 연락처</b>(또는 도장 그룹)를 <b>길게 누르기</b> → <b>내보내기</b>를 누릅니다',
+        '<b>파일에 저장</b>을 누릅니다',
+        '아래 <b>📁 연락처 파일(.vcf) 불러오기</b>를 눌러 방금 저장한 파일을 고릅니다'
+      ];
+      return '<details class="ct-details"' + (ios ? ' open' : '') + '>'
+        + '<summary>' + (ios ? '📱 아이폰은 이렇게 하세요 (4단계)' : '📖 아이폰에서 하시는 분은 여기 (4단계)') + '</summary>'
+        + '<div class="ct-note">아이폰 사파리는 애플 정책상 연락처를 앱에서 바로 고를 수 없어요. 아래 4단계면 30초면 끝납니다.</div>'
+        + '<ol class="ct-steps">' + steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>'
+        + '</details>';
+    }
+    function ctPickFile() {
+      var inp = document.getElementById('ctFileInput');
+      if (!inp) return;
+      inp.value = '';
+      inp.click();
+    }
+    function ctOnFileChange(input) {
+      var file = (input.files && input.files[0]) ? input.files[0] : null;
+      if (!file) return;
+      if (file.size > 20 * 1024 * 1024) { ctShowError('파일이 너무 큽니다 (20MB 이하만 불러올 수 있어요)'); return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        var text = ctDecodeFile(reader.result);
+        if (!/BEGIN:VCARD/i.test(text)) {
+          ctShowError('연락처 파일(.vcf)이 아니에요. 아이폰 연락처 → 내보내기 → 파일에 저장으로 만든 .vcf 파일을 골라 주세요');
+          return;
+        }
+        ctHandleContacts(ctContactsFromVcf(text));
+      };
+      reader.onerror = function () { ctShowError('파일을 읽지 못했습니다. 다시 한 번 골라 주세요'); };
+      reader.readAsArrayBuffer(file);
+    }
+    /* 폰 연락처 바로 고르기 (안드로이드 크롬·삼성 인터넷, Feature Flag를 켠 아이폰) */
+    function ctPickPhone() {
+      var p;
+      try { p = navigator.contacts.select(['name', 'tel'], { multiple: true }); }
+      catch (e) { ctShowError('이 브라우저는 연락처 고르기를 허용하지 않아요. 아래 .vcf 파일 방법을 써 주세요'); return; }
+      if (!p || typeof p.then !== 'function') { ctShowError('연락처 고르기를 열지 못했어요. 아래 .vcf 파일 방법을 써 주세요'); return; }
+      p.then(function (list) {
+        var contacts = ctContactsFromPicker(list);
+        if (!contacts.length) { ctShowError('고른 연락처가 없습니다'); return; }
+        ctHandleContacts(contacts);
+      }).catch(function () {
+        ctShowError('연락처를 가져오지 못했어요. 아래 .vcf 파일 방법을 써 주세요');
+      });
+    }
+    function ctContactsFromPicker(list) {
+      var out = [];
+      (list || []).forEach(function (c) {
+        var nm = '';
+        if (c && Array.isArray(c.name)) nm = c.name.filter(Boolean).join(' ');
+        else if (c && c.name) nm = String(c.name);
+        var tels = [];
+        var raw = (c && Array.isArray(c.tel)) ? c.tel : [];
+        raw.forEach(function (t, i) {
+          var v = ctNormPhone(t);
+          if (v) tels.push({ value: v, kind: i === 0 ? 'cell' : 'other' });
+        });
+        out.push({ name: nm, tel: ctPickTel(tels) });
+      });
+      return out;
+    }
+    function ctShowError(msg) {
+      var el = document.getElementById('ctResult');
+      if (!el) { toast(msg); return; }
+      el.innerHTML = '<div class="ct-err">⚠️ ' + esc(msg) + '</div>';
+    }
+    function ctHandleContacts(contacts) {
+      var built = ctBuildRows(contacts || []);
+      if (!built.rows.length) {
+        var why = [];
+        if (built.dup) why.push('이미 명단에 있는 ' + built.dup + '명');
+        if (built.nonum) why.push('번호가 없는 ' + built.nonum + '명');
+        if (built.noName) why.push('이름을 읽지 못한 ' + built.noName + '개');
+        ctShowError('새로 등록할 수련생이 없습니다' + (why.length ? ' (' + why.join(' · ') + ' 건너뜀)' : ''));
+        return;
+      }
+      ctState = built;
+      ctOpenGrades();
+    }
+
+    /* ---------- ② 방금 불러온 아이들 학년 고르기 ---------- */
+    function ctCheckedCount() {
+      if (!ctState) return 0;
+      return ctState.rows.filter(function (r) { return r.on; }).length;
+    }
+    function ctRegLabel() {
+      return '✅ ' + ctCheckedCount() + '명 출석부에 등록';
+    }
+    function ctSumText() {
+      var st = ctState;
+      if (!st) return '';
+      var parts = ['연락처 <b>' + st.total + '개</b> 읽음', '새로 추가 <b>' + st.rows.length + '명</b>'];
+      if (st.dup) parts.push('이미 명단에 있음 ' + st.dup + '명 건너뜀');
+      if (st.nonum) parts.push('번호 없음 ' + st.nonum + '명 건너뜀');
+      if (st.noName) parts.push('이름 없음 ' + st.noName + '개 건너뜀');
+      if (st.sameName) parts.push('이름만 같은 기존 수련생 ' + st.sameName + '명');
+      return parts.join(' · ');
+    }
+    function ctRowHtml(r, i) {
+      var tels = [];
+      if (r.tel.mom) tels.push('<span>어머님 ' + esc(ctFmtPhone(r.tel.mom)) + '</span>');
+      if (r.tel.dad) tels.push('<span>아버님 ' + esc(ctFmtPhone(r.tel.dad)) + '</span>');
+      if (r.tel.self) tels.push('<span>학생 ' + esc(ctFmtPhone(r.tel.self)) + '</span>');
+      var opts = '<option value="">학년 선택</option>' + CT_GRADES.map(function (g) {
+        return '<option value="' + g + '"' + (r.grade === g ? ' selected' : '') + '>' + g + '</option>';
+      }).join('');
+      return '<div class="ct-row' + (r.on ? '' : ' off') + '" id="ctRow' + i + '">'
+        + '<input class="ct-chk" type="checkbox"' + (r.on ? ' checked' : '') + ' onchange="ctToggleRow(' + i + ', this.checked)" />'
+        + '<span class="ct-nm" onclick="ctToggleRow(' + i + ')">' + esc(r.name) + '</span>'
+        + '<span class="ct-tels">' + (tels.length ? tels.join(' ') : '<span>번호 없음</span>') + '</span>'
+        + '<span class="ct-grade"><select onchange="ctSetGrade(' + i + ', this.value)">' + opts + '</select></span>'
+        + '</div>';
+    }
+    function ctOpenGrades() {
+      var st = ctState;
+      var html = ''
+        + '<div class="modal-head"><strong>🎓 방금 불러온 ' + st.rows.length + '명 학년 정하기</strong>'
+        + '  <button class="modal-x" type="button" onclick="ctCancel()">✕</button></div>'
+        + '<div class="ct-sum">' + ctSumText() + '</div>'
+        + '<div class="ct-quick"><span class="ct-quick-lbl">전체 학년 한 번에</span>'
+        + CT_GRADES.map(function (g) { return '<button type="button" onclick="ctApplyAll(\'' + g + '\')">' + g + '</button>'; }).join('')
+        + '<button type="button" onclick="ctApplyAll(\'\')">학년 비우기</button>'
+        + '</div>'
+        + '<div class="ct-list">' + st.rows.map(ctRowHtml).join('') + '</div>'
+        + '<div class="ct-foot">'
+        + '<button class="small-btn green" type="button" id="ctRegisterBtn" onclick="ctConfirmRegister()">' + ctRegLabel() + '</button>'
+        + '<button class="small-btn gray" type="button" onclick="ctCancel()">취소</button>'
+        + '</div>';
+      openModal(html);
+    }
+    function ctToggleRow(i, val) {
+      if (!ctState || !ctState.rows[i]) return;
+      var r = ctState.rows[i];
+      r.on = (typeof val === 'boolean') ? val : !r.on;
+      var rowEl = document.getElementById('ctRow' + i);
+      if (rowEl) {
+        if (r.on) rowEl.classList.remove('off'); else rowEl.classList.add('off');
+        var chk = rowEl.querySelector('.ct-chk');
+        if (chk && chk.checked !== r.on) chk.checked = r.on;
+      }
+      var btn = document.getElementById('ctRegisterBtn');
+      if (btn) btn.textContent = ctRegLabel();
+    }
+    function ctSetGrade(i, val) {
+      if (!ctState || !ctState.rows[i]) return;
+      ctState.rows[i].grade = String(val || '');
+    }
+    function ctApplyAll(g) {
+      if (!ctState) return;
+      ctState.rows.forEach(function (r, i) {
+        r.grade = g || '';
+        var sel = document.getElementById('ctRow' + i);
+        sel = sel ? sel.querySelector('select') : null;
+        if (sel) sel.value = r.grade;
+      });
+      if (g) toast('전체 ' + g + '로 골랐습니다');
+    }
+    function ctCancel() {
+      ctState = null;
+      closeModal();
+    }
+    function ctConfirmRegister() {
+      var st = ctState;
+      if (!st) return;
+      var rows = st.rows.filter(function (r) { return r.on; });
+      if (!rows.length) { toast('등록할 수련생을 체크해 주세요'); return; }
+      var noGrade = rows.filter(function (r) { return !r.grade; }).length;
+      if (noGrade && !confirm('학년을 고르지 않은 ' + noGrade + '명이 있습니다.\n그대로 등록할까요? (학년은 명단에서 나중에 고칠 수 있어요)')) return;
+      var stamp = Date.now();
+      var num = students.length;
+      rows.forEach(function (r, i) {
+        num += 1;
+        students.push({
+          id: 'S' + stamp + String(i + 1).padStart(2, '0'),
+          num: num,
+          name: r.name,
+          grade: r.grade || '',
+          belt: '흰띠',
+          nextBelt: '',
+          phone: r.phone || '',
+          d4: r.d4,
+          status: '유지',
+          lastDate: ''
+        });
+      });
+      saveAll();
+      ctState = null;
+      closeModal();
+      searchKeyword = '';
+      var sb = document.getElementById('searchBox');
+      if (sb) sb.value = '';
+      renderStudentRowsOnly();
+      showStudentToast(rows.length + '명 등록 완료 · 총 ' + students.length + '명');
+      toast(rows.length + '명 등록 완료');
+    }
+
+    /* ---------- ③ 연락처 읽기: .vcf (vCard 2.1 / 3.0 / 4.0) ---------- */
+    function ctDecText(bytes, enc, fatal) {
+      try { return new TextDecoder(enc, { fatal: !!fatal }).decode(bytes); }
+      catch (e) { return null; }
+    }
+    function ctDecodeFile(buf) {
+      var bytes = new Uint8Array(buf);
+      var txt = ctDecText(bytes, 'utf-8', true);
+      if (txt == null) txt = ctDecText(bytes, 'euc-kr', false);
+      if (txt == null) txt = ctDecText(bytes, 'utf-8', false) || '';
+      return String(txt).replace(/^\ufeff/, '');
+    }
+    /* QUOTED-PRINTABLE(=EC=95=88 같은 표기)을 글자로 되돌립니다. charset이 있으면 그 표로 읽습니다. */
+    function ctDecodeQp(str, charset) {
+      var s = String(str == null ? '' : str);
+      var bytes = [];
+      for (var i = 0; i < s.length; i++) {
+        var ch = s.charAt(i);
+        if (ch === '=') {
+          var hex = s.substr(i + 1, 2);
+          if (/^[0-9A-Fa-f]{2}$/.test(hex)) { bytes.push(parseInt(hex, 16)); i += 2; }
+          continue;                     /* 소프트 줄바꿈 '=' 는 버립니다 */
+        }
+        var code = s.charCodeAt(i);
+        if (code < 0x80) { bytes.push(code); continue; }
+        var enc = new TextEncoder().encode(ch);
+        for (var k = 0; k < enc.length; k++) bytes.push(enc[k]);
+      }
+      var arr = new Uint8Array(bytes);
+      var cs = String(charset || '').trim().toLowerCase();
+      var out = cs ? ctDecText(arr, cs, false) : null;
+      if (out == null) out = ctDecText(arr, 'utf-8', true);
+      if (out == null) out = ctDecText(arr, 'euc-kr', false);
+      if (out == null) out = ctDecText(arr, 'utf-8', false);
+      return String(out || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    function ctUnfold(text) {
+      var raw = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+      var lines = [];
+      for (var i = 0; i < raw.length; i++) {
+        var ln = raw[i];
+        if (lines.length && /^[ \t]/.test(ln)) lines[lines.length - 1] += ln.replace(/^[ \t]/, '');
+        else lines.push(ln);
+      }
+      return lines;
+    }
+    function ctParseLine(line) {
+      var quote = false, colon = -1;
+      for (var i = 0; i < line.length; i++) {
+        var ch = line.charAt(i);
+        if (ch === '"') { quote = !quote; continue; }
+        if (ch === ':' && !quote) { colon = i; break; }
+      }
+      if (colon < 0) return null;
+      var head = line.slice(0, colon);
+      var value = line.slice(colon + 1);
+      var parts = head.split(';');
+      var name = String(parts[0] || '').replace(/^.*\./, '').trim().toUpperCase();
+      var params = parts.slice(1);
+      return { name: name, params: params, upper: params.join(';').toUpperCase(), value: value };
+    }
+    function ctPropText(p) {
+      var v = String(p.value == null ? '' : p.value);
+      if (/QUOTED-PRINTABLE/.test(p.upper)) {
+        var m = p.upper.match(/CHARSET=("?)([^";]+)\1/);
+        return ctDecodeQp(v, m ? m[2] : '');
+      }
+      return v.replace(/\\([nN,;:\\])/g, function (_, c) {
+        return (c === 'n' || c === 'N') ? ' ' : c;
+      });
+    }
+    function ctTelKind(upper) {
+      var t = String(upper || '').toUpperCase();
+      if (/CELL|MOBILE|무선|휴대|PCS/.test(t)) return 'cell';
+      if (/HOME|집|자택/.test(t)) return 'home';
+      if (/WORK|OFFICE|회사|직장/.test(t)) return 'work';
+      return 'other';
+    }
+    function ctNameFromN(raw) {
+      var parts = String(raw || '').split(';').map(function (x) { return x.trim(); });
+      var fam = parts[0] || '', giv = parts[1] || '';
+      if (!fam && !giv) return '';
+      if (fam && giv) return /[가-힣]/.test(fam + giv) ? fam + giv : (giv + ' ' + fam);
+      return fam || giv;
+    }
+    function ctPickTel(tels) {
+      var order = ['cell', 'home', 'other', 'work'];
+      for (var o = 0; o < order.length; o++) {
+        for (var i = 0; i < (tels || []).length; i++) {
+          if (tels[i].kind === order[o] && tels[i].value) return tels[i].value;
+        }
+      }
+      return '';
+    }
+    function ctContactsFromVcf(text) {
+      var lines = ctUnfold(text);
+      var cards = [], cur = null;
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        if (!line || !line.replace(/\s/g, '')) continue;
+        var p = ctParseLine(line);
+        if (!p) continue;
+        if (/QUOTED-PRINTABLE/.test(p.upper)) {
+          var guard = 0;
+          while (/=$/.test(p.value) && i + 1 < lines.length && guard < 300) {
+            i++; guard++;
+            p.value = p.value.slice(0, -1) + lines[i];      /* 소프트 줄바꿈으로 잘린 값 이어 붙이기 */
+          }
+        }
+        if (p.name === 'BEGIN') { cur = { fn: '', n: '', tels: [] }; continue; }
+        if (!cur) continue;
+        if (p.name === 'END') { cards.push(cur); cur = null; continue; }
+        if (p.name === 'FN' && !cur.fn) { cur.fn = ctPropText(p).replace(/\s+/g, ' ').trim(); continue; }
+        if (p.name === 'N' && !cur.n) { cur.n = ctPropText(p); continue; }
+        if (p.name === 'TEL') {
+          var tel = ctNormPhone(ctPropText(p));
+          if (tel) cur.tels.push({ value: tel, kind: ctTelKind(p.upper) });
+        }
+      }
+      if (cur) cards.push(cur);            /* END:VCARD 없이 끝난 파일도 살립니다 */
+      var out = [];
+      cards.forEach(function (c) {
+        var name = c.fn || ctNameFromN(c.n);
+        if (!name) return;
+        out.push({ name: name, tel: ctPickTel(c.tels) });
+      });
+      return out;
+    }
+
+    /* ---------- ④ 이름·번호 다듬기 · 매칭 ---------- */
+    function ctNormPhone(v) {
+      var raw = String(v == null ? '' : v).trim();
+      if (!raw || /@/.test(raw)) return '';          /* 이메일은 번호가 아닙니다 */
+      var d = raw.replace(/[^\d+]/g, '');
+      if (d.indexOf('+82') === 0) d = '0' + d.slice(3);
+      else if (/^82\d{9,10}$/.test(d)) d = '0' + d.slice(2);
+      d = d.replace(/\D/g, '');
+      if (d.length < 8) return '';
+      if (d.length > 11) d = d.slice(-11);
+      return d;
+    }
+    function ctFmtPhone(d) {
+      var s = String(d || '').replace(/\D/g, '');
+      if (!s) return '';
+      if (s.length === 11) return s.slice(0, 3) + '-' + s.slice(3, 7) + '-' + s.slice(7);
+      if (s.length === 10) {
+        if (s.indexOf('02') === 0) return s.slice(0, 2) + '-' + s.slice(2, 6) + '-' + s.slice(6);
+        return s.slice(0, 3) + '-' + s.slice(3, 6) + '-' + s.slice(6);
+      }
+      return s;
+    }
+    function ctNormName(s) {
+      var t = String(s == null ? '' : s).replace(/[\s\u00a0]+/g, '').replace(/[()\[\]{}<>·:：,.]/g, '').toLowerCase();
+      var m = t.match(/^([가-힣]{2,8})[a-z]{1,2}$/);      /* 김유민A → 김유민 (동명이인 표시) */
+      return m ? m[1] : t;
+    }
+    function ctCleanName(raw) {
+      var s = String(raw == null ? '' : raw);
+      s = s.replace(/[\u00a0\ufeff\u200b-\u200d]/g, ' ');
+      s = s.replace(/[♥♡❤💙💚🖤★☆※〜~!！?？]+/g, ' ');
+      s = s.replace(/\s+/g, ' ').trim();
+      s = s.replace(/[()\[\]{}<>]+$/g, '').trim();
+      s = s.replace(/[-_,·:;.]+$/g, '').trim();
+      return s;
+    }
+    function ctTrimName(s) {
+      return String(s == null ? '' : s).replace(/^[\s\-_,·:;.()\[\]{}]+/, '').replace(/[\s\-_,·:;.()\[\]{}]+$/, '').trim();
+    }
+    function ctSplitRole(clean) {
+      var s = String(clean || '');
+      var m;
+      if ((m = s.match(/^(.+?)\s*(?:어머님|어머니|엄마|어멈|모친|엄니|mother|mom)$/i))) return { name: ctTrimName(m[1]), role: 'mom' };
+      if ((m = s.match(/^(.+?)\s*(?:아버님|아버지|아빠|아부지|부친|father|dad)$/i))) return { name: ctTrimName(m[1]), role: 'dad' };
+      if ((m = s.match(/^(.+?)\s*(?:학생|수련생|본인|아들|딸|자녀)$/))) return { name: ctTrimName(m[1]), role: 'self' };
+      if ((m = s.match(/^(.+)\s+(?:모)$/))) return { name: ctTrimName(m[1]), role: 'mom' };
+      if ((m = s.match(/^(.+)\s+(?:부)$/))) return { name: ctTrimName(m[1]), role: 'dad' };
+      return { name: ctTrimName(s), role: 'self' };
+    }
+    function ctBuildRows(contacts) {
+      var order = [], byKey = {}, noName = 0, total = 0;
+      (contacts || []).forEach(function (c) {
+        total++;
+        var parsed = ctSplitRole(ctCleanName(c && c.name));
+        var nm = parsed.name;
+        if (!nm || nm.length < 2 || nm.length > 12 || !/[가-힣A-Za-z]/.test(nm) || CT_ROLE_WORD.test(nm)) { noName++; return; }
+        var key = nm.replace(/\s+/g, '');
+        var card = byKey[key];
+        if (!card) {
+          card = byKey[key] = { key: key, name: nm, tel: { self: '', mom: '', dad: '' } };
+          order.push(card);
+        }
+        var tel = (c && c.tel) ? String(c.tel) : '';
+        if (tel && !card.tel[parsed.role]) card.tel[parsed.role] = tel;
+      });
+      /* 이미 명단에 있는 '이름+출석번호'는 건너뜁니다. */
+      var exist = {}, existNames = {};
+      (Array.isArray(students) ? students : []).forEach(function (s) {
+        var nk = ctNormName(s.name);
+        exist[nk + '|' + String(s.d4 || '')] = true;
+        existNames[nk] = true;
+      });
+      var seen = {}, rows = [], dup = 0, nonum = 0, sameName = 0;
+      order.forEach(function (card) {
+        var tel = card.tel.mom || card.tel.dad || card.tel.self;
+        var d4 = makeFourDigitFromPhone(tel);
+        if (!tel || !d4) { nonum++; return; }
+        var key = ctNormName(card.name) + '|' + d4;
+        if (exist[key] || seen[key]) { dup++; return; }
+        seen[key] = true;
+        if (existNames[ctNormName(card.name)]) sameName++;
+        rows.push({ name: card.name, tel: card.tel, phone: ctFmtPhone(tel), d4: d4, grade: '', on: true });
+      });
+      return { total: total, rows: rows, dup: dup, nonum: nonum, noName: noName, sameName: sameName };
+    }
+
     function deleteStudent(id) {
       const s = students.find(function (x) { return x.id === id; });
       if (!s) return;
