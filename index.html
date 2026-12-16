@@ -2973,6 +2973,22 @@
     .ct-p2 { font-size: 11px; font-weight: 800; color: #64748b; white-space: nowrap; }
     .ct-foot { display: flex; gap: 6px; }
     .ct-foot .small-btn { flex: 1 1 auto; padding: 12px 8px; font-size: 14px; border-radius: 11px; white-space: normal; }
+    /* ---------- 📞 기존 수련생 번호 보완 (v69) ---------- */
+    .ct-body { max-height: 52vh; overflow-y: auto; margin: 0 0 10px; -webkit-overflow-scrolling: touch; }
+    .ct-body .ct-list { max-height: none; overflow: visible; margin: 0 0 2px; }
+    .ct-sec { margin: 10px 0 6px; }
+    .ct-sec:first-child { margin-top: 0; }
+    .ct-sec b { display: block; font-size: 13.5px; font-weight: 900; color: #0f172a; word-break: keep-all; }
+    .ct-sec span { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: #64748b; line-height: 1.5; word-break: keep-all; }
+    .ct-upd { border-bottom: 1px solid #eef2f7; }
+    .ct-upd .ct-nm { font-size: 14px; line-height: 1.35; }
+    .ct-upd-g { display: inline-block; margin-left: 4px; font-size: 11px; font-weight: 900; color: #475569; }
+    .ct-same { display: inline-block; margin-left: 3px; padding: 1px 5px; border-radius: 6px; background: #eef2f7; color: #475569; font-size: 10px; font-weight: 900; vertical-align: 1px; }
+    .ct-upd .ct-tels { white-space: normal; word-break: keep-all; }
+    .ct-upd .ct-tels .ct-piece { white-space: nowrap; }
+    .ct-upd .ct-tels span + span::before { content: none; }
+    .ct-arrow { color: #94a3b8; font-weight: 900; }
+    .ct-fill { color: #047857; font-weight: 900; }
   </style>
 </head>
 <body>
@@ -3130,7 +3146,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.68 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.69 🔄</span>
           </div>
         </div>
       </div>
@@ -5234,7 +5250,8 @@
         + '<div class="modal-head"><strong>📇 연락처에서 가져오기</strong>'
         + '  <button class="modal-x" type="button" onclick="closeModal()">✕</button></div>'
         + '<div class="ct-head"><span>폰 연락처에서 아이 이름과 어머님·아버님 번호를 한 번에 명단으로 가져옵니다. '
-        + '이름이 <b>홍길동 어머님</b>이면 어머님 번호, <b>홍길동 아버님</b>이면 아버님 번호로 들어가요.</span></div>'
+        + '이름이 <b>홍길동 어머님</b>이면 어머님 번호, <b>홍길동 아버님</b>이면 아버님 번호로 들어가요. '
+        + '명단에 <b>이미 있는 아이</b>는 새로 넣지 않고 <b>비어 있던 번호만</b> 채웁니다.</span></div>'
         + '<div class="ct-btnrow">'
         + (picker ? '<button class="small-btn" type="button" onclick="ctPickPhone()">📱 폰 연락처에서 바로 고르기</button>' : '')
         + '<button class="small-btn green" type="button" onclick="ctPickFile()">📁 연락처 파일(.vcf) 불러오기</button>'
@@ -5319,35 +5336,77 @@
     }
     function ctHandleContacts(contacts) {
       var built = ctBuildRows(contacts || []);
-      if (!built.rows.length) {
+      if (!built.rows.length && !built.upds.length) {
         var why = [];
-        if (built.dup) why.push('이미 명단에 있는 ' + built.dup + '명');
+        if (built.dup) why.push('이미 있거나 채울 번호가 없는 ' + built.dup + '명');
         if (built.nonum) why.push('번호가 없는 ' + built.nonum + '명');
         if (built.noName) why.push('이름을 읽지 못한 ' + built.noName + '개');
-        ctShowError('새로 등록할 수련생이 없습니다' + (why.length ? ' (' + why.join(' · ') + ' 건너뜀)' : ''));
+        ctShowError('명단에 반영할 수련생이 없습니다' + (why.length ? ' (' + why.join(' · ') + ' 건너뜀)' : ''));
         return;
       }
       ctState = built;
       ctOpenGrades();
     }
 
-    /* ---------- ② 방금 불러온 아이들 학년 고르기 ---------- */
+    /* ---------- ② 확인 창: 기존 번호 보완 + 새 수련생 학년 고르기 ---------- */
     function ctCheckedCount() {
       if (!ctState) return 0;
-      return ctState.rows.filter(function (r) { return r.on; }).length;
+      var n = ctState.rows.filter(function (r) { return r.on; }).length;
+      n += ctState.upds.filter(function (u) { return u.on; }).length;
+      return n;
     }
-    function ctRegLabel() {
-      return '✅ ' + ctCheckedCount() + '명 출석부에 등록';
+    /* ✅ 적용하기 · 번호 2명 + 신규 3명 */
+    function ctApplyLabel() {
+      var st = ctState;
+      if (!st) return '✅ 적용하기';
+      var un = st.upds.filter(function (u) { return u.on; }).length;
+      var nn = st.rows.filter(function (r) { return r.on; }).length;
+      var parts = [];
+      if (un) parts.push('번호 ' + un + '명');
+      if (nn) parts.push('신규 ' + nn + '명');
+      return '✅ 적용하기' + (parts.length ? ' · ' + parts.join(' + ') : '');
     }
+    function ctRegLabel() { return ctApplyLabel(); }
     function ctSumText() {
       var st = ctState;
       if (!st) return '';
-      var parts = ['연락처 <b>' + st.total + '개</b> 읽음', '새로 추가 <b>' + st.rows.length + '명</b>'];
-      if (st.dup) parts.push('이미 명단에 있음 ' + st.dup + '명 건너뜀');
+      var parts = ['연락처 <b>' + st.total + '개</b> 읽음'];
+      if (st.upds.length) parts.push('번호 보완 <b>' + st.upds.length + '명</b>');
+      if (st.rows.length) parts.push('새로 추가 <b>' + st.rows.length + '명</b>');
+      if (st.dup) parts.push('이미 완료 ' + st.dup + '명 건너뜀');
       if (st.nonum) parts.push('번호 없음 ' + st.nonum + '명 건너뜀');
       if (st.noName) parts.push('이름 없음 ' + st.noName + '개 건너뜀');
-      if (st.sameName) parts.push('이름만 같은 기존 수련생 ' + st.sameName + '명');
+      if (st.ambig) parts.push('동명이인 ' + st.ambig + '명은 직접 체크');
       return parts.join(' · ');
+    }
+    /* ---------- 기존 수련생 번호 업데이트 줄 ---------- */
+    function ctUpdBeforeText(u) {
+      var have = [];
+      if (u.before.phone) have.push('<span class="ct-piece">보호자 ' + esc(u.before.phone) + '</span>');
+      if (u.before.phone2) have.push('<span class="ct-piece">아버님 ' + esc(u.before.phone2) + '</span>');
+      if (u.before.d4) have.push('<span class="ct-piece">출석번호 ' + esc(u.before.d4) + '</span>');
+      if (!have.length) return '기존 번호 없음';
+      /* '·' 가 줄 첫 글자로 떨어지지 않게 앞 조각에 붙여 둡니다. */
+      return '기존 ' + have.join('\u00a0· ');
+    }
+    function ctUpdFillText(u) {
+      var out = [];
+      if (u.fill.phone) {
+        var role = (u.fill.phoneRole === 'dad') ? '아버님' : (u.fill.phoneRole === 'self' ? '학생' : '어머님');
+        out.push('<span class="ct-piece">' + role + ' ' + esc(u.fill.phone) + '</span>');
+      }
+      if (u.fill.phone2) out.push('<span class="ct-piece">아버님 ' + esc(u.fill.phone2) + '</span>');
+      if (u.fill.d4) out.push('<span class="ct-piece">출석번호 ' + esc(u.fill.d4) + '</span>');
+      return out.join('\u00a0· ');
+    }
+    function ctUpdRowHtml(u, i) {
+      var gradeTxt = u.grade ? esc(u.grade) : '학년 없음';
+      return '<div class="ct-row ct-upd' + (u.on ? '' : ' off') + '" id="ctUpd' + i + '">'
+        + '<input class="ct-chk" type="checkbox"' + (u.on ? ' checked' : '') + ' onchange="ctUpdToggle(' + i + ', this.checked)" />'
+        + '<span class="ct-nm" onclick="ctUpdToggle(' + i + ')">' + esc(u.label)
+        + '  <span class="ct-upd-g">' + gradeTxt + '<b class="ct-same">변경 없음</b></span></span>'
+        + '<span class="ct-tels">' + ctUpdBeforeText(u) + ' <b class="ct-arrow">→</b> <b class="ct-fill">' + ctUpdFillText(u) + '</b></span>'
+        + '</div>';
     }
     function ctRowHtml(r, i) {
       var tels = [];
@@ -5366,20 +5425,45 @@
     }
     function ctOpenGrades() {
       var st = ctState;
+      var head = '📇 불러온 연락처 확인';
+      var body = '';
+      if (st.upds.length) {
+        body += '<div class="ct-sec"><b>📞 기존 수련생 번호 업데이트 (' + st.upds.length + '명)</b>'
+          + '<span>이름·학년·출석/회비/차량 기록은 그대로 두고, 비어 있던 번호와 출석번호만 채웁니다.'
+          + (st.ambig ? ' 동명이인은 어느 아이인지 확인해 직접 체크하세요.' : '') + '</span></div>'
+          + '<div class="ct-list">' + st.upds.map(ctUpdRowHtml).join('') + '</div>';
+      }
+      if (st.rows.length) {
+        body += '<div class="ct-sec"><b>🎓 새로 추가할 ' + st.rows.length + '명 학년 정하기</b></div>'
+          + '<div class="ct-quick"><span class="ct-quick-lbl">전체 학년 한 번에</span>'
+          + CT_GRADES.map(function (g) { return '<button type="button" onclick="ctApplyAll(\'' + g + '\')">' + g + '</button>'; }).join('')
+          + '<button type="button" onclick="ctApplyAll(\'\')">학년 비우기</button>'
+          + '</div>'
+          + '<div class="ct-list">' + st.rows.map(ctRowHtml).join('') + '</div>';
+      }
       var html = ''
-        + '<div class="modal-head"><strong>🎓 방금 불러온 ' + st.rows.length + '명 학년 정하기</strong>'
+        + '<div class="modal-head"><strong>' + head + '</strong>'
         + '  <button class="modal-x" type="button" onclick="ctCancel()">✕</button></div>'
         + '<div class="ct-sum">' + ctSumText() + '</div>'
-        + '<div class="ct-quick"><span class="ct-quick-lbl">전체 학년 한 번에</span>'
-        + CT_GRADES.map(function (g) { return '<button type="button" onclick="ctApplyAll(\'' + g + '\')">' + g + '</button>'; }).join('')
-        + '<button type="button" onclick="ctApplyAll(\'\')">학년 비우기</button>'
-        + '</div>'
-        + '<div class="ct-list">' + st.rows.map(ctRowHtml).join('') + '</div>'
+        + '<div class="ct-body">' + body + '</div>'
         + '<div class="ct-foot">'
-        + '<button class="small-btn green" type="button" id="ctRegisterBtn" onclick="ctConfirmRegister()">' + ctRegLabel() + '</button>'
+        + '<button class="small-btn green" type="button" id="ctRegisterBtn" onclick="ctConfirmRegister()">' + ctApplyLabel() + '</button>'
         + '<button class="small-btn gray" type="button" onclick="ctCancel()">취소</button>'
         + '</div>';
       openModal(html);
+    }
+    function ctUpdToggle(i, val) {
+      if (!ctState || !ctState.upds[i]) return;
+      var u = ctState.upds[i];
+      u.on = (typeof val === 'boolean') ? val : !u.on;
+      var rowEl = document.getElementById('ctUpd' + i);
+      if (rowEl) {
+        if (u.on) rowEl.classList.remove('off'); else rowEl.classList.add('off');
+        var chk = rowEl.querySelector('.ct-chk');
+        if (chk && chk.checked !== u.on) chk.checked = u.on;
+      }
+      var btn = document.getElementById('ctRegisterBtn');
+      if (btn) btn.textContent = ctApplyLabel();
     }
     function ctToggleRow(i, val) {
       if (!ctState || !ctState.rows[i]) return;
@@ -5392,7 +5476,7 @@
         if (chk && chk.checked !== r.on) chk.checked = r.on;
       }
       var btn = document.getElementById('ctRegisterBtn');
-      if (btn) btn.textContent = ctRegLabel();
+      if (btn) btn.textContent = ctApplyLabel();
     }
     function ctSetGrade(i, val) {
       if (!ctState || !ctState.rows[i]) return;
@@ -5412,13 +5496,27 @@
       ctState = null;
       closeModal();
     }
+    /* ✅ 적용하기 — 체크된 기존 수련생은 빈 번호만, 체크된 새 수련생은 고른 학년으로 등록 */
     function ctConfirmRegister() {
       var st = ctState;
       if (!st) return;
+      var ups = st.upds.filter(function (u) { return u.on; });
       var rows = st.rows.filter(function (r) { return r.on; });
-      if (!rows.length) { toast('등록할 수련생을 체크해 주세요'); return; }
+      if (!ups.length && !rows.length) { toast('적용할 수련생을 체크해 주세요'); return; }
       var noGrade = rows.filter(function (r) { return !r.grade; }).length;
       if (noGrade && !confirm('학년을 고르지 않은 ' + noGrade + '명이 있습니다.\n그대로 등록할까요? (학년은 명단에서 나중에 고칠 수 있어요)')) return;
+      /* ① 기존 수련생: 이름·학년·출석/회비/차량 기록은 그대로, 비어 있던 칸만 채웁니다. */
+      var upCount = 0;
+      ups.forEach(function (u) {
+        var s = students.find(function (x) { return x.id === u.sid; });
+        if (!s) return;
+        var changed = false;
+        if (u.fill.phone && !String(s.phone || '').trim()) { s.phone = u.fill.phone; changed = true; }
+        if (u.fill.phone2 && !String(s.phone2 || '').trim()) { s.phone2 = u.fill.phone2; changed = true; }
+        if (u.fill.d4 && !String(s.d4 || '').trim()) { s.d4 = u.fill.d4; changed = true; }
+        if (changed) upCount++;
+      });
+      /* ② 새 수련생: 고른 학년으로 명단에 추가 */
       var stamp = Date.now();
       var num = students.length;
       rows.forEach(function (r, i) {
@@ -5445,9 +5543,13 @@
       var sb = document.getElementById('searchBox');
       if (sb) sb.value = '';
       renderStudentRowsOnly();
-      showStudentToast(rows.length + '명 등록 완료 · 총 ' + students.length + '명');
-      toast(rows.length + '명 등록 완료');
+      var done = [];
+      if (upCount) done.push('번호 ' + upCount + '명 보완');
+      if (rows.length) done.push(rows.length + '명 등록 완료');
+      showStudentToast(done.join(' · ') + ' · 총 ' + students.length + '명');
+      toast(done.join(' · '));
     }
+    function ctConfirmApply() { ctConfirmRegister(); }
 
     /* ---------- ③ 연락처 읽기: .vcf (vCard 2.1 / 3.0 / 4.0) ---------- */
     function ctDecText(bytes, enc, fatal) {
@@ -5664,6 +5766,57 @@
       if ((m = s.match(/^(.+)\s+(?:부)$/))) return { name: ctTrimName(m[1]), role: 'dad' };
       return { name: ctTrimName(s), role: 'self' };
     }
+    function ctPhoneDigits(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
+    function ctStudentNumbers(s) {
+      var a = ctPhoneDigits(s && s.phone), b = ctPhoneDigits(s && s.phone2);
+      var out = [];
+      if (a) out.push(a);
+      if (b && b !== a) out.push(b);
+      return out;
+    }
+    /* 기존 수련생 한 명에게서 '비어 있던 칸'만 골라 채울 계획을 만듭니다.
+       이미 값이 있는 칸은 절대 덮어쓰지 않습니다. 채울 게 없으면 null. */
+    function ctFillPlanFor(s, tel) {
+      var curPhone = String(s.phone || '').trim();
+      var curPhone2 = String(s.phone2 || '').trim();
+      var curD4 = String(s.d4 || '').trim();
+      var mainD = ctPhoneDigits(tel.mom || tel.dad || tel.self);
+      var phone = '', phoneRole = '';
+      if (!curPhone) {
+        if (tel.mom) { phone = tel.mom; phoneRole = 'mom'; }
+        else if (tel.dad) { phone = tel.dad; phoneRole = 'dad'; }
+        else if (tel.self) { phone = tel.self; phoneRole = 'self'; }
+      }
+      var phone2 = '';
+      if (!curPhone2) {
+        var basePhone = ctPhoneDigits(phone || curPhone);
+        if (tel.dad && ctPhoneDigits(tel.dad) !== basePhone) phone2 = tel.dad;
+      }
+      var d4 = '';
+      if (!curD4) {
+        /* 방금 불러온 번호와 이 아이가 이어질 때만 출석번호를 만듭니다. */
+        var base = ctPhoneDigits(phone);
+        if (!base && mainD && ctStudentNumbers(s).indexOf(mainD) >= 0) base = mainD;
+        if (base) d4 = makeFourDigitFromPhone(base);
+      }
+      if (!phone && !phone2 && !d4) return null;
+      return {
+        phone: phone ? ctFmtPhone(phone) : '',
+        phoneRole: phoneRole,
+        phone2: phone2 ? ctFmtPhone(phone2) : '',
+        d4: d4
+      };
+    }
+    function ctUpdLabel(s, multi) {
+      var nm = (typeof tkpDisplayName === 'function') ? tkpDisplayName(s) : String(s.name || '');
+      if (!multi) return nm;
+      var g = String(s.grade || '').trim();
+      var num = Number(s.num) || 0;
+      var tag = [];
+      if (g) tag.push(g);
+      if (num) tag.push(num + '번');
+      return nm + (tag.length ? ' (' + tag.join(' · ') + ')' : '');
+    }
     function ctBuildRows(contacts) {
       var order = [], byKey = {}, noName = 0, total = 0;
       (contacts || []).forEach(function (c) {
@@ -5680,25 +5833,53 @@
         var tel = (c && c.tel) ? String(c.tel) : '';
         if (tel && !card.tel[parsed.role]) card.tel[parsed.role] = tel;
       });
-      /* 이미 명단에 있는 '이름+출석번호'는 건너뜁니다. */
-      var exist = {}, existNames = {};
+      /* 기존 명단을 이름으로 찾아 둡니다 (이름 → 수련생들). */
+      var byName = {};
       (Array.isArray(students) ? students : []).forEach(function (s) {
         var nk = ctNormName(s.name);
-        exist[nk + '|' + String(s.d4 || '')] = true;
-        existNames[nk] = true;
+        if (!byName[nk]) byName[nk] = [];
+        byName[nk].push(s);
       });
-      var seen = {}, rows = [], dup = 0, nonum = 0, sameName = 0;
+      var seen = {}, seenUpd = {}, rows = [], upds = [], dup = 0, nonum = 0, ambig = 0;
       order.forEach(function (card) {
-        var tel = card.tel.mom || card.tel.dad || card.tel.self;
-        var d4 = makeFourDigitFromPhone(tel);
-        if (!tel || !d4) { nonum++; return; }
-        var key = ctNormName(card.name) + '|' + d4;
-        if (exist[key] || seen[key]) { dup++; return; }
-        seen[key] = true;
-        if (existNames[ctNormName(card.name)]) sameName++;
-        rows.push({ name: card.name, tel: card.tel, phone: ctFmtPhone(tel), d4: d4, grade: '', on: true });
+        var tel = { mom: card.tel.mom, dad: card.tel.dad, self: card.tel.self };
+        var main = tel.mom || tel.dad || tel.self;
+        var d4 = makeFourDigitFromPhone(main);
+        if (!main || !d4) { nonum++; return; }
+        var nk = ctNormName(card.name);
+        var matched = byName[nk] || [];
+        /* ① 명단에 없는 이름 → 새로 추가할 수련생 */
+        if (!matched.length) {
+          var key = nk + '|' + d4;
+          if (seen[key]) { dup++; return; }
+          seen[key] = true;
+          rows.push({ name: card.name, tel: tel, phone: ctFmtPhone(main), d4: d4, grade: '', on: true });
+          return;
+        }
+        /* ② 명단에 이미 있는 이름 → 새로 넣지 않고, 비어 있던 번호만 보완 */
+        var multi = matched.length > 1;
+        var made = 0;
+        matched.forEach(function (s) {
+          var plan = ctFillPlanFor(s, tel);
+          if (!plan) return;
+          var ukey = s.id + '|' + (ctPhoneDigits(s.phone) || '-') + '>' + plan.phone + '|' + plan.phone2 + '|' + plan.d4;
+          if (seenUpd[ukey]) return;
+          seenUpd[ukey] = true;
+          upds.push({
+            sid: s.id,
+            label: ctUpdLabel(s, multi),
+            grade: String(s.grade || ''),
+            before: { phone: String(s.phone || ''), phone2: String(s.phone2 || ''), d4: String(s.d4 || '') },
+            fill: plan,
+            /* 동명이인은 어느 아이인지 확실하지 않으니 기본은 체크 해제 */
+            on: !multi
+          });
+          made++;
+        });
+        if (made) { if (multi) ambig++; }
+        else dup++;            /* 이름도 번호도 이미 같음 = 이미 완료 */
       });
-      return { total: total, rows: rows, dup: dup, nonum: nonum, noName: noName, sameName: sameName };
+      return { total: total, rows: rows, upds: upds, dup: dup, nonum: nonum, noName: noName, ambig: ambig };
     }
 
     function deleteStudent(id) {
