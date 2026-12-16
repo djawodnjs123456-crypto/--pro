@@ -4601,7 +4601,7 @@
       }
     ];
     function tkgBucketLabel(b) {
-      if (b === TKG_OTHER) return '학년 미입력';
+      if (b === TKG_OTHER) return '기타';   /* 학년이 비었거나 '줄넘기'처럼 학년이 아닌 표기 */
       return String(b || '');
     }
     /* 학년 토큰 하나 → 칸(유치·초1~초6·중등·중1~중3·고등·고1~고3·성인). 모르는 표기는 '' */
