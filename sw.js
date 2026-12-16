@@ -1,5 +1,5 @@
-const CACHE_NAME = 'tkpro-v70';
-const ASSETS = ['./', './index.html', './entry.html', './install.html', './pickup-survey.html', './manifest-pro.json', './manifest-entry.json', './icon-pro.svg', './icon-pro-192.png?v=64', './icon-pro-512.png?v=64', './manual/contacts-1.webp', './manual/contacts-2.webp', './manual/contacts-3.webp', './manual/contacts-4.webp', './manual/prepay-1.webp', './manual/prepay-2.webp', './manual/prepay-3.webp'];
+const CACHE_NAME = 'tkpro-v71';
+const ASSETS = ['./', './index.html', './entry.html', './install.html', './pickup-survey.html', './manifest-pro.json', './manifest-entry.json', './icon-pro.svg', './icon-pro-192.png?v=64', './icon-pro-512.png?v=64', './manual/contacts-1.webp', './manual/contacts-2.webp', './manual/contacts-3.webp', './manual/contacts-4.webp', './manual/prepay-1.webp', './manual/prepay-2.webp', './manual/prepay-3.webp', './manual/grades-1.webp', './manual/grades-2.webp', './manual/grades-3.webp'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));

@@ -2996,6 +2996,74 @@
     .ct-upd .ct-tels span + span::before { content: none; }
     .ct-arrow { color: #94a3b8; font-weight: 900; }
     .ct-fill { color: #047857; font-weight: 900; }
+
+    /* ===== 📊 총출결 · 학년 묶기 (v71) ===== */
+    .tkg-badge-btn {
+      display: flex; align-items: center; gap: 7px; width: 100%; min-width: 0;
+      margin: 0 0 8px; padding: 9px 11px; border-radius: 12px;
+      border: 1.5px solid #bfdbfe;
+      background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+      color: #1e3a8a; font-family: inherit; font-size: 12.5px; font-weight: 900;
+      letter-spacing: -0.2px; text-align: left; cursor: pointer;
+    }
+    .tkg-badge-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+    .tkg-badge-btn:active { transform: translateY(1px); }
+    .tkg-badge-ico { flex: 0 0 auto; font-size: 15px; line-height: 1; }
+    .tkg-badge-t { flex: 0 0 auto; }
+    .tkg-badge-v { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #1d4ed8; }
+    .tkg-badge-n { flex: 0 0 auto; font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 999px; background: #dbeafe; color: #1d4ed8; }
+    .tkg-badge-go { flex: 0 0 auto; font-size: 12px; color: #2563eb; }
+    .tkg-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin: 0 0 8px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+    .tkg-chips .tab-btn { flex: 0 0 auto; white-space: nowrap; }
+    .tkg-sum-line { font-size: 12px; color: #64748b; margin: 0 0 8px; }
+    .tkg-sum-line strong { color: #1d4ed8; }
+    .tkg-sec { margin: 0 0 14px; }
+    .tkg-sec-h {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      padding: 8px 11px; border-radius: 11px 11px 0 0;
+      background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%); color: #ffffff;
+    }
+    .tkg-sec-n { font-size: 13px; font-weight: 900; letter-spacing: -0.2px; }
+    .tkg-sec-m { font-size: 11px; font-weight: 700; color: #dbeafe; white-space: nowrap; }
+    .tkg-sec .matrix-wrap { border-radius: 0 0 12px 12px; border-top: 0; margin-top: -1px; max-height: 340px; }
+    .tkg-gcol { color: #475569; font-size: 11px; }
+    .tkg-sum { font-weight: 800; color: #1d4ed8; }
+    .tkg-presets { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .tkg-preset {
+      display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0;
+      padding: 11px 12px; border-radius: 12px; border: 1.5px solid #dbe3ef; background: #f8fafc;
+      font-family: inherit; text-align: left; cursor: pointer;
+    }
+    .tkg-preset:hover { border-color: #93c5fd; background: #f1f7ff; }
+    .tkg-preset.on { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.13); }
+    .tkg-preset-n { flex: 0 0 auto; font-size: 13.5px; font-weight: 900; color: #1e3a8a; letter-spacing: -0.3px; }
+    .tkg-preset-d { flex: 1 1 auto; min-width: 0; font-size: 11px; font-weight: 700; color: #64748b; line-height: 1.35; word-break: keep-all; }
+    .tkg-preset-c { flex: 0 0 auto; font-size: 11px; font-weight: 900; color: #1d4ed8; background: #dbeafe; border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
+    .tkg-custom { margin-top: 10px; border-radius: 12px; border: 1.5px dashed #cbd5e1; padding: 9px; }
+    .tkg-custom.on { border-style: solid; border-color: #2563eb; background: #f8fbff; }
+    .tkg-custom-h { width: 100%; border: 0; background: transparent; padding: 2px; font-family: inherit; font-size: 13px; font-weight: 900; color: #1e3a8a; text-align: left; cursor: pointer; }
+    .tkg-custom-h span { font-size: 11px; font-weight: 700; color: #64748b; margin-left: 4px; }
+    .tkg-g { margin-top: 9px; border-radius: 10px; background: #ffffff; border: 1.2px solid #dbe3ef; padding: 8px; }
+    .tkg-g-top { display: flex; gap: 6px; align-items: center; }
+    .tkg-g-name {
+      flex: 1 1 auto; min-width: 0; padding: 7px 9px; border-radius: 9px;
+      border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a;
+      font-family: inherit; font-size: 12.5px; font-weight: 800;
+    }
+    .tkg-g-del {
+      flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px;
+      border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c;
+      font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer;
+    }
+    .tkg-g-grades { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .tkg-chip {
+      padding: 6px 9px; border-radius: 999px; border: 1.4px solid #dbe3ef; background: #f8fafc;
+      color: #475569; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .tkg-chip.on { border-color: #2563eb; background: #2563eb; color: #ffffff; }
+    .tkg-chip.taken { opacity: 0.4; cursor: default; }
+    .modal-foot { display: flex; gap: 8px; margin-top: 14px; }
+    .modal-foot .small-btn { flex: 1 1 auto; text-align: center; }
   </style>
 </head>
 <body>
@@ -3153,7 +3221,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.70 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.71 🔄</span>
           </div>
         </div>
       </div>
@@ -4426,6 +4494,21 @@
         ]
       },
       {
+        ico: '📊',
+        t: '총출결 · 엑셀 시트 학년 묶기 (중등부·고등부)',
+        lines: [
+          '[📋 출석체크] → <b>[월별 출석현황·저장]</b> 맨 위 <b>[📊 학년 묶기]</b>를 누르면 학년을 어떻게 묶어 볼지 고를 수 있어요.',
+          '<b>따로 보기</b>는 유치·초1~초6·중1~중3·고1~고3·성인을 각각 따로, <b>중등·고등 묶기</b>는 중1~중3을 <b>중등부</b>, 고1~고3을 <b>고등부</b>로, <b>중고등 한 번에</b>는 중1~고3을 <b>중고등부</b> 하나로 묶어요.',
+          '<b>[⚙️ 직접 묶기]</b>에서는 원하는 학년만 체크하고 이름을 붙여 <b>고학년부</b> 같은 묶음을 만들 수 있어요. <b>[+ 묶음 추가]</b>로 여러 개도 됩니다.',
+          '묶은 그대로 <b>[📥 이 달 출석부 저장]</b>에서 <b>엑셀(.xlsx)</b>을 받으면 <b>묶음마다 시트가 한 장씩</b> 생겨요. 묶으면 시트가 줄고, 풀면 다시 늘어나요. (수련생이 없는 묶음은 시트를 만들지 않아요)'
+        ],
+        steps: [
+          { text: '<b>[📊 학년 묶기]</b> 버튼에 지금 묶기와 묶음 수가 보여요. 누르면 설정 창이 열립니다.', img: './manual/grades-1.webp?v=71', alt: '월별 출석현황의 학년 묶기 버튼과 묶음별 섹션' },
+          { text: '프리셋을 고르면 아래 <b>묶음 수</b>가 바로 바뀌어요. <b>[중등·고등 묶기]</b>는 중1~중3 → 중등부, 고1~고3 → 고등부로 합칩니다.', img: './manual/grades-2.webp?v=71', alt: '학년 묶기 창의 프리셋 세 가지' },
+          { text: '<b>[⚙️ 직접 묶기]</b>에서 학년을 체크하고 <b>고학년부</b>처럼 이름을 붙인 뒤 <b>[✅ 이 묶음으로 보기]</b>를 누르면 화면과 엑셀 시트가 그 묶음대로 바뀌어요.', img: './manual/grades-3.webp?v=71', alt: '직접 묶기 — 학년 체크와 묶음 이름' }
+        ]
+      },
+      {
         ico: '☁️',
         t: '자동 저장 (건드리지 않으셔도 돼요)',
         lines: [
@@ -4491,6 +4574,521 @@
     /* =========================================================
        📋 출석체크 — v10 6개 서브탭
        ========================================================= */
+    /* =========================================================
+       📊 총출결 · 학년 묶기 (v71)
+         · 학년을 16칸(유치 · 초1~초6 · 중등 · 중1~중3 · 고등 · 고1~고3 · 성인)으로 나눕니다.
+           '중등'·'고등' 칸은 예전 명단 표기와의 호환용이라, 그 표기가 없으면 화면에도 시트에도 나오지 않습니다.
+         · 월별 출석현황의 그룹/섹션과 엑셀(.xlsx) 시트 구성이 이 묶기를 1:1로 따라갑니다.
+           묶으면 시트가 합쳐져 줄고, 풀면 다시 늘어납니다. (수련생 0명인 묶음은 시트를 만들지 않음)
+         · 설정은 이 기기의 localStorage(tkp_grade_group_v1)에만 저장합니다.
+       ========================================================= */
+    const TKG_BUCKETS = ['유치', '초1', '초2', '초3', '초4', '초5', '초6', '중등', '중1', '중2', '중3', '고등', '고1', '고2', '고3', '성인'];
+    const TKG_OTHER = '기타';
+    const TKG_ALL = TKG_BUCKETS.concat([TKG_OTHER]);
+    const TKG_CFG_KEY = 'tkp_grade_group_v1';
+    const TKG_PRESETS = [
+      { id: 'separate', name: '따로 보기', desc: '유치 · 초1~초6 · 중1~중3 · 고1~고3 · 성인을 각각 따로', merges: [] },
+      {
+        id: 'midhigh', name: '중등·고등 묶기', desc: '중1~중3 → 중등부 · 고1~고3 → 고등부', merges: [
+          { name: '중등부', grades: ['중등', '중1', '중2', '중3'] },
+          { name: '고등부', grades: ['고등', '고1', '고2', '고3'] }
+        ]
+      },
+      {
+        id: 'one', name: '중고등 한 번에', desc: '중1~고3 → 중고등부 하나로', merges: [
+          { name: '중고등부', grades: ['중등', '중1', '중2', '중3', '고등', '고1', '고2', '고3'] }
+        ]
+      }
+    ];
+    function tkgBucketLabel(b) {
+      if (b === TKG_OTHER) return '학년 미입력';
+      return String(b || '');
+    }
+    /* 학년 토큰 하나 → 칸(유치·초1~초6·중등·중1~중3·고등·고1~고3·성인). 모르는 표기는 '' */
+    function tkgGradeBucketToken(tok) {
+      const t = String(tok == null ? '' : tok).replace(/\s+/g, '');
+      if (!t) return '';
+      let m;
+      if (/^(유|유치|유치원|유치부|유아|유아부|유치반|5세|6세|7세)$/.test(t)) return '유치';
+      if (/^(성인|성인반|성인부|일반|일반반|일반부|어른|어른반|성년)$/.test(t)) return '성인';
+      if (/^(중등|중등부|중학교)$/.test(t)) return '중등';
+      if (/^(고등|고등부|고등학교)$/.test(t)) return '고등';
+      if ((m = t.match(/^중(?:등|등부|등학교|학교|학교부)?([1-3])(?:학년|학년생|년|반|부)?$/))) return '중' + m[1];
+      if ((m = t.match(/^고(?:등|등부|등학교|학교|학교부)?([1-3])(?:학년|학년생|년|반|부)?$/))) return '고' + m[1];
+      if ((m = t.match(/^(?:초|초등|초등부|초등학교)?([1-6])(?:학년|학년생|년|반|부)?$/))) return '초' + m[1];
+      return '';
+    }
+    /* 수련생(또는 학년 문자열) → 칸. 학년이 여럿 적혀 있으면('2,줄') 가장 높은 칸을 씁니다. */
+    function tkgGradeBucket(ref) {
+      const raw = String(ref == null ? '' : (typeof ref === 'object' ? ref.grade : ref)).trim();
+      if (!raw) return TKG_OTHER;
+      let best = '', bestRank = -1;
+      raw.split(/[,\u00b7\/|\s]+/).filter(Boolean).forEach(function (tok) {
+        const b = tkgGradeBucketToken(tok);
+        if (!b) return;
+        const r = TKG_BUCKETS.indexOf(b);
+        if (r > bestRank) { bestRank = r; best = b; }
+      });
+      return best || TKG_OTHER;
+    }
+    function tkgDefaultCfg() { return { mode: 'preset', preset: 'separate', custom: [] }; }
+    function tkgNormCfg(raw) {
+      const cfg = tkgDefaultCfg();
+      if (!raw || typeof raw !== 'object') return cfg;
+      if (raw.mode === 'custom') {
+        const custom = (Array.isArray(raw.custom) ? raw.custom : []).map(function (g, i) {
+          const grades = (Array.isArray(g && g.grades) ? g.grades : []).filter(function (b) { return TKG_BUCKETS.indexOf(b) >= 0; });
+          return { id: 'c' + i, name: String((g && g.name) || '').slice(0, 20), grades: grades };
+        }).filter(function (g) { return g.grades.length; });
+        if (custom.length) { cfg.mode = 'custom'; cfg.custom = custom; }
+        return cfg;
+      }
+      if (raw.preset && TKG_PRESETS.some(function (p) { return p.id === raw.preset; })) cfg.preset = raw.preset;
+      return cfg;
+    }
+    let tkgCfg = tkgNormCfg(readJSON(TKG_CFG_KEY, null));
+    let tkgDraft = null;
+    function tkgSaveCfg(cfg) {
+      tkgCfg = tkgNormCfg(cfg);
+      writeLocalJSON(TKG_CFG_KEY, tkgCfg);
+      monthlyGradeFilter = 'ALL';
+    }
+    /* 학교 학년 순서 — '중등'·'고등'(옛 표기)은 중1·고1 자리로 봅니다. */
+    const TKG_SEQ = ['유치', '초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3', '성인'];
+    function tkgAutoName(grades) {
+      const picked = (Array.isArray(grades) ? grades : []).filter(function (b) { return TKG_SEQ.indexOf(b) >= 0; });
+      const legacy = (Array.isArray(grades) ? grades : []).filter(function (b) { return b === '중등' || b === '고등'; });
+      const src = picked.length ? picked : legacy;
+      if (!src.length) return '묶음';
+      const idx = src.map(function (b) { return TKG_SEQ.indexOf(b); }).sort(function (a, b) { return a - b; });
+      const first = tkgBucketLabel(TKG_SEQ[idx[0]]);
+      if (src.length === 1) return first;
+      const contiguous = idx.every(function (v, i) { return i === 0 || v === idx[i - 1] + 1; });
+      if (contiguous) return first + '~' + tkgBucketLabel(TKG_SEQ[idx[idx.length - 1]]);
+      return first + ' 외 ' + (src.length - 1);
+    }
+    /* 지금 명단 기준으로 수련생이 실제로 있는 묶음 수 (설정 창·배지의 숫자) */
+    function tkgLiveGroupCount(cfg) {
+      const buckets = {};
+      (Array.isArray(students) ? students : []).forEach(function (s) { buckets[tkgGradeBucket(s)] = true; });
+      return tkgGroupsFor(cfg).filter(function (g) {
+        return g.grades.some(function (b) { return buckets[b]; });
+      }).length;
+    }
+    /* 설정 하나 → 묶음 목록 [{ id, name, grades }] (학년 순서, '학년 미입력'은 맨 뒤) */
+    function tkgGroupsFor(cfg) {
+      const c = tkgNormCfg(cfg);
+      const merge = {};
+      if (c.mode === 'custom') {
+        c.custom.forEach(function (g, gi) {
+          g.grades.forEach(function (b) {
+            if (!merge[b]) merge[b] = { id: 'c' + gi, name: g.name || tkgAutoName(g.grades) };
+          });
+        });
+      } else {
+        const preset = TKG_PRESETS.filter(function (p) { return p.id === c.preset; })[0] || TKG_PRESETS[0];
+        preset.merges.forEach(function (m, mi) {
+          m.grades.forEach(function (b) { if (!merge[b]) merge[b] = { id: 'p' + mi, name: m.name }; });
+        });
+      }
+      const groups = [], byId = {};
+      TKG_ALL.forEach(function (b) {
+        const m = merge[b];
+        const id = m ? m.id : ('b_' + b);
+        const name = m ? m.name : tkgBucketLabel(b);
+        if (!byId[id]) {
+          byId[id] = { id: id, name: name, grades: [], order: TKG_ALL.indexOf(b) };
+          groups.push(byId[id]);
+        }
+        byId[id].grades.push(b);
+      });
+      return groups;
+    }
+    function tkgGroups() { return tkgGroupsFor(tkgCfg); }
+    function tkgCfgLabel() {
+      const c = tkgCfg || tkgDefaultCfg();
+      if (c.mode === 'custom') {
+        const names = (c.custom || []).map(function (g) { return g.name || tkgAutoName(g.grades); }).filter(Boolean);
+        return names.length ? '직접 묶기 · ' + names.join(' · ') : '직접 묶기';
+      }
+      const p = TKG_PRESETS.filter(function (x) { return x.id === c.preset; })[0];
+      return p ? p.name : TKG_PRESETS[0].name;
+    }
+    /* 지금 설정으로 수련생을 묶음별로 나눕니다. */
+    function tkgMonthGroups() {
+      const list = Array.isArray(students) ? students : [];
+      return tkgGroups().map(function (g) {
+        const studs = list.filter(function (s) { return g.grades.indexOf(tkgGradeBucket(s)) >= 0; });
+        return { id: g.id, name: g.name, grades: g.grades, students: studs };
+      });
+    }
+    /* 엑셀 시트 이름 — 금지문자 제거 · 31자 · 같은 이름은 뒤에 번호 */
+    function tkgSheetName(name, used) {
+      let s = String(name == null ? '' : name).replace(/[\\\/\?\*\[\]:]/g, ' ').replace(/\s+/g, ' ').trim();
+      s = s.replace(/^'+|'+$/g, '');
+      if (!s) s = '묶음';
+      s = s.slice(0, 26);
+      let out = s, n = 2;
+      while (used[out.toLowerCase()]) { out = (s.slice(0, 22) + ' ' + n).trim(); n++; }
+      used[out.toLowerCase()] = true;
+      return out;
+    }
+    /* ---------- 화면: 묶음 하나의 섹션(머리글 + 출석 행렬) ---------- */
+    function tkgMonthSectionHtml(g, days) {
+      let sum = 0;
+      const rows = g.students.map(function (s) {
+        let total = 0;
+        const cells = days.map(function (d) {
+          const r = (attendanceLog[d] || {})[s.id];
+          if (r) { total++; return '<td class="' + (r.outTime ? 'day-out' : 'day-hit') + '">' + (r.outTime ? '하' : '출') + '</td>'; }
+          return '<td style="color:#94a3b8;">·</td>';
+        }).join('');
+        sum += total;
+        return '<tr><td class="name-col">' + esc(tkpDisplayName(s)) + '</td>'
+          + '<td class="tkg-gcol">' + esc(s.grade || '-') + '</td>'
+          + '<td class="tkg-sum">' + total + '</td>' + cells + '</tr>';
+      }).join('');
+      return '<div class="tkg-sec">'
+        + '<div class="tkg-sec-h"><span class="tkg-sec-n">' + esc(g.name) + '</span>'
+        + '<span class="tkg-sec-m">' + g.students.length + '명 · 출석 ' + sum + '회</span></div>'
+        + (g.students.length
+          ? '<div class="matrix-wrap"><table class="matrix-table"><thead><tr><th>성명</th><th>학년/부</th><th>합계</th>'
+            + days.map(function (d) { return '<th>' + Number(d.slice(8)) + '</th>'; }).join('')
+            + '</tr></thead><tbody>' + rows + '</tbody></table></div>'
+          : '<div class="hint" style="padding:10px 4px;">이 묶음에 수련생이 없습니다.</div>')
+        + '</div>';
+    }
+    /* ---------- ⚙️ 학년 묶기 창 ---------- */
+    function tkgOpenModal() {
+      const c = tkgCfg || tkgDefaultCfg();
+      const draft = {
+        mode: c.mode,
+        preset: c.preset,
+        custom: (c.custom || []).map(function (g) { return { name: g.name, grades: g.grades.slice() }; })
+      };
+      if (draft.mode === 'custom' && !draft.custom.length) draft.custom = [{ name: '', grades: [] }];
+      tkgDraft = draft;
+      tkgRenderModal();
+    }
+    function tkgDraftUsedGrades(exceptIdx) {
+      const used = [];
+      ((tkgDraft && tkgDraft.custom) || []).forEach(function (g, i) {
+        if (i === exceptIdx) return;
+        (g.grades || []).forEach(function (b) { if (used.indexOf(b) < 0) used.push(b); });
+      });
+      return used;
+    }
+    function tkgPresentBuckets() {
+      const set = {};
+      (Array.isArray(students) ? students : []).forEach(function (s) { set[tkgGradeBucket(s)] = true; });
+      return set;
+    }
+    function tkgCustomGroupHtml(g, gi) {
+      const used = tkgDraftUsedGrades(gi);
+      const present = tkgPresentBuckets();
+      /* 옛 표기 '중등'·'고등' 칩은 그 학년이 명단에 있거나 이미 골라 둔 묶음에서만 보입니다. */
+      const chips = TKG_BUCKETS.filter(function (b) {
+        if (b !== '중등' && b !== '고등') return true;
+        return present[b] || (g.grades || []).indexOf(b) >= 0;
+      }).map(function (b) {
+        const on = (g.grades || []).indexOf(b) >= 0;
+        const taken = !on && used.indexOf(b) >= 0;
+        return '<button class="tkg-chip' + (on ? ' on' : '') + (taken ? ' taken' : '') + '" type="button"'
+          + (taken ? ' disabled' : ' onclick="tkgToggleGrade(' + gi + ', \'' + b + '\')"') + '>'
+          + tkgBucketLabel(b) + '</button>';
+      }).join('');
+      return '<div class="tkg-g" data-gi="' + gi + '">'
+        + '<div class="tkg-g-top">'
+        + '<input class="tkg-g-name" type="text" maxlength="20" placeholder="묶음 이름 (예: 고학년부)" value="' + esc(g.name || '') + '" oninput="tkgDraftName(' + gi + ', this.value)" />'
+        + '<button class="tkg-g-del" type="button" onclick="tkgDelGroup(' + gi + ')" aria-label="이 묶음 지우기">✕</button>'
+        + '</div>'
+        + '<div class="tkg-g-grades">' + chips + '</div>'
+        + '</div>';
+    }
+    function tkgRenderModal() {
+      const d = tkgDraft || tkgDefaultCfg();
+      const custom = d.mode === 'custom';
+      let html = '<div class="modal-head"><strong>📊 학년 묶기</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="학년 묶기 닫기">✕</button></div>'
+        + '<div class="hint">월별 출석현황의 <b>묶음</b>과 엑셀(.xlsx) <b>시트</b>가 이 설정을 그대로 따라가요. 묶으면 시트가 합쳐지고, 풀면 다시 나뉘어요.</div>'
+        + '<div class="tkg-presets">';
+      TKG_PRESETS.forEach(function (p) {
+        const n = tkgLiveGroupCount({ mode: 'preset', preset: p.id, custom: [] });
+        html += '<button class="tkg-preset' + ((!custom && d.preset === p.id) ? ' on' : '') + '" type="button" id="tkgPreset-' + p.id + '" onclick="tkgPickPreset(\'' + p.id + '\')">'
+          + '<span class="tkg-preset-n">' + p.name + '</span>'
+          + '<span class="tkg-preset-d">' + p.desc + '</span>'
+          + '<span class="tkg-preset-c">' + n + '묶음</span>'
+          + '</button>';
+      });
+      html += '</div>'
+        + '<div class="tkg-custom' + (custom ? ' on' : '') + '">'
+        + '<button class="tkg-custom-h" type="button" id="tkgCustomBtn" onclick="tkgPickCustom()">⚙️ 직접 묶기 <span>원하는 학년끼리 이름 붙여 묶기</span></button>';
+      if (custom) {
+        html += (d.custom || []).map(function (g, gi) { return tkgCustomGroupHtml(g, gi); }).join('');
+        html += '<button class="small-btn gray" type="button" style="margin-top:9px;width:100%;" onclick="tkgAddGroup()">+ 묶음 추가</button>';
+      }
+      html += '</div>'
+        + '<div class="modal-foot">'
+        + '<button class="small-btn gray" type="button" onclick="closeModal()">닫기</button>'
+        + '<button class="small-btn green" type="button" id="tkgApplyBtn" onclick="tkgApplyModal()">✅ 이 묶음으로 보기</button>'
+        + '</div>';
+      openModal(html);
+    }
+    function tkgPickPreset(id) {
+      if (!tkgDraft) tkgDraft = tkgDefaultCfg();
+      tkgDraft.mode = 'preset';
+      tkgDraft.preset = id;
+      tkgRenderModal();
+    }
+    function tkgPickCustom() {
+      if (!tkgDraft) tkgDraft = tkgDefaultCfg();
+      tkgDraft.mode = 'custom';
+      if (!tkgDraft.custom || !tkgDraft.custom.length) tkgDraft.custom = [{ name: '', grades: [] }];
+      tkgRenderModal();
+    }
+    function tkgAddGroup() {
+      if (!tkgDraft || tkgDraft.mode !== 'custom') return;
+      tkgDraft.custom.push({ name: '', grades: [] });
+      tkgRenderModal();
+    }
+    function tkgDelGroup(gi) {
+      if (!tkgDraft || tkgDraft.mode !== 'custom') return;
+      tkgDraft.custom.splice(gi, 1);
+      if (!tkgDraft.custom.length) tkgDraft.custom = [{ name: '', grades: [] }];
+      tkgRenderModal();
+    }
+    function tkgDraftName(gi, v) {
+      if (!tkgDraft || !tkgDraft.custom[gi]) return;
+      tkgDraft.custom[gi].name = String(v || '').slice(0, 20);
+    }
+    function tkgToggleGrade(gi, b) {
+      if (!tkgDraft || !tkgDraft.custom[gi]) return;
+      const arr = tkgDraft.custom[gi].grades;
+      const at = arr.indexOf(b);
+      if (at >= 0) arr.splice(at, 1); else arr.push(b);
+      tkgRenderModal();
+    }
+    function tkgApplyModal() {
+      const d = tkgDraft;
+      if (!d) { closeModal(); return; }
+      if (d.mode === 'custom') {
+        const custom = (d.custom || []).map(function (g, i) {
+          return { id: 'c' + i, name: String(g.name || '').trim() || tkgAutoName(g.grades), grades: (g.grades || []).slice() };
+        }).filter(function (g) { return g.grades.length; });
+        if (!custom.length) { toast('묶을 학년을 하나 이상 체크해 주세요'); return; }
+        tkgSaveCfg({ mode: 'custom', preset: 'separate', custom: custom });
+      } else {
+        tkgSaveCfg({ mode: 'preset', preset: d.preset || 'separate', custom: [] });
+      }
+      tkgDraft = null;
+      closeModal();
+      if (drawerLevelOpen) renderDrawer();
+      toast('📊 학년 묶기 · ' + tkgCfgLabel());
+    }
+    /* ---------- 📥 이 달 출석부 저장 (엑셀 · CSV) ---------- */
+    function tkgMonthSaveChooser() {
+      const groups = tkgMonthGroups().filter(function (g) { return g.students.length; });
+      const ymd = String(selectedMonth || '').split('-');
+      const when = ymd[0] + '년 ' + Number(ymd[1]) + '월';
+      openModal('<div class="modal-head"><strong>📥 이 달 출석부 저장</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="hint">' + when + ' · 총 ' + students.length + '명 · 학년 묶기 <b>' + esc(tkgCfgLabel()) + '</b> (' + groups.length + '묶음)</div>'
+        + '<div class="png-pick">'
+        + '  <button class="png-pick-btn xlsx" type="button" id="tkgSaveXlsx" onclick="saveMonthlyAttendanceXlsx()">'
+        + '    <span class="png-pick-ico">📊</span>'
+        + '    <span class="png-pick-txt">'
+        + '      <span class="png-pick-t">엑셀(.xlsx) · 묶음마다 시트 1장</span>'
+        + '      <span class="png-pick-s">' + groups.map(function (g) { return esc(g.name) + ' ' + g.students.length + '명'; }).join(' · ') + '</span>'
+        + '    </span>'
+        + '    <span class="png-pick-go">저장 ›</span>'
+        + '  </button>'
+        + '  <button class="png-pick-btn csv" type="button" id="tkgSaveCsv" onclick="saveMonthlyAttendanceCSV()">'
+        + '    <span class="png-pick-ico">📋</span>'
+        + '    <span class="png-pick-txt">'
+        + '      <span class="png-pick-t">CSV 한 장 · 묶음 칸 포함</span>'
+        + '      <span class="png-pick-s">전체 수련생을 한 줄씩 · 다른 앱으로 옮길 때</span>'
+        + '    </span>'
+        + '    <span class="png-pick-go">저장 ›</span>'
+        + '  </button>'
+        + '</div>');
+    }
+    /* ---------- 여러 시트 .xlsx (차량표와 같은 OOXML 직접 조립 · 외부 CDN 없음) ---------- */
+    function tkgXlsxBuild(sheets, bk) {
+      const enc = new TextEncoder();
+      const sstList = [], sstMap = {};
+      function sid(v) {
+        const t = String(v);
+        if (Object.prototype.hasOwnProperty.call(sstMap, t)) return sstMap[t];
+        sstMap[t] = sstList.length;
+        sstList.push(t);
+        return sstMap[t];
+      }
+      function cellXml(ref, v, s) {
+        const st = (s === undefined || s === null || isNaN(s)) ? 0 : s;
+        if (v === null || v === undefined || v === '') return '<c r="' + ref + '" s="' + st + '"/>';
+        if (typeof v === 'number') return '<c r="' + ref + '" s="' + st + '"><v>' + v + '</v></c>';
+        return '<c r="' + ref + '" s="' + st + '" t="s"><v>' + sid(v) + '</v></c>';
+      }
+      const sheetXmls = sheets.map(function (sh, si) {
+        const rowsXml = sh.rows.map(function (row, ri) {
+          const cells = (row.cells || []).map(function (c, ci) {
+            return cellXml(xlsxCol(ci) + (ri + 1), c.v, c.s);
+          }).join('');
+          return '<row r="' + (ri + 1) + '"' + (row.ht ? ' ht="' + row.ht + '" customHeight="1"' : '') + '>' + cells + '</row>';
+        }).join('');
+        const maxCols = sh.rows.reduce(function (mm, r) { return Math.max(mm, (r.cells || []).length); }, 1);
+        const lastRef = xlsxCol(maxCols - 1) + Math.max(sh.rows.length, 1);
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+          + 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+          + '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
+          + '<dimension ref="A1:' + lastRef + '"/>'
+          + '<sheetViews><sheetView showGridLines="0"' + (si === 0 ? ' tabSelected="1"' : '') + ' workbookViewId="0">'
+          + (sh.freeze ? '<pane ySplit="' + sh.freeze + '" topLeftCell="A' + (sh.freeze + 1) + '" activePane="bottomLeft" state="frozen"/>' : '')
+          + '</sheetView></sheetViews>'
+          + '<sheetFormatPr defaultRowHeight="16.5"/>'
+          + (sh.cols && sh.cols.length ? '<cols>' + sh.cols.map(function (w, i) {
+              return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
+            }).join('') + '</cols>' : '')
+          + '<sheetData>' + rowsXml + '</sheetData>'
+          + (sh.merges && sh.merges.length ? '<mergeCells count="' + sh.merges.length + '">'
+              + sh.merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join('') + '</mergeCells>' : '')
+          + '<printOptions horizontalCentered="1"/>'
+          + '<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>'
+          + '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>'
+          + '</worksheet>';
+      });
+      const sstXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="' + sstList.length
+        + '" uniqueCount="' + sstList.length + '">'
+        + sstList.map(function (t) { return '<si><t xml:space="preserve">' + xlsxEsc(t) + '</t></si>'; }).join('')
+        + '</sst>';
+      const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        + '<Default Extension="xml" ContentType="application/xml"/>'
+        + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+        + sheets.map(function (sh, i) {
+            return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" '
+              + 'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+          }).join('')
+        + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+        + '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>'
+        + '</Types>';
+      const rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+        + '</Relationships>';
+      const wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        + sheets.map(function (sh, i) {
+            return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" '
+              + 'Target="worksheets/sheet' + (i + 1) + '.xml"/>';
+          }).join('')
+        + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+        + '<Relationship Id="rId' + (sheets.length + 2) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>'
+        + '</Relationships>';
+      const workbookXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+        + 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        + '<workbookPr/>'
+        + '<bookViews><workbookView xWindow="0" yWindow="0" windowWidth="24000" windowHeight="14000" activeTab="0"/></bookViews>'
+        + '<sheets>' + sheets.map(function (sh, i) {
+            return '<sheet name="' + xlsxEsc(sh.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>';
+          }).join('') + '</sheets>'
+        + '<calcPr calcId="191029"/>'
+        + '</workbook>';
+      const files = [
+        { name: '[Content_Types].xml', data: enc.encode(contentTypes) },
+        { name: '_rels/.rels', data: enc.encode(rootRels) },
+        { name: 'xl/workbook.xml', data: enc.encode(workbookXml) },
+        { name: 'xl/_rels/workbook.xml.rels', data: enc.encode(wbRels) },
+        { name: 'xl/styles.xml', data: enc.encode(xlsxStylesXml(bk)) },
+        { name: 'xl/sharedStrings.xml', data: enc.encode(sstXml) }
+      ].concat(sheetXmls.map(function (x, i) {
+        return { name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: enc.encode(x) };
+      }));
+      const zip = xlsxZipStore(files);
+      return {
+        blob: new Blob([zip], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+        sheetNames: sheets.map(function (sh) { return sh.name; }),
+        size: zip.length
+      };
+    }
+    /* v71 총출결: 지금 묶음 그대로 시트 1장씩 — 묶으면 줄고, 풀면 늘어납니다. */
+    function saveMonthlyAttendanceXlsx() {
+      const days = getMonthDays(selectedMonth);
+      const groups = tkgMonthGroups().filter(function (g) { return g.students.length; });
+      if (!groups.length) { toast('이 달에 내보낼 수련생이 없습니다'); return; }
+      const bk = pickupXlsxStyleBook();
+      const ymd = String(selectedMonth || '').split('-');
+      const when = ymd[0] + '년 ' + Number(ymd[1]) + '월';
+      const lastCol = xlsxCol(3 + days.length);
+      const used = {};
+      const sheets = groups.map(function (g) {
+        const rows = [];
+        rows.push({ ht: 34, cells: [{ v: when + ' 출석현황 · ' + g.name, s: bk.xf(1, 3, 0, 'center') }] });
+        rows.push({
+          ht: 20,
+          cells: [{
+            v: g.students.length + '명 · 전체 ' + students.length + '명 · 학년 묶기: ' + tkgCfgLabel() + ' · 기준일 ' + todayKey(),
+            s: bk.xf(3, 0, 0, 'center')
+          }]
+        });
+        const head = [
+          { v: '번호', s: bk.xf(2, 2, 1, 'center') },
+          { v: '성명', s: bk.xf(2, 2, 1, 'center') },
+          { v: '학년/부', s: bk.xf(2, 2, 1, 'center') },
+          { v: '합계', s: bk.xf(2, 2, 1, 'center') }
+        ];
+        days.forEach(function (d) { head.push({ v: Number(d.slice(8)) + '일', s: bk.xf(2, 2, 1, 'center') }); });
+        rows.push({ ht: 28, cells: head });
+        let groupSum = 0;
+        g.students.forEach(function (s) {
+          let total = 0;
+          const cells = [
+            { v: (s.num === '' || s.num == null) ? '' : String(s.num), s: bk.xf(5, 0, 1, 'center') },
+            { v: tkpDisplayName(s), s: bk.xf(6, 0, 1, 'center') },
+            { v: String(s.grade || '-'), s: bk.xf(5, 0, 1, 'center') }
+          ];
+          const dayCells = days.map(function (d) {
+            const r = (attendanceLog[d] || {})[s.id];
+            if (!r) return { v: '·', s: bk.xf(5, 0, 1, 'center') };
+            total++;
+            return r.outTime
+              ? { v: '하', s: bk.xf(4, 10, 1, 'center') }
+              : { v: '출', s: bk.xf(4, 12, 1, 'center') };
+          });
+          groupSum += total;
+          cells.push({ v: total, s: bk.xf(4, 0, 1, 'center') });
+          rows.push({ cells: cells.concat(dayCells) });
+        });
+        rows.push({
+          ht: 22,
+          cells: [
+            { v: '합계', s: bk.xf(2, 2, 1, 'center') },
+            { v: g.name, s: bk.xf(2, 2, 1, 'center') },
+            { v: g.students.length + '명', s: bk.xf(2, 2, 1, 'center') },
+            { v: groupSum, s: bk.xf(2, 2, 1, 'center') }
+          ]
+        });
+        return {
+          name: tkgSheetName(g.name, used),
+          rows: rows,
+          cols: [6, 14, 9, 6.5].concat(days.map(function () { return 4.6; })),
+          merges: ['A1:' + lastCol + '1', 'A2:' + lastCol + '2'],
+          freeze: 3
+        };
+      });
+      const out = tkgXlsxBuild(sheets, bk);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(out.blob);
+      a.download = '태권체크PRO_' + selectedMonth + '_출석부_학년묶기.xlsx';
+      a.click();
+      closeModal();
+      toast('📊 엑셀 저장 · 시트 ' + out.sheetNames.length + '장 (' + tkgCfgLabel() + ')');
+    }
+
     function renderAttendBody() {
       const body = document.getElementById('drawerBody');
       if (activeTab === 'students') {
@@ -4500,7 +5098,7 @@
           + '  <input id="newName" type="text" placeholder="이름" />'
           + '  <input id="newGrade" type="text" list="gradeOptions" placeholder="학년/부" />'
           + '  <datalist id="gradeOptions">'
-          + ['유', '1', '2', '3', '4', '5', '6', '중1', '중2', '중3', '고1', '고2', '고3', '줄', '줄넘기', '유,줄', '2,줄']
+          + ['유', '1', '2', '3', '4', '5', '6', '중1', '중2', '중3', '고1', '고2', '고3', '성인', '줄', '줄넘기', '유,줄', '2,줄']
             .map(function (g) { return '<option value="' + g + '"></option>'; }).join('')
           + '  </datalist>'
           + '  <input id="newBelt" type="hidden" value="" />'
@@ -4595,45 +5193,33 @@
 
       if (activeTab === 'monthly') {
         const days = getMonthDays(selectedMonth);
-        const filterOpts = ['전체', '유치부', '1학년', '2학년', '3학년', '4학년', '5학년', '6학년·중고등부', '줄넘기반'];
-        const filteredStudents = students.filter(function (s) {
-          if (monthlyGradeFilter === '전체' || monthlyGradeFilter === 'ALL') return true;
-          return classifyGrade(s) === monthlyGradeFilter;
-        });
+        const groups = tkgMonthGroups();
+        const live = groups.filter(function (g) { return g.students.length; });
+        const shown = (monthlyGradeFilter === 'ALL') ? live : groups.filter(function (g) { return g.id === monthlyGradeFilter; });
+        const shownCount = shown.reduce(function (a, g) { return a + g.students.length; }, 0);
         body.innerHTML = ''
           + '<div class="form-row">'
           + '  <input type="month" value="' + selectedMonth + '" onchange="selectedMonth=this.value; renderDrawer();" style="max-width:170px;" />'
-          + '  <button class="small-btn green" type="button" onclick="saveMonthlyAttendanceCSV()">📥 이 달 출석부 저장(CSV)</button>'
+          + '  <button class="small-btn green" type="button" id="tkgSaveBtn" onclick="tkgMonthSaveChooser()">📥 이 달 출석부 저장</button>'
           + '</div>'
-          + '<div class="form-row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px;">'
-          + filterOpts.map(function (label) {
-            const active = (monthlyGradeFilter === label) || (label === '전체' && monthlyGradeFilter === 'ALL');
-            return '<button class="tab-btn ' + (active ? 'active' : '') + '" type="button" onclick="monthlyGradeFilter=\'' + label + '\'; renderDrawer();">' + label + '</button>';
-          }).join('')
+          + '<button class="tkg-badge-btn" type="button" id="tkgGroupBtn" onclick="tkgOpenModal()" title="월별 출석현황과 엑셀 시트를 학년별로 묶습니다">'
+          + '  <span class="tkg-badge-ico" aria-hidden="true">📊</span>'
+          + '  <span class="tkg-badge-t">학년 묶기</span>'
+          + '  <span class="tkg-badge-v">' + esc(tkgCfgLabel()) + '</span>'
+          + '  <span class="tkg-badge-n">' + live.length + '묶음</span>'
+          + '  <span class="tkg-badge-go" aria-hidden="true">⚙️</span>'
+          + '</button>'
+          + '<div class="tkg-chips">'
+          + '<button class="tab-btn ' + (monthlyGradeFilter === 'ALL' ? 'active' : '') + '" type="button" onclick="monthlyGradeFilter=\'ALL\'; renderDrawer();">전체 (' + students.length + ')</button>'
+          + live.map(function (g) {
+              return '<button class="tab-btn ' + (monthlyGradeFilter === g.id ? 'active' : '') + '" type="button" onclick="monthlyGradeFilter=\'' + g.id + '\'; renderDrawer();">' + esc(g.name) + ' (' + g.students.length + ')</button>';
+            }).join('')
           + '</div>'
-          + '<div style="font-size:12px;color:#64748b;margin-bottom:6px;">표시 인원: <strong>' + filteredStudents.length + '명</strong> ('
-          + (monthlyGradeFilter === 'ALL' ? '전체' : monthlyGradeFilter) + ') · 전체 명단: ' + students.length + '명</div>'
-          + '<div class="matrix-wrap">'
-          + '  <table class="matrix-table">'
-          + '    <thead><tr><th>성명</th><th>학년/부</th><th>합계</th>' + days.map(function (d) { return '<th>' + Number(d.slice(8)) + '</th>'; }).join('') + '</tr></thead>'
-          + '    <tbody>'
-          + (filteredStudents.length === 0
-            ? '<tr><td colspan="' + (days.length + 3) + '" style="padding:18px;color:#64748b;">해당 구분에 수련생이 없습니다.</td></tr>'
-            : filteredStudents.map(function (s) {
-                let total = 0;
-                const cells = days.map(function (d) {
-                  const r = (attendanceLog[d] || {})[s.id];
-                  if (r) { total++; return '<td class="' + (r.outTime ? 'day-out' : 'day-hit') + '">' + (r.outTime ? '하' : '출') + '</td>'; }
-                  return '<td style="color:#64748b;">·</td>';
-                }).join('');
-                return '<tr><td class="name-col">' + esc(tkpDisplayName(s)) + '</td><td style="color:#475569;font-size:11px;">' + esc(s.grade || '-') + '</td><td style="font-weight:800;color:#1d4ed8;">' + total + '</td>' + cells + '</tr>';
-              }).join(''))
-          + '    </tbody>'
-          + '  </table>'
-          + '</div>';
+          + '<div class="tkg-sum-line">표시 <strong>' + shownCount + '명</strong> · 묶음 <strong>' + live.length + '개</strong> · 전체 명단 ' + students.length + '명</div>'
+          + shown.map(function (g) { return tkgMonthSectionHtml(g, days); }).join('')
+          + (shownCount ? '' : '<div class="empty-box">이 달에 표시할 수련생이 없습니다.</div>');
         return;
       }
-
       if (activeTab === 'sms') {
         const isCheckInOnlyChecked = smsConfig.checkInOnly !== false ? 'checked' : '';
         body.innerHTML = ''
@@ -4868,7 +5454,11 @@
     }
     function saveMonthlyAttendanceCSV() {
       const days = getMonthDays(selectedMonth);
-      let header = '번호,성명,학년/부,현급,상태,' + days.map(function (d) { return d.slice(8) + '일'; }).join(',') + ',출석일수\n';
+      const groups = tkgMonthGroups();
+      const groupName = {};
+      groups.forEach(function (g) { g.students.forEach(function (s) { groupName[s.id] = g.name; }); });
+      const q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+      let header = '번호,묶음,성명,학년/부,현급,상태,' + days.map(function (d) { return d.slice(8) + '일'; }).join(',') + ',출석일수\n';
       const rows = students.map(function (s) {
         let cnt = 0;
         const dayCells = days.map(function (dayKey) {
@@ -4876,13 +5466,16 @@
           if (rec) { cnt++; return rec.outTime ? '출(' + rec.inTime + ')/하(' + rec.outTime + ')' : '출(' + rec.inTime + ')'; }
           return '';
         });
-        return (s.num || '') + ',' + s.name + ',' + (s.grade || '') + ',' + (s.belt || '') + ',' + s.status + ',' + dayCells.join(',') + ',' + cnt + '일';
+        return q(s.num || '') + ',' + q(groupName[s.id] || '') + ',' + q(s.name) + ',' + q(s.grade || '') + ','
+          + q(s.belt || '') + ',' + q(s.status) + ',' + dayCells.join(',') + ',' + q(cnt + '일');
       }).join('\n');
       const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = '태권체크PRO_' + selectedMonth + '_월간출석부.csv';
       a.click();
+      closeModal();
+      toast('📋 CSV로 저장했습니다 · ' + students.length + '명 (묶음 칸 포함)');
     }
 
     /* =========================================================
@@ -5274,7 +5867,7 @@
        · 같은 이름이 여러 개면 수련생 한 명으로 합치고(어머님 → 아버님 → 본인 순서로
          보호자 번호 1개), 방금 들어온 아이들만 모아 학년을 고르게 합니다.
        ========================================================= */
-    var CT_GRADES = ['유치', '초1', '초2', '초3', '초4', '초5', '초6', '중등', '고등', '성인'];
+    var CT_GRADES = ['유치', '초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3', '성인'];
     var CT_ROLE_WORD = /^(엄마|어머니|어머님|아빠|아버지|아버님|모|부|mother|mom|father|dad|학생|수련생)$/i;
     var ctState = null;
 
