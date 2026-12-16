@@ -1206,6 +1206,13 @@
     .ma-body li { font-size: 12px; font-weight: 700; color: #475569; line-height: 1.65; margin-bottom: 4px; word-break: keep-all; }
     .ma-body li:last-child { margin-bottom: 0; }
     .ma-tip { margin: 13px 2px 0; font-size: 11px; font-weight: 700; color: #94a3b8; line-height: 1.5; word-break: keep-all; }
+    /* ---------- 📖 사용 설명서 · 사진으로 보는 단계 (v70) ---------- */
+    .ma-photos { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; }
+    .ma-photo { margin: 0; }
+    .ma-photo-t { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; font-weight: 700; color: #475569; line-height: 1.55; word-break: keep-all; }
+    .ma-photo-n { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: #dbeafe; color: #1d4ed8; font-size: 10.5px; font-weight: 900; line-height: 18px; text-align: center; }
+    .ma-photo a { display: block; margin-top: 5px; }
+    .ma-photo img { display: block; width: 100%; max-width: 320px; height: auto; margin: 0 auto; border: 1px solid #dbeafe; border-radius: 10px; background: #f8fafc; }
     @media (min-width: 760px) {
       .hub-body > .hub-card { max-width: 680px; margin-left: auto; margin-right: auto; }
       .hub-body > .manual-btn { max-width: 680px; margin-left: auto; margin-right: auto; }
@@ -3146,7 +3153,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.69 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.70 🔄</span>
           </div>
         </div>
       </div>
@@ -4350,6 +4357,22 @@
         ]
       },
       {
+        ico: '📇',
+        t: '연락처로 명단 한 번에 가져오기 (형제도 따로따로)',
+        lines: [
+          '[📋 출석체크] → <b>[수련생·번호·휴관]</b> 맨 위 <b>[📇 연락처에서 가져오기]</b>를 누르면 폰 연락처를 명단으로 한 번에 가져와요.',
+          '이름이 <b>홍길동 어머니</b>면 어머니 번호, <b>홍길동 아버지</b>면 아버지 번호로 들어가요.',
+          '<b>김하늘,바다 어머니</b>처럼 형제가 한 연락처에 적혀 있으면 <b>김하늘·김바다</b>처럼 나눠서 둘 다 같은 보호자 번호로 들어가요.',
+          '이미 명단에 있는 아이는 새로 넣지 않고 <b>비어 있던 번호·출석번호만</b> 채우고, 이미 다 있으면 <b>이미 완료</b>로 넘어가요.'
+        ],
+        steps: [
+          { text: '수련생 탭 맨 위 <b>[📇 연락처에서 가져오기]</b>를 누릅니다.', img: './manual/contacts-1.webp?v=70', alt: '연락처에서 가져오기 카드' },
+          { text: '안드로이드는 <b>[📱 폰 연락처에서 바로 고르기]</b>, 아이폰·PC는 <b>[📁 연락처 파일(.vcf)]</b>을 눌러요. 아이폰은 연락처 앱에서 <b>모든 연락처 길게 → 내보내기 → 파일에 저장</b> 4단계를 거쳐 파일을 만들고 불러옵니다.', img: './manual/contacts-2.webp?v=70', alt: '연락처 가져오기 창과 아이폰 4단계' },
+          { text: '확인 창이 뜨면 <b>📞 기존 수련생 번호 업데이트</b>(번호만 채울 아이)와 <b>🎓 새로 추가할 아이</b>로 나뉘어 보여요. 형제는 이렇게 <b>두 이름</b>으로 따로 나옵니다.', img: './manual/contacts-3.webp?v=70', alt: '연락처 확인 창 — 형제 분리와 기존 번호 보완' },
+          { text: '새 아이 학년을 고르고 <b>[✅ 적용하기]</b>를 누르면 명단에 번호와 출석번호가 채워져요. 형제는 같은 번호를 쓰니 출석번호(뒷 4자리)를 누르면 <b>두 이름이 함께</b> 떠요.', img: './manual/contacts-4.webp?v=70', alt: '명단에 반영된 형제 번호' }
+        ]
+      },
+      {
         ico: '🚌',
         t: '차량·도보 픽업 & 학생 찾기',
         lines: [
@@ -4367,6 +4390,20 @@
           '위쪽 <b>[미납]</b> 칸을 누르면 아직 안 낸 아이들만 모아 볼 수 있어요.',
           '<b>[✅ 이름 일괄 납부]</b>에 이름만 쭉 적으면 여러 명을 한 번에 납부 처리해요.',
           '형제·자매는 <b>[👨‍👧‍👦 형제 묶기]</b>로 묶어 두면 한 명만 처리해도 함께 납부돼요.'
+        ]
+      },
+      {
+        ico: '💳',
+        t: '다음 달 회비 선납 미리 체크',
+        lines: [
+          '이번 달 회비 화면에서 이름 오른쪽 <b>[1월 선납]</b>을 한 번 누르면 <b>1월 선납 ✓</b>로 바뀌어요.',
+          '저장은 <b>다음 달 칸</b>이라 <b>›</b>로 다음 달에 넘어가면 그대로 <b>[납부완료]</b>로 보여요. 다시 누르면 해제돼요.',
+          '형제 묶음이면 <b>형제 전원이 함께</b> 선납되고, <b>[선납 (N)]</b> 칸을 누르면 미리 낸 아이만 모아 볼 수 있어요.'
+        ],
+        steps: [
+          { text: '이번 달 회비 화면에서 이름 옆 <b>[1월 선납]</b> 버튼을 누릅니다.', img: './manual/prepay-1.webp?v=70', alt: '월 회비 화면의 다음 달 선납 버튼' },
+          { text: '줄이 <b>[1월 선납 ✓]</b>로 바뀌고, 위에 <b>💳 1월 회비 선납 N명</b> 요약과 <b>[선납 (N)]</b> 칸이 생겨요.', img: './manual/prepay-2.webp?v=70', alt: '선납 체크된 이번 달 화면' },
+          { text: '<b>›</b>로 다음 달에 넘어가면 그 아이가 <b>[납부완료]</b>로 보입니다.', img: './manual/prepay-3.webp?v=70', alt: '다음 달에 납부완료로 보이는 선납' }
         ]
       },
       {
@@ -4430,7 +4467,14 @@
           + '</summary>'
           + '<div class="ma-body"><ul>'
           + it.lines.map(function (l) { return '<li>' + l + '</li>'; }).join('')
-          + '</ul></div>'
+          + '</ul>'
+          + (it.steps && it.steps.length ? '<ol class="ma-photos">' + it.steps.map(function (st, si) {
+              return '<li class="ma-photo">'
+                + '<div class="ma-photo-t"><span class="ma-photo-n">' + (si + 1) + '</span><span>' + st.text + '</span></div>'
+                + '<a href="' + st.img + '" target="_blank" rel="noopener"><img src="' + st.img + '" decoding="async" alt="' + (si + 1) + '. ' + st.alt + '" /></a>'
+                + '</li>';
+            }).join('') + '</ol>' : '')
+          + '</div>'
           + '</details>';
       }).join('') + '</div>';
       html += '<p class="ma-tip">이 설명서는 [=] → [📖 사용 설명서]에서 언제든 다시 보실 수 있어요.</p>';
@@ -5251,7 +5295,8 @@
         + '  <button class="modal-x" type="button" onclick="closeModal()">✕</button></div>'
         + '<div class="ct-head"><span>폰 연락처에서 아이 이름과 어머님·아버님 번호를 한 번에 명단으로 가져옵니다. '
         + '이름이 <b>홍길동 어머님</b>이면 어머님 번호, <b>홍길동 아버님</b>이면 아버님 번호로 들어가요. '
-        + '명단에 <b>이미 있는 아이</b>는 새로 넣지 않고 <b>비어 있던 번호만</b> 채웁니다.</span></div>'
+        + '명단에 <b>이미 있는 아이</b>는 새로 넣지 않고 <b>비어 있던 번호만</b> 채웁니다. '
+        + '<b>김하늘,바다어머니</b>처럼 형제가 함께 적혀 있으면 <b>김하늘·김바다</b>로 나눠요.</span></div>'
         + '<div class="ct-btnrow">'
         + (picker ? '<button class="small-btn" type="button" onclick="ctPickPhone()">📱 폰 연락처에서 바로 고르기</button>' : '')
         + '<button class="small-btn green" type="button" onclick="ctPickFile()">📁 연락처 파일(.vcf) 불러오기</button>'
@@ -5766,6 +5811,37 @@
       if ((m = s.match(/^(.+)\s+(?:부)$/))) return { name: ctTrimName(m[1]), role: 'dad' };
       return { name: ctTrimName(s), role: 'self' };
     }
+    /* 형제·자매가 한 연락처에 함께 적힌 이름을 나눕니다. (v70)
+       예: '김하늘,바다어머니' → 김하늘 · 김바다 (둘 다 어머님),
+           '김하늘, 바다 어머님' → 김하늘 · 김바다,
+           '홍길동·길순 아버님' → 홍길동 · 홍길순,
+           '이서연/지우엄마' → 이서연 · 이지우,
+           '김하늘,바다,하은어머니' → 김하늘 · 김바다 · 김하은.
+       뒤 이름이 3글자 이상이면 성이 이미 붙은 것으로 보고 그대로 둡니다 (김하늘,박바다 → 박바다). */
+    var CT_NAME_SEP = /[,，、·・\/／&＆]+/;
+    function ctSplitNames(rawName) {
+      var parsed = ctSplitRole(ctCleanName(rawName));
+      var full = parsed.name || '';
+      var role = parsed.role || 'self';
+      if (!full) return [];
+      var parts = full.split(CT_NAME_SEP).map(function (p) { return ctTrimName(p); })
+        .filter(function (p) { return !!p; });
+      if (parts.length <= 1) return [{ name: full, role: role }];
+      /* 첫 번째 이름에서 성(姓) 추출 — 한글 3글자 이상이면 첫 글자(복성은 두 글자). */
+      var first = parts[0].replace(/\s+/g, '');
+      var fm = first.match(/^([가-힣]{2,4})[A-Za-z]?$/);
+      var surname = '';
+      if (fm && fm[1].length >= 3) {
+        var comp = fm[1].slice(0, 2);
+        surname = (fm[1].length >= 4 && /^(남궁|황보|제갈|선우|독고|사공|서문|동방)$/.test(comp)) ? comp : fm[1].charAt(0);
+      }
+      return parts.map(function (p, idx) {
+        var t = p.replace(/\s+/g, '');
+        var m2 = t.match(/^([가-힣]{1,2})([A-Za-z]?)$/);
+        if (idx > 0 && surname && m2) t = surname + m2[1] + (m2[2] || '');
+        return { name: t || p, role: role };
+      });
+    }
     function ctPhoneDigits(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
     function ctStudentNumbers(s) {
       var a = ctPhoneDigits(s && s.phone), b = ctPhoneDigits(s && s.phone2);
@@ -5821,17 +5897,23 @@
       var order = [], byKey = {}, noName = 0, total = 0;
       (contacts || []).forEach(function (c) {
         total++;
-        var parsed = ctSplitRole(ctCleanName(c && c.name));
-        var nm = parsed.name;
-        if (!nm || nm.length < 2 || nm.length > 12 || !/[가-힣A-Za-z]/.test(nm) || CT_ROLE_WORD.test(nm)) { noName++; return; }
-        var key = nm.replace(/\s+/g, '');
-        var card = byKey[key];
-        if (!card) {
-          card = byKey[key] = { key: key, name: nm, tel: { self: '', mom: '', dad: '' } };
-          order.push(card);
-        }
+        /* 한 연락처에 형제가 함께 적혀 있으면 이름별로 나눠 각각 수련생 카드로 만듭니다. (v70) */
+        var parsedList = ctSplitNames(c && c.name);
         var tel = (c && c.tel) ? String(c.tel) : '';
-        if (tel && !card.tel[parsed.role]) card.tel[parsed.role] = tel;
+        var valid = 0;
+        parsedList.forEach(function (parsed) {
+          var nm = parsed.name;
+          if (!nm || nm.length < 2 || nm.length > 12 || !/[가-힣A-Za-z]/.test(nm) || CT_ROLE_WORD.test(nm)) return;
+          valid++;
+          var key = nm.replace(/\s+/g, '');
+          var card = byKey[key];
+          if (!card) {
+            card = byKey[key] = { key: key, name: nm, tel: { self: '', mom: '', dad: '' } };
+            order.push(card);
+          }
+          if (tel && !card.tel[parsed.role]) card.tel[parsed.role] = tel;
+        });
+        if (!valid) noName++;
       });
       /* 기존 명단을 이름으로 찾아 둡니다 (이름 → 수련생들). */
       var byName = {};
