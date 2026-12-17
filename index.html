@@ -4880,6 +4880,18 @@
         }
       });
     }
+    /* 휴대폰 뒤로가기·PC ESC — 고른 것을 버리고 창만 닫습니다. */
+    window.addEventListener('popstate', function () {
+      if (gradePickState) gradePickCancel();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!gradePickState) return;
+      if (e.key === 'Escape' || e.key === 'Esc') {
+        gradePickCancel();
+        e.stopPropagation();   /* ESC는 학년 창만 닫고 뒤의 서랍·창은 그대로 둡니다 */
+        e.preventDefault();
+      }
+    }, true);
     function tkgDefaultCfg() { return { mode: 'preset', preset: 'separate', custom: [], names: {}, hidden: [] }; }
     function tkgNormCfg(raw) {
       const cfg = tkgDefaultCfg();
