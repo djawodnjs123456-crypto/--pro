@@ -36,7 +36,7 @@
 | `entry.html` | 출석 전용 키오스크(입구용) — 번호 키패드·출석 확인만. **1명이어도 자동 처리하지 않고 `출석 확인`을 눌러야 등원**(v55). 가로 화면은 출석·키패드 두 칸, 높이 520px 이하에서는 자동 축소 |
 | `install.html` | 홈 화면/바탕화면 설치 안내 페이지 |
 | `manifest.json` | PWA 매니페스트 (`태권체크 PRO`, `start_url: ./`, `scope: ./`) |
-| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v73'`) |
+| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v74'`) |
 | `icon.svg`, `icon-192.png`, `icon-512.png` | 앱 아이콘 |
 
 ## 데이터
@@ -169,3 +169,13 @@
 
 Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (root)` → Save.
 몇 분 뒤 `https://djawodnjs123456-crypto.github.io/--pro/` 에서 열립니다.
+
+## 📱 아이폰 [학년/부] 창 터치 어긋남 수정 (v74)
+
+아이폰(사파리·홈 화면 앱)에서 **[학년/부] 창의 초6을 눌렀는데 초1이 눌리는** 문제를 고쳤습니다. 버튼이 그려진 자리와 실제로 눌리는 자리가 세로로 50~80px 어긋나 있었습니다.
+
+- **원인**: 창을 화면 아래에서 올라오는 시트(`align-items: flex-end`)로 띄우고 `78dvh` 높이 제한·안쪽 스크롤·`body { overflow: hidden }` 잠금을 함께 쓴 조합이 iOS WebKit의 터치 좌표 계산과 어긋났습니다. (같은 앱의 `= 모달`은 가운데 카드라 아이폰에서 문제가 없었습니다.)
+- **수정**: [학년/부] 창을 **모달과 똑같이 화면 가운데 카드**로 바꿨습니다 — `align-items: center` · `padding: 16px` · `max-height: 85vh` · `border-radius: 18px`, `78dvh`·`body` 스크롤 잠금 제거.
+- 창을 열기 전에 **이름칸 등에 남아 있던 초점을 먼저 풀어**(`activeElement.blur()`) 키보드·화면 확대가 가라앉은 뒤 띄웁니다.
+- 버튼(`.gp-chip` · ✕ · 초기화/완료)에 `touch-action: manipulation` 을 넣어 아이폰의 두 번 누르기 지연을 없앴습니다.
+- 검증: 390×844(아이폰) · 1280×800(PC)에서 **버튼 14개 각각의 한가운데 좌표를 눌러 그 학년만 골라지는지**, 창이 화면 밖으로 나가지 않는지, 가로 넘침·안쪽 스크롤이 없는지 자동 검사(케이스당 60검사 · 4케이스 240검사 통과).

@@ -372,7 +372,7 @@
       border-color: #cbd5e1;
     }
     .pin-edit-input { background: #ffffff; color: #0f172a; border-color: #2563eb; font-size: 15px; }
-    /* ---------- 🏷️ 학년/부 다중 선택 (v73) ---------- */
+    /* ---------- 🏷️ 학년/부 다중 선택 (v73 · v74 아이폰 터치 수정) ---------- */
     .grade-field { position: relative; flex: 1 1 90px; min-width: 90px; display: flex; align-items: center; }
     .grade-field .grade-input { flex: 1 1 auto; width: 100%; padding-right: 26px; cursor: pointer; text-overflow: ellipsis; }
     .grade-caret { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 10px; color: #64748b; pointer-events: none; }
@@ -382,20 +382,24 @@
     .fee-grade-t { color: #1d4ed8; font-weight: 900; }
     .tkg-dup { color: #64748b; font-weight: 700; font-size: 11px; }
     .ct-grade-btn { width: 100%; padding: 8px 9px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 13px; font-weight: 800; color: #0f172a; background: #fff; text-align: left; cursor: pointer; }
-    body.gp-open { overflow: hidden; }
-    .gp-backdrop { position: fixed; inset: 0; z-index: 700; display: flex; align-items: flex-end; justify-content: center; background: rgba(15, 23, 42, 0.45); }
+    /* v74 / Patch 1.0.37 · 아이폰 터치 어긋남 수정 ----------
+       아래에서 올라오는 시트(align-items: flex-end) + 78dvh + body overflow:hidden 조합은
+       iOS Safari/PWA 에서 [학년/부] 버튼을 '그린 자리'와 '실제로 눌리는 자리'를 50~80px 어긋나게 만들었습니다.
+       (= 모달과 똑같이 화면 가운데 카드로 띄우고, body 스크롤 잠금도 하지 않습니다.) */
+    .gp-backdrop { position: fixed; inset: 0; z-index: 700; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, 0.45); }
     .gp-backdrop[hidden] { display: none; }
-    .gp-sheet { width: min(560px, 100%); max-height: 78dvh; overflow-y: auto; background: #ffffff; border-radius: 18px 18px 0 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -14px 40px rgba(15, 23, 42, 0.25); }
+    .gp-sheet { width: min(560px, 100%); max-height: 85vh; overflow-y: auto; overscroll-behavior: contain; background: #ffffff; border-radius: 18px; padding: 14px; box-shadow: 0 18px 44px rgba(15, 23, 42, 0.28); }
     .gp-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
     .gp-head strong { flex: 1 1 auto; font-size: 15px; font-weight: 900; color: #0f172a; word-break: keep-all; }
-    .gp-x { flex: 0 0 auto; width: 30px; height: 30px; border: none; border-radius: 9px; background: #f1f5f9; color: #475569; font-size: 14px; font-weight: 900; cursor: pointer; }
+    .gp-x { flex: 0 0 auto; width: 30px; height: 30px; border: none; border-radius: 9px; background: #f1f5f9; color: #475569; font-size: 14px; font-weight: 900; cursor: pointer; touch-action: manipulation; }
+    .gp-foot button { touch-action: manipulation; }
     .gp-picked { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
     .gp-picked-l { font-size: 11px; font-weight: 800; color: #64748b; }
     .gp-val { font-size: 13.5px; font-weight: 900; color: #1d4ed8; }
     .gp-val.empty { color: #94a3b8; font-weight: 700; }
     .gp-hint { font-size: 11.5px; font-weight: 700; color: #64748b; margin-bottom: 10px; word-break: keep-all; }
     .gp-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
-    .gp-chip { padding: 11px 2px; border: 1.5px solid #cbd5e1; border-radius: 11px; background: #f8fafc; color: #334155; font-size: 13px; font-weight: 900; cursor: pointer; }
+    .gp-chip { padding: 11px 2px; border: 1.5px solid #cbd5e1; border-radius: 11px; background: #f8fafc; color: #334155; font-size: 13px; font-weight: 900; cursor: pointer; touch-action: manipulation; }
     .gp-chip.on { background: #2563eb; border-color: #2563eb; color: #ffffff; }
     .gp-chip.extra { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; font-size: 11.5px; }
     .gp-foot { display: flex; gap: 8px; margin-top: 12px; }
@@ -3286,7 +3290,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.73 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.74 🔄</span>
           </div>
         </div>
       </div>
@@ -4747,7 +4751,7 @@
     }
 
     /* =========================================================
-       🏷️ 학년/부 다중 선택 (v73)
+       🏷️ 학년/부 다중 선택 (v73) · v74 아이폰 터치 어긋남 수정
          · 휴대폰에서 <datalist> 목록이 열리지 않아, 칸을 누르면 버튼이 뜨는 창으로 바꿨습니다.
          · 유치부·초1~초6·중1~중3·고1~고3·줄넘기를 여러 개 함께 고를 수 있습니다.
          · 값은 학년 먼저, 줄넘기는 뒤에 붙습니다('초1,줄넘기').
@@ -4767,13 +4771,15 @@
         if (TKG_PICK_GRADES.indexOf(t) >= 0) { if (st.sel.indexOf(t) < 0) st.sel.push(t); }
         else if (st.extra.indexOf(t) < 0) st.extra.push(t);
       });
+      /* v74 / Patch 1.0.37 · 아이폰: 이름칸에 글자를 넣어 키보드가 올라왔거나 화면이 확대된 상태로
+         창을 띄우면 버튼이 어긋납니다. 먼저 초점을 풀어 화면을 가라앉힌 뒤에 띄웁니다. */
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       var back = document.getElementById('gradePickBackdrop');
       if (!back) return;
       var titleEl = document.getElementById('gradePickTitle');
       if (titleEl) titleEl.textContent = st.title;
       back.hidden = false;
       back.classList.add('open');
-      document.body.classList.add('gp-open');
       gradePickPaint();
     }
     function gradePickValue() {
@@ -4826,7 +4832,6 @@
     function gradePickClose() {
       var back = document.getElementById('gradePickBackdrop');
       if (back) { back.hidden = true; back.classList.remove('open'); }
-      document.body.classList.remove('gp-open');
     }
     /* 완료 — 창 밖을 눌러도 완료로 봅니다. 고른 값을 원래 칸에 돌려 줍니다. */
     function gradePickDone() {
