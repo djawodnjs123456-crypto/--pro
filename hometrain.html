@@ -637,7 +637,7 @@
     <section id="paneCert" hidden>
       <div class="pane-head">
         <h2>📸 오늘의 수련 인증</h2>
-        <p>사진(최대 3장)이나 15초 이내 영상으로 오늘의 수련을 남겨 보세요.</p>
+        <p>사진(최대 2장)과 1분 30초 이내 영상(최대 1개)을 함께 올려 오늘의 수련을 남겨 보세요.</p>
       </div>
 
       <div class="card stamp-card">
@@ -670,7 +670,7 @@
 
       <div class="card upload-card">
         <h3>오늘의 수련 인증하기</h3>
-        <p class="hint">사진 최대 3장 또는 15초 이내 영상 1개 · 하루 1번 스탬프</p>
+        <p class="hint">사진 최대 2장 · 영상 최대 1개까지 함께 올릴 수 있어요 · 영상은 1분 30초 이내 · 하루 1번 스탬프</p>
         <input type="file" id="filePhoto" accept="image/*" multiple hidden />
         <input type="file" id="fileVideo" accept="video/*" hidden />
         <div class="pick-row">
@@ -739,9 +739,9 @@
   var DB_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js';
   var LS_DEV = 'tkpht_dev_v1';
   var LS_LOGIN = 'tkpht_login_v1';
-  var MAX_PHOTOS = 3;
-  var MAX_VIDEO_BYTES = 1.5 * 1024 * 1024;   /* 1.5MB */
-  var MAX_VIDEO_SEC = 15.2;
+  var MAX_PHOTOS = 2;   /* v80: 사진 최대 2장 + 영상 최대 1개 동시 업로드 */
+  var MAX_VIDEO_BYTES = 4.2 * 1024 * 1024;   /* v80: 4.2MB (1분 30초·384p/300kbps ≈ 3.4MB) */
+  var MAX_VIDEO_SEC = 90.5;                  /* v80: 1분 30초 이내 */
   var PHOTO_TARGET = 100 * 1024;              /* 사진 1장 ~60-100KB */
 
   var CATS = ['기본동작', '기본연결동작', '기본발차기', '품새', '태권체조', '줄넘기', '기타'];
@@ -1287,7 +1287,8 @@
     el.innerHTML = '<b>' + esc(fmtKorean(key)) + '</b> · ' + certTotal(c) + 'P'
       + (Number(c.bonus) > 0 ? ' <span class="bonus" style="font-size:10.5px;font-weight:900;color:#7A5A1C;background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;padding:1px 7px;">연속 보너스 +' + esc(String(c.bonus)) + 'P</span>' : '')
       + '<br>' + (c.reviewed ? '<b>✅ 사범님 확인 완료</b>' : '<b>⏳ 사범님 확인 중</b>')
-      + (c.videoData ? ' · 🎥 영상 인증' : (Array.isArray(c.photos) && c.photos.length ? ' · 📷 사진 ' + c.photos.length + '장' : ''));
+      + (c.videoData ? ' · 🎥 영상 인증' : '')
+      + (Array.isArray(c.photos) && c.photos.length ? ' · 📷 사진 ' + c.photos.length + '장' : '');
   }
 
   /* ---------- 인증 기록 ---------- */
@@ -1310,21 +1311,20 @@
         + (Number(c.bonus) > 0 ? '<span class="bonus">연속 보너스 +' + esc(String(c.bonus)) + 'P</span>' : '')
         + (Number(c.streak) > 1 ? '<span class="bonus" style="color:#1E3A8A;background:var(--blue-soft);border-color:var(--blue-line);">' + esc(String(c.streak)) + '일 연속</span>' : '')
         + '</div><div class="emedia">';
-      if (c.videoData) {
+      /* v80: 사진과 영상을 함께 올린 기록은 둘 다 보여줍니다. */
+      var hasVid = typeof c.videoData === 'string' && !!c.videoData;
+      var hasPics = Array.isArray(c.photos) && c.photos.length > 0;
+      if (hasVid) {
         var mime = String(c.videoData).slice(5, 5 + 40).split(/[;,]/)[0] || 'video/mp4';
         html += '<video controls playsinline preload="metadata" data-durfix="1" src="' + c.videoData + '" data-vmime="' + esc(mime) + '"></video>';
-      } else if (c.videoData === undefined || c.videoData === null) {
-        if (Array.isArray(c.photos) && c.photos.length) {
-          c.photos.forEach(function (src, i) {
-            html += '<img src="' + src + '" alt="' + esc(date) + ' 수련 인증 사진 ' + (i + 1) + '" data-photo-date="' + esc(date) + '" data-photo-idx="' + i + '" loading="lazy" />';
-          });
-        } else if (c.type === 'video' || c.reviewed) {
-          html += reviewed
-            ? '<div class="gone">🎬 올린 영상은 사범님 확인 후 <b>정리</b>되었어요. 스탬프와 포인트(' + certTotal(c) + 'P)는 그대로 남아 있습니다.</div>'
-            : '';
-        }
-      } else if (c.videoData === null && reviewed) {
-        html += '<div class="gone">🎬 올린 영상은 사범님 확인 후 <b>정리</b>되었어요. 스탬프와 포인트(' + certTotal(c) + 'P)는 그대로 남아 있습니다.</div>';
+      }
+      if (hasPics) {
+        c.photos.forEach(function (src, i) {
+          html += '<img src="' + src + '" alt="' + esc(date) + ' 수련 인증 사진 ' + (i + 1) + '" data-photo-date="' + esc(date) + '" data-photo-idx="' + i + '" loading="lazy" />';
+        });
+      }
+      if (!hasVid && !hasPics && (c.type === 'video' || reviewed)) {
+        html += '<div class="gone">🎬 올린 사진·영상은 사범님 확인 후 <b>정리</b>되었어요. 스탬프와 포인트(' + certTotal(c) + 'P)는 그대로 남아 있습니다.</div>';
       }
       html += '</div></div>';
     });
@@ -1580,8 +1580,9 @@
     var images = arr.filter(function (f) { return f && /^image\//i.test(f.type || '') || /\.(jpe?g|png|webp|gif|heic|heif|bmp)$/i.test(f.name || ''); });
     if (!images.length) { setUploadMsg('사진 파일만 고를 수 있어요.', 'err'); return; }
     var room = MAX_PHOTOS - state.pending.photos.length;
+    if (room <= 0) { setUploadMsg('사진은 최대 ' + MAX_PHOTOS + '장까지 올릴 수 있어요.', 'err'); if ($('filePhoto')) $('filePhoto').value = ''; return; }
     var take = images.slice(0, room);
-    if (state.pending.video) { state.pending.video = null; setUploadMsg('영상 대신 사진으로 바꿨어요.', ''); }
+    /* v80: 영상이 이미 골라져 있어도 사진을 지우지 않고 함께 올릴 수 있습니다. */
     setUploadMsg('사진을 줄이는 중…', '');
     (async function () {
       var added = 0;
@@ -1594,7 +1595,7 @@
       paintPreviews(); paintUploadState();
       if (!added) setUploadMsg('사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.', 'err');
       else if (images.length > take.length) setUploadMsg('사진은 최대 ' + MAX_PHOTOS + '장까지 올릴 수 있어요.', 'err');
-      else setUploadMsg('사진 ' + state.pending.photos.length + '장 준비됐어요 · [스탬프 찍기]를 눌러 주세요!', 'ok');
+      else setUploadMsg('사진 ' + state.pending.photos.length + '장' + (state.pending.video ? ' + 영상 1개' : '') + ' 준비됐어요 · [스탬프 찍기]를 눌러 주세요!', 'ok');
     })();
     if ($('filePhoto')) $('filePhoto').value = '';
   }
@@ -1607,7 +1608,7 @@
       var info = await probeVideo(file);
       var dur = Number(info && info.dur) || 0;
       if (dur > MAX_VIDEO_SEC) {
-        setUploadMsg('15초 이내 영상만 올릴 수 있어요 (이 영상은 ' + dur.toFixed(1) + '초). 짧게 잘라서 다시 올려 주세요.', 'err');
+        setUploadMsg('1분 30초 이내 영상만 올릴 수 있어요 (이 영상은 ' + dur.toFixed(1) + '초). 짧게 잘라서 다시 올려 주세요.', 'err');
         if ($('fileVideo')) $('fileVideo').value = '';
         return;
       }
@@ -1615,18 +1616,18 @@
       if (file.size <= MAX_VIDEO_BYTES) {
         out = { dataUrl: await fileToDataURL(file), size: file.size, dur: dur, mime: file.type || 'video/mp4' };
       } else {
-        setUploadMsg('영상이 커서(' + bytesText(file.size) + ') 15초 이내로 줄이는 중… 잠시만 기다려 주세요.', '');
+        setUploadMsg('영상이 커서(' + bytesText(file.size) + ') 줄이는 중… (영상 길이만큼 최대 1분 30초 정도 걸릴 수 있으니 화면을 끄지 말고 기다려 주세요)', '');
         out = await compressVideo(file, dur);
         if (!out) {
-          setUploadMsg('영상이 너무 커요(' + bytesText(file.size) + '). 1.5MB 이하로 자동으로 줄이지 못했어요. 15초 이내로 짧게 다시 찍거나, 사진(최대 3장)으로 인증해 주세요.', 'err');
+          setUploadMsg('영상이 너무 커요(' + bytesText(file.size) + '). 4.2MB 이하로 자동으로 줄이지 못했어요. 1분 30초 이내로 짧게 다시 찍거나, 사진(최대 2장)으로 인증해 주세요.', 'err');
           if ($('fileVideo')) $('fileVideo').value = '';
           return;
         }
       }
-      state.pending.photos = [];
+      /* v80: 사진이 이미 골라져 있어도 지우지 않고 영상(최대 1개)을 함께 올릴 수 있습니다. */
       state.pending.video = out;
       paintPreviews(); paintUploadState();
-      setUploadMsg('영상 준비됐어요 (' + dur.toFixed(1) + '초 · ' + bytesText(out.size) + ') · [스탬프 찍기]를 눌러 주세요!', 'ok');
+      setUploadMsg((state.pending.photos.length ? '사진 ' + state.pending.photos.length + '장 + ' : '') + '영상 준비됐어요 (' + dur.toFixed(1) + '초 · ' + bytesText(out.size) + ') · [스탬프 찍기]를 눌러 주세요!', 'ok');
     } catch (e) {
       setUploadMsg('영상을 읽지 못했어요. 다른 영상으로 다시 시도해 주세요.', 'err');
     }
@@ -1663,7 +1664,9 @@
       rec.videoDur = Math.round((Number(p.video.dur) || 0) * 10) / 10;
       rec.videoSize = Number(p.video.size) || 0;
       rec.videoMime = p.video.mime || 'video/mp4';
-    } else {
+    }
+    /* v80: 사진과 영상을 함께 올린 기록은 photos·videoData 를 둘 다 저장합니다. */
+    if (p.photos.length) {
       rec.photos = p.photos.slice(0, MAX_PHOTOS);
     }
     p.busy = true;
@@ -1786,12 +1789,16 @@
       var ri = Number(rmP.getAttribute('data-rm-photo'));
       state.pending.photos.splice(ri, 1);
       paintPreviews(); paintUploadState();
-      setUploadMsg(state.pending.photos.length ? ('사진 ' + state.pending.photos.length + '장 준비됐어요') : '', '');
+      if (state.pending.photos.length) setUploadMsg('사진 ' + state.pending.photos.length + '장' + (state.pending.video ? ' + 영상 1개' : '') + ' 준비됐어요 · [스탬프 찍기]를 눌러 주세요!', 'ok');
+      else if (state.pending.video) setUploadMsg('영상 준비됐어요 · [스탬프 찍기]를 눌러 주세요!', 'ok');
+      else setUploadMsg('', '');
       return;
     }
     if (t.closest('[data-rm-video]')) {
       state.pending.video = null;
-      paintPreviews(); paintUploadState(); setUploadMsg('', '');
+      paintPreviews(); paintUploadState();
+      if (state.pending.photos.length) setUploadMsg('사진 ' + state.pending.photos.length + '장 준비됐어요 · [스탬프 찍기]를 눌러 주세요!', 'ok');
+      else setUploadMsg('', '');
       return;
     }
     if (t.closest('#btnPickPhoto')) { if ($('filePhoto')) $('filePhoto').click(); return; }
