@@ -3398,7 +3398,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.76 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.77 🔄</span>
           </div>
         </div>
       </div>
@@ -4712,7 +4712,7 @@
           '[=] → <b>[📸 홈트 인증·시범 영상]</b> 맨 위 <b>[🔗 링크 복사]</b>를 눌러 부모님께 카톡으로 보내면, 부모님은 앱 설치·로그인 없이 <b>아이 이름 + 보호자 번호 뒤 4자리</b>로 입장해요.',
           '부모님이 아이 수련 <b>사진(최대 3장)</b>이나 <b>15초 이내 영상 1개</b>를 올리면 <b>하루 1번</b> 스탬프가 쾅! 찍히고 <b>+100P</b>, 어제도 인증했으면 <b>연속 보너스 +100P</b>가 더 쌓여요.',
           '미확인 인증의 사진·영상은 이 화면에서 바로 보고 재생할 수 있고, <b>[💾 저장]</b>으로 폰·PC에 내려받은 뒤 <b>[✅ 확인 완료]</b>를 누르면 서버의 <b>영상 데이터만</b> 바로 지워져요. 스탬프·날짜·포인트는 평생 남습니다.',
-          '시범 영상은 유튜브에 <b>일부 공개</b>로 올린 링크를 분류(기본동작·기본연결동작·기본발차기·품새·태권체조·기타)를 골라 붙여 넣으면 부모님 화면에 바로 떠요.'
+          '시범 영상은 유튜브에 <b>일부 공개</b>로 올린 링크를 분류(기본동작·기본연결동작·기본발차기·품새·태권체조·줄넘기·기타)를 골라 붙여 넣으면 부모님 화면에 바로 떠요.'
         ],
         steps: [
           { text: '<b>[📸 홈트 인증·시범 영상]</b>을 열면 학부모 홈트 링크와 <b>미확인 인증</b>이 보입니다. 사진은 눌러서 크게 보고, 영상은 카드에서 바로 재생됩니다.', img: './manual/hometrain-1.webp?v=75', alt: '홈트 인증·시범 영상 관리 화면' },
@@ -13950,7 +13950,7 @@
        · ✅ 확인 완료 — 서버의 videoData 만 즉시 지우고 reviewed:true · 스탬프·포인트는 그대로 남깁니다.
        ========================================================= */
     const LS_HT = 'tkp_hometrain_v1';
-    const HT_CATS = ['기본동작', '기본연결동작', '기본발차기', '품새', '태권체조', '기타'];
+    const HT_CATS = ['기본동작', '기본연결동작', '기본발차기', '품새', '태권체조', '줄넘기', '기타'];
     let htState = null;
     let htFilter = 'unreviewed';
     let htSubDb = null;
@@ -14471,7 +14471,7 @@
         + '<input class="pk-input" id="htVidUrl" type="url" inputmode="url" placeholder="https://youtu.be/영상ID" autocomplete="off" autocapitalize="off" spellcheck="false" />'
         + '<div class="sv-toolbar"><button class="pro-btn" type="button" onclick="htVideoAdd()">➕ 시범 영상 추가</button></div>'
         + '<div id="htVideoList"></div>'
-        + '<p class="sv-note">유튜브에 <b>일부 공개</b>로 올린 영상 링크를 붙여 넣으면 부모님 화면의 분류 탭(기본동작·기본연결동작·기본발차기·품새·태권체조·기타)에 바로 나타납니다.</p>'
+        + '<p class="sv-note">유튜브에 <b>일부 공개</b>로 올린 영상 링크를 붙여 넣으면 부모님 화면의 분류 탭(기본동작·기본연결동작·기본발차기·품새·태권체조·줄넘기·기타)에 바로 나타납니다.</p>'
         + '</div>';
       body.innerHTML = html;
       htPaintList();
