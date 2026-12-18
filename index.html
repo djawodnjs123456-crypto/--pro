@@ -3133,6 +3133,98 @@
     .tkg-chip.taken { opacity: 0.4; cursor: default; }
     .modal-foot { display: flex; gap: 8px; margin-top: 14px; }
     .modal-foot .small-btn { flex: 1 1 auto; text-align: center; }
+    /* =========================================================
+       📸 홈트 인증·시범 영상 & 🎟️ 체험 예약 확인 (v75 / Patch 1.0.75)
+       ========================================================= */
+    .hub-card.home .hub-ico { background: #e0f2fe; }
+    .hub-card.trial .hub-ico { background: #fce7f3; }
+
+    /* 홈트 인증 카드 */
+    .ht-card {
+      border: 1.5px solid #dbe4f0; border-radius: 13px; background: #ffffff;
+      padding: 10px 11px 11px; margin-bottom: 8px;
+    }
+    .ht-card.done { background: #fbfdfc; border-color: #d7ece0; }
+    .ht-card-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ht-who { font-size: 14.5px; font-weight: 900; letter-spacing: -0.3px; color: #0f172a; }
+    .ht-date { font-size: 11.5px; font-weight: 800; color: #64748b; }
+    .ht-badge {
+      margin-left: auto; font-size: 10.5px; font-weight: 900; border-radius: 999px;
+      padding: 3px 9px; border: 1px solid #fde68a; background: #fffbeb; color: #92400e; white-space: nowrap;
+    }
+    .ht-badge.done { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
+    .ht-pts { margin-top: 4px; font-size: 12px; font-weight: 900; color: #1d4ed8; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .ht-bonus {
+      font-size: 10px; font-weight: 900; color: #7a5a1c; background: #fbf4e4;
+      border: 1px solid #ead9b4; border-radius: 999px; padding: 2px 7px;
+    }
+    .ht-at { margin-left: auto; font-size: 10px; font-weight: 800; color: #94a3b8; }
+    .ht-media { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; align-items: flex-start; }
+    .ht-video { width: 100%; max-height: 280px; border-radius: 12px; background: #0b1b33; display: block; }
+    .ht-video-wrap { width: 100%; }
+    .ht-media-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+    .ht-media-acts .pro-btn { flex: 0 1 auto; }
+    .ht-finfo { font-size: 10.5px; font-weight: 800; color: #94a3b8; }
+    .ht-photo-cell { position: relative; width: 78px; }
+    .ht-photo-thumb {
+      width: 78px; height: 78px; object-fit: cover; border-radius: 10px;
+      border: 1.5px solid #dbe4f0; display: block; cursor: pointer; background: #f1f5f9;
+    }
+    .ht-save-mini {
+      width: 100%; margin-top: 3px; padding: 5px 0; border-radius: 8px;
+      border: 1.5px solid #bbf7d0; background: #f0fdf4; color: #166534;
+      font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap;
+    }
+    .ht-save-mini:active { transform: translateY(1px); }
+    .ht-gone {
+      width: 100%; border: 1.5px dashed #cbd5e1; border-radius: 11px; padding: 9px 11px;
+      font-size: 11px; font-weight: 700; color: #64748b; line-height: 1.55; background: #f8fafc;
+    }
+    .ht-card-foot { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 9px; }
+    .ht-done-tag { font-size: 11px; font-weight: 900; color: #166534; }
+    .ht-vgroup { margin-top: 9px; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 8px 9px; background: #fbfdff; }
+    .ht-vcat { font-size: 11.5px; font-weight: 900; color: #1e3a8a; margin-bottom: 4px; }
+    .ht-vcat span { font-weight: 800; color: #94a3b8; margin-left: 3px; }
+    .ht-vrow { display: flex; align-items: center; gap: 5px; padding: 6px 0; border-top: 1px dashed #e2e8f0; }
+    .ht-vrow:first-of-type { border-top: 0; }
+    .ht-vinfo { min-width: 0; flex: 1 1 auto; }
+    .ht-vinfo b { display: block; font-size: 12.5px; font-weight: 900; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ht-vinfo span { display: block; font-size: 10px; font-weight: 700; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ht-vrow .pro-btn { flex: 0 0 auto; white-space: nowrap; text-decoration: none; }
+    .ht-photo-full { width: 100%; border-radius: 12px; border: 1.5px solid #dbe4f0; display: block; }
+    .ht-modal-who { font-size: 12px; font-weight: 800; color: #475569; line-height: 1.5; }
+    .ht-modal-who b { color: #0f172a; font-weight: 900; }
+
+    /* 체험 예약 카드 */
+    .tr-card {
+      border: 1.5px solid #dbe4f0; border-radius: 13px; background: #ffffff;
+      padding: 10px 11px 11px; margin-bottom: 8px;
+    }
+    .tr-card.ok { border-color: #bfdbfe; background: #f8fbff; }
+    .tr-card.done { border-color: #d7ece0; background: #fbfdfc; }
+    .tr-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tr-date { font-size: 14.5px; font-weight: 900; letter-spacing: -0.3px; color: #0f172a; }
+    .tr-time { font-size: 11.5px; font-weight: 800; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 999px; padding: 2px 8px; }
+    .tr-status {
+      margin-left: auto; font-size: 10.5px; font-weight: 900; border-radius: 999px;
+      padding: 3px 9px; border: 1px solid #fde68a; background: #fffbeb; color: #92400e; white-space: nowrap;
+    }
+    .tr-status.ok { border-color: #bfdbfe; background: #eff6ff; color: #1d4ed8; }
+    .tr-status.done { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
+    .tr-grid { margin-top: 7px; display: flex; flex-direction: column; gap: 3px; }
+    .tr-grid > div { display: flex; gap: 7px; font-size: 12px; font-weight: 800; color: #1e293b; line-height: 1.5; word-break: keep-all; }
+    .tr-grid > div > span { flex: 0 0 58px; font-size: 10.5px; font-weight: 800; color: #94a3b8; padding-top: 1px; }
+    .tr-grid a { color: #1d4ed8; text-decoration: none; font-weight: 900; }
+    .tr-acts { display: flex; align-items: center; gap: 5px; margin-top: 9px; flex-wrap: wrap; }
+    .tr-stbtn {
+      flex: 1 1 0; min-width: 0; height: 36px; border-radius: 10px; border: 1.5px solid #dbe4f0;
+      background: #ffffff; color: #475569; font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer;
+    }
+    .tr-stbtn.on.wait { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+    .tr-stbtn.on.ok { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .tr-stbtn.on.done { background: #16a34a; border-color: #16a34a; color: #ffffff; }
+    .tr-stbtn[disabled] { cursor: default; }
+    .tr-at { flex: 0 0 100%; font-size: 10px; font-weight: 800; color: #94a3b8; text-align: right; }
   </style>
 </head>
 <body>
@@ -3272,6 +3364,22 @@
             </span>
             <span class="hub-arrow" aria-hidden="true">›</span>
           </button>
+          <button class="hub-card home" type="button" onclick="switchCategory('hometrain')">
+            <span class="hub-ico" aria-hidden="true">📸</span>
+            <span class="hub-text">
+              <span class="hub-title">홈트 인증·시범 영상</span>
+              <span class="hub-sub">부모님 수련 인증 확인·영상 저장·정리 · 시범 영상 관리 · 학부모 링크</span>
+            </span>
+            <span class="hub-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="hub-card trial" type="button" onclick="switchCategory('trial')">
+            <span class="hub-ico" aria-hidden="true">🎟️</span>
+            <span class="hub-text">
+              <span class="hub-title">체험 예약 확인</span>
+              <span class="hub-sub">QR 명함 체험 예약 · 날짜·나이·인원 · 대기/확정/완료</span>
+            </span>
+            <span class="hub-arrow" aria-hidden="true">›</span>
+          </button>
           <button class="manual-btn entry-btn" type="button" onclick="openEntryMode()" aria-label="출석 전용 모드(입구용) 열기">
             <span class="mb-ico" aria-hidden="true">🚪</span>
             <span class="mb-text">
@@ -3290,7 +3398,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.74 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.75 🔄</span>
           </div>
         </div>
       </div>
@@ -4448,7 +4556,9 @@
       pickup: '🚌 차량·도보 픽업',
       events: '🎪 행사·특강·미납금',
       fees: '💳 월 회비·도복비 관리',
-      sync: '☁️ 실시간 연동'
+      sync: '☁️ 실시간 연동',
+      hometrain: '📸 홈트 인증·시범 영상',
+      trial: '🎟️ 체험 예약 확인'
     };
     function openDrawer() {
       updateFullscreenUi();
@@ -4489,6 +4599,8 @@
       else if (activeCategory === 'events') renderEventsSection();
       else if (activeCategory === 'fees') renderFeesSection();
       else if (activeCategory === 'sync') renderSyncSection();
+      else if (activeCategory === 'hometrain') renderHomeTrainSection();
+      else if (activeCategory === 'trial') renderTrialSection();
       else renderAttendBody();
     }
 
@@ -4591,6 +4703,31 @@
           { text: '<b>[📊 학년 묶기]</b> 버튼에 지금 묶기와 묶음 수가 보여요. 누르면 설정 창에 <b>현재 추가된 시트</b>가 한 줄씩 보입니다.', img: './manual/grades-1.webp?v=72', alt: '월별 출석현황의 학년 묶기 버튼과 묶음별 섹션' },
           { text: '<b>[현재 추가된 시트]</b>에서 <b>[수정]</b>을 눌러 이름을 바꾸거나(예: 초1 → 1학년), <b>[삭제]</b>로 묶음을 풀거나 시트를 숨길 수 있어요.', img: './manual/grades-2.webp?v=72', alt: '학년 묶기 창의 프리셋 세 가지' },
           { text: '<b>[⚙️ 직접 묶기]</b>에서 학년을 체크하고 <b>시트 이름</b>(예: 고학년부)을 적은 뒤 <b>[✅ 이 묶음으로 보기]</b>를 누르면 화면과 엑셀 시트가 그 묶음대로 바뀌어요.', img: './manual/grades-3.webp?v=72', alt: '직접 묶기 — 학년 체크와 묶음 이름' }
+        ]
+      },
+      {
+        ico: '📸',
+        t: '홈트 인증 & 사범님 시범 영상',
+        lines: [
+          '[=] → <b>[📸 홈트 인증·시범 영상]</b> 맨 위 <b>[🔗 링크 복사]</b>를 눌러 부모님께 카톡으로 보내면, 부모님은 앱 설치·로그인 없이 <b>아이 이름 + 보호자 번호 뒤 4자리</b>로 입장해요.',
+          '부모님이 아이 수련 <b>사진(최대 3장)</b>이나 <b>15초 이내 영상 1개</b>를 올리면 <b>하루 1번</b> 스탬프가 쾅! 찍히고 <b>+100P</b>, 어제도 인증했으면 <b>연속 보너스 +100P</b>가 더 쌓여요.',
+          '미확인 인증의 사진·영상은 이 화면에서 바로 보고 재생할 수 있고, <b>[💾 저장]</b>으로 폰·PC에 내려받은 뒤 <b>[✅ 확인 완료]</b>를 누르면 서버의 <b>영상 데이터만</b> 바로 지워져요. 스탬프·날짜·포인트는 평생 남습니다.',
+          '시범 영상은 유튜브에 <b>일부 공개</b>로 올린 링크를 분류(기본동작·기본연결동작·기본발차기·품새·태권체조·기타)를 골라 붙여 넣으면 부모님 화면에 바로 떠요.'
+        ],
+        steps: [
+          { text: '<b>[📸 홈트 인증·시범 영상]</b>을 열면 학부모 홈트 링크와 <b>미확인 인증</b>이 보입니다. 사진은 눌러서 크게 보고, 영상은 카드에서 바로 재생됩니다.', img: './manual/hometrain-1.webp?v=75', alt: '홈트 인증·시범 영상 관리 화면' },
+          { text: '부모님 화면에서는 사진·영상을 올리고 <b>[📸 스탬프 찍기]</b>를 누르면 <b>스탬프 쾅!</b> 연출과 함께 <b>+100P</b>가 쌓이고 달력에 도장이 찍힙니다.', img: './manual/hometrain-2.webp?v=75', alt: '부모님 홈트 인증 화면' }
+        ]
+      },
+      {
+        ico: '🎟️',
+        t: '명함 QR 체험 예약 확인',
+        lines: [
+          'QR 명함 페이지로 부모님이 넣은 <b>무료 체험 예약</b>이 <b>[🎟️ 체험 예약 확인]</b>에 1초 안에 모여요.',
+          '체험 날짜·시간, 아이 나이, 인원, 보호자 이름·연락처, 메모를 보고 <b>[대기]·[확정]·[완료]</b>를 눌러 처리 상태를 바꿀 수 있어요. 연락처를 누르면 바로 전화가 걸려요.'
+        ],
+        steps: [
+          { text: '<b>[🎟️ 체험 예약 확인]</b>에서 들어온 예약을 확인하고 <b>[대기]·[확정]·[완료]</b>로 상태를 바꿉니다.', img: './manual/trial-1.webp?v=75', alt: '체험 예약 확인 화면' }
         ]
       },
       {
@@ -13801,6 +13938,796 @@
     }
 
     /* =========================================================
+       📸 홈트 인증·시범 영상 (v75 / Patch 1.0.75)
+       ---------------------------------------------------------
+       · 부모님 페이지: hometrain.html?k=... (pickup-survey.html 과 같은 ?k= 가림 링크)
+       · 서버 경로: dojangs/{room}/homeTrainVideos                — 사범님 시범 영상
+                     dojangs/{room}/homeTrainLogs/{학생ID}/{날짜}  — 오늘의 수련 인증
+                       { date, studentId, studentName, at, points:100, bonus:0|100, streak, type,
+                         photos:[dataURL...] | videoData:'data:video/...', videoDur, videoSize, videoMime,
+                         reviewed:false, reviewedAt }
+       · 💾 저장 — 확인 완료 전에 사진·영상을 폰·PC로 내려받습니다.
+       · ✅ 확인 완료 — 서버의 videoData 만 즉시 지우고 reviewed:true · 스탬프·포인트는 그대로 남깁니다.
+       ========================================================= */
+    const LS_HT = 'tkp_hometrain_v1';
+    const HT_CATS = ['기본동작', '기본연결동작', '기본발차기', '품새', '태권체조', '기타'];
+    let htState = null;
+    let htFilter = 'unreviewed';
+    let htSubDb = null;
+
+    /* onclick 문자열에 넣을 안전한 글자(따옴표·공백 등은 \uXXXX 로) */
+    function htArg(v) {
+      return String(v == null ? '' : v).replace(/[^A-Za-z0-9_]/g, function (c) {
+        return '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4);
+      });
+    }
+    /* MediaRecorder 로 만든 webm 은 길이(duration)가 Infinity 로 올 수 있어서 한 번 끝까지 재 봐 길이를 채웁니다. */
+    document.addEventListener('loadedmetadata', function (ev) {
+      const v = ev.target;
+      if (!v || v.tagName !== 'VIDEO' || !v.getAttribute || !v.getAttribute('data-durfix')) return;
+      try {
+        if (v.duration === Infinity) {
+          v.currentTime = 1e101;
+          const fix = function () { v.removeEventListener('timeupdate', fix); try { v.currentTime = 0; } catch (e) {} };
+          v.addEventListener('timeupdate', fix);
+        }
+      } catch (e) {}
+    }, true);
+    function htTimeText(ts) {
+      const n = Number(ts) || 0;
+      if (!n) return '';
+      const d = new Date(n);
+      return pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    function htDateLong(key) {
+      const m = String(key || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return String(key || '');
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      if (isNaN(d.getTime())) return String(key);
+      return m[1] + '년 ' + Number(m[2]) + '월 ' + Number(m[3]) + '일 (' + WD[d.getDay()] + ')';
+    }
+    function htYtId(u) {
+      const s = String(u == null ? '' : u).trim();
+      if (!s) return '';
+      if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+      const ok = function (x) { return /^[A-Za-z0-9_-]{11}$/.test(x || '') ? x : ''; };
+      try {
+        const url = new URL(/^https?:\/\//i.test(s) ? s : ('https://' + s));
+        const h = url.hostname.replace(/^www\.|^m\./i, '').toLowerCase();
+        if (h === 'youtu.be') return ok(url.pathname.split('/').filter(Boolean)[0]);
+        if (h === 'youtube.com' || h === 'youtube-nocookie.com' || h === 'music.youtube.com') {
+          const v = url.searchParams.get('v');
+          if (v) return ok(v);
+          const parts = url.pathname.split('/').filter(Boolean);
+          if (parts.length >= 2 && ['shorts', 'embed', 'live', 'v'].indexOf(parts[0]) >= 0) return ok(parts[1]);
+        }
+      } catch (e) {}
+      const m = s.match(/(?:v=|\/shorts\/|\/embed\/|\/live\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+
+    function htLoad() {
+      if (htState) return htState;
+      const raw = readJSON(LS_HT, null);
+      htState = {
+        certs: (raw && raw.certs && typeof raw.certs === 'object') ? raw.certs : {},
+        videos: (raw && raw.videos && typeof raw.videos === 'object' && Array.isArray(raw.videos.v)) ? raw.videos : { v: [], updatedAt: 0 },
+        _subCerts: null, _subVideos: null
+      };
+      return htState;
+    }
+    function htSaveLocal() {
+      const s = htLoad();
+      writeLocalJSON(LS_HT, { certs: s.certs, videos: s.videos, at: Date.now() });
+    }
+    function htBasePath() { const b = tkpSyncBasePath(); return b ? (b + '/homeTrainLogs') : ''; }
+    function htVideosPath() { const b = tkpSyncBasePath(); return b ? (b + '/homeTrainVideos') : ''; }
+
+    /* ---------- 학부모 홈트 링크 ---------- */
+    function hometrainLink() {
+      const cfg = tkpSyncCfg();
+      if (!cfg || !cfg.url || !cfg.room) return '';
+      const k = b64urlEncode(JSON.stringify({ d: cfg.url, r: cfg.room, c: cfg.code || '' }));
+      return surveyPageBase() + 'hometrain.html?k=' + k;
+    }
+    function hometrainKakaoText() {
+      const link = hometrainLink();
+      return '[차오름 태권도] 홈트 교실이 열렸어요!\n\n'
+        + '집에서도 사범님 시범 영상을 보고 따라할 수 있어요.\n'
+        + '오늘의 수련 사진(최대 3장)이나 15초 이내 영상을 올리면\n'
+        + '하루 1번 스탬프가 쾅! 찍히고 +100P, 연속 인증이면 +100P 보너스!\n\n'
+        + (link || '(링크를 만들려면 ☁️ 실시간 연동을 먼저 켜 주세요)')
+        + '\n\n1) 아이 이름과 보호자 전화번호 뒤 4자리를 넣고 입장\n'
+        + '2) 앱 설치·로그인 없이 바로 열려요.\n\n'
+        + '링크가 안 열리면 카톡에서 링크를 길게 눌러 [다른 브라우저로 열기]를 골라 주세요.';
+    }
+    function htCopyLink() {
+      const link = hometrainLink();
+      if (!link) { toast('☁️ 실시간 연동을 먼저 켜 주세요'); return; }
+      surveyCopy(link, '학부모 홈트 링크를 복사했습니다');
+    }
+    function htCopyKakao() {
+      surveyCopy(hometrainKakaoText(), '카톡 안내문을 복사했습니다');
+    }
+
+    /* ---------- 서버 연결(구독) ---------- */
+    function htSubscribe() {
+      if (!tkpSyncActive() || !SYNC_STATE || !SYNC_STATE.db) return;
+      const db = SYNC_STATE.db;
+      const s = htLoad();
+      if (htSubDb === db && s._subCerts) return;
+      htUnsubscribe();
+      const bp = htBasePath(), vp = htVideosPath();
+      if (!bp || !vp) return;
+      htSubDb = db;
+      try {
+        const r1 = db.ref(bp);
+        r1.on('value', function (snap) { htOnServerCerts((snap && typeof snap.val === 'function') ? snap.val() : null); }, function () {});
+        s._subCerts = r1;
+        const r2 = db.ref(vp);
+        r2.on('value', function (snap) { htOnServerVideos((snap && typeof snap.val === 'function') ? snap.val() : null); }, function () {});
+        s._subVideos = r2;
+      } catch (e) {}
+    }
+    function htUnsubscribe() {
+      const s = htLoad();
+      try { if (s._subCerts) s._subCerts.off(); } catch (e) {}
+      try { if (s._subVideos) s._subVideos.off(); } catch (e) {}
+      s._subCerts = null; s._subVideos = null; htSubDb = null;
+    }
+    function htOnSyncReady() {
+      if (drawerLevelOpen && activeCategory === 'hometrain') { htSubscribe(); htPaintList(); htPaintVideos(); }
+    }
+    function htOnServerCerts(v) {
+      const s = htLoad();
+      const certs = (v && typeof v === 'object') ? v : {};
+      if (JSON.stringify(certs) === JSON.stringify(s.certs)) return;
+      s.certs = certs;
+      htSaveLocal();
+      htPaintList();
+    }
+    function htOnServerVideos(v) {
+      const s = htLoad();
+      const node = (v && typeof v === 'object')
+        ? { v: Array.isArray(v.v) ? v.v : [], updatedAt: Number(v.updatedAt) || 0 }
+        : { v: [], updatedAt: 0 };
+      if (JSON.stringify(node) === JSON.stringify(s.videos)) return;
+      s.videos = node;
+      htSaveLocal();
+      htPaintVideos();
+    }
+
+    /* ---------- 인증 목록 정리 ---------- */
+    function htStudentName(sid, c) {
+      const id = String(sid || '');
+      const st = (Array.isArray(students) ? students : []).filter(function (x) { return String(x && x.id) === id; })[0];
+      if (st) return tkpDisplayName(st);
+      return String((c && (c.studentName || c.name)) || id || '수련생');
+    }
+    function htCertsFlat() {
+      const s = htLoad();
+      const out = [];
+      Object.keys(s.certs || {}).forEach(function (sid) {
+        const byDate = s.certs[sid];
+        if (!byDate || typeof byDate !== 'object') return;
+        Object.keys(byDate).forEach(function (date) {
+          const c = byDate[date];
+          if (!c || typeof c !== 'object') return;
+          const key = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : String(c.date || date);
+          out.push({
+            _sid: String(sid), _date: key,
+            _name: htStudentName(sid, c),
+            _pts: (Number(c.points) || 100) + (Number(c.bonus) || 0),
+            date: key, at: Number(c.at) || 0,
+            reviewed: !!c.reviewed, reviewedAt: Number(c.reviewedAt) || 0,
+            points: Number(c.points) || 100, bonus: Number(c.bonus) || 0, streak: Number(c.streak) || 0,
+            type: c.type || '',
+            photos: Array.isArray(c.photos) ? c.photos : [],
+            videoData: (typeof c.videoData === 'string' && c.videoData) ? c.videoData : (c.videoData === null ? null : undefined),
+            videoDur: Number(c.videoDur) || 0, videoSize: Number(c.videoSize) || 0, videoMime: String(c.videoMime || '')
+          });
+        });
+      });
+      out.sort(function (a, b) {
+        return String(b._date).localeCompare(String(a._date)) || (b.at - a.at);
+      });
+      return out;
+    }
+
+    /* ---------- dataURL → Blob → 내려받기 ---------- */
+    function htDataUrlToBlob(dataUrl) {
+      const s = String(dataUrl || '');
+      const m = s.match(/^data:([^;,]*)(;base64)?,([\s\S]*)$/);
+      if (!m) return null;
+      const mime = m[1] || 'application/octet-stream';
+      const body = m[3] || '';
+      try {
+        if (!m[2]) return new Blob([decodeURIComponent(body)], { type: mime });
+        const bin = atob(body.replace(/\s+/g, ''));
+        const len = bin.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+        return new Blob([bytes], { type: mime });
+      } catch (e) { return null; }
+    }
+    function htExtForMime(mime, kind) {
+      const m = String(mime || '').toLowerCase();
+      if (m.indexOf('webm') >= 0) return '.webm';
+      if (m.indexOf('mp4') >= 0) return '.mp4';
+      if (m.indexOf('quicktime') >= 0) return '.mov';
+      if (m.indexOf('webp') >= 0) return '.webp';
+      if (m.indexOf('png') >= 0) return '.png';
+      if (m.indexOf('gif') >= 0) return '.gif';
+      if (m.indexOf('jpeg') >= 0 || m.indexOf('jpg') >= 0) return '.jpg';
+      return kind === 'video' ? '.webm' : '.jpg';
+    }
+    function htFileName(c, kind, idx) {
+      const nm = String(htStudentName(c._sid, c) || '수련생').replace(/[\\/:*?"<>|\s]+/g, '') || '수련생';
+      return '홈트인증_' + nm + '_' + c._date + (kind === 'video' ? '_영상' : ('_사진' + ((idx || 0) + 1)));
+    }
+    function htDownloadBlob(blob, filename) {
+      if (!blob) { toast('저장할 파일이 없습니다'); return false; }
+      try {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename; a.rel = 'noopener';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          try { URL.revokeObjectURL(url); } catch (e) {}
+          if (a.parentNode) a.parentNode.removeChild(a);
+        }, 6000);
+        return true;
+      } catch (e) { toast('저장하지 못했습니다 · 길게 눌러 저장해 보세요'); return false; }
+    }
+    function htGetCert(sid, date) {
+      const s = htLoad();
+      const c = (s.certs[sid] || {})[date];
+      return (c && typeof c === 'object') ? c : null;
+    }
+    function htSaveVideo(sid, date) {
+      const c = htGetCert(sid, date);
+      if (!c) { toast('이미 없어진 기록입니다'); return; }
+      if (typeof c.videoData !== 'string' || !c.videoData) { toast('영상이 이미 정리되었습니다'); return; }
+      const mime = (String(c.videoData).match(/^data:([^;,]+)/) || [])[1] || c.videoMime || 'video/webm';
+      const blob = htDataUrlToBlob(c.videoData);
+      if (!blob) { toast('영상을 저장하지 못했습니다'); return; }
+      const flat = { _sid: sid, _date: date, date: date };
+      if (htDownloadBlob(blob, htFileName(flat, 'video') + htExtForMime(mime, 'video'))) {
+        toast('💾 영상을 내려받았어요 · 확인 완료를 누르면 서버 영상은 정리됩니다');
+      }
+    }
+    function htSavePhoto(sid, date, idx) {
+      const c = htGetCert(sid, date);
+      if (!c) { toast('이미 없어진 기록입니다'); return; }
+      const arr = Array.isArray(c.photos) ? c.photos : [];
+      const durl = arr[idx];
+      if (!durl) { toast('사진이 이미 정리되었습니다'); return; }
+      const mime = (String(durl).match(/^data:([^;,]+)/) || [])[1] || 'image/jpeg';
+      const blob = htDataUrlToBlob(durl);
+      if (!blob) { toast('사진을 저장하지 못했습니다'); return; }
+      const flat = { _sid: sid, _date: date, date: date };
+      if (htDownloadBlob(blob, htFileName(flat, 'photo', idx) + htExtForMime(mime, 'photo'))) {
+        toast('💾 사진을 내려받았어요');
+      }
+    }
+
+    /* ---------- 크게 보기(사진·영상 모달) ---------- */
+    function htOpenVideo(sid, date) {
+      const c = htGetCert(sid, date);
+      if (!c || typeof c.videoData !== 'string' || !c.videoData) { toast('영상이 이미 정리되었습니다'); return; }
+      const who = esc(htStudentName(sid, c));
+      const dTxt = esc(htDateLong(date));
+      const reviewed = !!c.reviewed;
+      openModal(''
+        + '<div class="modal-head"><strong>🎥 수련 인증 영상</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<div class="ht-modal-who"><b>' + who + '</b> · ' + dTxt + '</div>'
+        + '<video class="ht-video" id="htModalVideo" controls autoplay playsinline src="' + c.videoData + '"></video>'
+        + '<div class="ht-media-acts">'
+        + '<button class="pro-btn ok" type="button" onclick="htSaveVideo(\'' + htArg(sid) + '\',\'' + htArg(date) + '\')">💾 영상 저장</button>'
+        + (reviewed ? '<span class="ht-done-tag">✅ 확인 완료</span>'
+            : '<button class="pro-btn" type="button" onclick="closeModal();htReviewDone(\'' + htArg(sid) + '\',\'' + htArg(date) + '\')">✅ 확인 완료 (영상 정리)</button>')
+        + '</div>'
+        + '<p class="sv-note">영상을 남기려면 먼저 <b>💾 영상 저장</b>을 누르세요. 확인 완료하면 서버의 영상 데이터는 바로 지워지고 스탬프·포인트는 그대로 남습니다.</p>'
+        + '</div>');
+    }
+    function htOpenPhoto(sid, date, idx) {
+      const c = htGetCert(sid, date);
+      const arr = (c && Array.isArray(c.photos)) ? c.photos : [];
+      const src = arr[idx];
+      if (!src) { toast('사진이 이미 정리되었습니다'); return; }
+      const who = esc(htStudentName(sid, c));
+      const dTxt = esc(htDateLong(date));
+      const reviewed = !!(c && c.reviewed);
+      openModal(''
+        + '<div class="modal-head"><strong>📷 수련 인증 사진</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<div class="ht-modal-who"><b>' + who + '</b> · ' + dTxt + ' · ' + (idx + 1) + ' / ' + arr.length + '</div>'
+        + '<img class="ht-photo-full" src="' + src + '" alt="수련 인증 사진" />'
+        + '<div class="ht-media-acts">'
+        + '<button class="pro-btn ok" type="button" onclick="htSavePhoto(\'' + htArg(sid) + '\',\'' + htArg(date) + '\',' + Number(idx) + ')">💾 사진 저장</button>'
+        + (reviewed ? '<span class="ht-done-tag">✅ 확인 완료</span>'
+            : '<button class="pro-btn" type="button" onclick="closeModal();htReviewDone(\'' + htArg(sid) + '\',\'' + htArg(date) + '\')">✅ 확인 완료</button>')
+        + '</div>'
+        + '</div>');
+    }
+
+    /* ---------- 확인 완료 — 영상 데이터만 즉시 삭제 ---------- */
+    function htReviewDone(sid, date) {
+      if (!tkpSyncActive() || !SYNC_STATE || !SYNC_STATE.db) { toast('☁️ 실시간 연동을 먼저 켜 주세요'); return; }
+      const s = htLoad();
+      const c = (s.certs[sid] || {})[date];
+      if (!c || typeof c !== 'object') { toast('이미 없어진 기록입니다'); return; }
+      if (c.reviewed) { toast('이미 확인 완료한 기록입니다'); return; }
+      const hadVideo = typeof c.videoData === 'string' && !!c.videoData;
+      const now = Date.now();
+      const upd = { reviewed: true, reviewedAt: now };
+      if (hadVideo) upd.videoData = null;
+      let pr = null;
+      try { pr = SYNC_STATE.db.ref(htBasePath() + '/' + sid + '/' + date).update(upd); } catch (e) { pr = null; }
+      if (!pr || !pr.then) { toast('서버에 저장하지 못했습니다'); return; }
+      pr.then(function () {
+        c.reviewed = true; c.reviewedAt = now;
+        if (hadVideo) delete c.videoData;
+        htSaveLocal();
+        htPaintList();
+        toast(hadVideo ? '✅ 확인 완료 · 영상을 정리했습니다 (스탬프·포인트 유지)' : '✅ 확인 완료했습니다');
+      }, function () { toast('서버에 저장하지 못했습니다 · 인터넷을 확인해 주세요'); });
+    }
+
+    /* ---------- 화면: 📸 홈트 인증·시범 영상 ---------- */
+    function htSetFilter(f) {
+      htFilter = (f === 'all') ? 'all' : 'unreviewed';
+      htPaintList();
+    }
+    function htPaintList() {
+      const box = document.getElementById('htList');
+      if (!box) return;
+      const all = htCertsFlat();
+      const unrev = all.filter(function (x) { return !x.reviewed; });
+      const cUn = document.getElementById('htCntUnrev'); if (cUn) cUn.textContent = String(unrev.length);
+      const cAll = document.getElementById('htCntAll'); if (cAll) cAll.textContent = String(all.length);
+      Array.prototype.forEach.call(document.querySelectorAll('#htFilter [data-htf]'), function (b) {
+        b.classList.toggle('on', b.getAttribute('data-htf') === htFilter);
+      });
+      const meta = document.getElementById('htSubMeta');
+      if (meta) meta.textContent = '미확인 ' + unrev.length + '건 · 전체 ' + all.length + '건';
+      const list = (htFilter === 'all') ? all : unrev;
+      if (!list.length) {
+        box.innerHTML = '<div class="sv-pick-empty">'
+          + (htFilter === 'all'
+            ? '아직 올라온 수련 인증이 없습니다.<br>학부모님께 홈트 링크를 보내 주세요.'
+            : '⏳ 미확인 인증이 없습니다.<br>모두 확인 완료했어요! 🎉')
+          + '</div>';
+        return;
+      }
+      let html = '';
+      list.forEach(function (c) {
+        const sidA = htArg(c._sid), dateA = htArg(c._date);
+        let media = '';
+        const hasVideo = typeof c.videoData === 'string' && !!c.videoData;
+        if (hasVideo) {
+          media += '<div class="ht-video-wrap">'
+            + '<video class="ht-video" controls playsinline preload="metadata" data-durfix="1" src="' + c.videoData + '"></video>'
+            + '<div class="ht-media-acts">'
+            + '<button class="pro-btn ghost sm" type="button" onclick="htOpenVideo(\'' + sidA + '\',\'' + dateA + '\')">🔍 크게 보기</button>'
+            + '<button class="pro-btn ok sm" type="button" onclick="htSaveVideo(\'' + sidA + '\',\'' + dateA + '\')">💾 저장</button>'
+            + (c.videoDur ? '<span class="ht-finfo">' + esc(String(c.videoDur)) + '초' + (c.videoSize ? ' · ' + esc(String(Math.max(1, Math.round(c.videoSize / 1024)))) + 'KB' : '') + '</span>' : '')
+            + '</div></div>';
+        }
+        if (c.photos.length) {
+          c.photos.forEach(function (src, i) {
+            media += '<div class="ht-photo-cell">'
+              + '<img class="ht-photo-thumb" src="' + src + '" alt="' + esc(c._name + ' ' + c._date + ' 사진 ' + (i + 1)) + '" loading="lazy" onclick="htOpenPhoto(\'' + sidA + '\',\'' + dateA + '\',' + i + ')" />'
+              + '<button class="ht-save-mini" type="button" onclick="htSavePhoto(\'' + sidA + '\',\'' + dateA + '\',' + i + ')">💾 저장</button>'
+              + '</div>';
+          });
+        }
+        if (!hasVideo && !c.photos.length) {
+          media += '<div class="ht-gone">' + (c.reviewed
+            ? '✅ 확인 완료 · 영상은 정리되어 서버에 남아 있지 않습니다 (스탬프·포인트는 유지)'
+            : '올라온 사진·영상이 서버에 남아 있지 않습니다') + '</div>';
+        }
+        html += '<div class="ht-card' + (c.reviewed ? ' done' : '') + '" data-ht-card="' + esc(c._sid + '|' + c._date) + '">'
+          + '<div class="ht-card-head">'
+          + '<span class="ht-who">' + esc(c._name) + '</span>'
+          + '<span class="ht-date">' + esc(c._date) + '</span>'
+          + '<span class="ht-badge' + (c.reviewed ? ' done' : '') + '">' + (c.reviewed ? '✅ 확인 완료' : '⏳ 미확인') + '</span>'
+          + '</div>'
+          + '<div class="ht-pts">+' + c._pts + 'P'
+          + (c.bonus > 0 ? '<span class="ht-bonus">연속 보너스 +' + c.bonus + 'P · ' + (c.streak || 2) + '일</span>' : '')
+          + (c.at ? '<span class="ht-at">' + esc(htTimeText(c.at)) + ' 접수</span>' : '')
+          + '</div>'
+          + '<div class="ht-media">' + media + '</div>'
+          + '<div class="ht-card-foot">'
+          + (c.reviewed
+              ? '<span class="ht-done-tag">✅ 확인 완료' + (c.reviewedAt ? ' · ' + esc(htTimeText(c.reviewedAt)) : '') + '</span>'
+              : '<button class="pro-btn ok sm" type="button" onclick="htReviewDone(\'' + sidA + '\',\'' + dateA + '\')">✅ 확인 완료</button>')
+          + '</div></div>';
+      });
+      box.innerHTML = html;
+    }
+
+    function htPaintVideos() {
+      const box = document.getElementById('htVideoList');
+      if (!box) return;
+      const s = htLoad();
+      const list = (s.videos && Array.isArray(s.videos.v)) ? s.videos.v.slice() : [];
+      if (!list.length) {
+        box.innerHTML = '<div class="sv-pick-empty" style="margin-top:9px;">아직 등록한 시범 영상이 없습니다.<br>위에서 분류·제목·유튜브 링크를 넣고 [➕ 시범 영상 추가]를 누르세요.</div>';
+        return;
+      }
+      let html = '';
+      HT_CATS.forEach(function (cat) {
+        const items = list.filter(function (x) { return x && String(x.cat || '기타') === cat; });
+        if (!items.length) return;
+        html += '<div class="ht-vgroup"><div class="ht-vcat">' + esc(cat) + '<span>' + items.length + '</span></div>';
+        items.forEach(function (it) {
+          const url = String(it.url || '');
+          html += '<div class="ht-vrow"><div class="ht-vinfo"><b>' + esc(it.title || '시범 영상') + '</b><span>' + esc(url) + '</span></div>'
+            + '<a class="pro-btn ghost sm" href="' + esc(url) + '" target="_blank" rel="noopener">▶ 보기</a>'
+            + '<button class="pro-btn danger sm" type="button" onclick="htVideoDel(\'' + htArg(it.id || '') + '\')" aria-label="시범 영상 삭제">🗑</button></div>';
+        });
+        html += '</div>';
+      });
+      box.innerHTML = html || '<div class="sv-pick-empty" style="margin-top:9px;">등록된 시범 영상이 없습니다.</div>';
+    }
+    function htVideosSave(list, okMsg, done) {
+      const s = htLoad();
+      const node = { v: list, updatedAt: Date.now() };
+      s.videos = node;
+      htSaveLocal();
+      htPaintVideos();
+      if (!tkpSyncActive() || !SYNC_STATE || !SYNC_STATE.db) {
+        toast('이 폰에만 저장했습니다 · 부모님께 보내려면 ☁️ 실시간 연동을 켜 주세요');
+        if (done) done();
+        return;
+      }
+      let pr = null;
+      try { pr = SYNC_STATE.db.ref(htVideosPath()).set(node); } catch (e) { pr = null; }
+      if (!pr || !pr.then) { toast('서버에 저장하지 못했습니다'); return; }
+      pr.then(function () {
+        toast(okMsg || '시범 영상을 저장했습니다');
+        if (done) done();
+      }, function () { toast('서버에 저장하지 못했습니다 · 인터넷을 확인해 주세요'); });
+    }
+    function htVideoAdd() {
+      const catEl = document.getElementById('htVidCat');
+      const tEl = document.getElementById('htVidTitle');
+      const uEl = document.getElementById('htVidUrl');
+      const cat = (catEl && HT_CATS.indexOf(catEl.value) >= 0) ? catEl.value : HT_CATS[0];
+      const title = String(tEl ? tEl.value : '').trim();
+      const url = String(uEl ? uEl.value : '').trim();
+      if (!title) { toast('영상 제목을 적어 주세요'); if (tEl) try { tEl.focus(); } catch (e) {} return; }
+      if (!htYtId(url)) { toast('유튜브 링크를 확인해 주세요 (예: https://youtu.be/영상ID)'); if (uEl) try { uEl.focus(); } catch (e) {} return; }
+      const s = htLoad();
+      const list = (s.videos && Array.isArray(s.videos.v)) ? s.videos.v.slice() : [];
+      if (list.some(function (x) { return x && x.cat === cat && htYtId(x.url) === htYtId(url); })) {
+        toast('이미 같은 분류에 들어 있는 영상입니다');
+        return;
+      }
+      list.push({ id: uid('HV'), cat: cat, title: title.slice(0, 60), url: url, at: Date.now() });
+      htVideosSave(list, '시범 영상을 추가했습니다', function () {
+        if (tEl) tEl.value = '';
+        if (uEl) uEl.value = '';
+      });
+    }
+    function htVideoDel(id) {
+      const s = htLoad();
+      const list = (s.videos && Array.isArray(s.videos.v)) ? s.videos.v.slice() : [];
+      const it = list.filter(function (x) { return String(x && x.id) === String(id); })[0];
+      if (!it) { toast('이미 지운 영상입니다'); return; }
+      if (!window.confirm('「' + (it.title || '시범 영상') + '」 시범 영상을 지울까요?')) return;
+      htVideosSave(list.filter(function (x) { return String(x && x.id) !== String(id); }), '시범 영상을 지웠습니다');
+    }
+
+    function renderHomeTrainSection() {
+      const body = document.getElementById('drawerBody');
+      if (!body) return;
+      const on = tkpSyncActive();
+      if (on) htSubscribe();
+      const link = hometrainLink();
+      let html = '';
+      html += '<div class="pk-head"><div>'
+        + '  <div class="pk-title">📸 홈트 인증·시범 영상</div>'
+        + '  <div class="hint">부모님이 올린 수련 인증을 보고, 시범 영상과 학부모 링크를 관리합니다</div>'
+        + '</div></div>';
+      if (!on) {
+        html += '<div class="sv-note warn" style="margin-bottom:10px;">'
+          + '☁️ <b>실시간 연동이 꺼져 있습니다.</b><br>학부모 홈트 링크로 올라온 인증과 시범 영상은 실시간 연동을 켜야 이 화면에 보입니다.'
+          + '<div class="sv-toolbar"><button class="pro-btn sm" type="button" onclick="surveyGoSync()">☁️ 실시간 연동 열기</button></div>'
+          + '</div>';
+      }
+      html += '<div class="sv-card">'
+        + '<div class="sv-card-head"><span class="t">🔗 학부모 홈트 링크</span><span class="rt">앱 설치·로그인 없이 입장</span></div>'
+        + '<div class="sv-toolbar" style="margin-top:0;">'
+        + '<button class="pro-btn" type="button" onclick="htCopyLink()">🔗 링크 복사</button>'
+        + '<button class="pro-btn ghost" type="button" onclick="htCopyKakao()">💬 카톡 안내문 복사</button>'
+        + '</div>'
+        + (link ? '<div class="sv-link-box" id="htLinkBox">' + esc(link) + '</div>'
+                : '<p class="sv-note warn">☁️ 실시간 연동을 켜면 학부모 홈트 링크가 만들어집니다.</p>')
+        + '<p class="sv-note">부모님은 <b>아이 이름 + 보호자 번호 뒤 4자리</b>로 입장해 사범님 시범 영상을 보고, 사진·영상으로 오늘의 수련을 인증합니다. (하루 1번 · +100P · 연속 +100P)</p>'
+        + '</div>';
+      html += '<div class="sv-card">'
+        + '<div class="sv-card-head"><span class="t">📸 수련 인증 확인</span><span class="rt" id="htSubMeta"></span></div>'
+        + '<div class="sv-switch" id="htFilter" style="margin-bottom:9px;">'
+        + '<button type="button" data-htf="unreviewed" onclick="htSetFilter(\'unreviewed\')">⏳ 미확인 (<span id="htCntUnrev">0</span>)</button>'
+        + '<button type="button" data-htf="all" onclick="htSetFilter(\'all\')">전체 (<span id="htCntAll">0</span>)</button>'
+        + '</div>'
+        + '<div id="htList"></div>'
+        + '<p class="sv-note">사진을 누르면 크게 보고, 영상은 카드에서 바로 재생됩니다. <b>[💾 저장]</b>으로 먼저 내려받은 뒤 <b>[✅ 확인 완료]</b>를 누르면 서버의 <b>영상 데이터만</b> 바로 지워지고 스탬프·날짜·포인트·확인 상태는 그대로 남습니다.</p>'
+        + '</div>';
+      html += '<div class="sv-card">'
+        + '<div class="sv-card-head"><span class="t">🥋 사범님 시범 영상</span><span class="rt">유튜브 일부 공개 링크</span></div>'
+        + '<span class="sv-sublabel">분류</span>'
+        + '<select class="pk-input" id="htVidCat">' + HT_CATS.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('') + '</select>'
+        + '<span class="sv-sublabel">영상 제목</span>'
+        + '<input class="pk-input" id="htVidTitle" type="text" maxlength="60" placeholder="예: 태극 1장 시범" autocomplete="off" />'
+        + '<span class="sv-sublabel">유튜브 링크 <span class="hint">(일부 공개 권장)</span></span>'
+        + '<input class="pk-input" id="htVidUrl" type="url" inputmode="url" placeholder="https://youtu.be/영상ID" autocomplete="off" autocapitalize="off" spellcheck="false" />'
+        + '<div class="sv-toolbar"><button class="pro-btn" type="button" onclick="htVideoAdd()">➕ 시범 영상 추가</button></div>'
+        + '<div id="htVideoList"></div>'
+        + '<p class="sv-note">유튜브에 <b>일부 공개</b>로 올린 영상 링크를 붙여 넣으면 부모님 화면의 분류 탭(기본동작·기본연결동작·기본발차기·품새·태권체조·기타)에 바로 나타납니다.</p>'
+        + '</div>';
+      body.innerHTML = html;
+      htPaintList();
+      htPaintVideos();
+    }
+
+    /* =========================================================
+       🎟️ 체험 예약 확인 (v75 / Patch 1.0.75) — QR 명함 페이지(chaoreum-card) 연동
+       · 서버 경로: dojangs/{room}/trialBookings  (+ 예전 경로 dojangs/0000/trialBookings 도 함께 읽음)
+       · 예약 필드: { id, parentName, phone, date:'YYYY-MM-DD', timeSlot, headcount,
+                      children:[{name, age}], childAges, memo, status, source, createdAt, createdAtMs }
+       · [대기]·[확정]·[완료] → trialBookings/{키}/status 만 바꿉니다.
+       ========================================================= */
+    const LS_TRIAL = 'tkp_trial_v1';
+    const TR_STATUS = ['대기', '확정', '완료'];
+    let trState = null;
+
+    function trLoad() {
+      if (trState) return trState;
+      const raw = readJSON(LS_TRIAL, null);
+      trState = {
+        byPath: (raw && raw.byPath && typeof raw.byPath === 'object') ? raw.byPath : {},
+        subs: [], subDb: null
+      };
+      return trState;
+    }
+    function trSaveLocal() {
+      const s = trLoad();
+      writeLocalJSON(LS_TRIAL, { byPath: s.byPath, at: Date.now() });
+    }
+    function trPaths() {
+      const out = [];
+      const base = tkpSyncBasePath();
+      if (base) out.push(base + '/trialBookings');
+      const legacy = 'dojangs/0000/trialBookings';
+      if (out.indexOf(legacy) < 0) out.push(legacy);
+      return out;
+    }
+    function trSubscribe() {
+      if (!tkpSyncActive() || !SYNC_STATE || !SYNC_STATE.db) return;
+      const db = SYNC_STATE.db;
+      const s = trLoad();
+      if (s.subDb === db && s.subs.length) return;
+      trUnsubscribe();
+      s.subDb = db;
+      trPaths().forEach(function (p) {
+        try {
+          const r = db.ref(p);
+          r.on('value', function (snap) {
+            trOnServer(p, (snap && typeof snap.val === 'function') ? snap.val() : null);
+          }, function () {});
+          s.subs.push(r);
+        } catch (e) {}
+      });
+    }
+    function trUnsubscribe() {
+      const s = trLoad();
+      s.subs.forEach(function (r) { try { r.off(); } catch (e) {} });
+      s.subs = []; s.subDb = null;
+    }
+    function trOnSyncReady() {
+      if (drawerLevelOpen && activeCategory === 'trial') { trSubscribe(); trPaintList(); }
+    }
+    function trOnServer(path, v) {
+      const s = trLoad();
+      const obj = (v && typeof v === 'object') ? v : {};
+      if (JSON.stringify(obj) === JSON.stringify(s.byPath[path] || {})) return;
+      s.byPath[path] = obj;
+      trSaveLocal();
+      trPaintList();
+    }
+    function trNorm(key, b, path) {
+      b = (b && typeof b === 'object') ? b : {};
+      const get = function (keys) {
+        for (let i = 0; i < keys.length; i++) {
+          const v = b[keys[i]];
+          if (v !== undefined && v !== null && String(v).trim() !== '') return v;
+        }
+        return '';
+      };
+      const statusRaw = String(get(['status']) || '대기');
+      const st = /완료|done|complete|finish/i.test(statusRaw) ? '완료'
+        : (/확정|confirm|approve|ok/i.test(statusRaw) ? '확정' : '대기');
+      let ages = String(get(['childAges']));
+      let childNames = '';
+      const ch = Array.isArray(b.children) ? b.children : [];
+      if (!ages) {
+        ages = ch.map(function (c) {
+          if (!c || typeof c !== 'object') return '';
+          const a = String(c.age || c.ages || '').trim();
+          return a ? (/살|세$/.test(a) ? a : a + '살') : '';
+        }).filter(Boolean).join(', ');
+      }
+      childNames = ch.map(function (c) { return String((c && c.name) || '').trim(); }).filter(Boolean).join(', ');
+      const sz = function (x) { return String(x == null ? '' : x).trim(); };
+      return {
+        key: String(key), path: path,
+        id: sz(get(['id']) || key),
+        date: sz(get(['date', 'trialDate'])),
+        timeSlot: sz(get(['timeSlot', 'time'])),
+        headcount: sz(get(['headcount', 'count', 'people'])),
+        childAges: ages,
+        childNames: childNames,
+        parentName: sz(get(['parentName', 'parent', 'guardianName', 'name'])),
+        phone: sz(get(['phone', 'contact', 'tel'])),
+        memo: sz(get(['memo', 'note', 'message'])),
+        status: st,
+        source: sz(get(['source'])),
+        createdAtMs: Number(get(['createdAtMs', 'createdAt', 'at', 'ts'])) || 0
+      };
+    }
+    function trFlat() {
+      const s = trLoad();
+      const out = [];
+      const seen = {};
+      trPaths().forEach(function (p) {
+        const obj = s.byPath[p];
+        if (!obj || typeof obj !== 'object') return;
+        Object.keys(obj).forEach(function (key) {
+          const raw = obj[key];
+          if (!raw || typeof raw !== 'object') return;
+          if (raw.id === undefined && raw.date === undefined && raw.parentName === undefined && raw.phone === undefined && raw.memo === undefined) return;
+          const rec = trNorm(key, raw, p);
+          const uid = rec.id || (p + '#' + key);
+          if (seen[uid] !== undefined) return;   /* 같은 예약이 두 경로에 있으면 먼저 읽은 방 경로를 우선 */
+          seen[uid] = out.length;
+          out.push(rec);
+        });
+      });
+      out.sort(function (a, b) { return (b.createdAtMs - a.createdAtMs) || String(b.date).localeCompare(String(a.date)); });
+      return out;
+    }
+    function trDateText(d) {
+      const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return String(d || '');
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      if (isNaN(dt.getTime())) return String(d);
+      return m[1] + '년 ' + Number(m[2]) + '월 ' + Number(m[3]) + '일 (' + WD[dt.getDay()] + ')';
+    }
+    function trSetStatus(pi, key, status) {
+      const paths = trPaths();
+      const path = paths[Number(pi)];
+      if (!path) return;
+      if (TR_STATUS.indexOf(status) < 0) return;
+      if (!tkpSyncActive() || !SYNC_STATE || !SYNC_STATE.db) { toast('☁️ 실시간 연동을 먼저 켜 주세요'); return; }
+      const s = trLoad();
+      const cur = (s.byPath[path] || {})[key];
+      if (!cur || typeof cur !== 'object') { toast('이미 없어진 예약입니다'); return; }
+      const now = Date.now();
+      let pr = null;
+      try { pr = SYNC_STATE.db.ref(path + '/' + key).update({ status: status, statusAt: now }); } catch (e) { pr = null; }
+      if (!pr || !pr.then) { toast('서버에 저장하지 못했습니다'); return; }
+      pr.then(function () {
+        cur.status = status; cur.statusAt = now;
+        trSaveLocal();
+        /* 같은 예약이 다른 경로에도 들어 있으면 상태를 함께 맞춥니다. */
+        try {
+          const curId = String(cur.id || key);
+          paths.forEach(function (p) {
+            if (p === path) return;
+            const o = (s.byPath[p] || {})[key];
+            if (o && typeof o === 'object' && String(o.id || key) === curId) {
+              const p2 = SYNC_STATE.db.ref(p + '/' + key).update({ status: status, statusAt: now });
+              if (p2 && p2.catch) p2.catch(function () {});
+              o.status = status; o.statusAt = now;
+            }
+          });
+          trSaveLocal();
+        } catch (e) {}
+        trPaintList();
+        toast('체험 예약을 [' + status + '] 상태로 바꿨습니다');
+      }, function () { toast('서버에 저장하지 못했습니다 · 인터넷을 확인해 주세요'); });
+    }
+    function trPaintList() {
+      const box = document.getElementById('trList');
+      if (!box) return;
+      const list = trFlat();
+      const cnt = { '대기': 0, '확정': 0, '완료': 0 };
+      list.forEach(function (b) { cnt[b.status] = (cnt[b.status] || 0) + 1; });
+      const statEl = document.getElementById('trStats');
+      if (statEl) {
+        statEl.innerHTML = '<div class="sv-stat-row three">'
+          + '<div class="sv-stat' + (cnt['대기'] ? ' miss' : '') + '"><span class="lb">대기</span><span class="vl">' + cnt['대기'] + '<small>건</small></span></div>'
+          + '<div class="sv-stat done"><span class="lb">확정</span><span class="vl">' + cnt['확정'] + '<small>건</small></span></div>'
+          + '<div class="sv-stat"><span class="lb">완료</span><span class="vl">' + cnt['완료'] + '<small>건</small></span></div>'
+          + '</div>';
+      }
+      if (!list.length) {
+        box.innerHTML = '<div class="sv-pick-empty">아직 체험 예약이 없습니다.<br>QR 명함 페이지에서 예약이 들어오면 여기에 바로 나타납니다.</div>';
+        return;
+      }
+      const paths = trPaths();
+      let html = '';
+      list.forEach(function (b) {
+        const pi = paths.indexOf(b.path);
+        const stCls = b.status === '확정' ? 'ok' : (b.status === '완료' ? 'done' : 'wait');
+        const cardCls = b.status === '확정' ? ' ok' : (b.status === '완료' ? ' done' : '');
+        const ageTxt = [b.childNames, b.childAges].filter(Boolean).join(' · ');
+        html += '<div class="tr-card' + cardCls + '">'
+          + '<div class="tr-head">'
+          + '<b class="tr-date">' + esc(trDateText(b.date) || '날짜 미정') + '</b>'
+          + (b.timeSlot ? '<span class="tr-time">' + esc(b.timeSlot) + '</span>' : '')
+          + '<span class="tr-status ' + stCls + '">' + esc(b.status) + '</span>'
+          + '</div>'
+          + '<div class="tr-grid">'
+          + (ageTxt ? '<div><span>아이 나이</span><div>' + esc(ageTxt) + '</div></div>' : '')
+          + (b.headcount ? '<div><span>체험 인원</span><div>' + esc(b.headcount) + '명</div></div>' : '')
+          + (b.parentName ? '<div><span>보호자</span><div>' + esc(b.parentName) + '</div></div>' : '')
+          + (b.phone ? '<div><span>연락처</span><div><a href="tel:' + esc(String(b.phone).replace(/[^\d+]/g, '')) + '">' + esc(b.phone) + '</a></div></div>' : '')
+          + (b.memo ? '<div><span>메모</span><div>' + esc(b.memo) + '</div></div>' : '')
+          + '</div>'
+          + '<div class="tr-acts">'
+          + TR_STATUS.map(function (st) {
+              const on = (b.status === st);
+              return '<button type="button" class="tr-stbtn' + (on ? ' on ' + (st === '확정' ? 'ok' : (st === '완료' ? 'done' : 'wait')) : '') + '"'
+                + (on ? ' disabled' : '')
+                + ' onclick="trSetStatus(' + pi + ',\'' + htArg(b.key) + '\',\'' + st + '\')">' + st + '</button>';
+            }).join('')
+          + (b.createdAtMs ? '<span class="tr-at">' + esc(htTimeText(b.createdAtMs)) + ' 접수' + (b.source ? ' · ' + esc(b.source) : '') + '</span>' : (b.source ? '<span class="tr-at">' + esc(b.source) + '</span>' : ''))
+          + '</div></div>';
+      });
+      box.innerHTML = html;
+    }
+    function trRefresh() {
+      if (!tkpSyncActive() || !SYNC_STATE || !SYNC_STATE.db) { toast('☁️ 실시간 연동을 먼저 켜 주세요'); return; }
+      trUnsubscribe(); trSubscribe();
+      toast('체험 예약을 다시 불러옵니다');
+    }
+    function renderTrialSection() {
+      const body = document.getElementById('drawerBody');
+      if (!body) return;
+      const on = tkpSyncActive();
+      if (on) trSubscribe();
+      let html = '';
+      html += '<div class="pk-head"><div>'
+        + '  <div class="pk-title">🎟️ 체험 예약 확인</div>'
+        + '  <div class="hint">QR 명함 페이지로 들어온 무료 체험 예약을 확인하고 처리 상태를 바꿉니다</div>'
+        + '</div></div>';
+      if (!on) {
+        html += '<div class="sv-note warn" style="margin-bottom:10px;">'
+          + '☁️ <b>실시간 연동이 꺼져 있습니다.</b><br>QR 명함 페이지에서 들어온 체험 예약은 실시간 연동을 켜야 이 화면에 모입니다.'
+          + '<div class="sv-toolbar"><button class="pro-btn sm" type="button" onclick="surveyGoSync()">☁️ 실시간 연동 열기</button></div>'
+          + '</div>';
+      }
+      html += '<div class="sv-card">'
+        + '<div class="sv-card-head"><span class="t">🎟️ 들어온 체험 예약</span><span class="rt">' + (on ? '실시간 · QR 명함 연동' : '실시간 연동 꺼짐') + '</span></div>'
+        + '<div id="trStats"></div>'
+        + '<div id="trList" style="margin-top:8px;"></div>'
+        + '<div class="sv-toolbar"><button class="pro-btn ghost" type="button" onclick="trRefresh()">🔄 새로 불러오기</button></div>'
+        + '<p class="sv-note">예약은 <b>QR 명함 페이지</b>에서 들어오면 1초 안에 여기에 나타납니다. <b>[대기]·[확정]·[완료]</b>를 누르면 그 예약의 처리 상태만 바뀝니다. 연락처를 누르면 전화가 걸려요.</p>'
+        + '</div>';
+      body.innerHTML = html;
+      trPaintList();
+    }
+
+    /* =========================================================
        ☁️ 실시간 연동 — Firebase Realtime Database (무료 기본 플랜)
        ---------------------------------------------------------
        · 설정이 없거나 인터넷이 끊기면 기존 로컬 저장 모드로 그대로 동작합니다.
@@ -14532,6 +15459,8 @@
       if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
       try { surveySubscribe(); } catch (e) {}
       try { parentAbsSubscribe(); } catch (e) {}
+      try { htOnSyncReady(); } catch (e) {}
+      try { trialOnSyncReady(); } catch (e) {}
       /* 연결되면 학부모 달력도 한 번 맞춰 둡니다(바뀐 게 없으면 서버로 안 갑니다). */
       try { setTimeout(function () { parentCalScheduleChanged(); }, 2500); } catch (e) {}
       try { if (drawerLevelOpen && activeCategory === 'pickup' && pickupView === 'survey') renderSurveySection(); } catch (e) {}
@@ -14584,6 +15513,8 @@
       tkpSyncRefreshBadge();
       try { surveyUnsubscribe(); } catch (e) {}
       try { parentAbsUnsubscribe(); } catch (e) {}
+      try { htUnsubscribe(); } catch (e) {}
+      try { trUnsubscribe(); } catch (e) {}
       try { if (drawerLevelOpen && activeCategory === 'pickup' && pickupView === 'survey') renderSurveySection(); } catch (e) {}
     }
     async function tkpSyncPushAll(silent) {
