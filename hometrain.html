@@ -828,6 +828,7 @@
     calOff: 0,
     calSel: '',
     pending: { type: '', photos: [], video: null, busy: false },
+    doneNoticeOn: false,
     matches: []
   };
 
@@ -1360,7 +1361,14 @@
     var pBtn = $('btnPickPhoto'), vBtn = $('btnPickVideo');
     if (pBtn) pBtn.disabled = doneToday || state.pending.busy;
     if (vBtn) vBtn.disabled = doneToday || state.pending.busy;
-    if (doneToday) setUploadMsg('오늘은 이미 스탬프를 찍었어요 · 하루 1번 인증할 수 있어요. 내일 다시 찍어 주세요!', 'ok');
+    if (doneToday) {
+      setUploadMsg('오늘은 이미 스탬프를 찍었어요 · 하루 1번 인증할 수 있어요. 내일 다시 찍어 주세요!', 'ok');
+      state.doneNoticeOn = true;
+    } else if (state.doneNoticeOn) {
+      /* 사범님이 오늘 기록을 삭제하면(실시간 반영) 안내문을 지우고 바로 다시 인증할 수 있게 합니다. (v78 / Patch 1.0.78) */
+      state.doneNoticeOn = false;
+      setUploadMsg('', '');
+    }
   }
   function paintPreviews() {
     var box = $('previews');
