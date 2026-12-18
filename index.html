@@ -14627,17 +14627,21 @@
       pr.then(function () {
         cur.status = status; cur.statusAt = now;
         trSaveLocal();
-        /* 같은 예약이 다른 경로에도 들어 있으면 상태를 함께 맞춥니다. */
+        /* 같은 예약이 다른 경로에도 들어 있으면 상태를 함께 맞춥니다 (키가 달라도 id 로 찾음). */
         try {
           const curId = String(cur.id || key);
           paths.forEach(function (p) {
             if (p === path) return;
-            const o = (s.byPath[p] || {})[key];
-            if (o && typeof o === 'object' && String(o.id || key) === curId) {
-              const p2 = SYNC_STATE.db.ref(p + '/' + key).update({ status: status, statusAt: now });
+            const otherObj = s.byPath[p];
+            if (!otherObj || typeof otherObj !== 'object') return;
+            Object.keys(otherObj).forEach(function (k2) {
+              const o = otherObj[k2];
+              if (!o || typeof o !== 'object') return;
+              if (String(o.id || k2) !== curId) return;
+              const p2 = SYNC_STATE.db.ref(p + '/' + k2).update({ status: status, statusAt: now });
               if (p2 && p2.catch) p2.catch(function () {});
               o.status = status; o.statusAt = now;
-            }
+            });
           });
           trSaveLocal();
         } catch (e) {}
