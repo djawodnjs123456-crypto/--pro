@@ -37,7 +37,7 @@
 | `install.html` | 홈 화면/바탕화면 설치 안내 페이지 |
 | `hometrain.html` | 학부모용 홈트 교실 · 차오름 수련 노트 (v78) — 아이 이름+보호자 번호 뒤 4자리로 입장, 사범님 시범 영상(분류별), 오늘의 수련 인증(사진·15초 영상 → 스탬프·포인트) |
 | `manifest.json` | PWA 매니페스트 (`태권체크 PRO`, `start_url: ./`, `scope: ./`) |
-| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v79'`) |
+| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v80'`) |
 | `icon.svg`, `icon-192.png`, `icon-512.png` | 앱 아이콘 |
 
 ## 데이터
@@ -251,3 +251,11 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - 기존 9개 카드의 `onclick`(switchCategory 7개·openEntryMode·openManual)과 `tkpPaintHubBadges()` 동작은 그대로입니다. 전체화면 토글은 구역 아래로 내렸습니다.
 - **아이폰 상태바 겹침 수정**: `.drawer` 위쪽 여백을 `calc(12px + env(safe-area-inset-top, 0px))`로 바꿔 PWA·인앱 시트에서 `태권체크 PRO 관리 메뉴` 헤더가 시계·배터리와 겹치지 않습니다. 아래쪽도 `env(safe-area-inset-bottom)` 반영, 폰(≤430px)에서는 좌우 여백을 14px로 줄여 2열 카드에 글자 자리를 더 줬습니다.
 - 검증: Playwright로 360×844·390×844·412×915·1280×800·300×700 확인 — 2열 그리드, 9개 카드 모두 화면 안에 들어옴(360~1280 스크롤 없음), 글자·배지 잘림 0, 가로 넘침 0, 카드 7개 섹션 이동·설명서 모달·입구용 이동 모두 정상, 콘솔 오류 0. 스크린샷 `downloads/tkpro-v79-hub-2col-390.png`
+
+## 🧹 인증 선택 삭제 — 사진·영상만 지우고 스탬프·포인트 유지 (v80 / Patch 1.0.80)
+
+- `📸 수련 인증 확인`의 **선택 삭제**가 기록 노드를 통째로 지우던 것을, `htAutoCleanOld()`와 같은 방식으로 **사진·영상만 비우기**로 바꿨습니다: `homeTrainLogs/{학생ID}/{날짜}`에 `{ photos: null, videoData: null, mediaCleanedAt: Date.now() }`를 `update` 합니다. `date`·`points`·`bonus`·`streak`·`reviewed`·`at` 등 기록 노드는 서버·로컬 캐시 모두 그대로 남아, 아이의 스탬프판(`hometrain.html`)과 누적 포인트가 유지됩니다.
+- `mediaCleanedAt`이 붙으므로 삭제한 기록은 코치의 **미확인**·**전체** 목록과 허브 배지(미확인 N)에서 바로 사라지고 선택 모드도 종료됩니다.
+- 확인창 문구: 1건 `이 인증 기록의 사진·영상을 삭제할까요?\n(스탬프와 포인트는 그대로 유지됩니다)` / 여러 건 `선택한 인증 기록 N건의 사진·영상을 삭제할까요?\n(스탬프와 포인트는 그대로 유지됩니다)`. 토스트: `🧹 선택한 인증 기록 N건의 사진·영상을 삭제했습니다 (스탬프·포인트 유지)`.
+- 앱 안내문(사용 설명서 '홈트 인증 & 사범님 시범 영상' · 홈트 화면 아래 안내)도 **사진·영상만 지우고 스탬프·포인트는 유지**된다고 수정했습니다.
+- 검증: Playwright 자동 테스트(`verify_v80.py`) — 가짜 RTDB로 선택 삭제가 `null` 노드 삭제가 아닌 `photos/videoData: null + mediaCleanedAt` 업데이트를 보내는지, 목록·배지에서 사라지는지, `hometrain.html`의 스탬프·누적 포인트·연속일수가 그대로인지 확인. 스크린샷 `downloads/tkpro-v80-keep-stamp-delete-390.png`

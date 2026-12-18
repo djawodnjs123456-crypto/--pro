@@ -3483,7 +3483,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.79 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.80 🔄</span>
           </div>
         </div>
       </div>
@@ -4826,7 +4826,7 @@
           '[=] → <b>[📸 홈트 인증·시범 영상]</b> 맨 위 <b>[🔗 링크 복사]</b>를 눌러 부모님께 카톡으로 보내면, 부모님은 앱 설치·로그인 없이 <b>아이 이름 + 보호자 번호 뒤 4자리</b>로 입장해요.',
           '부모님이 아이 수련 <b>사진(최대 3장)</b>이나 <b>15초 이내 영상 1개</b>를 올리면 <b>하루 1번</b> 스탬프가 쾅! 찍히고 <b>+100P</b>, 어제도 인증했으면 <b>연속 보너스 +100P</b>가 더 쌓여요.',
           '미확인 인증의 사진·영상은 이 화면에서 바로 보고 재생할 수 있고, <b>[💾 저장]</b>으로 폰·PC에 내려받은 뒤 <b>[✅ 확인 완료]</b>를 누르면 서버의 <b>영상 데이터만</b> 바로 지워져요. 스탬프·날짜·포인트는 평생 남습니다.',
-          '잘못 올렸거나 시험으로 올린 인증은 목록 머리글의 <b>[🗑️ 삭제]</b>를 누르면 켜지는 <b>선택 삭제 모드</b>에서 카드를 골라 지울 수 있어요. 왼쪽 위 <b>[모두 선택]</b>으로 한 번에 다 고르고 <b>[선택 삭제 (N건)]</b>로 지웁니다.',
+          '잘못 올렸거나 시험으로 올린 인증은 목록 머리글의 <b>[🗑️ 삭제]</b>를 누르면 켜지는 <b>선택 삭제 모드</b>에서 카드를 골라 <b>사진·영상만</b> 지울 수 있어요(스탬프·포인트는 그대로 유지). 왼쪽 위 <b>[모두 선택]</b>으로 한 번에 다 고르고 <b>[선택 삭제 (N건)]</b>로 지웁니다.',
           '<b>확인 완료된 기록</b>은 7일이 지나면 서버의 사진·영상이 자동으로 정리되고 목록에서도 숨겨져요. 기록 노드(스탬프·포인트)는 남아서 아이 스탬프판은 그대로고, <b>미확인 기록</b>은 아무리 오래돼도 자동으로 지워지지 않아요.',
           '새 인증이 올라오면 허용한 폰에서는 상단바·잠금화면 알림으로도 알려줘요. 체험 예약도 새로 들어오면 알림으로 알려줍니다.',
           '시범 영상은 유튜브에 <b>일부 공개</b>로 올린 링크를 분류(기본동작·기본연결동작·기본발차기·품새·태권체조·줄넘기·기타)를 골라 붙여 넣으면 부모님 화면에 바로 떠요.'
@@ -14498,11 +14498,14 @@
       }, function () { toast('서버에 저장하지 못했습니다 · 인터넷을 확인해 주세요'); });
     }
 
-    /* ---------- 인증 기록 선택 삭제 (v78 / Patch 1.0.78) ----------
+    /* ---------- 인증 기록 선택 삭제 (v78 / Patch 1.0.78 · v80 / Patch 1.0.80 사진·영상만 삭제) ----------
        · 평소에는 카드에 삭제 버튼 없이 깔끔하게 두고, [📸 수련 인증 확인] 머리글의 🗑️ 삭제 버튼을 누르면
          선택 삭제 모드가 켜집니다.
        · 선택 모드: 왼쪽 위 [모두 선택 / 선택 해제], 카드를 누르면 체크, [선택 삭제 (N건)]·[취소].
-       · 삭제하면 dojangs/{room}/homeTrainLogs/{학생ID}/{날짜} 노드를 서버에서 지워 스탬프·포인트도 함께 사라집니다. */
+       · v80: 삭제해도 기록 노드(date·points·bonus·streak·reviewed…)는 남기고, htAutoCleanOld()와 같은 방식으로
+         사진·영상만 { photos: null, videoData: null, mediaCleanedAt } 으로 비웁니다.
+         → 스탬프판·누적 포인트는 그대로 유지되고, mediaCleanedAt 이 붙은 기록은 코치의 미확인·전체 목록과
+           허브 배지에서 숨겨집니다. */
     let htSelMode = false;
     let htSel = {};   /* 선택된 기록 — 'sid|date' → true */
 
@@ -14584,14 +14587,20 @@
       if (!tkpSyncActive() || !SYNC_STATE || !SYNC_STATE.db) { toast('☁️ 실시간 연동을 먼저 켜 주세요'); return false; }
       return true;
     }
-    function htLocalDrop(drop) {
-      /* drop: { sid: { 'YYYY-MM-DD': true } } — 서버에서 지운 기록을 이 폰 캐시에서도 바로 지웁니다. */
+    function htLocalCleanMedia(cleaned, now) {
+      /* cleaned: { sid: { 'YYYY-MM-DD': true } } — 서버에서 사진·영상만 비운 기록을 이 폰 캐시에도 바로 반영합니다.
+         (v80: 기록 노드·스탬프·포인트는 그대로 두고 미디어만 비웁니다) */
       const s = htLoad();
-      Object.keys(drop || {}).forEach(function (sid) {
+      Object.keys(cleaned || {}).forEach(function (sid) {
         const byDate = s.certs[sid];
         if (!byDate || typeof byDate !== 'object') return;
-        Object.keys(drop[sid]).forEach(function (date) { delete byDate[date]; });
-        if (!Object.keys(byDate).length) delete s.certs[sid];
+        Object.keys(cleaned[sid]).forEach(function (date) {
+          const c = byDate[date];
+          if (!c || typeof c !== 'object') return;
+          if (Array.isArray(c.photos) && c.photos.length) c.photos = [];
+          if (typeof c.videoData === 'string' && c.videoData) delete c.videoData;
+          c.mediaCleanedAt = now;
+        });
       });
       htSaveLocal();
       htPaintList();
@@ -14628,14 +14637,19 @@
       const picked = all.filter(function (x) { return htSel[x._sid + '|' + x._date]; });
       if (!picked.length) { toast('삭제할 기록을 먼저 선택해 주세요'); return; }
       const msg = picked.length === 1
-        ? '이 인증 기록과 스탬프·포인트를 삭제할까요?\n\n' + picked[0]._name + ' · ' + htDateLong(picked[0]._date) + '\n삭제한 기록은 되돌릴 수 없습니다.'
-        : '선택한 인증 기록 ' + picked.length + '건과 스탬프·포인트를 삭제할까요?\n\n삭제한 기록은 되돌릴 수 없습니다.';
+        ? '이 인증 기록의 사진·영상을 삭제할까요?\n(스탬프와 포인트는 그대로 유지됩니다)'
+        : '선택한 인증 기록 ' + picked.length + '건의 사진·영상을 삭제할까요?\n(스탬프와 포인트는 그대로 유지됩니다)';
       if (!window.confirm(msg)) return;
-      const drop = {}, upd = {};
+      /* v80: 노드를 통째로 지우지 않고 사진·영상만 비웁니다 (htAutoCleanOld 와 같은 방식). */
+      const now = Date.now();
+      const cleaned = {}, upd = {};
       picked.forEach(function (x) {
-        if (!drop[x._sid]) drop[x._sid] = {};
-        drop[x._sid][x._date] = true;
-        upd[x._sid + '/' + x._date] = null;
+        const rel = x._sid + '/' + x._date;
+        if (!cleaned[x._sid]) cleaned[x._sid] = {};
+        cleaned[x._sid][x._date] = true;
+        upd[rel + '/photos'] = null;
+        upd[rel + '/videoData'] = null;
+        upd[rel + '/mediaCleanedAt'] = now;
       });
       let pr = null;
       try { pr = SYNC_STATE.db.ref(htBasePath()).update(upd); } catch (e) { pr = null; }
@@ -14643,8 +14657,8 @@
       pr.then(function () {
         const n = picked.length;
         htSelMode = false; htSel = {};
-        htLocalDrop(drop);
-        toast('🗑️ 선택한 인증 기록 ' + n + '건을 삭제했습니다');
+        htLocalCleanMedia(cleaned, now);
+        toast('🧹 선택한 인증 기록 ' + n + '건의 사진·영상을 삭제했습니다 (스탬프·포인트 유지)');
       }, function () { toast('서버에서 삭제하지 못했습니다 · 인터넷을 확인해 주세요'); });
     }
 
@@ -14866,7 +14880,7 @@
         + '</div>'
         + '<div id="htList"></div>'
         + permHt
-        + '<p class="sv-note">사진을 누르면 크게 보고, 영상은 카드에서 바로 재생됩니다. <b>[💾 저장]</b>으로 먼저 내려받은 뒤 <b>[✅ 확인 완료]</b>를 누르면 서버의 <b>영상 데이터만</b> 바로 지워지고 스탬프·날짜·포인트·확인 상태는 그대로 남습니다. <b>확인 완료된 기록은 7일이 지나면 사진·영상이 자동으로 정리되고 목록에서도 숨겨집니다</b>(스탬프·포인트는 유지, 미확인 기록은 그대로 남음). 잘못 올렸거나 시험으로 올린 인증은 머리글의 <b>[🗑️ 삭제]</b>를 눌러 선택 삭제 모드에서 카드를 골라 지울 수 있습니다. 새 인증이 올라오면 기기 알림을 허용한 폰에서는 알림으로도 알려드립니다.</p>'
+        + '<p class="sv-note">사진을 누르면 크게 보고, 영상은 카드에서 바로 재생됩니다. <b>[💾 저장]</b>으로 먼저 내려받은 뒤 <b>[✅ 확인 완료]</b>를 누르면 서버의 <b>영상 데이터만</b> 바로 지워지고 스탬프·날짜·포인트·확인 상태는 그대로 남습니다. <b>확인 완료된 기록은 7일이 지나면 사진·영상이 자동으로 정리되고 목록에서도 숨겨집니다</b>(스탬프·포인트는 유지, 미확인 기록은 그대로 남음). 잘못 올렸거나 시험으로 올린 인증은 머리글의 <b>[🗑️ 삭제]</b>를 눌러 선택 삭제 모드에서 카드를 골라 <b>사진·영상만</b> 지울 수 있습니다(스탬프·포인트는 그대로 유지). 새 인증이 올라오면 기기 알림을 허용한 폰에서는 알림으로도 알려드립니다.</p>'
         + '</div>';
       html += '<div class="sv-card">'
         + '<div class="sv-card-head"><span class="t">🥋 사범님 시범 영상</span><span class="rt">유튜브 일부 공개 링크</span></div>'
