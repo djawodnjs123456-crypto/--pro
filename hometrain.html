@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
 <meta name="theme-color" content="#0B1B33" />
-<title>차오름 태권도 홈트 교실</title>
+<title>차오름 수련 노트</title>
 <style>
   :root {
     --navy: #0B1B33;
@@ -93,19 +93,22 @@
   }
   .hero p {
     margin: 0; max-width: 520px; font-size: 13.5px; font-weight: 600;
-    color: rgba(226, 232, 240, 0.88); line-height: 1.6;
+    color: rgba(226, 232, 240, 0.88); line-height: 1.6; padding-right: 84px;
   }
-  .hero .seal-mark {
-    position: absolute; right: 24px; bottom: 20px; width: 58px; height: 58px;
-    border: 2px solid rgba(217, 185, 110, 0.55); border-radius: 12px;
+  /* 차오름 태권도 로고 (투명 PNG 원본 → 부드러운 흰·크림 원형 배지 위에 또렷하게) */
+  .hero .hero-logo {
+    position: absolute; right: 20px; bottom: 16px; width: 78px; height: 78px;
+    padding: 9px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, #FFFFFF 0%, #FFFBF1 66%, #F6ECD6 100%);
+    box-shadow: 0 0 0 2px rgba(217, 185, 110, 0.65), 0 8px 20px rgba(0, 0, 0, 0.32);
     display: flex; align-items: center; justify-content: center;
-    font-size: 26px; transform: rotate(7deg); opacity: 0.92;
   }
+  .hero .hero-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
   @media (max-width: 520px) {
     .hero { padding: 24px 20px 22px; border-radius: 20px; }
     .hero h1 { font-size: 24px; }
-    .hero p { font-size: 12.5px; padding-right: 44px; }
-    .hero .seal-mark { width: 46px; height: 46px; font-size: 21px; right: 16px; bottom: 16px; }
+    .hero p { font-size: 12.5px; padding-right: 76px; }
+    .hero .hero-logo { width: 64px; height: 64px; right: 14px; bottom: 14px; padding: 7px; }
   }
 
   /* ---------- 공용 카드 ---------- */
@@ -288,10 +291,8 @@
   .today-banner.hot { background: var(--gold-soft); color: #7A5A1C; border-color: var(--gold-line); }
   .today-banner b { font-weight: 900; }
 
-  .cert-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
-  @media (min-width: 860px) { .cert-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
-
-  .upload-card h3, .cal-card h3, .history-card h3 { margin: 0 0 3px; font-size: 16.5px; font-weight: 900; letter-spacing: -0.4px; }
+  .upload-card { margin-bottom: 12px; }
+  .upload-card h3, .history-card h3 { margin: 0 0 3px; font-size: 16.5px; font-weight: 900; letter-spacing: -0.4px; }
   .upload-card .hint { margin: 0 0 12px; font-size: 12px; font-weight: 600; color: var(--muted); }
   .pick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 11px; }
   .pick-btn {
@@ -334,50 +335,80 @@
   .submit-btn[disabled] { background: #CBD5E1; color: #fff; box-shadow: none; cursor: default; }
   .fine { margin: 10px 1px 0; font-size: 11.5px; font-weight: 600; color: var(--faint); line-height: 1.6; }
 
-  /* 달력 */
-  .cal-head { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; }
-  .cal-head b { font-size: 16.5px; font-weight: 900; letter-spacing: -0.4px; }
-  .cal-head .nav { margin-left: auto; display: flex; gap: 5px; }
-  .cal-head .nav button {
-    width: 38px; height: 38px; border-radius: 11px; border: 1.5px solid var(--line);
-    background: #fff; font-size: 18px; font-weight: 900; line-height: 1; color: var(--navy); cursor: pointer;
-  }
-  .cal-head .nav button:active { background: var(--blue-soft); }
-  .cal-wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; }
-  .cal-wk span { text-align: center; font-size: 10.5px; font-weight: 800; color: var(--faint); padding: 2px 0; }
-  .cal-wk span.sun { color: #C0392B; }
-  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-  .cal-cell {
-    min-width: 0; min-height: 58px; padding: 4px 2px 3px; border-radius: 11px;
-    border: 1.5px solid transparent; background: #F8FAFC;
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px;
-    font-family: inherit; cursor: default; overflow: hidden;
-  }
-  .cal-cell.blank { background: transparent; border-color: transparent; }
-  .cal-cell .dn { font-size: 12px; font-weight: 800; line-height: 1.2; color: var(--text); }
-  .cal-cell.sun .dn { color: #C0392B; }
-  .cal-cell .stamp-mini {
-    width: 30px; height: 30px; border-radius: 50%;
-    border: 2px solid var(--seal); color: var(--seal);
+  /* ---------- 스탬프판 (1일~말일 점선 원) ---------- */
+  .stamp-card { padding: 15px 12px 13px; margin-bottom: 12px; }
+  @media (min-width: 640px) { .stamp-card { padding: 18px 20px 16px; } }
+  .st-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .st-head .nav-btn {
+    flex: 0 0 auto; width: 44px; height: 44px; padding: 0 0 3px; border-radius: 50%;
+    border: 1.5px solid var(--line); background: #fff; color: var(--navy);
+    font-size: 22px; font-weight: 900; line-height: 1; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 900; transform: rotate(-9deg);
-    background: rgba(179, 50, 44, 0.06);
   }
-  .cal-cell.has { background: #FFF9F8; border-color: #F3D6D3; cursor: pointer; }
-  .cal-cell.has.reviewed .stamp-mini { border-color: var(--navy); color: var(--navy); background: rgba(11, 27, 51, 0.05); }
-  .cal-cell.today { box-shadow: inset 0 0 0 2px #93B4FF; }
-  .cal-cell.sel { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18); }
-  .cal-cell .cb {
-    font-size: 8px; font-weight: 900; color: var(--muted); letter-spacing: -0.3px;
-    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  .st-head .nav-btn:active { background: var(--blue-soft); border-color: var(--blue-line); }
+  .st-month { min-width: 0; text-align: center; line-height: 1.1; }
+  .st-month b { display: block; font-size: 27px; font-weight: 900; letter-spacing: -1px; color: var(--navy); }
+  .st-month span { display: block; margin-top: 4px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.5px; color: var(--muted); }
+
+  .st-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 11px 4px; justify-items: center; }
+  @media (min-width: 460px) { .st-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 6px; } }
+  @media (min-width: 640px) { .st-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px 8px; } }
+  @media (min-width: 860px) { .st-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 15px 10px; } }
+
+  .st-cell {
+    width: 100%; max-width: 68px; min-width: 0; padding: 0; margin: 0; border: 0; background: transparent;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-family: inherit; color: inherit; cursor: default;
+    -webkit-user-select: none; user-select: none;
   }
-  .cal-detail {
-    margin-top: 11px; border: 1.5px solid var(--line); border-radius: 13px;
+  .st-cell.has { cursor: pointer; }
+  .st-slot {
+    position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 50%;
+    border: 2px dashed #B9C5D6; background: #FBFCFE;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #5B6B82; transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  }
+  .st-day { font-size: 14px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.1; }
+  .st-today-tag { display: none; margin-top: 1px; font-size: 8px; font-weight: 900; letter-spacing: 0.4px; color: var(--blue); }
+  .st-cell.today:not(.has) .st-slot { border-color: var(--blue-2); background: var(--blue-soft); color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10); }
+  .st-cell.today:not(.has) .st-today-tag { display: block; }
+
+  /* 찍힌 날 — 점선 자리 안에 또렷한 원형 도장 (확인 전 = 붉은 도장 · 확인 완료 = 남색 도장) */
+  .st-cell.has .st-slot { border-color: #EBC9C5; background: #FFF9F8; }
+  .st-stamp {
+    position: absolute; inset: 2px; border-radius: 50%;
+    border: 2px solid var(--seal); color: var(--seal);
+    background: radial-gradient(circle at 36% 30%, #FFFFFF 0%, #FDEFED 72%, #FBE4E1 100%);
+    box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3.5px rgba(179, 50, 44, 0.55);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transform: rotate(-9deg);
+  }
+  .st-stamp .st-st-d { font-size: 8.5px; font-weight: 900; letter-spacing: 0.2px; line-height: 1.1; opacity: 0.82; }
+  .st-stamp .st-st-mark { margin-top: 1px; font-size: 15px; font-weight: 900; letter-spacing: 0.6px; line-height: 1.1; }
+  .st-cell.reviewed .st-slot { border-color: #C9D6EE; background: #F8FAFE; }
+  .st-cell.reviewed .st-stamp {
+    border-color: var(--navy); color: var(--navy);
+    background: radial-gradient(circle at 36% 30%, #FFFFFF 0%, #F1F5FD 72%, #E7EEFA 100%);
+    box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3.5px rgba(11, 27, 51, 0.45);
+  }
+  .st-cell.has:active .st-slot { transform: scale(0.95); }
+  .st-cell.has.today .st-slot { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.20); }
+  .st-cell.sel .st-slot { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.32); }
+
+  .st-meta {
+    min-height: 13px; display: flex; align-items: center; justify-content: center; gap: 2px;
+    font-size: 9.5px; font-weight: 900; line-height: 1; color: var(--blue); white-space: nowrap; letter-spacing: -0.3px;
+  }
+  .st-meta.gold { color: var(--gold); }
+  .st-meta .st-rv { font-size: 9.5px; letter-spacing: 0; }
+
+  .st-detail {
+    margin-top: 13px; border: 1.5px solid var(--line); border-radius: 13px;
     background: #FBFCFE; padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--muted);
     line-height: 1.55;
   }
-  .cal-detail b { color: var(--ink); font-weight: 900; }
-  .cal-detail .cd-badge { display: inline-block; margin-left: 4px; }
+  .st-detail b { color: var(--ink); font-weight: 900; }
+  .st-detail .cd-badge { display: inline-block; margin-left: 4px; }
 
   /* 기록 */
   .history-card .note {
@@ -536,10 +567,10 @@
 <body>
 <div class="wrap">
   <header class="hero">
-    <div class="eyebrow"><span class="dot"></span>CHAOREUM TAEKWONDO <em>·</em> HOME TRAINING</div>
-    <h1 id="heroTitle">집에서도 이어지는 수련</h1>
-    <p id="heroSub">사범님의 시범 영상을 따라하고, 오늘의 수련을 인증해 스탬프를 모아 보세요.</p>
-    <span class="seal-mark" aria-hidden="true">🥋</span>
+    <div class="eyebrow"><span class="dot"></span>CHAOREUM TAEKWONDO <em>·</em> TRAINING NOTE</div>
+    <h1 id="heroTitle">차오름 수련 노트</h1>
+    <p id="heroSub">사범님의 시범 영상을 따라하고, 오늘의 수련을 인증해 스탬프판에 차곡차곡 모아 보세요.</p>
+    <span class="hero-logo"><img src="./assets/chaoreum-mark.webp" alt="차오름 태권도 로고" width="78" height="78" /></span>
   </header>
 
   <div id="notice" class="notice" hidden></div>
@@ -547,7 +578,7 @@
   <!-- 1) 입장 -->
   <section id="gate" class="card gate" hidden>
     <div class="g-eyebrow">수련생 확인</div>
-    <h2>홈트 교실 입장</h2>
+    <h2>수련 노트 입장</h2>
     <p class="g-sub">명단에 등록된 <b>아이 이름</b>과 <b>보호자 전화번호 뒷 4자리</b>를 넣으면 바로 들어갈 수 있어요. 앱 설치도 로그인도 필요 없어요.</p>
     <div class="field">
       <label for="gName">아이 이름</label>
@@ -609,6 +640,19 @@
         <p>사진(최대 3장)이나 15초 이내 영상으로 오늘의 수련을 남겨 보세요.</p>
       </div>
 
+      <div class="card stamp-card">
+        <div class="st-head">
+          <button type="button" class="nav-btn" id="calPrev" aria-label="이전 달">‹</button>
+          <div class="st-month" id="calMonth" aria-live="polite">
+            <b id="calTitle">12월</b>
+            <span id="calYear">2026년</span>
+          </div>
+          <button type="button" class="nav-btn" id="calNext" aria-label="다음 달">›</button>
+        </div>
+        <div class="st-grid" id="calGrid"></div>
+        <div class="st-detail" id="calDetail">도장을 누르면 그날의 인증을 볼 수 있어요.</div>
+      </div>
+
       <div class="stats-row">
         <div class="stat main">
           <span class="lb">누적 포인트</span>
@@ -624,35 +668,20 @@
 
       <div class="today-banner" id="todayBanner">오늘의 수련을 인증하고 <b>100P</b>를 받아 보세요!</div>
 
-      <div class="cert-grid">
-        <div class="card upload-card">
-          <h3>오늘의 수련 인증하기</h3>
-          <p class="hint">사진 최대 3장 또는 15초 이내 영상 1개 · 하루 1번 스탬프</p>
-          <input type="file" id="filePhoto" accept="image/*" multiple hidden />
-          <input type="file" id="fileVideo" accept="video/*" hidden />
-          <div class="pick-row">
-            <button type="button" class="pick-btn" id="btnPickPhoto">📷 사진 고르기</button>
-            <button type="button" class="pick-btn" id="btnPickVideo">🎥 영상 고르기</button>
-          </div>
-          <div class="privacy-note" id="privacyNote" role="note">🔒 올리신 사진·영상은 도장 지도진만 확인할 수 있으며, 다른 학부모님께는 절대 공유되지 않습니다. (영상은 확인 완료 후 안전하게 삭제돼요)</div>
-          <div class="previews" id="previews"></div>
-          <div class="upload-msg" id="uploadMsg" role="status"></div>
-          <button type="button" class="submit-btn" id="btnSubmit" disabled>📸 스탬프 찍기</button>
-          <p class="fine">하루 1번 인증할 수 있어요 · 인증하면 <b>+100P</b>, 어제도 인증했다면 <b>연속 보너스 +100P</b>!</p>
+      <div class="card upload-card">
+        <h3>오늘의 수련 인증하기</h3>
+        <p class="hint">사진 최대 3장 또는 15초 이내 영상 1개 · 하루 1번 스탬프</p>
+        <input type="file" id="filePhoto" accept="image/*" multiple hidden />
+        <input type="file" id="fileVideo" accept="video/*" hidden />
+        <div class="pick-row">
+          <button type="button" class="pick-btn" id="btnPickPhoto">📷 사진 고르기</button>
+          <button type="button" class="pick-btn" id="btnPickVideo">🎥 영상 고르기</button>
         </div>
-
-        <div class="card cal-card">
-          <div class="cal-head">
-            <b id="calTitle">-</b>
-            <div class="nav">
-              <button type="button" id="calPrev" aria-label="이전 달">‹</button>
-              <button type="button" id="calNext" aria-label="다음 달">›</button>
-            </div>
-          </div>
-          <div class="cal-wk"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
-          <div class="cal-grid" id="calGrid"></div>
-          <div class="cal-detail" id="calDetail">날짜를 누르면 그날의 인증을 볼 수 있어요.</div>
-        </div>
+        <div class="privacy-note" id="privacyNote" role="note">🔒 올리신 사진·영상은 도장 지도진만 확인할 수 있으며, 다른 학부모님께는 절대 공유되지 않습니다. (영상은 확인 완료 후 안전하게 삭제돼요)</div>
+        <div class="previews" id="previews"></div>
+        <div class="upload-msg" id="uploadMsg" role="status"></div>
+        <button type="button" class="submit-btn" id="btnSubmit" disabled>📸 스탬프 찍기</button>
+        <p class="fine">하루 1번 인증할 수 있어요 · 인증하면 <b>+100P</b>, 어제도 인증했다면 <b>연속 보너스 +100P</b>!</p>
       </div>
 
       <div class="card history-card">
@@ -663,7 +692,7 @@
     </section>
   </section>
 
-  <p class="foot">차오름 태권도 · 홈트 교실<br />문의는 도장으로 연락해 주세요.</p>
+  <p class="foot">차오름 태권도 · 수련 노트<br />문의는 도장으로 연락해 주세요.</p>
 </div>
 
 <!-- 영상 재생 모달 -->
@@ -980,7 +1009,7 @@
     $('gPick').hidden = true;
     $('kidName').textContent = displayNameOf(s);
     $('kidAv').textContent = String(displayNameOf(s)).slice(0, 1) || '🥋';
-    $('kidMeta').textContent = (kidMetaText(s) ? kidMetaText(s) + ' · ' : '') + '홈트 교실 입장 ✓';
+    $('kidMeta').textContent = (kidMetaText(s) ? kidMetaText(s) + ' · ' : '') + '수련 노트 입장 ✓';
     subVideos();
     subCerts();
     setMenu('videos');
@@ -1191,38 +1220,52 @@
     $('todayBanner').className = tb.className;
   }
 
-  /* ---------- 달력 ---------- */
+  /* ---------- 스탬프판 (1일 ~ 말일 점선 원) ---------- */
   function monthInfo(off) {
     var now = new Date();
     var y = now.getFullYear();
     var m = now.getMonth() + off;
     y += Math.floor(m / 12);
     m = ((m % 12) + 12) % 12;
-    return { y: y, m: m, startCol: new Date(y, m, 1).getDay(), days: new Date(y, m + 1, 0).getDate() };
+    return { y: y, m: m, days: new Date(y, m + 1, 0).getDate() };
   }
   function paintCal() {
     var mi = monthInfo(state.calOff);
-    $('calTitle').textContent = mi.y + '년 ' + (mi.m + 1) + '월';
+    $('calTitle').textContent = (mi.m + 1) + '월';
+    $('calYear').textContent = mi.y + '년';
+    var mo = $('calMonth');
+    if (mo) mo.setAttribute('aria-label', mi.y + '년 ' + (mi.m + 1) + '월');
     var today = todayKey();
     var box = $('calGrid');
     var html = '';
-    for (var b = 0; b < mi.startCol; b++) html += '<div class="cal-cell blank" aria-hidden="true"></div>';
     for (var d = 1; d <= mi.days; d++) {
       var key = mi.y + '-' + pad2(mi.m + 1) + '-' + pad2(d);
       var c = state.certs[key];
-      var cls = 'cal-cell';
-      var wd = new Date(mi.y, mi.m, d).getDay();
-      if (wd === 0) cls += ' sun';
+      var cls = 'st-cell';
       if (c) cls += ' has' + (c.reviewed ? ' reviewed' : '');
       if (key === today) cls += ' today';
       if (key === state.calSel) cls += ' sel';
-      var inner = '<span class="dn">' + d + '</span>';
       if (c) {
-        inner += '<span class="stamp-mini" aria-hidden="true">✓</span>';
-        inner += '<span class="cb">+' + certTotal(c) + 'P</span>';
+        var tot = certTotal(c);
+        var gold = Number(c.bonus) > 0;
+        var inner = '<span class="st-slot">'
+          + '<span class="st-stamp" aria-hidden="true">'
+          + '<span class="st-st-d">' + d + '일</span>'
+          + '<span class="st-st-mark">인증</span>'
+          + '</span></span>'
+          + '<span class="st-meta' + (gold ? ' gold' : '') + '">'
+          + '<span class="st-pts">+' + fmtPts(tot) + 'P</span>'
+          + '<span class="st-rv" aria-hidden="true">' + (c.reviewed ? '✅' : '⏳') + '</span>'
+          + '</span>';
+        html += '<button type="button" class="' + cls + '" data-day="' + key + '" aria-label="'
+          + esc(fmtKorean(key)) + ' 인증 ' + tot + '포인트 ' + (c.reviewed ? '사범님 확인 완료' : '사범님 확인 중') + '">'
+          + inner + '</button>';
+      } else {
+        var inner2 = '<span class="st-slot"><span class="st-day">' + d + '일</span>'
+          + (key === today ? '<span class="st-today-tag">오늘</span>' : '') + '</span>'
+          + '<span class="st-meta"></span>';
+        html += '<div class="' + cls + '" aria-label="' + esc(fmtKorean(key)) + (key === today ? ' 오늘' : '') + '">' + inner2 + '</div>';
       }
-      if (c) html += '<button type="button" class="' + cls + '" data-day="' + key + '" aria-label="' + fmtKorean(key) + ' 인증 ' + certTotal(c) + '포인트">' + inner + '</button>';
-      else html += '<div class="' + cls + '" aria-label="' + fmtKorean(key) + '">' + inner + '</div>';
     }
     box.innerHTML = html;
     paintCalDetail();
@@ -1234,7 +1277,7 @@
     if (!key) {
       var done = Object.keys(state.certs || {}).length;
       el.innerHTML = done
-        ? '궁금한 날짜의 <b>도장</b>을 눌러 보세요. 인증한 날은 붉은 도장이 찍혀 있어요.'
+        ? '궁금한 날짜의 <b>도장</b>을 누르면 그날의 인증을 볼 수 있어요. 인증한 날은 도장이 찍혀 있어요.'
         : '아직 찍힌 도장이 없어요. 오늘 첫 스탬프를 찍어 보세요!';
       return;
     }
@@ -1811,7 +1854,7 @@
   /* ---------- 시작 ---------- */
   function boot() {
     if (!LINK_OK) {
-      notice('이 링크는 홈트 교실 주소가 빠져 있습니다. 사범님께 받은 링크를 다시 열어 주세요.', 'warn');
+      notice('이 링크는 수련 노트 주소가 빠져 있습니다. 사범님께 받은 링크를 다시 열어 주세요.', 'warn');
       $('gate').hidden = false;
       $('gGo').disabled = true;
       return;
