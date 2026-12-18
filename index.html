@@ -150,7 +150,9 @@
     .drawer-backdrop.open { display: flex; }
     .drawer {
       width: min(760px, 96vw); height: 100%; background: #1e293b; color: var(--text);
-      border-left: 1.5px solid #334155; display: flex; flex-direction: column; padding: 16px;
+      border-left: 1.5px solid #334155; display: flex; flex-direction: column;
+      /* v79: 아이폰 PWA 상태바(노치)와 헤더가 겹치지 않도록 세이프 에어리어만큼 위 여백을 확보 */
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
       box-shadow: -8px 0 28px rgba(0,0,0,0.5);
     }
     .drawer-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #334155; }
@@ -973,27 +975,37 @@
     }
     .drawer { width: min(880px, 97vw); }
 
-    /* ---------- 1단계: 허브(3개 큰 메뉴) ---------- */
+    /* ---------- 1단계: 허브 (2열 3구역 컴팩트 그리드 · v79 / Patch 1.0.79) ---------- */
     .drawer-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
     .drawer-view[hidden] { display: none; }
-    .hub-body { padding: 14px 0 0; }
-    .hub-lead {
-      margin: 0 2px 12px;
-      font-size: 12.5px;
+    .hub-body { padding: 12px 0 0; }
+    .hub-sections { display: block; }
+    .hub-section { margin: 0 0 13px; }
+    .hub-section-title {
+      margin: 0 2px 6px;
+      font-size: 12px;
       font-weight: 800;
       color: #64748b;
       letter-spacing: -0.2px;
+      line-height: 1.3;
+    }
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: stretch;
     }
     .hub-card {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      position: relative;
+      display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       width: 100%;
-      margin: 0 0 11px;
-      padding: 16px 15px;
+      min-width: 0;
+      margin: 0;
+      padding: 10px 9px;
       border: 1.5px solid #dbe4f0;
-      border-radius: 17px;
+      border-radius: 14px;
       background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
       color: #0f172a;
       font-family: inherit;
@@ -1004,42 +1016,51 @@
     }
     .hub-card:hover {
       border-color: #93c5fd;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.14);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.14);
       transform: translateY(-1px);
     }
     .hub-card:active { transform: translateY(0); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); }
     .hub-ico {
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       background: #eff6ff;
-      font-size: 23px;
+      font-size: 18px;
       line-height: 1;
     }
-    .hub-card.pickup .hub-ico { background: #ecfdf5; }
-    .hub-card.events .hub-ico { background: #fef3c7; }
-    .hub-card.fees .hub-ico { background: #f5f3ff; }
-    .hub-text { min-width: 0; }
+    .hub-card.attend .hub-ico { background: #eff6ff; }
+    .hub-card.pickup .hub-ico { background: #fef3c7; }
+    .hub-card.events .hub-ico { background: #fce7f3; }
+    .hub-card.fees .hub-ico { background: #dcfce7; }
+    .hub-card.sync .hub-ico { background: #f1f5f9; }
+    .hub-card.home .hub-ico { background: #dbeafe; }
+    .hub-card.trial .hub-ico { background: #fee2e2; }
+    .hub-card.entry .hub-ico { background: #f3e8ff; }
+    .hub-card.manual .hub-ico { background: #ecfdf5; }
+    .hub-text { min-width: 0; flex: 1 1 auto; }
     .hub-title {
       display: block;
-      font-size: 16.5px;
+      font-size: 14px;
       font-weight: 900;
       letter-spacing: -0.4px;
-      line-height: 1.2;
+      line-height: 1.25;
+      word-break: keep-all;
     }
     .hub-sub {
       display: block;
-      margin-top: 4px;
-      font-size: 11.5px;
+      margin-top: 2px;
+      font-size: 10.5px;
       font-weight: 700;
       color: #64748b;
-      line-height: 1.45;
+      line-height: 1.35;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
       word-break: keep-all;
     }
-    .hub-arrow { font-size: 21px; font-weight: 900; color: #94a3b8; line-height: 1; }
     .hub-hint {
       margin: 5px 2px 2px;
       font-size: 11px;
@@ -1047,6 +1068,18 @@
       color: #94a3b8;
       line-height: 1.5;
       word-break: keep-all;
+    }
+    /* 좁은 폰(360~380px)에서 2열 카드 글자가 넘치지 않게 살짝 줄임 */
+    @media (max-width: 380px) {
+      .hub-grid { gap: 7px; }
+      .hub-card { padding: 9px 8px; gap: 7px; border-radius: 13px; }
+      .hub-ico { width: 30px; height: 30px; border-radius: 9px; font-size: 16px; }
+      .hub-title { font-size: 13px; letter-spacing: -0.5px; }
+      .hub-sub { font-size: 9.5px; letter-spacing: -0.3px; }
+    }
+    /* 아주 좁은 폰(<320px)만 1열 */
+    @media (max-width: 319px) {
+      .hub-grid { grid-template-columns: 1fr; }
     }
     /* ---------- 패치 버전 · 원터치 새로고침 배지 ---------- */
     .patch-row {
@@ -1246,10 +1279,9 @@
     .ma-photo a { display: block; margin-top: 5px; }
     .ma-photo img { display: block; width: 100%; max-width: 320px; height: auto; margin: 0 auto; border: 1px solid #dbeafe; border-radius: 10px; background: #f8fafc; }
     @media (min-width: 760px) {
-      .hub-body > .hub-card { max-width: 680px; margin-left: auto; margin-right: auto; }
-      .hub-body > .manual-btn { max-width: 680px; margin-left: auto; margin-right: auto; }
-      .hub-body > .hub-lead, .hub-body > .hub-hint { max-width: 660px; margin-left: auto; margin-right: auto; }
-      .hub-body > .fs-toggle { max-width: 680px; margin-left: auto; margin-right: auto; }
+      .hub-body > .hub-sections { max-width: 720px; margin-left: auto; margin-right: auto; }
+      .hub-body > .fs-toggle { max-width: 720px; margin-left: auto; margin-right: auto; }
+      .hub-body > .hub-hint, .hub-body > .patch-row { max-width: 716px; margin-left: auto; margin-right: auto; }
     }
 
     /* ---------- ⛶ 전체화면(소프트키 숨기기) 토글 ---------- */
@@ -2609,12 +2641,8 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     @media (max-width: 430px) {
-      .hub-card { padding: 14px 12px; gap: 10px; border-radius: 15px; margin-bottom: 9px; }
-      .hub-ico { width: 40px; height: 40px; border-radius: 12px; font-size: 20px; }
-      .hub-title { font-size: 15.5px; }
-      .hub-sub { font-size: 11px; margin-top: 3px; }
-      .hub-arrow { font-size: 19px; }
-      .hub-lead { font-size: 12px; margin-bottom: 10px; }
+      /* v79: 폰에서는 좌우 여백을 줄여 2열 카드에 글자 자리를 더 줌 */
+      .drawer { padding-left: calc(14px + env(safe-area-inset-left, 0px)); padding-right: calc(14px + env(safe-area-inset-right, 0px)); }
       .level-header { gap: 6px; }
       .level-title { font-size: 13.5px; }
       .back-btn { font-size: 11.5px; padding: 6px 8px; border-radius: 9px; }
@@ -2626,7 +2654,7 @@
     /* =========================================================
        ☁️ 실시간 연동 (도장 여러 폰에서 같은 데이터 보기)
        ========================================================= */
-    .hub-card.sync .hub-ico { background: #ecfeff; }
+    .hub-card.sync .hub-ico { background: #f1f5f9; }
     .sync-badge-btn {
       display: inline-flex;
       align-items: center;
@@ -3138,19 +3166,26 @@
     /* =========================================================
        📸 홈트 인증·시범 영상 & 🎟️ 체험 예약 확인 (v75 / Patch 1.0.75)
        ========================================================= */
-    .hub-card.home .hub-ico { background: #e0f2fe; }
-    .hub-card.trial .hub-ico { background: #fce7f3; }
+    .hub-card.home .hub-ico { background: #dbeafe; }
+    .hub-card.trial .hub-ico { background: #fee2e2; }
 
-    /* `=` 허브 알림 배지 — 미확인 · 대기 (v78 / Patch 1.0.78) */
-    .hub-trow { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    /* `=` 허브 알림 배지 — 미확인 · 대기 (v78 / Patch 1.0.78 · v79 2열 카드 우측 상단 컴팩트 배지) */
+    .hub-trow { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; row-gap: 2px; min-width: 0; }
     .hub-badge {
+      position: absolute; top: 7px; right: 7px;
       display: inline-flex; align-items: center; justify-content: center;
-      padding: 3px 8px; border-radius: 999px; border: 1.2px solid transparent;
-      font-size: 10.5px; font-weight: 900; letter-spacing: -0.2px; line-height: 1.1; white-space: nowrap;
+      padding: 2px 6px; border-radius: 999px; border: 1.2px solid transparent;
+      font-size: 9.5px; font-weight: 900; letter-spacing: -0.2px; line-height: 1.15; white-space: nowrap;
     }
     .hub-badge[hidden] { display: none; }
-    .hub-badge.home { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
-    .hub-badge.trial { background: #fce7f3; border-color: #f9a8d4; color: #9d174d; }
+    .hub-badge.home { background: #ef4444; border-color: #ef4444; color: #ffffff; }
+    .hub-badge.trial { background: #ef4444; border-color: #ef4444; color: #ffffff; }
+    /* 배지가 보일 때만 제목 줄 오른쪽에 배지 너비만큼 자리를 비워 글자·배지가 겹치지 않게 함 (v79) */
+    .hub-card.has-badge .hub-trow { padding-right: var(--hub-badge-w, 42px); }
+    @media (max-width: 380px) {
+      .hub-badge { top: 5px; right: 5px; padding: 2px 5px; font-size: 9px; }
+      .hub-card.has-badge .hub-trow { padding-right: var(--hub-badge-w, 36px); }
+    }
 
     /* 홈트 인증 카드 */
     .ht-card {
@@ -3352,6 +3387,92 @@
           <button class="small-btn gray" type="button" onclick="closeDrawer()">닫기 ✕</button>
         </div>
         <div class="drawer-body hub-body" id="drawerHubBody">
+          <div class="hub-sections">
+            <section class="hub-section" aria-label="도장 운영">
+              <p class="hub-section-title">도장 운영</p>
+              <div class="hub-grid">
+                <button class="hub-card attend" type="button" onclick="switchCategory('attend')">
+                  <span class="hub-ico" aria-hidden="true">📋</span>
+                  <span class="hub-text">
+                    <span class="hub-title">출석체크</span>
+                    <span class="hub-sub">명단·장기결석·백업</span>
+                  </span>
+                </button>
+                <button class="hub-card pickup" type="button" onclick="switchCategory('pickup')">
+                  <span class="hub-ico" aria-hidden="true">🚌</span>
+                  <span class="hub-text">
+                    <span class="hub-title">차량·도보</span>
+                    <span class="hub-sub">요일·시간대·미탑승</span>
+                  </span>
+                </button>
+                <button class="hub-card events" type="button" onclick="switchCategory('events')">
+                  <span class="hub-ico" aria-hidden="true">🎪</span>
+                  <span class="hub-text">
+                    <span class="hub-title">행사·특강</span>
+                    <span class="hub-sub">신청·입금·대기자</span>
+                  </span>
+                </button>
+                <button class="hub-card fees" type="button" onclick="switchCategory('fees')">
+                  <span class="hub-ico" aria-hidden="true">💳</span>
+                  <span class="hub-text">
+                    <span class="hub-title">월 회비</span>
+                    <span class="hub-sub">수련비·도복·일할</span>
+                  </span>
+                </button>
+              </div>
+            </section>
+            <section class="hub-section" aria-label="학부모 · 홍보">
+              <p class="hub-section-title">학부모 · 홍보</p>
+              <div class="hub-grid">
+                <button class="hub-card home" type="button" onclick="switchCategory('hometrain')">
+                  <span class="hub-ico" aria-hidden="true">📸</span>
+                  <span class="hub-text">
+                    <span class="hub-trow">
+                      <span class="hub-title">홈트 인증</span>
+                      <span class="hub-badge home" id="hubBadgeHome" hidden></span>
+                    </span>
+                    <span class="hub-sub">스탬프·시범영상</span>
+                  </span>
+                </button>
+                <button class="hub-card trial" type="button" onclick="switchCategory('trial')">
+                  <span class="hub-ico" aria-hidden="true">🎟️</span>
+                  <span class="hub-text">
+                    <span class="hub-trow">
+                      <span class="hub-title">체험 예약</span>
+                      <span class="hub-badge trial" id="hubBadgeTrial" hidden></span>
+                    </span>
+                    <span class="hub-sub">QR 명함 예약 확인</span>
+                  </span>
+                </button>
+              </div>
+            </section>
+            <section class="hub-section" aria-label="기기 · 설정">
+              <p class="hub-section-title">기기 · 설정</p>
+              <div class="hub-grid">
+                <button class="hub-card sync" type="button" onclick="switchCategory('sync')">
+                  <span class="hub-ico" aria-hidden="true">☁️</span>
+                  <span class="hub-text">
+                    <span class="hub-title">실시간 연동</span>
+                    <span class="hub-sub">사범·관장님 동기화</span>
+                  </span>
+                </button>
+                <button class="hub-card entry" type="button" onclick="openEntryMode()" aria-label="출석 전용 모드(입구용) 열기">
+                  <span class="hub-ico" aria-hidden="true">🚪</span>
+                  <span class="hub-text">
+                    <span class="hub-title">입구용 모드</span>
+                    <span class="hub-sub">출석 키오스크 이동</span>
+                  </span>
+                </button>
+                <button class="hub-card manual" type="button" onclick="openManual()" aria-label="사용 설명서 열기">
+                  <span class="hub-ico" aria-hidden="true">📖</span>
+                  <span class="hub-text">
+                    <span class="hub-title">사용 설명서</span>
+                    <span class="hub-sub">쉬운 사용 안내</span>
+                  </span>
+                </button>
+              </div>
+            </section>
+          </div>
           <button class="fs-toggle" id="fsToggleBtn" type="button" onclick="toggleFullscreen()" aria-pressed="false">
             <span class="fs-ico" aria-hidden="true">⛶</span>
             <span class="fs-text">
@@ -3360,88 +3481,9 @@
             </span>
             <span class="fs-state" id="fsToggleState">OFF</span>
           </button>
-          <p class="hub-lead">정리할 업무를 선택하세요</p>
-          <button class="hub-card attend" type="button" onclick="switchCategory('attend')">
-            <span class="hub-ico" aria-hidden="true">📋</span>
-            <span class="hub-text">
-              <span class="hub-title">출석체크</span>
-              <span class="hub-sub">오늘 등·하원 · 월별 현황 · 수련생·휴관 · 문자 · 장기결석 · 백업</span>
-            </span>
-            <span class="hub-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="hub-card pickup" type="button" onclick="switchCategory('pickup')">
-            <span class="hub-ico" aria-hidden="true">🚌</span>
-            <span class="hub-text">
-              <span class="hub-title">차량·도보 픽업</span>
-              <span class="hub-sub">요일·시간대별 차량/도보 일정 · 미탑승 체크 · 오늘만 추가 · 알람</span>
-            </span>
-            <span class="hub-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="hub-card events" type="button" onclick="switchCategory('events')">
-            <span class="hub-ico" aria-hidden="true">🎪</span>
-            <span class="hub-text">
-              <span class="hub-title">행사·특강·미납금</span>
-              <span class="hub-sub">신청 명단 · 이름 검색 · 입금·미납 집계 · 특강 출석</span>
-            </span>
-            <span class="hub-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="hub-card fees" type="button" onclick="switchCategory('fees')">
-            <span class="hub-ico" aria-hidden="true">💳</span>
-            <span class="hub-text">
-              <span class="hub-title">월 회비·도복비 관리</span>
-              <span class="hub-sub">월별 수련비 입금·미납 · 도복·용품비 관리 · 이름 검색</span>
-            </span>
-            <span class="hub-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="hub-card sync" type="button" onclick="switchCategory('sync')">
-            <span class="hub-ico" aria-hidden="true">☁️</span>
-            <span class="hub-text">
-              <span class="hub-title">실시간 연동</span>
-              <span class="hub-sub">사범님·관장님 폰에서 출석·픽업·회비를 1초 안에 함께 보기 (무료)</span>
-            </span>
-            <span class="hub-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="hub-card home" type="button" onclick="switchCategory('hometrain')">
-            <span class="hub-ico" aria-hidden="true">📸</span>
-            <span class="hub-text">
-              <span class="hub-trow">
-                <span class="hub-title">홈트 인증·시범 영상</span>
-                <span class="hub-badge home" id="hubBadgeHome" hidden></span>
-              </span>
-              <span class="hub-sub">부모님 수련 인증 확인·영상 저장·정리 · 시범 영상 관리 · 학부모 링크</span>
-            </span>
-            <span class="hub-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="hub-card trial" type="button" onclick="switchCategory('trial')">
-            <span class="hub-ico" aria-hidden="true">🎟️</span>
-            <span class="hub-text">
-              <span class="hub-trow">
-                <span class="hub-title">체험 예약 확인</span>
-                <span class="hub-badge trial" id="hubBadgeTrial" hidden></span>
-              </span>
-              <span class="hub-sub">QR 명함 체험 예약 · 날짜·나이·인원 · 대기/확정/완료</span>
-            </span>
-            <span class="hub-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="manual-btn entry-btn" type="button" onclick="openEntryMode()" aria-label="출석 전용 모드(입구용) 열기">
-            <span class="mb-ico" aria-hidden="true">🚪</span>
-            <span class="mb-text">
-              <span class="mb-title">출석 전용 모드 (입구용)</span>
-              <span class="mb-sub">출석체크만 하는 키오스크 화면으로 이동</span>
-            </span>
-            <span class="mb-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="manual-btn" type="button" onclick="openManual()" aria-label="사용 설명서 열기">
-            <span class="mb-ico" aria-hidden="true">📖</span>
-            <span class="mb-text">
-              <span class="mb-title">사용 설명서</span>
-              <span class="mb-sub">출석체크·차량 픽업 방법만 쉽게 보기</span>
-            </span>
-            <span class="mb-arrow" aria-hidden="true">›</span>
-          </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.78 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.79 🔄</span>
           </div>
         </div>
       </div>
@@ -4201,6 +4243,18 @@
       if (hb) { hb.textContent = '미확인 ' + c.home; hb.hidden = !(c.home > 0); }
       const tb = document.getElementById('hubBadgeTrial');
       if (tb) { tb.textContent = '대기 ' + c.trial; tb.hidden = !(c.trial > 0); }
+      /* v79: 배지가 보이는 카드는 제목 줄에 배지 너비만큼 오른쪽 여백을 줘 겹침을 막습니다. */
+      [hb, tb].forEach(function (b) {
+        if (!b) return;
+        const card = b.closest ? b.closest('.hub-card') : null;
+        if (!card) return;
+        card.classList.toggle('has-badge', !b.hidden);
+        if (!b.hidden && b.offsetWidth > 0) {
+          card.style.setProperty('--hub-badge-w', (b.offsetWidth + 8) + 'px');
+        } else if (b.hidden) {
+          card.style.removeProperty('--hub-badge-w');
+        }
+      });
     }
     function tkpShowSectionDom(cat) {
       activeCategory = DRAWER_CATEGORY_TITLES[cat] ? cat : 'attend';
