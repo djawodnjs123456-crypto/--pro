@@ -2252,6 +2252,117 @@
 
   paintCats();
   boot();
+
+  /* ---------- 자동 최신 패치 적용 (v86 / Patch 1.0.86) ----------
+     부모님이 새로고침(↻)을 누르지 않아도 새 패치가 배포되면 열려 있는 화면이 알아서
+     최신 버전으로 한 번 새로고침됩니다. 자동 로그인(tkpht_login_v1)은 localStorage 에
+     그대로 남아 있어 새로고침 뒤에도 그대로 입장됩니다.
+     · 서비스워커(./sw.js)는 hometrain HTML 을 항상 네트워크에서 최신본으로 먼저 받아옵니다.
+     · pageshow · visibilitychange(탭으로 돌아올 때) · online · 5분마다 reg.update()
+     · 새 서비스워커가 이어받으면(controllerchange) sessionStorage 시간 기록으로 무한 루프를
+       막고 딱 한 번만 새로고침합니다.
+     · 업로드 중(올리는 중·고른 사진/영상 있음) · 입력칸에 쓰는 중 · 사진/영상·스탬프 연출
+       중이면 그게 끝난 뒤로 미룹니다. */
+  var SW_RELOAD_GUARD = 'tkpht_sw_reload_v1';
+  var swReg = null, swPendingReload = false, swReloadTimer = null;
+
+  function swElVisible(el) {
+    if (!el) return false;
+    try { return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length); } catch (e) { return false; }
+  }
+  function swUserBusy() {
+    try {
+      var p = state.pending;
+      if (p && (p.busy || (p.photos && p.photos.length) || p.video)) return true;
+      var ae = document.activeElement;
+      if (ae && swElVisible(ae)) {
+        var tag = String(ae.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || ae.isContentEditable) return true;
+      }
+      if ($('gate') && !$('gate').hidden) {
+        if ($('gName') && String($('gName').value || '').trim()) return true;
+        if ($('gD4') && String($('gD4').value || '').trim()) return true;
+        if ($('gPick') && !$('gPick').hidden) return true;
+      }
+      if ($('photoBack') && !$('photoBack').hidden) return true;
+      if ($('playerBack') && !$('playerBack').hidden) return true;
+      if ($('stampFx') && $('stampFx').classList.contains('show')) return true;
+      if ($('stampBoardFx') && $('stampBoardFx').classList.contains('show')) return true;
+    } catch (e) {}
+    return false;
+  }
+  function swReloadOnce() {
+    /* sessionStorage 시간 기록 — 15초 안에 두 번 이상 새로고침하지 않아 무한 루프가 없습니다. */
+    try {
+      var last = Number(sessionStorage.getItem(SW_RELOAD_GUARD) || 0);
+      if (last && (Date.now() - last) < 15000) return false;
+      sessionStorage.setItem(SW_RELOAD_GUARD, String(Date.now()));
+    } catch (e) {}
+    try { location.reload(); } catch (e) { try { location.href = location.href; } catch (e2) {} }
+    return true;
+  }
+  function swApplyPendingReload() {
+    if (!swPendingReload) return;
+    if (swUserBusy()) return;
+    /* 방금 새로고침한 지 15초가 안 지났으면(가드) 미뤄 두었다가 그 뒤에 다시 시도합니다. */
+    if (!swReloadOnce()) return;
+    swPendingReload = false;
+    clearInterval(swReloadTimer);
+    swReloadTimer = null;
+  }
+  function swScheduleReload() {
+    swPendingReload = true;
+    swApplyPendingReload();
+    if (!swPendingReload) return;
+    clearInterval(swReloadTimer);
+    swReloadTimer = setInterval(swApplyPendingReload, 700);
+  }
+  function swCheckUpdate() {
+    try {
+      if (swReg && typeof swReg.update === 'function') { swReg.update().catch(function () {}); return; }
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+        navigator.serviceWorker.getRegistration().then(function (r) {
+          if (r) { swReg = r; try { r.update().catch(function () {}); } catch (e) {} }
+          else swRegister();
+        }).catch(function () {});
+      } else swRegister();
+    } catch (e) {}
+  }
+  function swRegister() {
+    try {
+      if (!('serviceWorker' in navigator) || !navigator.serviceWorker.register) return;
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        swReg = reg;
+        try { reg.update().catch(function () {}); } catch (e) {}
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function swSetup() {
+    if (!('serviceWorker' in navigator)) return;
+    /* 이미 예전 서비스워커가 이 화면을 쓰고 있던 기기인지 먼저 기억합니다.
+       처음 방문한 기기에서 서비스워커가 새로 붙을 때는 새로고침하지 않습니다. */
+    var hadController = !!navigator.serviceWorker.controller;
+    try {
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController) { hadController = true; return; }
+        swScheduleReload();   /* 새 패치로 교체됨 → (하던 일이 없으면) 한 번 새로고침 */
+      });
+    } catch (e) {}
+    swRegister();
+    window.addEventListener('pageshow', function () { swCheckUpdate(); swApplyPendingReload(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') { swCheckUpdate(); swApplyPendingReload(); }
+    });
+    window.addEventListener('online', function () { swCheckUpdate(); });
+    setInterval(function () {
+      if (document.visibilityState === 'visible' && navigator.onLine !== false) swCheckUpdate();
+    }, 5 * 60 * 1000);
+    /* 입력·업로드가 끝나는 순간 미뤄 둔 새로고침을 바로 적용합니다. */
+    document.addEventListener('change', function () { setTimeout(swApplyPendingReload, 30); });
+    document.addEventListener('input', function () { setTimeout(swApplyPendingReload, 30); });
+    document.addEventListener('focusout', function () { setTimeout(swApplyPendingReload, 30); });
+  }
+  swSetup();
 })();
 </script>
 </body>
