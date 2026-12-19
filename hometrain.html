@@ -333,7 +333,25 @@
   }
   .submit-btn:active { transform: translateY(1px); }
   .submit-btn[disabled] { background: #CBD5E1; color: #fff; box-shadow: none; cursor: default; }
-  .fine { margin: 10px 1px 0; font-size: 11.5px; font-weight: 600; color: var(--faint); line-height: 1.6; }
+  /* 연속 보너스 안내 (v81 — 또렷하게 읽히는 따뜻한 강조 박스) */
+  .bonus-note {
+    display: flex; align-items: flex-start; gap: 8px;
+    margin: 12px 0 0; padding: 11px 12px; border-radius: 13px;
+    background: #FFFBEB; border: 1.5px solid #FDE68A; color: #1E293B;
+    font-size: 13px; font-weight: 700; line-height: 1.55; letter-spacing: -0.2px;
+  }
+  .bonus-note .bn-ic { flex: 0 0 auto; font-size: 15px; line-height: 1.45; }
+  .bonus-note .bn-tx { min-width: 0; }
+  .bonus-note b { color: #92400E; font-weight: 900; }
+  .bonus-note .bn-em {
+    display: inline-block; margin-top: 2px; padding: 1px 8px 2px; border-radius: 8px;
+    background: #FEF3C7; border: 1px solid #FCD34D; color: #92400E;
+    font-size: 13.5px; font-weight: 900; letter-spacing: -0.2px;
+  }
+  @media (max-width: 420px) {
+    .bonus-note { padding: 10px 11px; font-size: 13px; }
+    .bonus-note .bn-em { font-size: 13px; }
+  }
 
   /* ---------- 스탬프판 (1일~말일 점선 원) ---------- */
   .stamp-card { padding: 15px 12px 13px; margin-bottom: 12px; }
@@ -681,7 +699,10 @@
         <div class="previews" id="previews"></div>
         <div class="upload-msg" id="uploadMsg" role="status"></div>
         <button type="button" class="submit-btn" id="btnSubmit" disabled>📸 스탬프 찍기</button>
-        <p class="fine">하루 1번 인증할 수 있어요 · 인증하면 <b>+100P</b>, 어제도 인증했다면 <b>연속 보너스 +100P</b>!</p>
+        <div class="bonus-note" id="bonusNote" role="note">
+          <span class="bn-ic" aria-hidden="true">🔥</span>
+          <span class="bn-tx">하루 1번 인증할 수 있어요 · 인증하면 <b>+100P</b>, 어제도 인증했다면 <b class="bn-em">연속 보너스 +100P!</b></span>
+        </div>
       </div>
 
       <div class="card history-card">
