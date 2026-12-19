@@ -49,8 +49,17 @@ function cachePutSafe(key, res) {
 async function hometrainNetworkFirst(req) {
   let fresh = null;
   try {
-    /* cache: 'no-store' — 브라우저 HTTP 캐시도 건너뛰고 항상 서버에서 최신 hometrain HTML 을 받습니다. */
-    fresh = await fetch(req, { cache: 'no-store' });
+    /* cache: 'no-store' — 브라우저 HTTP 캐시도 건너뛰고 항상 서버에서 최신 hometrain HTML 을 받습니다.
+       redirect: 'follow' — /hometrain.html → /hometrain 308 리디렉션도 서비스워커 안에서 따라가
+       최종 200 HTML 을 받습니다 (내비게이션 요청을 그대로 fetch 하면 리디렉션 응답(opaqueredirect)이 되어
+       최신본을 못 받고 캐시로 떨어지므로, 일반 GET 요청으로 새로 만들어 보냅니다). */
+    fresh = await fetch(new Request(req.url, {
+      method: 'GET',
+      cache: 'no-store',
+      redirect: 'follow',
+      credentials: 'same-origin',
+      headers: { 'Accept': 'text/html,application/xhtml+xml' }
+    }));
   } catch (err) { fresh = null; }
 
   if (fresh && fresh.ok) {
