@@ -14933,7 +14933,7 @@
         allBtn.disabled = !list.length;
       }
       if (!q && !htPtGrade) {
-        box.innerHTML = '<div class="pt-hint">이름이나 학년을 입력하면 재원 수련생의 <b>현재 보유 포인트</b>가 바로 나옵니다.<br>여러 명을 골라 <b>전체 선택</b>으로 한 번에 차감·추가할 수도 있어요.</div>';
+        box.innerHTML = '<div class="pt-hint">이름을 입력하거나 위에서 학년 칩을 누르면 재원 수련생의 <b>현재 보유 포인트</b>가 바로 나옵니다.<br>여러 명을 골라 <b>전체 선택</b>으로 한 번에 차감·추가할 수도 있어요.</div>';
         return;
       }
       if (!list.length) {
@@ -15402,7 +15402,7 @@
         + '</div>';
       html += '<div class="sv-card" id="htPtCard">'
         + '<div class="sv-card-head"><span class="t">🎁 포인트·보상 관리</span><span class="rt" id="ptMeta"></span></div>'
-        + '<div class="pt-search"><input id="ptSearch" type="search" placeholder="이름 검색 (예: 홍길동 · 초1)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="수련생 이름 검색" oninput="htPtInput(this.value)" value="' + esc(htPtQuery) + '" /></div>'
+        + '<div class="pt-search"><input id="ptSearch" type="search" placeholder="이름 검색 (예: 홍길동)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="수련생 이름 검색" oninput="htPtInput(this.value)" value="' + esc(htPtQuery) + '" /></div>'
         + '<div class="pt-grades" id="ptGrades" role="group" aria-label="학년별 보기"></div>'
         + '<div class="pt-selbar">'
         + '<span class="pt-selcount" id="ptSelCount">0명 선택</span>'
