@@ -35,12 +35,12 @@
 | `index.html` | 앱 본체 (단일 파일, 서버·로그인 불필요) |
 | `entry.html` | 출석 전용 키오스크(입구용) — 번호 키패드·출석 확인만. **1명이어도 자동 처리하지 않고 `출석 확인`을 눌러야 등원**(v55). 가로 화면은 출석·키패드 두 칸, 높이 520px 이하에서는 자동 축소 |
 | `install.html` | 홈 화면/바탕화면 설치 안내 페이지 |
-| `hometrain.html` | 학부모용 홈트 교실 · 차오름 수련 노트 (v89) — 아이 이름+보호자 번호 뒤 4자리로 입장, 사범님 시범 영상(분류별), 오늘의 수련 인증(사진 최대 2장 + 1분 30초 영상 최대 1개 함께 → 스탬프·포인트), 인증 제출 시 실제 잉크 도장 씰 쾅! 연출 · 지도진 확인 완료 후 누적 포인트 적립 · `📲 바탕화면에 앱으로 깔기` (전용 앱 아이콘·PWA 설치 안내) |
+| `hometrain.html` | 학부모용 홈트 교실 · 차오름 수련 노트 (v90) — 아이 이름+보호자 번호 뒤 4자리로 입장, 사범님 시범 영상(분류별), 오늘의 수련 인증(사진 최대 2장 + 1분 30초 영상 최대 1개 함께 → 스탬프·포인트), 인증 제출 시 실제 잉크 도장 씰 쾅! 연출 · 지도진 확인 완료 후 누적 포인트 적립 · `📲 바탕화면에 앱으로 깔기` (전용 앱 아이콘·PWA 설치 안내) |
 | `hometrain-manifest.json` | 수련 노트 전용 PWA 매니페스트 (`차오름 수련 노트` / `수련 노트`, `start_url: ./hometrain?k=…`, `scope: ./hometrain`, `display: standalone`, `#0B1B33`) |
 | `icons/hometrain-180.png` · `-192.png` · `-512.png` | 수련 노트 앱 아이콘 — 네이비 바탕 + 흰 원형 차오름 로고 + `수련노트` 골드 배지(중앙 90% 안전영역) |
 | `vendor/qrcode.min.js` | 📷 수련 노트 QR 생성 라이브러리 (Kazuhiko Arase, MIT) |
 | `manifest.json` | PWA 매니페스트 (`태권체크 PRO`, `start_url: ./`, `scope: ./`) |
-| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v89'`) |
+| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v90'`) |
 | `icon.svg`, `icon-192.png`, `icon-512.png` | 앱 아이콘 |
 
 ## 데이터
@@ -358,3 +358,9 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
   - 도장 부착용 완성본: `/workspace/downloads/chaoreum-hometrain-qr-poster.png` (**2400×3200**, 앱과 같은 `htDrawQrPoster`로 생성 · QR 디코드 검증).
 - **`sw.js`** `CACHE_NAME = 'tkpro-v89'` — 사전 캐시에 `vendor/qrcode.min.js` · `hometrain-manifest.json` · `icons/hometrain-*.png?v=1` 추가. hometrain 자동 최신 패치(v86) 네트워크 우선은 그대로입니다.
 - 검증: `verify_v89.py` — 로컬(127.0.0.1) 및 라이브 `https://taekwoncheck-pro.pages.dev/` 390×844 · 1280×800, 가짜 RTDB(실제 `0000_9f628p` 방은 건드리지 않음): manifest 200·필드 · 아이콘 200 · 설치 버튼 노출/숨김(standalone) · 모달 열기/닫기(✕·확인·Esc·배경) · `beforeinstallprompt` 즉시 실행 · 카톡/인스타/아이폰 분기 · `?k=` 기억 · 320/390/1280 가로 넘침 0 · QR 모달 캔버스 렌더링 · 저장 PNG 1500×2000 · 다운로드 PNG QR 디코드 = 라이브 링크 · 콘솔 오류 0 · esprima 문법 검사. 스크린샷 `downloads/tkpro-v89-hometrain-login-install-390.png` · `tkpro-v89-hometrain-install-modal-390.png` · `tkpro-v89-index-qr-modal-390.png` · `tkpro-v89-index-qr-modal-1280.png` · `downloads/chaoreum-hometrain-qr-poster.png`
+
+## 🖼️ 수련 노트 탭 아이콘(파비콘) (v90 / Patch 1.0.90)
+
+- `hometrain.html` `<head>`에 수련 노트 전용 아이콘을 연결했습니다 — `<link rel="icon" type="image/png" sizes="192x192" href="./icons/hometrain-192.png?v=1" />` · `<link rel="shortcut icon" href="./icons/hometrain-192.png?v=1" />`. 그동안 아이콘 링크가 없어 브라우저가 루트 `/favicon.ico`(태권체크 아이콘)를 먼저 받아 QR로 접속할 때 잠깐 태권체크 아이콘이 떴습니다.
+- **`sw.js`** `CACHE_NAME = 'tkpro-v90'` (아이콘 파일은 이미 사전 캐시 `./icons/hometrain-192.png?v=1`에 포함) · **`index.html`** `Patch 1.0.90 🔄`.
+- 검증: `verify_v90.py` — 로컬(127.0.0.1) + 라이브 `https://taekwoncheck-pro.pages.dev/hometrain`: `link[rel="icon"]`·`link[rel="shortcut icon"]`이 `hometrain-192.png`를 가리키고 200 `image/png` · 루트 `/favicon.ico` 요청 없음 · esprima 문법 검사 · 실제 `0000_9f628p` 방은 건드리지 않음.
