@@ -1868,6 +1868,7 @@
   function certPath(date) { return basePath() + '/homeTrainLogs/' + state.kid.id + '/' + date; }
   async function submitCert() {
     if (!state.kid || state.pending.busy) return;
+    primeAudio();   /* v83: 탭 제스처 안에서 오디오 잠금 해제 */
     var today = todayKey();
     if (state.certs[today]) { toast('오늘은 이미 스탬프를 찍었어요'); return; }
     var p = state.pending;
@@ -1947,6 +1948,17 @@
       gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
       osc.connect(gain); gain.connect(audioCtx.destination);
       osc.start(t); osc.stop(t + 0.26);
+    } catch (e) {}
+  }
+  /* v83: iOS 사파리는 사용자 탭(제스처) 안에서 AudioContext 를 만들거나 resume 해야
+     소리가 납니다. 제출 버튼 탭 순간(비동기 대기 전)에 미리 열어 두어, 0.9초 뒤
+     impact 순간의 타격음(thumpSound)이 아이폰에서도 나게 합니다. */
+  function primeAudio() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
     } catch (e) {}
   }
   function playStampFx(rec) {
