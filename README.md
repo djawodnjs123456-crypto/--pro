@@ -377,3 +377,13 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - **`sw.js`** — `CACHE_NAME = 'tkpro-v91'`.
 - 도장 부착용 포스터 `downloads/chaoreum-hometrain-qr-poster.png`(2400×3200)를 새 주소로 재생성하고 cv2 QR 디코드로 새 URL 일치를 확인했습니다.
 - 검증: `verify/chaoreum/verify_note_v91.py` (local / live) — `/note/` manifest·sw·icon 200 · `<link rel="icon">` · 설치 버튼·모달·standalone 숨김 · 서비스워커 scope `/note/` · 콘솔 오류 0 · 가로 넘침 0(390×844·1280×800) · `taekwoncheck-pro` QR 모달 새 주소 표시 · 저장 PNG QR 디코드 일치.
+
+## 👧👦 수련 노트 형제·자매 1탭 전환 (v92 / Patch 1.0.92)
+
+- `hometrain.html` · `chaoreum-card/note/index.html` 공통 적용 — 로그인 후 상단 학생 카드 안에 형제·자매 전환 줄(1명: `이름` + `+ 형제·자매 추가`, 2명 이상: `이름 | 이름 | + 추가` + 작은 `관리`).
+- 다른 아이 칩을 1번 탭하면 저장된 `이름 + 보호자 번호 뒷 4자리`로 명단을 다시 검증(`verifySavedKid` → `matchStudents`)해 즉시 전환 — 이전 아이의 인증·포인트 구독을 끊고(`unsubCerts`) 새 아이의 스탬프판·누적 포인트·오늘 인증 상태를 보여 줍니다(보던 메뉴 유지). 명단에서 삭제·휴관된 아이는 목록에서 정리 + 안내 토스트.
+- `+ 형제·자매 추가` → 위쪽 `← 돌아가기` 가 있는 입장 카드(추가 모드) — 성공 시 기존 아이를 유지한 채 목록에 추가하고 새 아이로 엽니다.
+- **개인정보:** 기기 저장 `tkpht_saved_kids_v1:<ROOM>`(도장 방별) — 이 기기에서 이름+뒷 4자리 입장을 통과한 아이만 저장. 뒷 4자리만 같은 제3자는 자동으로 뜨지 않습니다.
+- `관리` 모달에서 `이 기기에서 빼기`(비활성·활성·마지막 아이 모두 처리) · 새로고침 후 유지.
+- **`sw.js`** `CACHE_NAME = 'tkpro-v92'` · **`index.html`** `Patch 1.0.92 🔄` · `/note/` 는 `chaoreum-note-v2`.
+- 검증: `verify/chaoreum/verify_note_v92.py` (local / live) — 390×844, 가짜 SDK·가짜 RTDB(`test_room`)만 사용(실제 `0000_9f628p` 방 미접촉).

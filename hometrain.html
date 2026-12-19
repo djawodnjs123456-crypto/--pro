@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#0B1B33" />
 <!-- v89 / Patch 1.0.89: 수련 노트 전용 바탕화면 앱(PWA) -->
 <!-- v90 / Patch 1.0.90: 탭 아이콘(파비콘)을 수련 노트 전용 아이콘으로 (루트 /favicon.ico 태권체크 아이콘이 잠깐 뜨던 문제 수정) -->
+<!-- v92 / Patch 1.0.92: 형제·자매 1탭 전환(기기 저장 tkpht_saved_kids_v1 · + 형제·자매 추가 · 이 기기에서 빼기) -->
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/hometrain-192.png?v=1" />
 <link rel="shortcut icon" href="./icons/hometrain-192.png?v=1" />
 <link rel="manifest" href="./hometrain-manifest.json?v=1" />
@@ -162,6 +163,13 @@
   .gate .go-btn[disabled] { background: #94A3B8; box-shadow: none; }
   .gate .g-help { margin: 12px 1px 0; font-size: 11.5px; font-weight: 600; color: var(--faint); line-height: 1.6; }
   .gate .g-err { margin: 10px 0 0; font-size: 12.5px; font-weight: 800; color: var(--err); line-height: 1.5; }
+  /* v92 / Patch 1.0.92: 형제·자매 추가로 열었을 때 위쪽 ← 돌아가기 */
+  .gate .g-back {
+    display: inline-flex; align-items: center; gap: 4px; margin: -4px 0 12px -4px;
+    border: 1.5px solid var(--line); background: #fff; color: var(--navy);
+    border-radius: 999px; padding: 8px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+  }
+  .gate .g-back:active { background: #F8FAFC; }
   .pick-kids { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 13px; }
   .pick-kids .lbl { font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 7px; }
   .pick-kid {
@@ -179,16 +187,51 @@
 
   /* ---------- 로그인 후 상단 ---------- */
   .kidbar {
-    display: flex; align-items: center; gap: 11px;
+    display: flex; flex-direction: column; align-items: stretch; gap: 9px;
     background: var(--paper); border: 1.5px solid var(--line); border-radius: 16px;
-    padding: 11px 12px; margin-bottom: 12px;
+    padding: 11px 12px 10px; margin-bottom: 12px;
   }
+  .kidbar-top { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  /* v92 / Patch 1.0.92: 형제·자매 1탭 전환 줄 (평소에는 칩 한 줄만) */
+  .sib-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; border-top: 1px dashed var(--line); padding-top: 9px; }
+  .sib-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; min-width: 0; }
+  .sib-chip {
+    flex: 0 0 auto; border: 1.5px solid var(--line); background: #fff; color: var(--text);
+    border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 800; letter-spacing: -0.2px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .sib-chip:active { transform: translateY(1px); }
+  .sib-chip.on { background: var(--navy); border-color: var(--navy); color: #fff; box-shadow: 0 4px 12px rgba(11, 27, 51, 0.18); }
+  .sib-add {
+    flex: 0 0 auto; border: 1.5px dashed var(--blue-line); background: var(--blue-soft); color: var(--blue);
+    border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 800; letter-spacing: -0.2px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .sib-add:active { transform: translateY(1px); }
+  .sib-manage {
+    flex: 0 0 auto; border: 0; background: transparent; color: var(--faint);
+    font-size: 11.5px; font-weight: 800; padding: 6px 2px; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 2px;
+  }
+  .sib-list { display: flex; flex-direction: column; gap: 8px; text-align: left; margin: 0 0 14px; }
+  .sib-item {
+    display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--line);
+    border-radius: 13px; background: var(--bg); padding: 10px 11px;
+  }
+  .sib-item .sib-i-who { min-width: 0; flex: 1 1 auto; }
+  .sib-item .sib-i-who b { display: block; font-size: 14px; font-weight: 900; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sib-item .sib-i-who span { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 1px; }
+  .sib-del {
+    flex: 0 0 auto; border: 1.5px solid var(--err-line); background: var(--err-bg); color: var(--err);
+    border-radius: 999px; padding: 7px 11px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .sib-del:active { transform: translateY(1px); }
   .kidbar .av {
     flex: 0 0 auto; width: 42px; height: 42px; border-radius: 13px;
     background: linear-gradient(135deg, #14294A, #1D3B6B); color: #E4CFA4;
     display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900;
   }
-  .kidbar .who { min-width: 0; }
+  .kidbar .who { min-width: 0; flex: 1 1 auto; }
   .kidbar .who b { display: block; font-size: 16px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kidbar .who span { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 1px; }
   .kidbar .out-btn {
@@ -838,9 +881,10 @@
 
   <!-- 1) 입장 -->
   <section id="gate" class="card gate" hidden>
-    <div class="g-eyebrow">수련생 확인</div>
-    <h2>수련 노트 입장</h2>
-    <p class="g-sub">명단에 등록된 <b>아이 이름</b>과 <b>보호자 전화번호 뒷 4자리</b>를 넣으면 바로 들어갈 수 있어요. 앱 설치도 로그인도 필요 없어요.</p>
+    <button type="button" class="g-back" id="gBack" hidden>← 돌아가기</button>
+    <div class="g-eyebrow" id="gEyebrow">수련생 확인</div>
+    <h2 id="gTitle">수련 노트 입장</h2>
+    <p class="g-sub" id="gSub">명단에 등록된 <b>아이 이름</b>과 <b>보호자 전화번호 뒷 4자리</b>를 넣으면 바로 들어갈 수 있어요. 앱 설치도 로그인도 필요 없어요.</p>
     <div class="field">
       <label for="gName">아이 이름</label>
       <input class="inp" id="gName" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="예: 홍길동" maxlength="20" />
@@ -852,7 +896,7 @@
     <button type="button" class="go-btn" id="gGo">입장하기</button>
     <p class="g-err" id="gErr" hidden></p>
     <div class="pick-kids" id="gPick" hidden></div>
-    <p class="g-help">이름·번호가 기억 안 나시면 사범님께 말씀해 주세요. 입장한 기기에는 다음에도 바로 들어올 수 있게 기억해 둡니다.</p>
+    <p class="g-help" id="gHelp">이름·번호가 기억 안 나시면 사범님께 말씀해 주세요. 입장한 기기에는 다음에도 바로 들어올 수 있게 기억해 둡니다.</p>
     <div class="inst-row">
       <button type="button" class="inst-btn" id="btnInstallGate">📲 바탕화면에 앱으로 깔기</button>
       <p class="inst-sub">카톡으로 열었으면 먼저 <b>다른 브라우저로 열기</b>를 눌러 주세요</p>
@@ -862,12 +906,18 @@
   <!-- 2) 로그인 후 -->
   <section id="main" hidden>
     <div class="kidbar">
-      <div class="av" id="kidAv">🥋</div>
-      <div class="who">
-        <b id="kidName">-</b>
-        <span id="kidMeta">-</span>
+      <div class="kidbar-top">
+        <div class="av" id="kidAv">🥋</div>
+        <div class="who">
+          <b id="kidName">-</b>
+          <span id="kidMeta">-</span>
+        </div>
+        <button type="button" class="out-btn" id="btnLogout">다른 아이로</button>
       </div>
-      <button type="button" class="out-btn" id="btnLogout">다른 아이로</button>
+      <div class="sib-row" id="sibRow">
+        <div class="sib-chips" id="sibChips" role="tablist" aria-label="형제·자매 전환"></div>
+        <button type="button" class="sib-manage" id="btnSibManage" aria-label="이 기기에 저장된 아이 관리">관리</button>
+      </div>
     </div>
 
     <nav class="menu-grid" aria-label="주요 메뉴">
@@ -1030,6 +1080,17 @@
     <button type="button" class="inst-ok" id="instOk">확인</button>
   </div>
 </div>
+<!-- v92 / Patch 1.0.92: 이 기기에 저장된 형제·자매 관리 (이 기기에서 빼기) -->
+<div class="inst-back" id="sibBack" hidden>
+  <div class="inst-box" role="dialog" aria-modal="true" aria-labelledby="sibTitle">
+    <button type="button" class="inst-x" id="sibClose" aria-label="닫기">✕</button>
+    <div class="inst-ic" aria-hidden="true">👧👦</div>
+    <h3 id="sibTitle">이 기기에 저장된 아이</h3>
+    <p class="inst-lead">이 기기에서 <b>이름과 번호 뒷 4자리</b>로 입장을 확인한 아이만 보여요. 빼도 스탬프·포인트 기록은 그대로 남아요.</p>
+    <div class="sib-list" id="sibList"></div>
+    <button type="button" class="inst-ok" id="sibOk">확인</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1040,6 +1101,7 @@
   var DB_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js';
   var LS_DEV = 'tkpht_dev_v1';
   var LS_LOGIN = 'tkpht_login_v1';
+  var LS_KIDS = 'tkpht_saved_kids_v1';   /* v92: 이 기기에서 이름+뒷4자리 입장 검증을 통과한 형제·자매만 저장 */
   var MAX_PHOTOS = 2;   /* v80: 사진 최대 2장 + 영상 최대 1개 동시 업로드 */
   var MAX_VIDEO_BYTES = 4.2 * 1024 * 1024;   /* v80: 4.2MB (1분 30초·384p/300kbps ≈ 3.4MB) */
   var MAX_VIDEO_SEC = 90.5;                  /* v80: 1분 30초 이내 */
@@ -1153,6 +1215,56 @@
     try { var o = JSON.parse(localStorage.getItem(loginKey()) || 'null'); return (o && typeof o === 'object') ? o : null; } catch (e) { return null; }
   }
   function clearLogin() { try { localStorage.removeItem(loginKey()); } catch (e) {} }
+
+  /* ---------- v92 / Patch 1.0.92: 형제·자매 1탭 전환 · 기기 저장 ----------
+     · 여기 저장되는 건 이 기기에서 '아이 이름 + 보호자 번호 뒷 4자리'로 입장을 한 번 통과한 아이뿐입니다.
+     · 뒷 4자리만 같은 다른 집 아이는 절대 자동으로 목록에 들어오지 않습니다.
+     · 도장 방(ROOM)마다 따로 저장합니다. */
+  function kidsKey() { return LS_KIDS + ':' + (ROOM || 'local'); }
+  function normD4(v) { return String(v == null ? '' : v).replace(/\D/g, '').slice(-4); }
+  function loadSavedKids() {
+    var arr;
+    try { arr = JSON.parse(localStorage.getItem(kidsKey()) || '[]'); } catch (e) { arr = []; }
+    if (!Array.isArray(arr)) arr = [];
+    var out = [], seen = {};
+    arr.forEach(function (k) {
+      if (!k || typeof k !== 'object') return;
+      var sid = String(k.sid || '').trim();
+      var name = String(k.name || '').trim();
+      var d4 = normD4(k.d4);
+      if (!sid || !name || d4.length !== 4 || seen[sid]) return;
+      seen[sid] = 1;
+      out.push({ sid: sid, name: name, d4: d4 });
+    });
+    return out;
+  }
+  function storeSavedKids(arr) {
+    try { localStorage.setItem(kidsKey(), JSON.stringify(arr || [])); } catch (e) {}
+  }
+  function upsertSavedKid(sid, name, d4) {
+    sid = String(sid || '').trim(); name = String(name || '').trim(); d4 = normD4(d4);
+    if (!sid || !name || d4.length !== 4) return false;
+    var arr = loadSavedKids(), found = false;
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].sid === sid) { arr[i] = { sid: sid, name: name, d4: d4 }; found = true; break; }
+    }
+    if (!found) arr.push({ sid: sid, name: name, d4: d4 });
+    storeSavedKids(arr);
+    return true;
+  }
+  function removeSavedKid(sid) {
+    var arr = loadSavedKids();
+    var next = arr.filter(function (k) { return k.sid !== String(sid || ''); });
+    if (next.length !== arr.length) storeSavedKids(next);
+    return arr.length !== next.length;
+  }
+  /* 저장된 이름+뒷4자리로 지금 명단에서 그 아이를 다시 검증합니다. 없으면 null (삭제·휴관·번호 변경). */
+  function verifySavedKid(entry) {
+    if (!entry || !entry.name || normD4(entry.d4).length !== 4) return null;
+    var cands = matchStudents(entry.name, normD4(entry.d4));
+    for (var i = 0; i < cands.length; i++) if (String(cands[i].id) === String(entry.sid)) return cands[i];
+    return cands.length === 1 ? cands[0] : null;
+  }
 
   /* ---------- 토스트 · 안내 ---------- */
   var toastTimer = null;
@@ -1368,6 +1480,53 @@
     el.hidden = false;
     el.textContent = msg;
   }
+  /* ---------- v92: 입장 카드 모드 (login / add) — + 형제·자매 추가는 돌아가기가 있는 입장 카드를 엽니다 ---------- */
+  var gateMode = 'login';
+  var GATE_TEXT = {
+    login: {
+      eyebrow: '수련생 확인', title: '수련 노트 입장',
+      sub: '명단에 등록된 <b>아이 이름</b>과 <b>보호자 전화번호 뒷 4자리</b>를 넣으면 바로 들어갈 수 있어요. 앱 설치도 로그인도 필요 없어요.',
+      go: '입장하기',
+      help: '이름·번호가 기억 안 나시면 사범님께 말씀해 주세요. 입장한 기기에는 다음에도 바로 들어올 수 있게 기억해 둡니다.'
+    },
+    add: {
+      eyebrow: '형제·자매 추가', title: '새 아이 입장',
+      sub: '새 아이의 <b>이름</b>과 <b>보호자 전화번호 뒷 4자리</b>를 넣으면 이 기기에 함께 저장돼요. 기존 아이는 그대로 남아요.',
+      go: '추가하고 입장하기',
+      help: '이 기기에서 이름과 번호로 입장을 확인한 아이만 저장돼요. 언제든 위의 이름을 1번 누르면 바로 바꿀 수 있어요.'
+    }
+  };
+  function setGateMode(mode) {
+    gateMode = (mode === 'add') ? 'add' : 'login';
+    var t = GATE_TEXT[gateMode];
+    if ($('gEyebrow')) $('gEyebrow').textContent = t.eyebrow;
+    if ($('gTitle')) $('gTitle').textContent = t.title;
+    if ($('gSub')) $('gSub').innerHTML = t.sub;
+    if ($('gHelp')) $('gHelp').textContent = t.help;
+    if ($('gGo')) { $('gGo').disabled = false; $('gGo').textContent = t.go; }
+    if ($('gBack')) $('gBack').hidden = gateMode !== 'add';
+    showGateErr('');
+    if ($('gPick')) { $('gPick').hidden = true; $('gPick').innerHTML = ''; }
+    if (gateMode === 'add') { if ($('gName')) $('gName').value = ''; if ($('gD4')) $('gD4').value = ''; }
+  }
+  function openAddKid() {
+    if (!state.kid) return;
+    setGateMode('add');
+    $('main').hidden = true;
+    $('gate').hidden = false;
+    try { window.scrollTo(0, 0); } catch (e) {}
+    try { $('gName').focus(); } catch (e) {}
+  }
+  function cancelAddKid() {
+    if (gateMode !== 'add' || !state.kid) return;
+    if ($('gName')) $('gName').value = '';
+    if ($('gD4')) $('gD4').value = '';
+    setGateMode('login');
+    $('gate').hidden = true;
+    $('main').hidden = false;
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
   function gateReady() {
     state.ready = true;
     $('gate').hidden = false;
@@ -1406,9 +1565,13 @@
     });
     box.innerHTML = html;
   }
-  function enterAs(s, typedName, typedD4) {
+  function enterAs(s, typedName, typedD4, opts) {
+    opts = opts || {};
+    var fromMode = gateMode;
+    var prevMenu = state.menu;
+    unsubCerts();   /* v92: 다른 아이로 바꿀 때 이전 아이의 인증·포인트 구독을 먼저 끊습니다 */
     state.kid = s;
-    state.menu = 'videos';
+    state.menu = opts.keepMenu ? prevMenu : 'videos';
     state.cat = CATS[0];
     state.certs = {};
     state.certsLoaded = false;
@@ -1417,7 +1580,11 @@
     state.calOff = 0;
     state.calSel = '';
     clearPending(false);
-    saveLogin(s.id, typedName || s.name, typedD4 || '');
+    var nm = String(typedName || s.name || '').trim();
+    var df = normD4(typedD4);
+    saveLogin(s.id, nm, df);
+    upsertSavedKid(s.id, nm, df);   /* v92: 이름+뒷4자리로 이 기기에서 검증을 통과한 아이만 저장 */
+    setGateMode('login');
     $('gate').hidden = true;
     $('main').hidden = false;
     showGateErr('');
@@ -1425,11 +1592,14 @@
     $('kidName').textContent = displayNameOf(s);
     $('kidAv').textContent = String(displayNameOf(s)).slice(0, 1) || '🥋';
     $('kidMeta').textContent = (kidMetaText(s) ? kidMetaText(s) + ' · ' : '') + '수련 노트 입장 ✓';
+    paintSibBar();
     subVideos();
     subCerts();
     subPointLogs();
-    setMenu('videos');
+    setMenu(state.menu);
     try { window.scrollTo(0, 0); } catch (e) {}
+    if (opts.toast) toast(opts.toast);
+    else if (fromMode === 'add') toast(displayNameOf(s) + ' 추가 완료 · 위쪽 이름을 누르면 바로 바뀌어요');
   }
   function logout() {
     clearLogin();
@@ -1442,10 +1612,124 @@
     clearPending(true);
     $('main').hidden = true;
     $('gate').hidden = false;
+    setGateMode('login');
     if ($('gD4')) $('gD4').value = '';
     setUploadMsg('', '');
     try { window.scrollTo(0, 0); } catch (e) {}
     try { $('gName').focus(); } catch (e) {}
+  }
+
+  /* ---------- v92: 형제·자매 칩 · 1탭 전환 · 기기에서 빼기 ---------- */
+  /* v92: 이름 뒤 조사 — 받침 있으면 '으로/을', 없으면 '로/를' (예: 김하윤으로 · 김도윤을) */
+  function withJosa(name, withB, noB) {
+    var t = String(name || '');
+    var c = t ? t.charCodeAt(t.length - 1) : 0;
+    var hasB = (c >= 0xAC00 && c <= 0xD7A3) ? (((c - 0xAC00) % 28) !== 0) : false;
+    return t + (hasB ? withB : noB);
+  }
+  function sibLabelOf(sid, fallback) {
+    for (var i = 0; i < (state.students || []).length; i++) {
+      if (String(state.students[i].id) === String(sid)) return displayNameOf(state.students[i]);
+    }
+    return String(fallback || '');
+  }
+  function paintSibBar() {
+    var box = $('sibChips');
+    if (!box) return;
+    var kids = loadSavedKids();
+    /* 예전 버전에서 로그인만 저장된 경우(목록 없음) 현재 아이를 목록에 올립니다. */
+    if (state.kid) {
+      var has = false;
+      for (var i = 0; i < kids.length; i++) if (kids[i].sid === String(state.kid.id)) { has = true; break; }
+      if (!has) {
+        var lg = loadLogin();
+        var nm = (lg && String(lg.sid) === String(state.kid.id) && lg.name) ? lg.name : state.kid.name;
+        var d4 = (lg && String(lg.sid) === String(state.kid.id) && lg.d4) ? lg.d4 : '';
+        if (upsertSavedKid(state.kid.id, nm, d4)) kids = loadSavedKids();
+      }
+    }
+    var multi = kids.length >= 2;
+    var html = '';
+    kids.forEach(function (k) {
+      var active = state.kid && String(k.sid) === String(state.kid.id);
+      html += '<button type="button" class="sib-chip' + (active ? ' on' : '') + '" role="tab" aria-selected="' + (active ? 'true' : 'false')
+        + '" data-sib="' + esc(k.sid) + '">' + esc(sibLabelOf(k.sid, k.name)) + '</button>';
+    });
+    html += '<button type="button" class="sib-add" id="btnSibAdd">' + (multi ? '+ 추가' : '+ 형제·자매 추가') + '</button>';
+    box.innerHTML = html;
+    var mg = $('btnSibManage');
+    if (mg) mg.hidden = kids.length === 0;
+  }
+  /* 저장된 이름+뒷4자리로 즉시 다시 검증하고 그 아이로 전환합니다. */
+  function switchKid(sid) {
+    sid = String(sid || '');
+    if (state.kid && String(state.kid.id) === sid) return;
+    var kids = loadSavedKids(), entry = null;
+    for (var i = 0; i < kids.length; i++) if (kids[i].sid === sid) { entry = kids[i]; break; }
+    if (!entry) return;
+    var found = verifySavedKid(entry);
+    if (!found) {
+      /* 명단에서 삭제·휴관됐거나 번호가 바뀐 아이 → 목록에서 정리하고 안내 */
+      removeSavedKid(sid);
+      paintSibBar();
+      paintSibList();
+      toast(entry.name + ' · 명단에서 찾지 못해 이 기기에서 정리했어요');
+      return;
+    }
+    enterAs(found, entry.name, entry.d4, { keepMenu: true, toast: withJosa(displayNameOf(found), '으로', '로') + ' 바꿨어요' });
+  }
+  function paintSibList() {
+    var box = $('sibList');
+    if (!box) return;
+    var kids = loadSavedKids();
+    if (!kids.length) { box.innerHTML = '<div class="history-empty">이 기기에 저장된 아이가 없어요.</div>'; return; }
+    box.innerHTML = kids.map(function (k) {
+      var active = state.kid && String(k.sid) === String(state.kid.id);
+      return '<div class="sib-item" data-sib-item="' + esc(k.sid) + '">'
+        + '<div class="sib-i-who"><b>' + esc(sibLabelOf(k.sid, k.name)) + '</b><span>' + (active ? '지금 보고 있는 아이' : '이 기기에 저장됨') + '</span></div>'
+        + '<button type="button" class="sib-del" data-sib-del="' + esc(k.sid) + '">이 기기에서 빼기</button>'
+        + '</div>';
+    }).join('');
+  }
+  function openSibManage() {
+    paintSibList();
+    $('sibBack').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSibManage() {
+    var b = $('sibBack');
+    if (!b || b.hidden) return;
+    b.hidden = true;
+    var otherOpen = ($('instBack') && !$('instBack').hidden) || ($('playerBack') && !$('playerBack').hidden) || ($('photoBack') && !$('photoBack').hidden);
+    document.body.style.overflow = otherOpen ? 'hidden' : '';
+  }
+  function removeKidFromDevice(sid) {
+    sid = String(sid || '');
+    var kids = loadSavedKids(), entry = null;
+    for (var i = 0; i < kids.length; i++) if (kids[i].sid === sid) { entry = kids[i]; break; }
+    if (!entry) return;
+    var label = sibLabelOf(sid, entry.name);
+    var wasActive = state.kid && String(state.kid.id) === sid;
+    removeSavedKid(sid);
+    if (!wasActive) {
+      paintSibList(); paintSibBar();
+      toast(withJosa(label, '을', '를') + ' 이 기기에서 뺐어요');
+      return;
+    }
+    /* 지금 보고 있던 아이를 뺐을 때: 남은 아이 중 검증되는 아이로, 없으면 입장 화면으로 */
+    var rest = loadSavedKids(), moved = null;
+    for (var k = 0; k < rest.length; k++) {
+      var found = verifySavedKid(rest[k]);
+      if (found) { moved = { s: found, e: rest[k] }; break; }
+      removeSavedKid(rest[k].sid);
+    }
+    closeSibManage();
+    if (moved) {
+      enterAs(moved.s, moved.e.name, moved.e.d4, { keepMenu: true, toast: withJosa(label, '을', '를') + ' 이 기기에서 뺐어요 · ' + withJosa(displayNameOf(moved.s), '으로', '로') + ' 바꿨어요' });
+    } else {
+      logout();
+      toast(withJosa(label, '을', '를') + ' 이 기기에서 뺐어요');
+    }
   }
 
   /* ---------- 구독 ---------- */
@@ -2410,6 +2694,17 @@
     }
     if (t.closest('#btnLogout')) { logout(); return; }
 
+    /* v92: 형제·자매 1탭 전환 · 추가 · 관리 */
+    var sib = t.closest('[data-sib]');
+    if (sib) { switchKid(sib.getAttribute('data-sib')); return; }
+    if (t.closest('#btnSibAdd')) { openAddKid(); return; }
+    if (t.closest('#gBack')) { cancelAddKid(); return; }
+    if (t.closest('#btnSibManage')) { openSibManage(); return; }
+    if (t.closest('#sibClose') || t.closest('#sibOk')) { closeSibManage(); return; }
+    if (t.id === 'sibBack') { closeSibManage(); return; }
+    var sibDel = t.closest('[data-sib-del]');
+    if (sibDel) { removeKidFromDevice(sibDel.getAttribute('data-sib-del')); return; }
+
     var mc = t.closest('.menu-card');
     if (mc) { setMenu(mc.getAttribute('data-menu')); return; }
 
@@ -2500,6 +2795,9 @@
   });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') {
+      var sib0 = $('sibBack');
+      if (sib0 && !sib0.hidden) { closeSibManage(); return; }
+      if (gateMode === 'add' && $('gate') && !$('gate').hidden) { cancelAddKid(); return; }
       var ib0 = $('instBack');
       if (ib0 && !ib0.hidden) { hideInstallModal(); return; }
       var sbf = $('stampBoardFx');
@@ -2543,9 +2841,12 @@
         subVideos();
         var saved = loadLogin();
         if (saved && saved.sid) {
-          var found = null;
-          for (var i = 0; i < state.students.length; i++) if (String(state.students[i].id) === String(saved.sid)) { found = state.students[i]; break; }
+          /* v92: 저장된 이름+뒷4자리를 지금 명단과 다시 대조해 검증된 아이만 자동 입장합니다. */
+          var found = verifySavedKid({ sid: saved.sid, name: saved.name, d4: saved.d4 });
           if (found) { enterAs(found, saved.name, saved.d4); return; }
+          /* 명단에서 사라졌거나 번호가 바뀐 아이는 기기 저장에서도 조용히 정리합니다. */
+          removeSavedKid(saved.sid);
+          clearLogin();
         }
       })
       .catch(function () {
@@ -2608,6 +2909,7 @@
       if ($('stampFx') && $('stampFx').classList.contains('show')) return true;
       if ($('stampBoardFx') && $('stampBoardFx').classList.contains('show')) return true;
       if ($('instBack') && !$('instBack').hidden) return true;
+      if ($('sibBack') && !$('sibBack').hidden) return true;
     } catch (e) {}
     return false;
   }
