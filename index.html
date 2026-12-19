@@ -2943,6 +2943,18 @@
     }
     .sv-toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
     .sv-toolbar .pro-btn { flex: 1 1 0; min-width: 0; font-size: 12px; padding: 9px 6px; letter-spacing: -0.3px; }
+    /* v93 / Patch 1.0.93: 🔗 학부모 홈트 링크 버튼 3개 — 360·390px 좁은 화면에서 한 줄 끼임·겹침·넘침 방지 (위 2열 + 아래 전체 폭) */
+    .ht-link-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 0; }
+    .ht-link-tools .pro-btn {
+      width: 100%; min-width: 0; box-sizing: border-box;
+      padding: 9px 6px; font-size: 12px; letter-spacing: -0.3px;
+      white-space: normal; line-height: 1.3; text-align: center;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .ht-link-tools .pro-btn.ht-link-qr { grid-column: 1 / -1; }
+    @media (max-width: 380px) {
+      .ht-link-tools .pro-btn { font-size: 11.5px; padding: 8px 5px; }
+    }
 
     /* 📅 학부모 미탑승 예약 (v46) */
     .pab-row {
@@ -3600,7 +3612,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.92 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.93 🔄</span>
           </div>
         </div>
       </div>
@@ -15581,10 +15593,10 @@
       }
       html += '<div class="sv-card">'
         + '<div class="sv-card-head"><span class="t">🔗 학부모 홈트 링크</span><span class="rt">앱 설치·로그인 없이 입장</span></div>'
-        + '<div class="sv-toolbar" style="margin-top:0;">'
+        + '<div class="sv-toolbar ht-link-tools">'
         + '<button class="pro-btn" type="button" onclick="htCopyLink()">🔗 링크 복사</button>'
         + '<button class="pro-btn ghost" type="button" onclick="htCopyKakao()">💬 카톡 안내문 복사</button>'
-        + '<button class="pro-btn ghost" type="button" onclick="htOpenQr()">📷 수련 노트 QR 보기 / 저장</button>'
+        + '<button class="pro-btn ghost ht-link-qr" type="button" onclick="htOpenQr()">📷 수련 노트 QR 보기 / 저장</button>'
         + '</div>'
         + (link ? '<div class="sv-link-box" id="htLinkBox">' + esc(link) + '</div>'
                 : '<p class="sv-note warn">☁️ 실시간 연동을 켜면 학부모 홈트 링크가 만들어집니다.</p>')

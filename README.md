@@ -387,3 +387,10 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - `관리` 모달에서 `이 기기에서 빼기`(비활성·활성·마지막 아이 모두 처리) · 새로고침 후 유지.
 - **`sw.js`** `CACHE_NAME = 'tkpro-v92'` · **`index.html`** `Patch 1.0.92 🔄` · `/note/` 는 `chaoreum-note-v2`.
 - 검증: `verify/chaoreum/verify_note_v92.py` (local / live) — 390×844, 가짜 SDK·가짜 RTDB(`test_room`)만 사용(실제 `0000_9f628p` 방 미접촉).
+
+## 🔗 학부모 홈트 링크 버튼 3개 모바일 넘침 수정 (v93 / Patch 1.0.93)
+
+- `index.html` `📸 홈트 인증·시범 영상 → 🔗 학부모 홈트 링크` 카드의 버튼 3개(`🔗 링크 복사`, `💬 카톡 안내문 복사`, `📷 수련 노트 QR 보기 / 저장`)가 360·390px 좁은 화면에서 `.sv-toolbar` 한 줄(`flex: 1 1 0` + `white-space: nowrap`)에 끼어 오른쪽으로 넘치고 겹치던 문제를 수정했습니다.
+- `.ht-link-tools` 2열 그리드(`repeat(2, minmax(0, 1fr))`) — 위 한 줄에 `링크 복사` + `카톡 안내문 복사`, 아래 전체 폭(`grid-column: 1 / -1`, `.ht-link-qr`) 한 칸에 `📷 수련 노트 QR 보기 / 저장`. 버튼 라벨은 `white-space: normal`·`white-space` 줄바꿈 허용으로 글자가 잘리지 않게 했고, 380px 이하에서는 글자 11.5px·여백을 조금 줄였습니다.
+- **`sw.js`** `CACHE_NAME = 'tkpro-v93'` · **`index.html`** `Patch 1.0.93 🔄`.
+- 검증: `verify_v93.py` (로컬·라이브 `https://taekwoncheck-pro.pages.dev/`) — 390×844 · 360×800에서 3버튼 모두 카드 내부(`rect.right <= card.right`), 버튼끼리 겹침 0, 문서·drawerBody·카드·버튼 가로 넘침 0, 라벨 텍스트 버튼 안(잘림 0), 콘솔 오류 0, esprima 문법 검사. 가짜 SDK·가짜 RTDB(`test_room`)만 사용(실제 `0000_9f628p` 방 미접촉). 스크린샷 `downloads/tkpro-v93-qr-btn-fixed-390.png` · `tkpro-v93-qr-btn-fixed-360.png`.
