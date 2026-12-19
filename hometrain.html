@@ -469,6 +469,26 @@
     font-size: 11.5px; font-weight: 700; color: var(--muted); line-height: 1.55; background: #FBFCFE;
   }
   .history-empty { padding: 26px 10px 18px; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--faint); line-height: 1.7; }
+  /* v87: 포인트 사용·지급 내역 */
+  .pt-entry {
+    border: 1.5px solid var(--line); border-radius: 15px; background: #fff;
+    padding: 12px 13px 13px; margin-top: 10px;
+  }
+  .pt-entry:first-of-type { margin-top: 4px; }
+  .pt-ehead { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .pt-edate { font-size: 13.5px; font-weight: 900; letter-spacing: -0.3px; color: var(--ink); }
+  .pt-ekind {
+    font-size: 10px; font-weight: 900; border-radius: 999px; padding: 2px 8px; white-space: nowrap;
+  }
+  .pt-ekind.minus { color: var(--err); background: var(--err-bg); border: 1px solid var(--err-line); }
+  .pt-ekind.plus { color: var(--ok); background: var(--ok-bg); border: 1px solid var(--ok-line); }
+  .pt-edelta { margin-left: auto; font-size: 14.5px; font-weight: 900; white-space: nowrap; }
+  .pt-edelta.minus { color: var(--err); }
+  .pt-edelta.plus { color: var(--ok); }
+  .pt-ememo {
+    margin-top: 4px; font-size: 12.5px; font-weight: 800; color: var(--muted);
+    line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere;
+  }
 
   /* ---------- 영상 재생 모달 ---------- */
   .player-back {
@@ -870,6 +890,12 @@
         <div id="history"></div>
         <p class="note">✅ 확인 완료된 영상은 용량 관리를 위해 자동 정리되며 스탬프·포인트는 계속 유지됩니다.</p>
       </div>
+
+      <div class="card history-card" id="pointHistoryCard" hidden>
+        <h3>포인트 사용·지급 내역</h3>
+        <div id="pointHistory"></div>
+        <p class="note">🎁 인증 포인트에서 차감(간식 교환 등)하거나 추가로 지급받은 포인트 내역이에요.</p>
+      </div>
     </section>
   </section>
 
@@ -1018,6 +1044,8 @@
     videosLoaded: false,
     certs: {},
     certsLoaded: false,
+    pointLogs: {},
+    pointLogsLoaded: false,
     calOff: 0,
     calSel: '',
     pending: { type: '', photos: [], video: null, busy: false },
@@ -1193,6 +1221,8 @@
     state.cat = CATS[0];
     state.certs = {};
     state.certsLoaded = false;
+    state.pointLogs = {};
+    state.pointLogsLoaded = false;
     state.calOff = 0;
     state.calSel = '';
     clearPending(false);
@@ -1206,6 +1236,7 @@
     $('kidMeta').textContent = (kidMetaText(s) ? kidMetaText(s) + ' · ' : '') + '수련 노트 입장 ✓';
     subVideos();
     subCerts();
+    subPointLogs();
     setMenu('videos');
     try { window.scrollTo(0, 0); } catch (e) {}
   }
@@ -1215,6 +1246,8 @@
     state.kid = null;
     state.certs = {};
     state.certsLoaded = false;
+    state.pointLogs = {};
+    state.pointLogsLoaded = false;
     clearPending(true);
     $('main').hidden = true;
     $('gate').hidden = false;
@@ -1227,6 +1260,7 @@
   /* ---------- 구독 ---------- */
   var subVideosRef = null;
   var subCertsRef = null;
+  var subPointLogsRef = null;
   function basePath() { return 'dojangs/' + ROOM; }
   function subVideos() {
     if (!db || !LINK_OK || subVideosRef) return;
@@ -1252,6 +1286,30 @@
   }
   function unsubCerts() {
     if (subCertsRef) { try { subCertsRef.off(); } catch (e) {} subCertsRef = null; }
+    if (subPointLogsRef) { try { subPointLogsRef.off(); } catch (e) {} subPointLogsRef = null; }
+  }
+  /* v87: 🎁 포인트 사용·지급 내역 — dojangs/{room}/homeTrainPointLogs/{학생ID} 실시간 구독 */
+  function subPointLogs() {
+    if (!db || !LINK_OK || !state.kid || subPointLogsRef) return;
+    try {
+      subPointLogsRef = db.ref(basePath() + '/homeTrainPointLogs/' + state.kid.id);
+      subPointLogsRef.on('value', function (snap) {
+        var v = (snap && typeof snap.val === 'function') ? snap.val() : null;
+        var out = {};
+        if (v && typeof v === 'object') {
+          Object.keys(v).forEach(function (id) {
+            var x = v[id];
+            if (!x || typeof x !== 'object') return;
+            var d = Number(x.delta);
+            if (!isFinite(d) || !d) return;
+            out[id] = { delta: d, memo: String(x.memo || ''), at: Number(x.at) || 0, by: String(x.by || '') };
+          });
+        }
+        state.pointLogs = out;
+        state.pointLogsLoaded = true;
+        if (state.kid) paintCert();
+      }, function () { state.pointLogsLoaded = true; if (state.kid) paintCert(); });
+    } catch (e) {}
   }
   function subCerts() {
     if (!db || !LINK_OK || !state.kid || subCertsRef) return;
@@ -1386,6 +1444,35 @@
     });
     return t;
   }
+  /* v87: 🎁 포인트 사용·지급 내역 합계 (지도진이 차감·추가한 delta 합) */
+  function sumPointLogs() {
+    var t = 0;
+    Object.keys(state.pointLogs || {}).forEach(function (id) {
+      var x = state.pointLogs[id];
+      if (x && typeof x === 'object') t += Number(x.delta) || 0;
+    });
+    return t;
+  }
+  /* v87: 누적 포인트 = 확인된 인증 적립 + 사용·지급 내역 (0 아래로는 내려가지 않음) */
+  function netPoints() {
+    var raw = sumPoints() + sumPointLogs();
+    return raw < 0 ? 0 : raw;
+  }
+  function sortedPointLogs() {
+    var arr = Object.keys(state.pointLogs || {}).map(function (id) {
+      var x = state.pointLogs[id] || {};
+      return { id: id, delta: Number(x.delta) || 0, memo: String(x.memo || ''), at: Number(x.at) || 0 };
+    }).filter(function (x) { return !!x.delta; });
+    arr.sort(function (a, b) { return (b.at - a.at) || String(b.id).localeCompare(String(a.id)); });
+    return arr;
+  }
+  function fmtSigned(n) { var v = Number(n) || 0; return (v > 0 ? '+' : '') + fmtPts(v) + 'P'; }
+  function fmtPointDate(ts) {
+    var n = Number(ts) || 0;
+    if (!n) return '';
+    var d = new Date(n);
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
   function countConfirmedDays() {
     var n = 0;
     Object.keys(state.certs || {}).forEach(function (d) {
@@ -1404,7 +1491,7 @@
   function fmtPts(n) { return Number(n || 0).toLocaleString('ko-KR'); }
 
   function paintStats() {
-    var total = sumPoints();
+    var total = netPoints();
     var pendingPts = sumPendingPoints();
     var confDays = countConfirmedDays();
     var days = Object.keys(state.certs || {}).length;
@@ -1559,6 +1646,31 @@
         html += '<div class="gone">🎬 올린 사진·영상은 지도진 확인 후 <b>정리</b>되었어요. 스탬프와 포인트(' + certTotal(c) + 'P)는 그대로 남아 있습니다.</div>';
       }
       html += '</div></div>';
+    });
+    box.innerHTML = html;
+  }
+
+  /* ---------- v87: 포인트 사용·지급 내역 ----------
+     지도진이 차감(간식 교환 등)하거나 추가로 지급한 내역을 부모님·아이가 투명하게 볼 수 있게 보여 줍니다.
+     내역이 없으면 카드 자체를 숨깁니다. */
+  function paintPointHistory() {
+    var card = $('pointHistoryCard');
+    var box = $('pointHistory');
+    if (!card || !box) return;
+    var list = sortedPointLogs();
+    if (!list.length) { card.hidden = true; box.innerHTML = ''; return; }
+    card.hidden = false;
+    var html = '';
+    list.forEach(function (x) {
+      var plus = x.delta > 0;
+      html += '<div class="pt-entry" data-pt-id="' + esc(x.id) + '">'
+        + '<div class="pt-ehead">'
+        + '<span class="pt-edate">' + esc(fmtPointDate(x.at)) + '</span>'
+        + '<span class="pt-ekind ' + (plus ? 'plus' : 'minus') + '">' + (plus ? '지급' : '사용') + '</span>'
+        + '<b class="pt-edelta ' + (plus ? 'plus' : 'minus') + '">' + esc(fmtSigned(x.delta)) + '</b>'
+        + '</div>'
+        + '<div class="pt-ememo">' + esc(x.memo || (plus ? '포인트 추가 지급' : '포인트 사용')) + '</div>'
+        + '</div>';
     });
     box.innerHTML = html;
   }
@@ -2084,6 +2196,7 @@
     paintStats();
     paintCal();
     paintHistory();
+    paintPointHistory();
     paintUploadState();
   }
 

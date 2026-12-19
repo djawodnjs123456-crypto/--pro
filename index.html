@@ -3284,6 +3284,72 @@
     .ht-modal-who { font-size: 12px; font-weight: 800; color: #475569; line-height: 1.5; }
     .ht-modal-who b { color: #0f172a; font-weight: 900; }
 
+    /* 🎁 포인트·보상 관리 (v87 / Patch 1.0.87) */
+    .pt-search { position: relative; margin-bottom: 8px; }
+    .pt-search input {
+      width: 100%; box-sizing: border-box; padding: 11px 12px 11px 34px;
+      border: 1.5px solid #dbe4f0; border-radius: 12px; background: #f8fafc;
+      font-family: inherit; font-size: 14px; font-weight: 800; color: #0f172a;
+    }
+    .pt-search input:focus { outline: none; border-color: #60a5fa; background: #ffffff; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14); }
+    .pt-search::before { content: '🔍'; position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 13px; pointer-events: none; }
+    .pt-selbar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; min-height: 26px; }
+    .pt-selcount { font-size: 11.5px; font-weight: 900; color: #1d4ed8; white-space: nowrap; }
+    .pt-selall {
+      font-family: inherit; font-size: 11px; font-weight: 900; border-radius: 8px;
+      padding: 5px 9px; border: 1.5px solid #bfdbfe; background: #ffffff; color: #1d4ed8;
+      cursor: pointer; white-space: nowrap;
+    }
+    .pt-selall[hidden] { display: none; }
+    .pt-selall:active { transform: translateY(1px); }
+    .pt-selall[disabled] { opacity: 0.45; cursor: default; }
+    .pt-selall.first { margin-left: auto; }
+    .pt-hint { font-size: 11.5px; font-weight: 800; color: #94a3b8; padding: 8px 4px 4px; text-align: center; line-height: 1.65; word-break: keep-all; }
+    .pt-hint b { color: #475569; font-weight: 900; }
+    .pt-results { display: flex; flex-direction: column; gap: 5px; max-height: 236px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 1px; }
+    .pt-row {
+      display: flex; align-items: center; gap: 7px; width: 100%; box-sizing: border-box;
+      border: 1.5px solid #e2e8f0; border-radius: 11px; background: #ffffff;
+      padding: 8px 10px; cursor: pointer; min-width: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pt-row:active { transform: translateY(1px); }
+    .pt-row.on { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 1.5px #2563eb inset; }
+    .pt-chk { width: 18px; height: 18px; margin: 0; flex: 0 0 auto; accent-color: #2563eb; pointer-events: none; }
+    .pt-row-name { font-size: 13.5px; font-weight: 900; color: #0f172a; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .pt-row-grade { font-size: 10.5px; font-weight: 800; color: #64748b; background: #f1f5f9; border-radius: 999px; padding: 2px 7px; white-space: nowrap; flex: 0 0 auto; }
+    .pt-row.on .pt-row-grade { background: #dbeafe; color: #1d4ed8; }
+    .pt-row-pts { margin-left: auto; font-size: 13px; font-weight: 900; color: #1d4ed8; white-space: nowrap; flex: 0 0 auto; }
+    .pt-row.zero .pt-row-pts { color: #94a3b8; }
+    .pt-editor { border: 1.5px solid #bfdbfe; border-radius: 13px; background: #f8fbff; padding: 10px 10px 11px; margin-top: 9px; }
+    .pt-ed-who { font-size: 13px; font-weight: 900; color: #0f172a; line-height: 1.45; word-break: keep-all; }
+    .pt-ed-who .pts { color: #1d4ed8; }
+    .pt-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .pt-chip { font-size: 10.5px; font-weight: 800; color: #334155; background: #ffffff; border: 1px solid #dbe4f0; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+    .pt-chip .cp { color: #1d4ed8; font-weight: 900; }
+    .pt-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+    .pt-quick .pro-btn { padding: 8px 2px; font-size: 11.5px; border-radius: 9px; min-width: 0; white-space: nowrap; letter-spacing: -0.4px; }
+    .pt-quick .pro-btn.minus { background: #ffffff; color: #dc2626; border: 1.5px solid #fecaca; }
+    .pt-quick .pro-btn.plus { background: #dcfce7; color: #166534; border: 1.5px solid #86efac; }
+    .pt-inputs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 6px; margin-top: 8px; }
+    .pt-inputs input { width: 100%; min-width: 0; box-sizing: border-box; padding: 9px 9px; border: 1.5px solid #dbe4f0; border-radius: 10px; background: #ffffff; font-family: inherit; font-size: 13px; font-weight: 800; color: #0f172a; }
+    .pt-inputs input:focus { outline: none; border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14); }
+    .pt-apply { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .pt-apply .pro-btn { padding: 10px 4px; font-size: 13px; border-radius: 10px; white-space: nowrap; }
+    .pt-logs { display: flex; flex-direction: column; gap: 5px; }
+    .pt-log { border: 1.5px solid #e2e8f0; border-radius: 11px; background: #ffffff; padding: 8px 9px 8px 10px; }
+    .pt-log-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .pt-log-who { font-size: 13px; font-weight: 900; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .pt-log-delta { margin-left: auto; font-size: 13.5px; font-weight: 900; white-space: nowrap; flex: 0 0 auto; }
+    .pt-log-delta.minus { color: #dc2626; }
+    .pt-log-delta.plus { color: #166534; }
+    .pt-log-bot { display: flex; align-items: center; gap: 6px; margin-top: 3px; min-width: 0; }
+    .pt-log-meta { font-size: 11px; font-weight: 800; color: #64748b; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pt-undo { margin-left: auto; flex: 0 0 auto; font-family: inherit; font-size: 10.5px; font-weight: 900; color: #dc2626; background: #ffffff; border: 1.5px solid #fecaca; border-radius: 8px; padding: 4px 8px; cursor: pointer; white-space: nowrap; }
+    .pt-undo:active { transform: translateY(1px); }
+    .pt-empty { padding: 12px 6px 6px; text-align: center; font-size: 11.5px; font-weight: 800; color: #94a3b8; line-height: 1.6; }
+    .pt-more { font-size: 10.5px; font-weight: 800; color: #94a3b8; text-align: center; padding-top: 5px; }
+
     /* 체험 예약 카드 */
     .tr-card {
       border: 1.5px solid #dbe4f0; border-radius: 13px; background: #ffffff;
@@ -3500,7 +3566,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.86 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.87 🔄</span>
           </div>
         </div>
       </div>
@@ -14187,13 +14253,14 @@
       htState = {
         certs: (raw && raw.certs && typeof raw.certs === 'object') ? raw.certs : {},
         videos: (raw && raw.videos && typeof raw.videos === 'object' && Array.isArray(raw.videos.v)) ? raw.videos : { v: [], updatedAt: 0 },
-        _subCerts: null, _subVideos: null
+        pointLogs: (raw && raw.pointLogs && typeof raw.pointLogs === 'object') ? raw.pointLogs : {},
+        _subCerts: null, _subVideos: null, _subPoints: null
       };
       return htState;
     }
     function htSaveLocal() {
       const s = htLoad();
-      writeLocalJSON(LS_HT, { certs: s.certs, videos: s.videos, at: Date.now() });
+      writeLocalJSON(LS_HT, { certs: s.certs, videos: s.videos, pointLogs: s.pointLogs || {}, at: Date.now() });
     }
     function htBasePath() { const b = tkpSyncBasePath(); return b ? (b + '/homeTrainLogs') : ''; }
     function htVideosPath() { const b = tkpSyncBasePath(); return b ? (b + '/homeTrainVideos') : ''; }
@@ -14245,18 +14312,26 @@
         const r2 = db.ref(vp);
         r2.on('value', function (snap) { htOnServerVideos((snap && typeof snap.val === 'function') ? snap.val() : null); }, function () {});
         s._subVideos = r2;
+        /* v87: 🎁 포인트·보상 관리 — 지급·차감 내역 실시간 구독 */
+        const pp = htPointsPath();
+        if (pp) {
+          const r3 = db.ref(pp);
+          r3.on('value', function (snap) { htOnServerPointLogs((snap && typeof snap.val === 'function') ? snap.val() : null); }, function () {});
+          s._subPoints = r3;
+        }
       } catch (e) {}
     }
     function htUnsubscribe() {
       const s = htLoad();
       try { if (s._subCerts) s._subCerts.off(); } catch (e) {}
       try { if (s._subVideos) s._subVideos.off(); } catch (e) {}
-      s._subCerts = null; s._subVideos = null; htSubDb = null;
+      try { if (s._subPoints) s._subPoints.off(); } catch (e) {}
+      s._subCerts = null; s._subVideos = null; s._subPoints = null; htSubDb = null;
       htNoticeSeen = null; htNoticePending = false; htSubAt = 0;
     }
     function htOnSyncReady() {
       try { htSubscribe(); } catch (e) {}
-      if (drawerLevelOpen && activeCategory === 'hometrain') { htPaintList(); htPaintVideos(); }
+      if (drawerLevelOpen && activeCategory === 'hometrain') { htPaintList(); htPaintVideos(); htPtPaint(); }
       try { tkpPaintHubBadges(); } catch (e) {}
       try { htAutoCleanOld(); } catch (e) {}
     }
@@ -14272,6 +14347,7 @@
       s.certs = certs;
       htSaveLocal();
       htPaintList();
+      htPtPaint();
       try { tkpPaintHubBadges(); } catch (e) {}
       try { htAutoCleanOld(); } catch (e) {}
     }
@@ -14509,6 +14585,7 @@
         if (hadVideo) delete c.videoData;
         htSaveLocal();
         htPaintList();
+        htPtPaint();
         try { tkpPaintHubBadges(); } catch (e) {}
         try { htAutoCleanOld(); } catch (e) {}
         toast(hadVideo ? '✅ 확인 완료 · 영상을 정리했습니다 (스탬프·포인트 유지)' : '✅ 확인 완료했습니다');
@@ -14677,6 +14754,352 @@
         htLocalCleanMedia(cleaned, now);
         toast('🧹 선택한 인증 기록 ' + n + '건의 사진·영상을 삭제했습니다 (스탬프·포인트 유지)');
       }, function () { toast('서버에서 삭제하지 못했습니다 · 인터넷을 확인해 주세요'); });
+    }
+
+    /* =========================================================
+       🎁 포인트·보상 관리 (v87 / Patch 1.0.87)
+       ---------------------------------------------------------
+       · 서버 경로: dojangs/{room}/homeTrainPointLogs/{학생ID}/{txId}
+           { delta: -500 | +100, memo: '간식 교환', at: Date.now(), by: '사범' }
+       · 현재 보유 포인트 = 지도진 확인 완료(reviewed) 인증 적립 합계 + pointLogs delta 합계
+       · 검색(이름·학년) → 체크박스로 여러 명 선택 · [전체 선택/선택 해제] → 차감(-)/추가(+) 한 번에 일괄 저장
+       · 보유 포인트보다 많이 차감하면 남은 포인트까지만 차감하고 안내합니다(0 아래로 내려가지 않음).
+       · 최근 지급·사용 내역의 [취소]로 잘못 입력한 내역을 되돌립니다.
+       · hometrain.html 도 같은 경로를 실시간 구독해 누적 포인트와 [포인트 사용·지급 내역]을 보여 줍니다.
+       ========================================================= */
+    let htPtQuery = '';
+    let htPtSel = {};        /* 선택된 학생 — sid → true (검색어를 바꿔도 선택 유지) */
+    const HT_PT_LOG_MAX = 30;
+
+    function htPointsPath() { const b = tkpSyncBasePath(); return b ? (b + '/homeTrainPointLogs') : ''; }
+    function htCertPtsSum(sid) {
+      const byDate = (htLoad().certs || {})[String(sid)] || {};
+      let t = 0;
+      Object.keys(byDate).forEach(function (date) {
+        const c = byDate[date];
+        if (c && typeof c === 'object' && c.reviewed) t += (Number(c.points) || 100) + (Number(c.bonus) || 0);
+      });
+      return t;
+    }
+    function htLogPtsSum(sid) {
+      const byTx = (htLoad().pointLogs || {})[String(sid)] || {};
+      let t = 0;
+      Object.keys(byTx).forEach(function (id) {
+        const x = byTx[id];
+        if (x && typeof x === 'object') { const d = Number(x.delta); if (isFinite(d)) t += d; }
+      });
+      return t;
+    }
+    function htNetPts(sid) { return htCertPtsSum(sid) + htLogPtsSum(sid); }
+    function htPtSigned(n) { const v = Number(n) || 0; return (v > 0 ? '+' : '') + v.toLocaleString('ko-KR') + 'P'; }
+    function htPtWhen(ts) {
+      const n = Number(ts) || 0;
+      if (!n) return '';
+      const d = new Date(n);
+      return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    function htPtActiveStudents() {
+      return (Array.isArray(students) ? students : []).filter(function (s) { return s && typeof s === 'object' && !isPausedStudent(s); });
+    }
+    function htPtMatches(q) {
+      const kw = String(q || '').trim().toLowerCase();
+      if (!kw) return [];
+      const words = kw.split(/\s+/).filter(Boolean);
+      return htPtActiveStudents().filter(function (s) {
+        const hay = (String(s.name || '') + ' ' + tkpDisplayName(s) + ' ' + String(s.grade || '') + ' ' + String(s.belt || '') + ' ' + String(s.num || '')).toLowerCase();
+        return words.every(function (w) { return hay.indexOf(w) >= 0; });
+      });
+    }
+    function htPtSelStudents() {
+      return htPtActiveStudents().filter(function (s) { return !!htPtSel[String(s.id)]; });
+    }
+    function htPtLogsFlat() {
+      const s = htLoad();
+      const out = [];
+      const bySid = s.pointLogs || {};
+      Object.keys(bySid).forEach(function (sid) {
+        const byTx = bySid[sid];
+        if (!byTx || typeof byTx !== 'object') return;
+        Object.keys(byTx).forEach(function (txId) {
+          const x = byTx[txId];
+          if (!x || typeof x !== 'object') return;
+          const delta = Number(x.delta);
+          if (!isFinite(delta) || !delta) return;
+          const st = (Array.isArray(students) ? students : []).filter(function (q) { return String(q && q.id) === String(sid); })[0];
+          out.push({
+            sid: String(sid), txId: String(txId),
+            name: st ? tkpDisplayName(st) : (x.studentName || String(sid)),
+            delta: delta, memo: String(x.memo || ''), at: Number(x.at) || 0, by: String(x.by || '')
+          });
+        });
+      });
+      out.sort(function (a, b) { return (b.at - a.at) || (b.txId === a.txId ? String(a.name).localeCompare(String(b.name)) : String(b.txId).localeCompare(String(a.txId))); });
+      return out;
+    }
+    function htOnServerPointLogs(v) {
+      const s = htLoad();
+      const logs = {};
+      if (v && typeof v === 'object') {
+        Object.keys(v).forEach(function (sid) {
+          const byTx = v[sid];
+          if (!byTx || typeof byTx !== 'object') return;
+          Object.keys(byTx).forEach(function (txId) {
+            const x = byTx[txId];
+            if (!x || typeof x !== 'object') return;
+            const d = Number(x.delta);
+            if (!isFinite(d) || !d) return;
+            if (!logs[sid]) logs[sid] = {};
+            logs[sid][txId] = { delta: d, memo: String(x.memo || ''), at: Number(x.at) || 0, by: String(x.by || '') };
+          });
+        });
+      }
+      if (JSON.stringify(logs) === JSON.stringify(s.pointLogs || {})) return;
+      s.pointLogs = logs;
+      htSaveLocal();
+      htPtPaint();
+    }
+
+    function htPtPaintResults() {
+      const box = document.getElementById('ptResults');
+      if (!box) return;
+      const meta = document.getElementById('ptMeta');
+      const all = htPtActiveStudents();
+      if (meta) meta.textContent = '재원 ' + all.length + '명';
+      const q = String(htPtQuery || '').trim();
+      const list = q ? htPtMatches(q) : [];
+      const cnt = Object.keys(htPtSel).length;
+      const selCount = document.getElementById('ptSelCount');
+      if (selCount) selCount.textContent = cnt + '명 선택';
+      const clearBtn = document.getElementById('ptSelClear');
+      if (clearBtn) clearBtn.hidden = !cnt;
+      const allBtn = document.getElementById('ptSelAllBtn');
+      if (allBtn) {
+        const allOn = list.length > 0 && list.every(function (s) { return !!htPtSel[String(s.id)]; });
+        allBtn.textContent = allOn ? '선택 해제' : '전체 선택';
+        allBtn.disabled = !list.length;
+      }
+      if (!q) {
+        box.innerHTML = '<div class="pt-hint">이름이나 학년을 입력하면 재원 수련생의 <b>현재 보유 포인트</b>가 바로 나옵니다.<br>여러 명을 골라 <b>전체 선택</b>으로 한 번에 차감·추가할 수도 있어요.</div>';
+        return;
+      }
+      if (!list.length) {
+        box.innerHTML = '<div class="pt-hint">‘' + esc(q) + '’ 검색 결과가 없습니다.<br>재원 수련생 이름·학년으로 찾아보세요.</div>';
+        return;
+      }
+      let html = '<div class="pt-results">';
+      list.forEach(function (s) {
+        const sid = String(s.id);
+        const on = !!htPtSel[sid];
+        const net = Math.max(0, htNetPts(sid));
+        html += '<div class="pt-row' + (on ? ' on' : '') + (net <= 0 ? ' zero' : '') + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '" tabindex="0" data-sid="' + esc(sid) + '" onclick="htPtToggle(\'' + htArg(sid) + '\')">'
+          + '<input class="pt-chk" type="checkbox"' + (on ? ' checked' : '') + ' tabindex="-1" aria-hidden="true" />'
+          + '<span class="pt-row-name">' + esc(tkpDisplayName(s)) + '</span>'
+          + (s.grade ? '<span class="pt-row-grade">' + esc(String(s.grade)) + '</span>' : '')
+          + '<span class="pt-row-pts">' + esc(Number(net).toLocaleString('ko-KR')) + 'P</span>'
+          + '</div>';
+      });
+      html += '</div>';
+      box.innerHTML = html;
+    }
+    function htPtEditorHead(sels) {
+      if (!sels.length) return '';
+      if (sels.length === 1) {
+        const s = sels[0];
+        const net = Math.max(0, htNetPts(String(s.id)));
+        return '<div class="pt-ed-who">' + esc(tkpDisplayName(s)) + (s.grade ? ' (' + esc(String(s.grade)) + ')' : '')
+          + ' · 현재 보유 <span class="pts">' + esc(Number(net).toLocaleString('ko-KR')) + 'P</span></div>';
+      }
+      let sum = 0;
+      let chips = '';
+      const maxChips = 8;
+      sels.forEach(function (s, i) {
+        const net = Math.max(0, htNetPts(String(s.id)));
+        sum += net;
+        if (i < maxChips) chips += '<span class="pt-chip">' + esc(tkpDisplayName(s)) + ' <span class="cp">' + esc(Number(net).toLocaleString('ko-KR')) + 'P</span></span>';
+      });
+      if (sels.length > maxChips) chips += '<span class="pt-chip">+' + (sels.length - maxChips) + '명</span>';
+      return '<div class="pt-ed-who"><b>' + sels.length + '명 선택</b> · 보유 합계 <span class="pts">' + esc(Number(sum).toLocaleString('ko-KR')) + 'P</span></div>'
+        + '<div class="pt-chips">' + chips + '</div>';
+    }
+    function htPtRenderEditor() {
+      const box = document.getElementById('ptEditor');
+      if (!box) return;
+      const sels = htPtSelStudents();
+      if (!sels.length) { box.innerHTML = ''; return; }
+      box.innerHTML = '<div class="pt-editor">'
+        + '<div id="ptEdHead">' + htPtEditorHead(sels) + '</div>'
+        + '<div class="pt-quick">'
+        + '<button class="pro-btn minus" type="button" onclick="htPtQuick(-100)">-100P</button>'
+        + '<button class="pro-btn minus" type="button" onclick="htPtQuick(-500)">-500P</button>'
+        + '<button class="pro-btn minus" type="button" onclick="htPtQuick(-1000)">-1,000P</button>'
+        + '<button class="pro-btn plus" type="button" onclick="htPtQuick(100)">+100P</button>'
+        + '</div>'
+        + '<div class="pt-inputs">'
+        + '<input id="ptAmount" type="number" inputmode="numeric" min="1" step="100" placeholder="직접 입력 (P)" autocomplete="off" />'
+        + '<input id="ptMemo" type="text" maxlength="30" placeholder="메모 (예: 간식 교환)" autocomplete="off" />'
+        + '</div>'
+        + '<div class="pt-apply">'
+        + '<button class="pro-btn danger" type="button" onclick="htPtApply(-1)">차감(-)</button>'
+        + '<button class="pro-btn ok" type="button" onclick="htPtApply(1)">추가(+)</button>'
+        + '</div>'
+        + '</div>';
+    }
+    function htPtSyncEditor() {
+      const head = document.getElementById('ptEdHead');
+      if (head) head.innerHTML = htPtEditorHead(htPtSelStudents());
+    }
+    function htPtPaintLogs() {
+      const box = document.getElementById('ptLogs');
+      if (!box) return;
+      const all = htPtLogsFlat();
+      if (!all.length) {
+        box.innerHTML = '<div class="pt-empty">아직 지급·사용 내역이 없습니다.<br>위에서 수련생을 골라 포인트를 차감하거나 추가해 보세요.</div>';
+        return;
+      }
+      const shown = all.slice(0, HT_PT_LOG_MAX);
+      let html = '<div class="pt-logs">';
+      shown.forEach(function (x) {
+        const sign = x.delta < 0 ? 'minus' : 'plus';
+        const meta = (x.memo ? x.memo + ' · ' : '') + htPtWhen(x.at);
+        html += '<div class="pt-log" data-pt-log="' + esc(x.sid + '|' + x.txId) + '">'
+          + '<div class="pt-log-top"><span class="pt-log-who">' + esc(x.name) + '</span>'
+          + '<span class="pt-log-delta ' + sign + '">' + esc(htPtSigned(x.delta)) + '</span></div>'
+          + '<div class="pt-log-bot"><span class="pt-log-meta">' + esc(meta) + '</span>'
+          + '<button class="pt-undo" type="button" onclick="htPtUndo(\'' + htArg(x.sid) + '\',\'' + htArg(x.txId) + '\')">취소</button></div>'
+          + '</div>';
+      });
+      html += '</div>';
+      if (all.length > shown.length) html += '<div class="pt-more">최근 ' + shown.length + '건만 표시 · 전체 ' + all.length + '건</div>';
+      box.innerHTML = html;
+    }
+    function htPtPaint() {
+      /* 재원 명단에서 빠진 학생은 선택에서도 지웁니다. */
+      const alive = {};
+      htPtActiveStudents().forEach(function (s) { alive[String(s.id)] = true; });
+      Object.keys(htPtSel).forEach(function (id) { if (!alive[id]) delete htPtSel[id]; });
+      htPtPaintResults();
+      const box = document.getElementById('ptEditor');
+      if (box) {
+        const sels = htPtSelStudents();
+        if (!sels.length) box.innerHTML = '';
+        else if (!box.querySelector('.pt-editor')) htPtRenderEditor();
+        else htPtSyncEditor();
+      }
+      htPtPaintLogs();
+    }
+    function htPtInput(v) { htPtQuery = String(v || ''); htPtPaintResults(); }
+    function htPtToggle(sid) {
+      const id = String(sid || '');
+      if (!id) return;
+      if (htPtSel[id]) delete htPtSel[id]; else htPtSel[id] = true;
+      htPtPaint();
+    }
+    function htPtSelectAll() {
+      const list = htPtMatches(htPtQuery);
+      if (!list.length) { toast('전체 선택할 수련생이 없습니다 · 먼저 검색해 주세요'); return; }
+      const allOn = list.every(function (s) { return !!htPtSel[String(s.id)]; });
+      list.forEach(function (s) {
+        const id = String(s.id);
+        if (allOn) delete htPtSel[id]; else htPtSel[id] = true;
+      });
+      htPtPaint();
+    }
+    function htPtClearSel() { htPtSel = {}; htPtPaint(); }
+
+    /* 포인트 차감(-)·추가(+) — 선택한 모든 학생에게 한 번에 일괄 저장
+       · 보유 포인트보다 많이 차감하면 그 학생은 남은 포인트까지만 차감하고, 0P 인 학생은 건너뜁니다.
+       · RTDB: dojangs/{room}/homeTrainPointLogs 노드에 { '학생ID/거래ID': { delta, memo, at, by } } 멀티패스 update */
+    function htPtCommit(delta, memo, onDone) {
+      if (!tkpSyncActive() || !SYNC_STATE || !SYNC_STATE.db) { toast('☁️ 실시간 연동을 먼저 켜 주세요'); return; }
+      const sels = htPtSelStudents();
+      if (!sels.length) { toast('먼저 수련생을 선택해 주세요'); return; }
+      const d0 = Math.round(Number(delta));
+      if (!isFinite(d0) || !d0) { toast('포인트를 1P 이상 입력해 주세요'); return; }
+      if (Math.abs(d0) > 1000000) { toast('한 번에 1,000,000P까지 입력할 수 있어요'); return; }
+      const pp = htPointsPath();
+      if (!pp) { toast('☁️ 실시간 연동을 먼저 켜 주세요'); return; }
+      const note = String(memo || '').trim().slice(0, 40);
+      const now = Date.now();
+      const txId = uid('PT');
+      const upd = {};
+      const plan = [];
+      let shortNames = [];
+      sels.forEach(function (s) {
+        const sid = String(s.id);
+        let d = d0;
+        if (d < 0) {
+          const cur = Math.max(0, htNetPts(sid));
+          if (cur <= 0) { shortNames.push(tkpDisplayName(s)); return; }
+          if (cur < -d) { d = -cur; shortNames.push(tkpDisplayName(s)); }
+        }
+        const rec = { delta: d, memo: note, at: now, by: '사범' };
+        upd[sid + '/' + txId] = rec;
+        plan.push({ sid: sid, rec: rec });
+      });
+      if (!plan.length) { toast('보유 포인트가 부족해 차감할 수 없어요'); return; }
+      let pr = null;
+      try { pr = SYNC_STATE.db.ref(pp).update(upd); } catch (e) { pr = null; }
+      if (!pr || !pr.then) { toast('서버에 저장하지 못했습니다'); return; }
+      pr.then(function () {
+        const st = htLoad();
+        if (!st.pointLogs) st.pointLogs = {};
+        plan.forEach(function (it) {
+          if (!st.pointLogs[it.sid]) st.pointLogs[it.sid] = {};
+          st.pointLogs[it.sid][txId] = it.rec;
+        });
+        htSaveLocal();
+        htPtPaint();
+        if (onDone) onDone();
+        let msg;
+        if (sels.length === 1) {
+          const s0 = sels[0];
+          msg = (d0 < 0 ? '🎁 ' : '✨ ') + tkpDisplayName(s0) + ' ' + htPtSigned(plan[0].rec.delta) + (note ? ' · ' + note : '') + ' 처리했습니다';
+          if (shortNames.length) msg += ' (보유 포인트가 부족해 남은 ' + Math.abs(plan[0].rec.delta).toLocaleString('ko-KR') + 'P만 차감)';
+        } else {
+          msg = (d0 < 0 ? '🎁 ' : '✨ ') + plan.length + '명에게 ' + htPtSigned(d0) + (note ? ' · ' + note : '') + ' 처리했습니다';
+          if (shortNames.length) msg += ' · ' + shortNames.length + '명은 포인트가 부족해 남은 만큼만 차감';
+        }
+        toast(msg);
+      }, function () { toast('서버에 저장하지 못했습니다 · 인터넷을 확인해 주세요'); });
+    }
+    function htPtQuick(delta) {
+      const memoEl = document.getElementById('ptMemo');
+      htPtCommit(delta, memoEl ? memoEl.value : '', function () { if (memoEl) memoEl.value = ''; });
+    }
+    function htPtApply(sign) {
+      const amtEl = document.getElementById('ptAmount');
+      const memoEl = document.getElementById('ptMemo');
+      const amt = Math.round(Number(amtEl ? amtEl.value : ''));
+      if (!isFinite(amt) || amt <= 0) { toast('차감·추가할 포인트를 숫자로 입력해 주세요'); if (amtEl) { try { amtEl.focus(); } catch (e) {} } return; }
+      htPtCommit(sign < 0 ? -amt : amt, memoEl ? memoEl.value : '', function () {
+        if (amtEl) amtEl.value = '';
+        if (memoEl) memoEl.value = '';
+      });
+    }
+    function htPtUndo(sid, txId) {
+      if (!tkpSyncActive() || !SYNC_STATE || !SYNC_STATE.db) { toast('☁️ 실시간 연동을 먼저 켜 주세요'); return; }
+      const id = String(sid || ''), tx = String(txId || '');
+      const st = htLoad();
+      const rec = ((st.pointLogs || {})[id] || {})[tx];
+      if (!rec) { toast('이미 취소된 내역입니다'); return; }
+      const who = htStudentName(id, rec);
+      const label = who + ' ' + htPtSigned(rec.delta) + (rec.memo ? ' (' + rec.memo + ')' : '');
+      if (!window.confirm('이 내역을 취소할까요?\n' + label)) return;
+      const pp = htPointsPath();
+      if (!pp) return;
+      let pr = null;
+      try { pr = SYNC_STATE.db.ref(pp + '/' + id + '/' + tx).remove(); } catch (e) { pr = null; }
+      if (!pr || !pr.then) { toast('서버에서 취소하지 못했습니다'); return; }
+      pr.then(function () {
+        const s2 = htLoad();
+        if (s2.pointLogs && s2.pointLogs[id]) {
+          delete s2.pointLogs[id][tx];
+          if (!Object.keys(s2.pointLogs[id]).length) delete s2.pointLogs[id];
+        }
+        htSaveLocal();
+        htPtPaint();
+        toast('↩️ 내역을 취소했습니다 · 포인트가 원래대로 돌아왔어요');
+      }, function () { toast('서버에서 취소하지 못했습니다 · 인터넷을 확인해 주세요'); });
     }
 
     /* ---------- 화면: 📸 홈트 인증·시범 영상 ---------- */
@@ -14903,6 +15326,20 @@
         + '<li><b>기기 알림:</b> 알림을 허용하면 새 인증이 올라올 때 바로 알려드립니다.</li>'
         + '</ul>'
         + '</div>';
+      html += '<div class="sv-card" id="htPtCard">'
+        + '<div class="sv-card-head"><span class="t">🎁 포인트·보상 관리</span><span class="rt" id="ptMeta"></span></div>'
+        + '<div class="pt-search"><input id="ptSearch" type="search" placeholder="이름 검색 (예: 홍길동 · 초1)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="수련생 이름 검색" oninput="htPtInput(this.value)" value="' + esc(htPtQuery) + '" /></div>'
+        + '<div class="pt-selbar">'
+        + '<span class="pt-selcount" id="ptSelCount">0명 선택</span>'
+        + '<button class="pt-selall first" id="ptSelAllBtn" type="button" onclick="htPtSelectAll()">전체 선택</button>'
+        + '<button class="pt-selall" id="ptSelClear" type="button" onclick="htPtClearSel()" hidden>선택 비우기</button>'
+        + '</div>'
+        + '<div id="ptResults"></div>'
+        + '<div id="ptEditor"></div>'
+        + '<div class="sv-sublabel" style="margin-top:12px;">최근 지급·사용 내역</div>'
+        + '<div id="ptLogs"></div>'
+        + '<p class="sv-note">인증으로 확인된 포인트에서 차감하거나 추가로 지급하면 부모님 <b>수련 노트</b>의 <b>누적 포인트</b>와 <b>포인트 사용·지급 내역</b>에 바로 반영됩니다. 잘못 입력했으면 내역의 <b>[취소]</b>를 누르세요.</p>'
+        + '</div>';
       html += '<div class="sv-card">'
         + '<div class="sv-card-head"><span class="t">🥋 사범님 시범 영상</span><span class="rt">유튜브 일부 공개 링크</span></div>'
         + '<span class="sv-sublabel">분류</span>'
@@ -14918,6 +15355,7 @@
       body.innerHTML = html;
       htPaintList();
       htPaintVideos();
+      htPtPaint();
       try { htAutoCleanOld(); } catch (e) {}
     }
 
