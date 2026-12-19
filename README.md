@@ -35,9 +35,9 @@
 | `index.html` | 앱 본체 (단일 파일, 서버·로그인 불필요) |
 | `entry.html` | 출석 전용 키오스크(입구용) — 번호 키패드·출석 확인만. **1명이어도 자동 처리하지 않고 `출석 확인`을 눌러야 등원**(v55). 가로 화면은 출석·키패드 두 칸, 높이 520px 이하에서는 자동 축소 |
 | `install.html` | 홈 화면/바탕화면 설치 안내 페이지 |
-| `hometrain.html` | 학부모용 홈트 교실 · 차오름 수련 노트 (v83) — 아이 이름+보호자 번호 뒤 4자리로 입장, 사범님 시범 영상(분류별), 오늘의 수련 인증(사진 최대 2장 + 1분 30초 영상 최대 1개 함께 → 스탬프·포인트), 인증 제출 시 실제 잉크 도장 씰 쾅! 연출 · 지도진 확인 완료 후 누적 포인트 적립 |
+| `hometrain.html` | 학부모용 홈트 교실 · 차오름 수련 노트 (v84) — 아이 이름+보호자 번호 뒤 4자리로 입장, 사범님 시범 영상(분류별), 오늘의 수련 인증(사진 최대 2장 + 1분 30초 영상 최대 1개 함께 → 스탬프·포인트), 인증 제출 시 실제 잉크 도장 씰 쾅! 연출 · 지도진 확인 완료 후 누적 포인트 적립 |
 | `manifest.json` | PWA 매니페스트 (`태권체크 PRO`, `start_url: ./`, `scope: ./`) |
-| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v83'`) |
+| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v84'`) |
 | `icon.svg`, `icon-192.png`, `icon-512.png` | 앱 아이콘 |
 
 ## 데이터
@@ -284,3 +284,11 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - **누적 포인트는 지도진이 `✅ 확인 완료`(`reviewed === true`)한 기록만 합산**합니다. 확인 전 제출 기록은 `누적 포인트`에 넣지 않고 그 아래 작은 글씨로 `확인 대기 +{N}P · 확인된 {K}일`(확인된 날이 없으면 `확인 대기 +{N}P · 지도진 확인 후 적립돼요`)만 보여 줍니다. 지도진이 확인 완료로 바꾸면 RTDB `.on('value')`로 즉시 누적 포인트가 올라갑니다.
 - 문구: 확인 전 초록 배너 `오늘의 수련 인증 제출 완료 · ⏳ 지도진 확인 후 +{N}P 적립`, 확인 후 `오늘의 수련 인증 완료! +{N}P 적립 · ✅ 지도진 확인 완료`. `인증 기록` 카드의 확인 전 항목은 `지도진 확인 후 +{N}P 적립 예정`, 스탬프판 헤더도 제출 직후에는 `제출 완료! · 지도진 확인 후 +{N}P 적립`으로 표시합니다.
 - 검증: `verify_v83.py` — 라이브 `https://taekwoncheck-pro.pages.dev/hometrain.html`을 가짜 RTDB(실제 `0000_9f628p` 방은 건드리지 않음)로 390×844에서 확인: 공중 씰 scale 3.6·-20deg → impact 0.90s에 scale 0.90으로 눌리며 보드 2.5px 흔들림·`vibrate(25)`·타격음 1회 동시 발생, 안정 후 `-8deg` 잉크 씰, 주황 링 0개, 가로 넘침 0, 콘솔 오류 0. 확인 전 누적 포인트 600P 유지 → `reviewed:true` 후 800P 즉시 점프. 스크린샷 `downloads/tkpro-v83-stamp-slam-390.png` (공중 장면 `downloads/tkpro-v83-stamp-slam-midair-390.png`)
+
+## 🎯 수련 노트 스탬프판 쾅! 낙하 모션 수정 — 도장이 위에서 아래로 (v84 / Patch 1.0.84)
+
+- 사범님 피드백 `"아니 위에서 도장이 쾅! 하고 찍혀야지"` — 지금까지는 도장이 제자리에서 살짝(`translateY(-18px)`) 나타나 줄어드는 것처럼 보였는데, 이제 **스탬프판 한참 위에서 실제로 떨어져 내려와 쾅 찍힙니다**.
+- `@keyframes sbfSealSlam` 새 동작: `0%` `translateY(-240px) scale(3.2) rotate(-22deg)` (도장판 위 높은 곳, 투명) → `12%` `translateY(-210px) scale(3.1) rotate(-20deg)` (공중에 잠깐 머물며 부양 그림자, 빨간 `TODAY'S TRAINING · 인 증` 씰이 한눈에 보임) → `68%` `translateY(0px) scale(0.88) rotate(-6deg)` (빠르게 가속해 오늘 `{D}일` 칸에 쾅) → `82%` `scale(1.04)` → `100%` `scale(1) rotate(-8deg)`.
+- 타이밍을 짧게: delay `0.18s` · duration `0.58s` → impact `0.18s + 0.58s×0.68 ≈ 0.574s` (`SBF_IMPACT_MS = 570`). 같은 순간에 `sbfBoardThud`가 **4px 쿵**(`0.57s` 시작)하고 `thumpSound()` 타격음과 `navigator.vibrate(25)` 진동이 울립니다.
+- `#stampBoardFx.show` · `.sbf-card` · `.sbf-grid`에 `overflow: visible`을 주어 위 `-240px`에서 내려오는 도장이 카드·그리드·오버레이에 잘리지 않습니다.
+- 검증: `verify_v84.py` — 라이브 `https://taekwoncheck-pro.pages.dev/hometrain.html`을 가짜 RTDB(실제 `0000_9f628p` 방은 건드리지 않음)로 390×844에서 확인: 공중 씰 `translateY≈-210px`·scale 3.1·`-20deg` → impact `≈0.57s`에 `translateY 0`·scale 0.88 → 안정 후 `-8deg` 잉크 씰, 보드 4px 흔들림·`vibrate(25)`·타격음 1회 동시, `overflow: visible`, 가로 넘침 0, 콘솔 오류 0. 스크린샷 `downloads/tkpro-v84-midair-390.png` (공중) · `downloads/tkpro-v84-landed-390.png` (착지)
