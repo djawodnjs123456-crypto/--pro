@@ -2816,6 +2816,23 @@
     .sv-note.warn { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px 10px; color: #92400e; }
     .sv-note.ok { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 8px 10px; color: #166534; }
     .sv-note.box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; }
+    /* v85 / Patch 1.0.85: 📸 수련 인증 확인 안내 — 장황한 9줄 문단을 3줄 요약 목록으로 */
+    .ht-guide {
+      list-style: none; margin: 9px 0 0; padding: 9px 10px;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .ht-guide li {
+      position: relative; padding-left: 12px;
+      font-size: 12px; font-weight: 700; color: #475569;
+      line-height: 1.5; word-break: keep-all; letter-spacing: -0.15px;
+    }
+    .ht-guide li::before {
+      content: '•'; position: absolute; left: 0; top: 0;
+      color: #3b82f6; font-weight: 900; font-size: 12px; line-height: 1.5;
+    }
+    .ht-guide li b { color: #1e293b; font-weight: 900; }
+    .ht-guide li .nb { white-space: nowrap; }
 
     .sv-chiprow { display: flex; flex-wrap: wrap; gap: 5px; }
     .sv-chip {
@@ -3483,7 +3500,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.84 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.85 🔄</span>
           </div>
         </div>
       </div>
@@ -14880,7 +14897,11 @@
         + '</div>'
         + '<div id="htList"></div>'
         + permHt
-        + '<p class="sv-note">사진을 누르면 크게 보고, 영상은 카드에서 바로 재생됩니다. <b>[💾 저장]</b>으로 먼저 내려받은 뒤 <b>[✅ 확인 완료]</b>를 누르면 서버의 <b>영상 데이터만</b> 바로 지워지고 스탬프·날짜·포인트·확인 상태는 그대로 남습니다. <b>확인 완료된 기록은 7일이 지나면 사진·영상이 자동으로 정리되고 목록에서도 숨겨집니다</b>(스탬프·포인트는 유지, 미확인 기록은 그대로 남음). 잘못 올렸거나 시험으로 올린 인증은 머리글의 <b>[🗑️ 삭제]</b>를 눌러 선택 삭제 모드에서 카드를 골라 <b>사진·영상만</b> 지울 수 있습니다(스탬프·포인트는 그대로 유지). 새 인증이 올라오면 기기 알림을 허용한 폰에서는 알림으로도 알려드립니다.</p>'
+        + '<ul class="ht-guide" id="htGuide">'
+        + '<li><b>[✅ 확인 완료]</b> 누르면 포인트가 적립되고 서버 영상은 바로 비워집니다.</li>'
+        + '<li><b>자동·선택 정리:</b> 확인된 기록은 <b>7일 뒤</b> 사진·영상이 자동 삭제되며, <b>[🗑️ 삭제]</b>로도 미디어만 정리됩니다. <span class="nb">(스탬프·포인트 유지)</span></li>'
+        + '<li><b>기기 알림:</b> 알림을 허용하면 새 인증이 올라올 때 바로 알려드립니다.</li>'
+        + '</ul>'
         + '</div>';
       html += '<div class="sv-card">'
         + '<div class="sv-card-head"><span class="t">🥋 사범님 시범 영상</span><span class="rt">유튜브 일부 공개 링크</span></div>'

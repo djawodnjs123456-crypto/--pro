@@ -37,7 +37,7 @@
 | `install.html` | 홈 화면/바탕화면 설치 안내 페이지 |
 | `hometrain.html` | 학부모용 홈트 교실 · 차오름 수련 노트 (v84) — 아이 이름+보호자 번호 뒤 4자리로 입장, 사범님 시범 영상(분류별), 오늘의 수련 인증(사진 최대 2장 + 1분 30초 영상 최대 1개 함께 → 스탬프·포인트), 인증 제출 시 실제 잉크 도장 씰 쾅! 연출 · 지도진 확인 완료 후 누적 포인트 적립 |
 | `manifest.json` | PWA 매니페스트 (`태권체크 PRO`, `start_url: ./`, `scope: ./`) |
-| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v84'`) |
+| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v85'`) |
 | `icon.svg`, `icon-192.png`, `icon-512.png` | 앱 아이콘 |
 
 ## 데이터
@@ -292,3 +292,12 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - 타이밍을 짧게: delay `0.18s` · duration `0.58s` → impact `0.18s + 0.58s×0.68 ≈ 0.574s` (`SBF_IMPACT_MS = 570`). 같은 순간에 `sbfBoardThud`가 **4px 쿵**(`0.57s` 시작)하고 `thumpSound()` 타격음과 `navigator.vibrate(25)` 진동이 울립니다.
 - `#stampBoardFx.show` · `.sbf-card` · `.sbf-grid`에 `overflow: visible`을 주어 위 `-240px`에서 내려오는 도장이 카드·그리드·오버레이에 잘리지 않습니다.
 - 검증: `verify_v84.py` — 라이브 `https://taekwoncheck-pro.pages.dev/hometrain.html`을 가짜 RTDB(실제 `0000_9f628p` 방은 건드리지 않음)로 390×844에서 확인: 공중 씰 `translateY≈-210px`·scale 3.1·`-20deg` → impact `≈0.57s`에 `translateY 0`·scale 0.88 → 안정 후 `-8deg` 잉크 씰, 보드 4px 흔들림·`vibrate(25)`·타격음 1회 동시, `overflow: visible`, 가로 넘침 0, 콘솔 오류 0. 스크린샷 `downloads/tkpro-v84-midair-390.png` (공중) · `downloads/tkpro-v84-landed-390.png` (착지)
+
+## 📸 홈트 인증 확인 안내문 3줄 요약·가독성 개선 (v85 / Patch 1.0.85)
+
+- 사범님 피드백 `"좋은데 저 설명이 너무 장황해 간략히줄여줘 가독성있게"` (`IMG_3096`, #33243) — `📸 수련 인증 확인` 목록 아래의 9줄짜리 장문 문단을 **3줄 글머리 요약**으로 줄였습니다.
+  - **`[✅ 확인 완료]`** 누르면 포인트가 적립되고 서버 영상은 바로 비워집니다.
+  - **자동·선택 정리:** 확인된 기록은 **7일 뒤** 사진·영상이 자동 삭제되며, **`[🗑️ 삭제]`**로도 미디어만 정리됩니다. (스탬프·포인트 유지)
+  - **기기 알림:** 알림을 허용하면 새 인증이 올라올 때 바로 알려드립니다.
+- `.ht-guide` 연회색 박스(`#f8fafc` · `#e2e8f0` 테두리 · 둥근 10px) 안에 파랑 `•` 글머리표, 12px · 줄간격 1.5 · `word-break: keep-all`, 핵심 키워드는 진한 굵은 글씨(`#1e293b` · 900). `(스탬프·포인트 유지)`는 `nowrap`으로 한 덩어리로 유지합니다.
+- 검증: `verify_v85.py` — 라이브 `https://taekwoncheck-pro.pages.dev/`을 가짜 RTDB(실제 `0000_9f628p` 방은 건드리지 않음)로 390×844에서 확인: `=` → `홈트 인증·시범 영상` → 3줄 문구 정확·굵은 키워드·글머리표·12px/1.5·옛 문단 제거·가로 넘침 0·콘솔 오류 0. 스크린샷 `downloads/tkpro-v85-hometrain-help-390.png`
