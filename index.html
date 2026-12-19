@@ -3600,7 +3600,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.90 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.91 🔄</span>
           </div>
         </div>
       </div>
@@ -14301,12 +14301,27 @@
     function htBasePath() { const b = tkpSyncBasePath(); return b ? (b + '/homeTrainLogs') : ''; }
     function htVideosPath() { const b = tkpSyncBasePath(); return b ? (b + '/homeTrainVideos') : ''; }
 
-    /* ---------- 학부모 홈트 링크 ---------- */
+    /* ---------- 학부모 홈트 링크 (v91 / Patch 1.0.91) ----------
+       수련 노트는 https://chaoreum-card.pages.dev/note/ 독립 PWA 로 분리했습니다.
+       (taekwoncheck-pro 설치 앱은 scope './' 라서 같은 주소의 /hometrain 을 가로채 설치 버튼이 숨던 문제)
+       라이브 링크: https://chaoreum-card.pages.dev/note/?k=...  ·  로컬(127.0.0.1) 미리보기만 이 저장소의 hometrain.html?k=... */
+    const HOMETRAIN_PUBLIC_ORIGIN = 'https://chaoreum-card.pages.dev';
+    const HOMETRAIN_PUBLIC_PATH = '/note/';
+    function hometrainIsLocal() {
+      const host = (location.hostname || '').toLowerCase();
+      return (host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '');
+    }
+    function hometrainPageBase() {
+      if (!hometrainIsLocal()) return HOMETRAIN_PUBLIC_ORIGIN + HOMETRAIN_PUBLIC_PATH;
+      let base = location.origin + location.pathname;
+      base = base.replace(/[^\/]*$/, '');
+      return (base || (location.origin + '/')) + 'hometrain.html';
+    }
     function hometrainLink() {
       const cfg = tkpSyncCfg();
       if (!cfg || !cfg.url || !cfg.room) return '';
       const k = b64urlEncode(JSON.stringify({ d: cfg.url, r: cfg.room, c: cfg.code || '' }));
-      return surveyPageBase() + 'hometrain.html?k=' + k;
+      return hometrainPageBase() + '?k=' + k;
     }
     function hometrainKakaoText() {
       const link = hometrainLink();
@@ -14328,18 +14343,15 @@
       surveyCopy(hometrainKakaoText(), '카톡 안내문을 복사했습니다');
     }
 
-    /* ---------- v89 / Patch 1.0.89: 📷 수련 노트 QR (도장 부착·배포용) ----------
-       · 아이·부모님이 QR을 찍고 바로 들어가는 라이브 주소:
-         https://taekwoncheck-pro.pages.dev/hometrain?k=...  (hometrainLink() 와 같은 ?k=,
-         Cloudflare Pages 308 리다이렉트가 없는 /hometrain 주소를 씁니다)
+    /* ---------- v89 / Patch 1.0.89 · v91 / Patch 1.0.91: 📷 수련 노트 QR (도장 부착·배포용) ----------
+       · 아이·부모님이 QR을 찍고 바로 들어가는 라이브 주소 (hometrainLink() 와 같은 주소):
+         https://chaoreum-card.pages.dev/note/?k=...  (태권체크 PRO 와 도메인·경로가 겹치지 않는 독립 PWA)
        · 모달 안의 캔버스가 곧 인쇄·배포용 포스터 이미지입니다 — [💾 QR 이미지 저장]으로 저장. */
     function hometrainQrLink() {
       const cfg = tkpSyncCfg();
       if (!cfg || !cfg.url || !cfg.room) return '';
       const k = b64urlEncode(JSON.stringify({ d: cfg.url, r: cfg.room, c: cfg.code || '' }));
-      const host = (location.hostname || '').toLowerCase();
-      const isLocal = (host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '');
-      return surveyPageBase() + (isLocal ? 'hometrain.html?k=' : 'hometrain?k=') + k;
+      return hometrainPageBase() + '?k=' + k;
     }
     function htQrFont(sz, weight) {
       return String(weight || 900) + ' ' + Number(sz) + 'px "Pretendard","Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,-apple-system,sans-serif';

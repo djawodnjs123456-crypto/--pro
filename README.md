@@ -364,3 +364,16 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - `hometrain.html` `<head>`에 수련 노트 전용 아이콘을 연결했습니다 — `<link rel="icon" type="image/png" sizes="192x192" href="./icons/hometrain-192.png?v=1" />` · `<link rel="shortcut icon" href="./icons/hometrain-192.png?v=1" />`. 그동안 아이콘 링크가 없어 브라우저가 루트 `/favicon.ico`(태권체크 아이콘)를 먼저 받아 QR로 접속할 때 잠깐 태권체크 아이콘이 떴습니다.
 - **`sw.js`** `CACHE_NAME = 'tkpro-v90'` (아이콘 파일은 이미 사전 캐시 `./icons/hometrain-192.png?v=1`에 포함) · **`index.html`** `Patch 1.0.90 🔄`.
 - 검증: `verify_v90.py` — 로컬(127.0.0.1) + 라이브 `https://taekwoncheck-pro.pages.dev/hometrain`: `link[rel="icon"]`·`link[rel="shortcut icon"]`이 `hometrain-192.png`를 가리키고 200 `image/png` · 루트 `/favicon.ico` 요청 없음 · esprima 문법 검사 · 실제 `0000_9f628p` 방은 건드리지 않음.
+
+## 📲 수련 노트 독립 배포 — `https://chaoreum-card.pages.dev/note/` (v91 / Patch 1.0.91)
+
+- 배경: 폰에 설치된 태권체크 PRO 앱(`scope: "./"`)이 `taekwoncheck-pro.pages.dev/hometrain` 주소를 가로채 설치 버튼이 숨던 문제 → 차오름 수련 노트를 **`https://chaoreum-card.pages.dev/note/`** 로 도메인·경로를 분리해 독립 PWA 로 배포했습니다.
+- **`chaoreum-card/note/`** (차오름태권도 홍보 페이지 저장소 안 `/note/` 폴더)
+  - `index.html` — `hometrain.html` v89·v90 내용 기반. `<head>`에 `manifest.json?v=1` · `icons/hometrain-192.png?v=1`(icon·shortcut icon) · `icons/hometrain-180.png?v=1`(apple-touch-icon), 서비스워커 `./sw.js` 를 `scope: '/note/'` 로 등록.
+  - `manifest.json` — `name 차오름 수련 노트` · `short_name 수련 노트` · `id /note/` · `scope /note/` · `start_url /note/?k=<우리 도장 0000_9f628p>` · `display standalone` · `background_color/theme_color #0B1B33` · `icons ./icons/hometrain-192.png?v=1` · `-512.png?v=1`.
+  - `sw.js` — `CACHE_NAME = 'chaoreum-note-v1'` · HTML 네트워크 우선(v86 자동 최신 패치 로직 그대로) · `scope /note/` 전용이라 루트 `/` 홍보 페이지에는 영향 없음(루트에는 manifest·서비스워커가 없습니다).
+  - `icons/hometrain-180·192·512.png` · `assets/chaoreum-mark.webp`.
+- **`index.html`** — `hometrainLink()` · `hometrainQrLink()` 가 라이브에서 **`https://chaoreum-card.pages.dev/note/?k=...`** 를 반환합니다(로컬 127.0.0.1 미리보기만 `./hometrain.html?k=...`). 카톡 안내문도 새 주소입니다. **`Patch 1.0.91 🔄`**.
+- **`sw.js`** — `CACHE_NAME = 'tkpro-v91'`.
+- 도장 부착용 포스터 `downloads/chaoreum-hometrain-qr-poster.png`(2400×3200)를 새 주소로 재생성하고 cv2 QR 디코드로 새 URL 일치를 확인했습니다.
+- 검증: `verify/chaoreum/verify_note_v91.py` (local / live) — `/note/` manifest·sw·icon 200 · `<link rel="icon">` · 설치 버튼·모달·standalone 숨김 · 서비스워커 scope `/note/` · 콘솔 오류 0 · 가로 넘침 0(390×844·1280×800) · `taekwoncheck-pro` QR 모달 새 주소 표시 · 저장 PNG QR 디코드 일치.
