@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
 <meta name="theme-color" content="#0B1B33" />
+<!-- v89 / Patch 1.0.89: 수련 노트 전용 바탕화면 앱(PWA) -->
+<link rel="manifest" href="./hometrain-manifest.json?v=1" />
+<link rel="apple-touch-icon" href="./icons/hometrain-180.png?v=1" />
+<meta name="application-name" content="차오름 수련 노트" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="수련 노트" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>차오름 수련 노트</title>
 <style>
   :root {
@@ -749,6 +757,58 @@
     .sbf-stamp { opacity: 1; }
   }
 
+  /* ---------- v89 / Patch 1.0.89: 바탕화면에 앱으로 깔기 버튼 · 설치 안내 모달 ---------- */
+  .inst-row { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+  .inst-row.main-row { margin: 12px 0 14px; padding: 0; border-top: 0; }
+  .inst-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 14px;
+    border: 1.5px solid var(--blue-line); background: var(--blue-soft); color: #1E3A8A;
+    font-size: 14.5px; font-weight: 900; letter-spacing: -0.2px; cursor: pointer;
+    box-shadow: 0 6px 16px rgba(29, 78, 216, 0.08);
+  }
+  .inst-row.main-row .inst-btn { background: #fff; border-color: var(--line); color: var(--navy); }
+  .inst-btn:active { transform: translateY(1px); }
+  .inst-btn[hidden] { display: none !important; }
+  .inst-sub { margin: 8px 2px 0; font-size: 11px; font-weight: 600; color: var(--faint); line-height: 1.55; text-align: center; }
+  .inst-sub b { color: var(--muted); font-weight: 800; }
+
+  .inst-back {
+    position: fixed; inset: 0; z-index: 120; background: rgba(11, 27, 51, 0.62);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  }
+  .inst-back[hidden] { display: none !important; }
+  .inst-box {
+    position: relative; width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto;
+    background: #fff; border-radius: 22px; padding: 26px 20px 18px; text-align: center;
+    box-shadow: 0 24px 60px rgba(11, 27, 51, 0.35);
+  }
+  .inst-x {
+    position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%;
+    border: 0; background: var(--line-2); color: var(--muted); font-size: 15px; font-weight: 900; cursor: pointer;
+  }
+  .inst-ic { font-size: 34px; line-height: 1; margin-bottom: 8px; }
+  .inst-box h3 { margin: 0 0 6px; font-size: 19px; font-weight: 900; letter-spacing: -0.6px; color: var(--ink); word-break: keep-all; }
+  .inst-lead { margin: 0 0 14px; font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.6; word-break: keep-all; }
+  .inst-steps { list-style: none; margin: 0 0 16px; padding: 0; counter-reset: inst; text-align: left; display: flex; flex-direction: column; gap: 8px; }
+  .inst-steps li {
+    counter-increment: inst; position: relative; padding: 11px 12px 11px 42px;
+    border: 1.5px solid var(--line); border-radius: 13px; background: var(--bg);
+    font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.55; word-break: keep-all;
+  }
+  .inst-steps li::before {
+    content: counter(inst); position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    width: 22px; height: 22px; border-radius: 50%; background: var(--navy); color: #fff;
+    font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+  }
+  .inst-steps li b { font-weight: 900; color: #1E3A8A; }
+  .inst-ok {
+    width: 100%; height: 50px; border: 0; border-radius: 14px; background: var(--navy); color: #fff;
+    font-size: 15.5px; font-weight: 900; cursor: pointer;
+  }
+  .inst-ok:active { transform: translateY(1px); }
+
   .toast {
     position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
     transform: translateX(-50%) translateY(14px);
@@ -790,6 +850,10 @@
     <p class="g-err" id="gErr" hidden></p>
     <div class="pick-kids" id="gPick" hidden></div>
     <p class="g-help">이름·번호가 기억 안 나시면 사범님께 말씀해 주세요. 입장한 기기에는 다음에도 바로 들어올 수 있게 기억해 둡니다.</p>
+    <div class="inst-row">
+      <button type="button" class="inst-btn" id="btnInstallGate">📲 바탕화면에 앱으로 깔기</button>
+      <p class="inst-sub">카톡으로 열었으면 먼저 <b>다른 브라우저로 열기</b>를 눌러 주세요</p>
+    </div>
   </section>
 
   <!-- 2) 로그인 후 -->
@@ -815,6 +879,10 @@
         <span>스탬프 &amp; 포인트</span>
       </button>
     </nav>
+
+    <div class="inst-row main-row">
+      <button type="button" class="inst-btn" id="btnInstallMain">📲 바탕화면에 앱으로 깔기</button>
+    </div>
 
     <!-- 메뉴 1: 시범 영상 -->
     <section id="paneVideos" hidden>
@@ -948,6 +1016,17 @@
   <div class="sbf-hint">화면을 누르면 스탬프판으로 돌아갑니다</div>
 </div>
 <div id="srLive" class="sr-only" role="status" aria-live="polite"></div>
+<!-- v89 / Patch 1.0.89: 바탕화면에 앱으로 깔기 안내 모달 -->
+<div class="inst-back" id="instBack" hidden>
+  <div class="inst-box" role="dialog" aria-modal="true" aria-labelledby="instTitle">
+    <button type="button" class="inst-x" id="instClose" aria-label="닫기">✕</button>
+    <div class="inst-ic" id="instIc" aria-hidden="true">📲</div>
+    <h3 id="instTitle">바탕화면에 앱으로 깔기</h3>
+    <p class="inst-lead" id="instLead"></p>
+    <ol class="inst-steps" id="instSteps"></ol>
+    <button type="button" class="inst-ok" id="instOk">확인</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -983,10 +1062,19 @@
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return new TextDecoder().decode(bytes);
   }
+  /* v89: 바탕화면 앱으로 다시 열 때는 주소에 ?k= 가 없을 수 있어(?manifest start_url),
+     마지막으로 연 ?k= 값을 이 기기에 기억해 두었다가 그대로 씁니다. */
+  var LS_K = 'tkpht_k_v1';
   var q = new URLSearchParams(location.search);
+  var Q_K = String(q.get('k') || '').trim();
+  if (Q_K) {
+    try { localStorage.setItem(LS_K, Q_K); } catch (e) {}
+  } else {
+    try { Q_K = String(localStorage.getItem(LS_K) || '').trim(); } catch (e) {}
+  }
   var LINK_CFG = (function () {
     var out = { d: '', r: '', c: '' };
-    var k = String(q.get('k') || '').trim();
+    var k = Q_K;
     if (k) {
       try {
         var o = JSON.parse(b64urlDecode(k));
@@ -1080,6 +1168,106 @@
     el.hidden = false;
     el.className = 'notice' + (kind ? ' ' + kind : '');
     el.innerHTML = msg;
+  }
+
+  /* ---------- v89 / Patch 1.0.89: 바탕화면에 앱으로 깔기 (PWA · 도장 QR 안내) ----------
+     · 이미 앱(standalone)으로 실행 중이면 버튼을 숨깁니다.
+     · beforeinstallprompt 가 잡혀 있으면(갤럭시 크롬·삼성인터넷 등) 누르는 즉시 네이티브 설치 팝업.
+     · 카톡/인스타 인앱 브라우저 → “카톡 안에서는 바로 설치가 막혀 있어요!” 안내 모달
+     · 아이폰 Safari → “아이폰 홈 화면에 추가” 2단계 안내 모달
+     · 그 외 안드로이드(프롬프트 전) → 브라우저 메뉴(⋮) → 홈 화면에 추가 / 앱 설치 안내 */
+  var deferredInstallPrompt = null;
+  function isStandaloneMode() {
+    try { if (window.navigator && window.navigator.standalone === true) return true; } catch (e) {}
+    try { if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true; } catch (e) {}
+    try { if (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) return true; } catch (e) {}
+    return false;
+  }
+  function updateInstallUi() {
+    var hide = isStandaloneMode();
+    var ids = ['btnInstallGate', 'btnInstallMain'];
+    for (var i = 0; i < ids.length; i++) { var b = $(ids[i]); if (b) b.hidden = hide; }
+    if (hide) hideInstallModal();
+  }
+  window.addEventListener('beforeinstallprompt', function (ev) {
+    try { ev.preventDefault(); } catch (e) {}
+    deferredInstallPrompt = ev;
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredInstallPrompt = null;
+    updateInstallUi();
+    try { toast('바탕화면에 앱을 깔았어요! 🎉'); } catch (e) {}
+  });
+  function isIOSDevice(ua) {
+    if (/iPhone|iPad|iPod/i.test(ua)) return true;
+    try { if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return true; } catch (e) {}
+    return false;
+  }
+  function isInAppBrowser(ua) {
+    return /KAKAOTALK/i.test(ua) || /Instagram/i.test(ua);
+  }
+  function hideInstallModal() {
+    var b = $('instBack');
+    if (!b || b.hidden) return;
+    b.hidden = true;
+    document.body.style.overflow = '';
+  }
+  function showInstallModal(kind) {
+    var ic = '📲', title = '', lead = '', steps = [];
+    if (kind === 'kakao') {
+      ic = '💬';
+      title = '카톡 안에서는 바로 설치가 막혀 있어요!';
+      lead = '카톡 대신 크롬·삼성인터넷으로 열면 10초 만에 바탕화면에 앱을 깔 수 있어요.';
+      steps = [
+        '오른쪽 아래 <b>⋮</b> (또는 위 <b>⋯</b>) 버튼을 눌러요',
+        '<b>다른 브라우저로 열기</b>를 눌러요 (크롬 · 삼성인터넷)',
+        '열린 화면에서 <b>📲 바탕화면에 앱으로 깔기</b>를 다시 눌러요'
+      ];
+    } else if (kind === 'ios') {
+      ic = '🍎';
+      title = '아이폰 홈 화면에 추가';
+      lead = 'Safari 아래 공유 버튼을 누르고 홈 화면에 추가하면 바탕화면에 앱 아이콘이 생겨요.';
+      steps = [
+        '아래 가운데 <b>공유</b> 버튼 <b>□↑</b>를 눌러요',
+        '목록을 내려 <b>홈 화면에 추가</b>를 눌러요',
+        '오른쪽 위 <b>추가</b>를 누르면 끝!'
+      ];
+    } else {
+      ic = '📲';
+      title = '홈 화면에 추가 · 앱 설치';
+      lead = '브라우저 메뉴를 열면 바탕화면에 앱을 깔 수 있어요.';
+      steps = [
+        '브라우저 오른쪽 위 <b>⋮</b> 메뉴를 눌러요',
+        '<b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 눌러요',
+        '<b>설치</b>를 누르면 바탕화면에 <b>수련 노트</b> 아이콘이 생겨요'
+      ];
+    }
+    $('instIc').textContent = ic;
+    $('instTitle').textContent = title;
+    $('instLead').textContent = lead;
+    $('instSteps').innerHTML = steps.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+    $('instBack').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function startInstall() {
+    if (isStandaloneMode()) { updateInstallUi(); return; }
+    if (deferredInstallPrompt) {
+      var p = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try {
+        p.prompt();
+        if (p.userChoice && typeof p.userChoice.then === 'function') {
+          p.userChoice.then(function (res) {
+            if (res && res.outcome === 'accepted') toast('설치 중이에요 · 바탕화면에서 확인해 주세요');
+          }).catch(function () {});
+        }
+      } catch (e) { showInstallModal('android'); }
+      return;
+    }
+    var ua = String(navigator.userAgent || '');
+    if (isInAppBrowser(ua)) { showInstallModal('kakao'); return; }
+    if (isIOSDevice(ua)) { showInstallModal('ios'); return; }
+    showInstallModal('android');
   }
 
   /* ---------- 날짜 유틸 ---------- */
@@ -2205,6 +2393,9 @@
     var t = ev.target;
     if (!t || !t.closest) return;
 
+    if (t.closest('#btnInstallGate') || t.closest('#btnInstallMain')) { startInstall(); return; }
+    if (t.closest('#instClose') || t.closest('#instOk')) { hideInstallModal(); return; }
+    if (t.id === 'instBack') { hideInstallModal(); return; }
     if (t.closest('#stampBoardFx')) { hideStampBoardFx(); return; }
     if (t.closest('#gGo')) { tryLogin(); return; }
     var pk = t.closest('[data-pick]');
@@ -2306,6 +2497,8 @@
   });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') {
+      var ib0 = $('instBack');
+      if (ib0 && !ib0.hidden) { hideInstallModal(); return; }
       var sbf = $('stampBoardFx');
       if (sbf && sbf.classList.contains('show')) { hideStampBoardFx(); return; }
       if (!$('playerBack').hidden) closePlayer();
@@ -2363,6 +2556,16 @@
       });
   }
 
+  /* v89: 설치 버튼 표시/숨김(이미 앱으로 실행 중이면 숨김) + 표시 모드가 바뀌면 다시 반영 */
+  updateInstallUi();
+  try {
+    if (window.matchMedia) {
+      var instMq = window.matchMedia('(display-mode: standalone)');
+      if (instMq && instMq.addEventListener) instMq.addEventListener('change', updateInstallUi);
+      else if (instMq && instMq.addListener) instMq.addListener(updateInstallUi);
+    }
+  } catch (e) {}
+
   paintCats();
   boot();
 
@@ -2401,6 +2604,7 @@
       if ($('playerBack') && !$('playerBack').hidden) return true;
       if ($('stampFx') && $('stampFx').classList.contains('show')) return true;
       if ($('stampBoardFx') && $('stampBoardFx').classList.contains('show')) return true;
+      if ($('instBack') && !$('instBack').hidden) return true;
     } catch (e) {}
     return false;
   }

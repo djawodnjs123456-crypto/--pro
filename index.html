@@ -3284,6 +3284,15 @@
     .ht-modal-who { font-size: 12px; font-weight: 800; color: #475569; line-height: 1.5; }
     .ht-modal-who b { color: #0f172a; font-weight: 900; }
 
+    /* 📷 수련 노트 QR (v89 / Patch 1.0.89) */
+    .ht-qr-guide { margin: 0; font-size: 12.5px; font-weight: 700; color: #475569; line-height: 1.6; word-break: keep-all; }
+    .ht-qr-guide b { color: #0f172a; font-weight: 900; }
+    .ht-qr-frame { border: 1.5px solid #dbe4f0; border-radius: 14px; overflow: hidden; background: #0B1B33; }
+    .ht-qr-frame canvas { display: block; width: 100%; height: auto; }
+    .ht-qr-url { font-size: 10.5px; font-weight: 700; color: #64748b; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 8px 9px; word-break: break-all; line-height: 1.5; }
+    .ht-qr-actions { flex-wrap: wrap; }
+    .ht-qr-actions .pro-btn { flex: 1 1 auto; white-space: nowrap; }
+
     /* 🎁 포인트·보상 관리 (v87 / Patch 1.0.87) */
     .pt-search { position: relative; margin-bottom: 8px; }
     .pt-search input {
@@ -3591,7 +3600,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.88 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.89 🔄</span>
           </div>
         </div>
       </div>
@@ -3633,6 +3642,8 @@
       </div>
     </div>
   </div>
+  <!-- v89 / Patch 1.0.89: 수련 노트 QR 생성 라이브러리 (오프라인 캐시용 vendor) -->
+  <script src="./vendor/qrcode.min.js"></script>
   <script>
     /* =========================================================
        태권체크 PRO — 단독 앱 (v1)
@@ -14317,6 +14328,196 @@
       surveyCopy(hometrainKakaoText(), '카톡 안내문을 복사했습니다');
     }
 
+    /* ---------- v89 / Patch 1.0.89: 📷 수련 노트 QR (도장 부착·배포용) ----------
+       · 아이·부모님이 QR을 찍고 바로 들어가는 라이브 주소:
+         https://taekwoncheck-pro.pages.dev/hometrain?k=...  (hometrainLink() 와 같은 ?k=,
+         Cloudflare Pages 308 리다이렉트가 없는 /hometrain 주소를 씁니다)
+       · 모달 안의 캔버스가 곧 인쇄·배포용 포스터 이미지입니다 — [💾 QR 이미지 저장]으로 저장. */
+    function hometrainQrLink() {
+      const cfg = tkpSyncCfg();
+      if (!cfg || !cfg.url || !cfg.room) return '';
+      const k = b64urlEncode(JSON.stringify({ d: cfg.url, r: cfg.room, c: cfg.code || '' }));
+      const host = (location.hostname || '').toLowerCase();
+      const isLocal = (host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '');
+      return surveyPageBase() + (isLocal ? 'hometrain.html?k=' : 'hometrain?k=') + k;
+    }
+    function htQrFont(sz, weight) {
+      return String(weight || 900) + ' ' + Number(sz) + 'px "Pretendard","Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,-apple-system,sans-serif';
+    }
+    function htRoundRect(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.moveTo(x + rad, y);
+      ctx.lineTo(x + w - rad, y); ctx.arcTo(x + w, y, x + w, y + rad, rad);
+      ctx.lineTo(x + w, y + h - rad); ctx.arcTo(x + w, y + h, x + w - rad, y + h, rad);
+      ctx.lineTo(x + rad, y + h); ctx.arcTo(x, y + h, x, y + h - rad, rad);
+      ctx.lineTo(x, y + rad); ctx.arcTo(x, y, x + rad, y, rad);
+      ctx.closePath();
+    }
+    function htDrawQrPoster(cv, link, done) {
+      if (!cv || !cv.getContext || typeof qrcode !== 'function') { if (done) done(false); return false; }
+      let qr;
+      try {
+        qr = qrcode(0, 'M');
+        qr.addData(link);
+        qr.make();
+      } catch (e) { if (done) done(false); return false; }
+      const W = 1200, H = 1600;   /* 기준 좌표(3:4) — 캔버스 크기에 맞춰 배율 적용 */
+      const cvW = cv.width || W, cvH = cv.height || H;
+      const sc = Math.min(cvW / W, cvH / H);
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(sc, 0, 0, sc, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const NAVY = '#0B1B33', GOLD = '#E4CFA4', GOLDL = '#D9B96E', BLUE = '#1D4ED8', INK = '#1E293B';
+
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#0B1B33');
+      bg.addColorStop(0.55, '#12294B');
+      bg.addColorStop(1, '#0B1B33');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(228, 207, 164, 0.14)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(1080, 90, 210, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(90, 1510, 170, 0, Math.PI * 2); ctx.stroke();
+
+      /* 상단: 흰 원형 엠블럼 자리 + 제목 */
+      const cx = 600, cy = 150, rr = 96;
+      ctx.beginPath(); ctx.arc(cx, cy, rr + 6, 0, Math.PI * 2); ctx.fillStyle = GOLDL; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+      const disc = ctx.createLinearGradient(0, cy - rr, 0, cy + rr);
+      disc.addColorStop(0, '#FFFFFF'); disc.addColorStop(1, '#F6ECD6');
+      ctx.fillStyle = disc; ctx.fill();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = htQrFont(80, 900);
+      ctx.fillText('차오름 수련 노트', W / 2, 316);
+      ctx.fillStyle = GOLD;
+      ctx.font = htQrFont(24, 800);
+      ctx.fillText('CHAOREUM TAEKWONDO · TRAINING NOTE', W / 2, 384);
+
+      /* 흰 카드 */
+      ctx.beginPath(); htRoundRect(ctx, 60, 446, 1080, 1100, 54); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+
+      /* 카드 머리말 */
+      ctx.fillStyle = NAVY;
+      ctx.font = htQrFont(50, 900);
+      ctx.fillText('📱 카메라로 찍고', W / 2, 526);
+      ctx.fillStyle = BLUE;
+      ctx.font = htQrFont(60, 900);
+      ctx.fillText("'차오름 수련 노트' 깔기!", W / 2, 606);
+
+      /* QR 코드 */
+      const n = qr.getModuleCount();
+      const boxX = 290, boxY = 662, boxS = 620;
+      const cell = Math.floor(boxS / (n + 6));
+      const qrS = cell * n;
+      const qx = boxX + Math.floor((boxS - qrS) / 2), qy = boxY + Math.floor((boxS - qrS) / 2);
+      ctx.beginPath(); htRoundRect(ctx, boxX, boxY, boxS, boxS, 36);
+      ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.lineWidth = 6; ctx.strokeStyle = NAVY; ctx.stroke();
+      ctx.fillStyle = NAVY;
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (qr.isDark(r, c)) ctx.fillRect(qx + c * cell, qy + r * cell, cell, cell);
+        }
+      }
+
+      /* 3단계 안내 */
+      const steps = [
+        ['1', 'QR 찍고 들어가기'],
+        ['2', '이름 + 부모님 번호 뒤 4자리'],
+        ['3', "'바탕화면에 앱으로 깔기' 누르기"]
+      ];
+      const stepX = 168, stepY = 1346, stepGap = 74;
+      steps.forEach(function (st, i) {
+        const y = stepY + i * stepGap;
+        ctx.beginPath(); ctx.arc(stepX + 25, y, 25, 0, Math.PI * 2); ctx.fillStyle = NAVY; ctx.fill();
+        ctx.fillStyle = '#FFFFFF'; ctx.font = htQrFont(28, 900); ctx.textAlign = 'center';
+        ctx.fillText(st[0], stepX + 25, y + 2);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = INK; ctx.font = htQrFont(37, 800);
+        ctx.fillText(st[1], stepX + 72, y + 2);
+      });
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = GOLD; ctx.font = htQrFont(25, 700);
+      ctx.fillText('차오름 태권도 · 문의는 도장으로 연락해 주세요', W / 2, 1576);
+
+      cv.setAttribute('data-qr-modules', String(n));
+      cv.setAttribute('data-qr-link', link);
+      cv.setAttribute('data-logo', '0');
+
+      /* 로고 이미지 (비동기 로드 — 실패해도 나머지는 그대로) */
+      let finished = false;
+      const finish = function (ok) {
+        if (finished) return;
+        finished = true;
+        if (ok) cv.setAttribute('data-logo', '1');
+        if (done) done(true);
+      };
+      try {
+        const img = new Image();
+        img.onload = function () {
+          try {
+            ctx.save();
+            ctx.setTransform(sc, 0, 0, sc, 0, 0);
+            ctx.beginPath(); ctx.arc(cx, cy, rr - 2, 0, Math.PI * 2); ctx.clip();
+            const lw = 150;
+            ctx.drawImage(img, cx - lw / 2, cy - lw / 2, lw, lw);
+            ctx.restore();
+          } catch (e) {}
+          finish(true);
+        };
+        img.onerror = function () { finish(false); };
+        img.src = './assets/chaoreum-mark.webp';
+        setTimeout(function () { finish(false); }, 3000);
+      } catch (e) { finish(false); }
+      return true;
+    }
+    function htOpenQr() {
+      const link = hometrainQrLink();
+      if (!link) { toast('☁️ 실시간 연동을 먼저 켜 주세요'); return; }
+      const html = '<div class="modal-head"><strong>📷 수련 노트 QR</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<p class="ht-qr-guide">도장 벽·데스크에 붙여 두면 아이·부모님이 <b>카메라로 찍고</b> 바로 <b>차오름 수련 노트</b>를 바탕화면에 깔 수 있어요.</p>'
+        + '<div class="ht-qr-frame"><canvas id="htQrCanvas" width="1200" height="1600" role="img" aria-label="차오름 수련 노트 QR 포스터"></canvas></div>'
+        + '<div class="ht-qr-url" id="htQrUrl">' + esc(link) + '</div>'
+        + '<div class="modal-actions ht-qr-actions">'
+        + '<button class="pro-btn ghost" type="button" onclick="htCopyQrLink()">🔗 링크 복사</button>'
+        + '<button class="pro-btn" type="button" id="htQrSaveBtn" onclick="htSaveQrPoster()">💾 QR 이미지 저장</button>'
+        + '</div></div>';
+      openModal(html);
+      htDrawQrPoster(document.getElementById('htQrCanvas'), link);
+    }
+    function htCopyQrLink() {
+      const link = hometrainQrLink();
+      if (!link) { toast('☁️ 실시간 연동을 먼저 켜 주세요'); return; }
+      surveyCopy(link, '수련 노트 QR 링크를 복사했습니다');
+    }
+    function htSaveQrPoster() {
+      const link = hometrainQrLink();
+      if (!link) { toast('☁️ 실시간 연동을 먼저 켜 주세요'); return; }
+      const cv = document.createElement('canvas');
+      cv.width = 1500; cv.height = 2000;   /* 1.25배 — 인쇄해도 선명한 해상도 */
+      toast('QR 포스터 이미지를 만드는 중…');
+      const ok = htDrawQrPoster(cv, link, function (good) {
+        if (!good) { toast('QR 이미지를 만들지 못했습니다'); return; }
+        try {
+          if (typeof downloadCanvasPng === 'function') {
+            downloadCanvasPng(cv, '차오름-수련노트-QR.png').then(function () {
+              toast('QR 포스터 이미지를 저장했습니다');
+            }, function () {
+              toast('저장하지 못했습니다 · QR을 길게 눌러 저장해 보세요');
+            });
+          } else {
+            toast('저장하지 못했습니다');
+          }
+        } catch (e) { toast('저장하지 못했습니다'); }
+      });
+      if (!ok) toast('QR 이미지를 만들지 못했습니다');
+    }
+
     /* ---------- 서버 연결(구독) ---------- */
     function htSubscribe() {
       if (!tkpSyncActive() || !SYNC_STATE || !SYNC_STATE.db) return;
@@ -15371,6 +15572,7 @@
         + '<div class="sv-toolbar" style="margin-top:0;">'
         + '<button class="pro-btn" type="button" onclick="htCopyLink()">🔗 링크 복사</button>'
         + '<button class="pro-btn ghost" type="button" onclick="htCopyKakao()">💬 카톡 안내문 복사</button>'
+        + '<button class="pro-btn ghost" type="button" onclick="htOpenQr()">📷 수련 노트 QR 보기 / 저장</button>'
         + '</div>'
         + (link ? '<div class="sv-link-box" id="htLinkBox">' + esc(link) + '</div>'
                 : '<p class="sv-note warn">☁️ 실시간 연동을 켜면 학부모 홈트 링크가 만들어집니다.</p>')

@@ -35,9 +35,12 @@
 | `index.html` | 앱 본체 (단일 파일, 서버·로그인 불필요) |
 | `entry.html` | 출석 전용 키오스크(입구용) — 번호 키패드·출석 확인만. **1명이어도 자동 처리하지 않고 `출석 확인`을 눌러야 등원**(v55). 가로 화면은 출석·키패드 두 칸, 높이 520px 이하에서는 자동 축소 |
 | `install.html` | 홈 화면/바탕화면 설치 안내 페이지 |
-| `hometrain.html` | 학부모용 홈트 교실 · 차오름 수련 노트 (v87) — 아이 이름+보호자 번호 뒤 4자리로 입장, 사범님 시범 영상(분류별), 오늘의 수련 인증(사진 최대 2장 + 1분 30초 영상 최대 1개 함께 → 스탬프·포인트), 인증 제출 시 실제 잉크 도장 씰 쾅! 연출 · 지도진 확인 완료 후 누적 포인트 적립 |
+| `hometrain.html` | 학부모용 홈트 교실 · 차오름 수련 노트 (v89) — 아이 이름+보호자 번호 뒤 4자리로 입장, 사범님 시범 영상(분류별), 오늘의 수련 인증(사진 최대 2장 + 1분 30초 영상 최대 1개 함께 → 스탬프·포인트), 인증 제출 시 실제 잉크 도장 씰 쾅! 연출 · 지도진 확인 완료 후 누적 포인트 적립 · `📲 바탕화면에 앱으로 깔기` (전용 앱 아이콘·PWA 설치 안내) |
+| `hometrain-manifest.json` | 수련 노트 전용 PWA 매니페스트 (`차오름 수련 노트` / `수련 노트`, `start_url: ./hometrain?k=…`, `scope: ./hometrain`, `display: standalone`, `#0B1B33`) |
+| `icons/hometrain-180.png` · `-192.png` · `-512.png` | 수련 노트 앱 아이콘 — 네이비 바탕 + 흰 원형 차오름 로고 + `수련노트` 골드 배지(중앙 90% 안전영역) |
+| `vendor/qrcode.min.js` | 📷 수련 노트 QR 생성 라이브러리 (Kazuhiko Arase, MIT) |
 | `manifest.json` | PWA 매니페스트 (`태권체크 PRO`, `start_url: ./`, `scope: ./`) |
-| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v87'`) |
+| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v89'`) |
 | `icon.svg`, `icon-192.png`, `icon-512.png` | 앱 아이콘 |
 
 ## 데이터
@@ -333,3 +336,25 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - **학년별 필터 칩** — 검색창 바로 아래 **`전체`** + 재원 수련생에게 실제로 있는 학년 칩(`유치부` · `초1`~`초6` · `중1`~`중3` · `고1`~`고3` · `성인` · `줄넘기` · `기타`)을 순서대로 보여 줍니다. 앱 공통 다중 학년 토큰(`tkgGradeBuckets` / `tkgGradeBucketToken`)을 쓰므로 `초1,줄넘기` 아이는 **`초1` 칩과 `줄넘기` 칩 양쪽**에 나옵니다. 칩을 누르면 그 학년만 표시되고 검색어와 함께 걸러지며, **`전체 선택`** 은 지금 화면에 보이는 학년/검색 결과 전원을 선택합니다. 칩을 바꿔도 이미 선택해 둔 학생은 그대로 유지됩니다.
 - **`sw.js`** `CACHE_NAME = 'tkpro-v88'` · **`index.html`** `Patch 1.0.88`.
 - 검증: `verify_v88.py` — 로컬(127.0.0.1) 및 라이브 `https://taekwoncheck-pro.pages.dev/` 390×844에서 가짜 RTDB(실제 `0000_9f628p` 방은 건드리지 않음): 기본 접힘 · 토글로 펼침/접힘 · 20건 제한 · `(N건)` 실시간 갱신 · `[취소]` 동작 · 학년 칩 필터 · `초1,줄넘기` 양쪽 매칭 · 검색어+학년 결합 · 칩 상태에서 `전체 선택` · 선택 유지 · 가로 넘침 0 · 콘솔 오류 0. 스크린샷 `downloads/tkpro-v88-history-collapsed-390.png`
+
+## 📲 수련 노트 앱 설치(PWA) · 📷 도장 QR (v89 / Patch 1.0.89)
+
+- 요청: `"아이들이나 부모님들중 링크로 쓰고싶은사람은 링크로쓰고 앱으로 깔고싶은사람은 앱으로 깔수있게"` — 링크는 그대로, 바탕화면 앱 설치와 도장 부착용 QR을 추가했습니다. (코멘트 기능은 넣지 않습니다.)
+- **수련 노트 전용 PWA** — `hometrain.html` `<head>`에 `hometrain-manifest.json?v=1` · `apple-touch-icon icons/hometrain-180.png?v=1` · `apple-mobile-web-app-capable=yes` · `apple-mobile-web-app-title=수련 노트`를 추가했습니다.
+  - `hometrain-manifest.json`: `name 차오름 수련 노트` · `short_name 수련 노트` · `display standalone` · `background_color/theme_color #0B1B33` · `scope ./hometrain` · `start_url ./hometrain?k=…`(우리 도장 설정) · `icons` 192/512 (`?v=1`, `any maskable`).
+  - 앱 아이콘 `icons/hometrain-180.png`(아이폰)·`-192.png`·`-512.png`: `#0B1B33` 네이비 바탕에 흰 원형 차오름 로고 + `수련노트` 골드 배지 — 삼성 One UI 스쿼클·마스커블에서 잘리지 않게 내용이 **중앙 90% 안전영역**(실측 여백 12%↑, 중심 반지름 0.38S 이하) 안에 들어갑니다.
+  - 앱(바탕화면 아이콘)으로 다시 열 때 주소에 `?k=`가 없어도 기억해 둔 `localStorage` `tkpht_k_v1`로 바로 입장합니다.
+- **`hometrain.html` 안 `📲 바탕화면에 앱으로 깔기` 버튼 + 쉬운 안내 모달**
+  - 로그인 화면(입장 카드 아래)과 로그인 후 화면(메뉴 아래) 모두에 버튼이 있고, **이미 앱으로 실행 중이면**(`display-mode: standalone` 또는 iOS `navigator.standalone`) 버튼을 숨깁니다.
+  - `beforeinstallprompt`가 잡혀 있으면(갤럭시 크롬·삼성인터넷 등) 누르는 즉시 네이티브 설치 팝업을 띄웁니다.
+  - 카톡/인스타 인앱 브라우저 → **“카톡 안에서는 바로 설치가 막혀 있어요!”** 모달 (`⋮`/`⋯` → `다른 브라우저로 열기` → `📲 바탕화면에 앱으로 깔기` 다시 누르기)
+  - 아이폰 Safari → **“아이폰 홈 화면에 추가”** 모달 (아래 `공유 □↑` → `홈 화면에 추가` → `추가`)
+  - 그 외 안드로이드(프롬프트 전) → 브라우저 메뉴 `⋮` → `홈 화면에 추가` / `앱 설치` 안내
+  - 모달은 `✕` · `확인` · `Esc` · 바깥 클릭으로 닫히고, 자동 새로고침(v86)은 모달이 열려 있으면 미룹니다.
+- **📷 수련 노트 QR** (`index.html` → `=` → `📸 홈트 인증·시범 영상` → `🔗 학부모 홈트 링크` 카드의 **`📷 수련 노트 QR 보기 / 저장`** 버튼)
+  - 아이·부모님이 QR을 찍고 바로 들어가는 주소는 `hometrainLink()`와 같은 `?k=`를 쓰는 라이브 주소 **`https://taekwoncheck-pro.pages.dev/hometrain?k=…`** (308 리다이렉트가 없는 `/hometrain`).
+  - 모달 안의 캔버스(1200×1600)가 곧 인쇄·배포용 포스터입니다 — `차오름 수련 노트` 로고·제목, `📱 카메라로 찍고 '차오름 수련 노트' 깔기!`, 큰 QR, 3단계 안내(`1 QR 찍고 들어가기 → 2 이름 + 부모님 번호 뒤 4자리 → 3 '바탕화면에 앱으로 깔기' 누르기`).
+  - **`💾 QR 이미지 저장`** → `차오름-수련노트-QR.png`(1500×2000) 다운로드 · `🔗 링크 복사` · 모달이 열려 있는 동안 `Esc`/뒤로가기로 닫힙니다.
+  - 도장 부착용 완성본: `/workspace/downloads/chaoreum-hometrain-qr-poster.png` (**2400×3200**, 앱과 같은 `htDrawQrPoster`로 생성 · QR 디코드 검증).
+- **`sw.js`** `CACHE_NAME = 'tkpro-v89'` — 사전 캐시에 `vendor/qrcode.min.js` · `hometrain-manifest.json` · `icons/hometrain-*.png?v=1` 추가. hometrain 자동 최신 패치(v86) 네트워크 우선은 그대로입니다.
+- 검증: `verify_v89.py` — 로컬(127.0.0.1) 및 라이브 `https://taekwoncheck-pro.pages.dev/` 390×844 · 1280×800, 가짜 RTDB(실제 `0000_9f628p` 방은 건드리지 않음): manifest 200·필드 · 아이콘 200 · 설치 버튼 노출/숨김(standalone) · 모달 열기/닫기(✕·확인·Esc·배경) · `beforeinstallprompt` 즉시 실행 · 카톡/인스타/아이폰 분기 · `?k=` 기억 · 320/390/1280 가로 넘침 0 · QR 모달 캔버스 렌더링 · 저장 PNG 1500×2000 · 다운로드 PNG QR 디코드 = 라이브 링크 · 콘솔 오류 0 · esprima 문법 검사. 스크린샷 `downloads/tkpro-v89-hometrain-login-install-390.png` · `tkpro-v89-hometrain-install-modal-390.png` · `tkpro-v89-index-qr-modal-390.png` · `tkpro-v89-index-qr-modal-1280.png` · `downloads/chaoreum-hometrain-qr-poster.png`
