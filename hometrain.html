@@ -448,6 +448,8 @@
   }
   .ebadge.done { border-color: var(--ok-line); background: var(--ok-bg); color: var(--ok); }
   .epoints { margin-top: 5px; font-size: 12.5px; font-weight: 900; color: var(--blue); }
+  /* v83: 사범님 확인 전 기록은 아직 적립 전 — 대기 색으로 표시 */
+  .epoints.pending { color: var(--wait); }
   .epoints .bonus {
     display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 900;
     color: #7A5A1C; background: var(--gold-soft); border: 1px solid var(--gold-line);
@@ -569,7 +571,7 @@
     #stampFx.show, #stampFx.show .stamp-slam, #stampFx.show .fx-points, #stampFx.show .fx-bonus, #stampFx.show .fx-ring { animation-duration: 0.01s; animation-delay: 0s; }
   }
 
-  /* ---------- 스탬프판 쾅! 연출 (v82 / Patch 1.0.82) ---------- */
+  /* ---------- 스탬프판 쾅! 연출 (v83 / Patch 1.0.83) — IMG_3084 실제 잉크 도장 씰 ---------- */
   #stampBoardFx {
     position: fixed; inset: 0; z-index: 92;
     display: flex; flex-direction: column; align-items: center;
@@ -591,6 +593,8 @@
     margin-top: 12px; font-size: 27px; font-weight: 900; letter-spacing: -0.4px;
     line-height: 1.1; color: #FDE047; white-space: nowrap;
   }
+  /* v83: 제출 직후에는 아직 확인 전 — "제출 완료! · 사범님 확인 후 +NP 적립" */
+  .sbf-points.pending { font-size: 19px; letter-spacing: -0.7px; white-space: normal; text-align: center; line-height: 1.25; }
   .sbf-sub { margin-top: 4px; font-size: 12.5px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.25; color: #94A3B8; }
   .sbf-card {
     flex: 0 0 auto; width: 100%; max-width: 420px; margin-top: 15px;
@@ -606,26 +610,43 @@
     line-height: 1; font-weight: 900; text-align: center;
   }
   .sbf-empty { border: 2px dashed #CBD5E1; background: #F8FAFC; color: #64748B; font-size: 10.5px; font-weight: 800; letter-spacing: -0.4px; }
-  .sbf-done { border: 2px solid #1D4ED8; background: #DBEAFE; color: #1E3A8A; }
-  .sbf-done-s { font-size: 10px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.05; color: #1D4ED8; }
-  .sbf-done b { margin-top: 2px; font-size: 11px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.05; }
+  /* v83: 찍힌 날도 같은 붉은 잉크 미니 도장 — 이중 테두리(#B3322C) + 안쪽 점선 링 */
+  .sbf-done {
+    position: relative; border: 2.5px solid #B3322C; color: #B3322C;
+    background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.97) 0%, rgba(255, 247, 245, 0.95) 68%, rgba(255, 236, 233, 0.92) 100%);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.9), inset 0 0 0 2.5px rgba(179, 50, 44, 0.5), 0 1px 3px rgba(140, 25, 22, 0.16);
+    transform: rotate(-8deg);
+  }
+  .sbf-done::before {
+    content: ""; position: absolute; inset: 4px; border-radius: 50%;
+    border: 1px dashed rgba(179, 50, 44, 0.5);
+  }
+  .sbf-done-s { position: relative; font-size: 8.5px; font-weight: 900; letter-spacing: -0.1px; line-height: 1.05; color: #B3322C; }
+  .sbf-done b { position: relative; margin-top: 1.5px; font-size: 9.5px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.05; color: #8E211D; }
   .sbf-today {
     position: relative; border: 2.5px solid #EA580C; background: #FFF7ED;
     transform: scale(1.13); z-index: 1;
   }
+  .sbf-today-d { font-size: 12.5px; font-weight: 900; letter-spacing: -0.5px; color: #C2410C; }
+  /* v83: IMG_3084 의 실제 잉크 도장 씰 — 연한 종이빛 바탕 · 붉은 이중 테두리 · 점선 링 · 인증/날짜 */
   .sbf-stamp {
-    position: absolute; inset: 5.8px; border-radius: 50%;
-    background: radial-gradient(circle at 36% 28%, #E33B3B 0%, #DC2626 58%, #C92121 100%);
-    box-shadow: 0 0 0 2px #FEF08A, 0 4px 12px rgba(220, 38, 38, 0.35);
+    position: absolute; inset: 0.5px; border-radius: 50%;
+    border: 2.5px solid #B3322C; color: #B3322C;
+    background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.97) 0%, rgba(255, 247, 245, 0.95) 68%, rgba(255, 236, 233, 0.92) 100%);
+    box-shadow: 0 3px 8px rgba(140, 25, 22, 0.35), inset 0 0 0 1.5px rgba(255, 255, 255, 0.9), inset 0 0 0 2.8px rgba(179, 50, 44, 0.6);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    line-height: 1; opacity: 0;
+    line-height: 1; opacity: 0; transform: rotate(-8deg); transform-origin: 50% 50%;
   }
-  .sbf-stamp-s { font-size: 6.5px; font-weight: 800; letter-spacing: -0.4px; color: #fff; white-space: nowrap; }
-  .sbf-stamp-d { margin-top: 2px; font-size: 9px; font-weight: 900; letter-spacing: -0.4px; color: #FEF08A; white-space: nowrap; line-height: 1; }
-  .sbf-ring {
-    position: absolute; inset: -2.5px; border-radius: 50%;
-    border: 2.5px solid #FB923C; opacity: 0; pointer-events: none;
+  .sbf-stamp::before {
+    content: ""; position: absolute; inset: 3px; border-radius: 50%;
+    border: 1px dashed rgba(179, 50, 44, 0.55);
   }
+  /* 작은 글씨(TODAY'S TRAINING · 차오름 태권도)는 공중의 큰 씰일 때만 또렷하게 보이고,
+     쾅 찍힌 작은 도장에서는 '인 증 · 날짜'만 남겨 깔끔하게 유지합니다 (v83). */
+  .sbf-stamp-s { font-size: 2.3px; font-weight: 900; letter-spacing: 0.16px; line-height: 1.1; color: #B3322C; opacity: 0; white-space: nowrap; }
+  .sbf-stamp-m { margin-top: 0.4px; font-size: 9.8px; font-weight: 900; letter-spacing: 0.5px; line-height: 1; color: #B3322C; white-space: nowrap; }
+  .sbf-stamp-d { margin: 0.4px 0 0.3px; padding: 0.2px 1.8px; font-size: 4.4px; font-weight: 900; letter-spacing: 0.25px; line-height: 1.1; color: #B3322C; border-top: 0.5px solid rgba(179, 50, 44, 0.6); border-bottom: 0.5px solid rgba(179, 50, 44, 0.6); white-space: nowrap; }
+  .sbf-stamp-f { font-size: 2.3px; font-weight: 800; letter-spacing: 0.12px; line-height: 1.1; color: #B3322C; opacity: 0; white-space: nowrap; }
   .sbf-hint {
     margin-top: auto; padding-top: 20px; flex: 0 0 auto;
     font-size: 11px; font-weight: 600; letter-spacing: -0.4px; color: #94A3B8; text-align: center;
@@ -638,46 +659,62 @@
     0% { opacity: 0; transform: translateY(16px) scale(0.96); }
     100% { opacity: 1; transform: translateY(0) scale(1); }
   }
-  @keyframes sbfSlam {
-    0% { opacity: 0; transform: translateY(-26px) scale(2.3) rotate(-14deg); }
-    58% { opacity: 1; transform: translateY(0) scale(0.9) rotate(0deg); }
-    76% { transform: scale(1.06); }
-    90% { transform: scale(0.98); }
-    100% { opacity: 1; transform: scale(1); }
+  /* v83: 큰 잉크 도장이 공중(scale 3.6 · -20deg)에 잠깐 머문 뒤 0.38초 만에 쾅 내려앉습니다.
+     impact = 75% → delay 0.42s + 0.64s×0.75 = 0.90s (JS SBF_IMPACT_MS 와 같은 순간) */
+  @keyframes sbfSealSlam {
+    0%   { opacity: 0; transform: translateY(-18px) scale(3.6) rotate(-20deg); animation-timing-function: ease-out; }
+    7%   { opacity: 1; transform: translateY(-14px) scale(3.6) rotate(-20deg); animation-timing-function: linear; }
+    15%  { opacity: 1; transform: translateY(-14px) scale(3.6) rotate(-20deg); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.4); }
+    75%  { opacity: 1; transform: translateY(0) scale(0.9) rotate(-6deg); animation-timing-function: cubic-bezier(0.2, 1.25, 0.4, 1); }
+    86%  { opacity: 1; transform: translateY(0) scale(1.03) rotate(-8deg); animation-timing-function: ease-in-out; }
+    94%  { opacity: 1; transform: translateY(0) scale(0.99) rotate(-8deg); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(-8deg); }
   }
-  @keyframes sbfRipple {
-    0% { transform: scale(0.96); opacity: 0; }
-    10% { opacity: 0.95; }
-    65% { opacity: 0.75; }
-    100% { transform: scale(1.42); opacity: 0; }
+  /* v83: 도장이 닿는 순간 스탬프판이 2.5px 쿵 하고 흔들립니다 */
+  @keyframes sbfBoardThud {
+    0%   { transform: translate(0, 0); }
+    14%  { transform: translate(0, 2.5px); }
+    32%  { transform: translate(-2.5px, -1.2px); }
+    50%  { transform: translate(2.5px, 1px); }
+    68%  { transform: translate(-1.6px, 0.6px); }
+    84%  { transform: translate(1px, 0); }
+    100% { transform: translate(0, 0); }
   }
   #stampBoardFx.show .sbf-bonus { animation: sbfPop 0.32s cubic-bezier(0.2, 1.35, 0.32, 1) 0.06s both; }
   #stampBoardFx.show .sbf-points { animation: sbfPop 0.36s cubic-bezier(0.2, 1.35, 0.32, 1) 0.12s both; }
   #stampBoardFx.show .sbf-sub { animation: sbfPop 0.32s ease 0.20s both; }
-  #stampBoardFx.show .sbf-card { animation: sbfCardIn 0.34s cubic-bezier(0.2, 0.9, 0.3, 1) 0.10s both; }
-  #stampBoardFx.show .sbf-stamp { animation: sbfSlam 0.44s cubic-bezier(0.2, 1.3, 0.32, 1) 0.34s both; }
-  #stampBoardFx.show .sbf-ring { animation: sbfRipple 0.68s ease-out 0.60s both; }
+  #stampBoardFx.show .sbf-card { animation: sbfCardIn 0.34s cubic-bezier(0.2, 0.9, 0.3, 1) 0.10s both, sbfBoardThud 0.28s ease-out 0.90s forwards; }
+  @keyframes sbfSealFineInk { 0%, 72% { opacity: 0.85; } 100% { opacity: 0; } }
+  #stampBoardFx.show .sbf-stamp { animation: sbfSealSlam 0.64s linear 0.42s both; }
+  #stampBoardFx.show .sbf-stamp-s, #stampBoardFx.show .sbf-stamp-f { animation: sbfSealFineInk 0.64s linear 0.42s both; }
+  @media (max-width: 360px) {
+    .sbf-points.pending { font-size: 16px; letter-spacing: -0.8px; }
+  }
   @media (max-height: 720px) {
     #stampBoardFx { padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
     .sbf-bonus { padding: 4px 34px; font-size: 11px; }
     .sbf-points { font-size: 24px; margin-top: 8px; }
+    .sbf-points.pending { font-size: 17px; }
     .sbf-sub { font-size: 11.5px; margin-top: 2px; }
     .sbf-card { margin-top: 10px; padding: 12px 10px 20px; border-radius: 24px; }
     .sbf-month { font-size: 18px; }
     .sbf-grid { row-gap: 10px; margin-top: 12px; }
     .sbf-cell { max-width: 42px; }
-    .sbf-empty, .sbf-done b { font-size: 9.5px; }
-    .sbf-done-s { font-size: 8.5px; }
-    .sbf-stamp-s { font-size: 6px; }
-    .sbf-stamp-d { font-size: 8.5px; }
+    .sbf-empty { font-size: 9.5px; }
+    .sbf-done-s { font-size: 7.5px; }
+    .sbf-done b { font-size: 8.5px; }
+    .sbf-today-d { font-size: 11px; }
+    .sbf-stamp-m { font-size: 8.6px; letter-spacing: 0.4px; }
+    .sbf-stamp-d { font-size: 4px; }
+    .sbf-stamp-s, .sbf-stamp-f { font-size: 2.05px; letter-spacing: 0.1px; }
     .sbf-hint { padding-top: 12px; font-size: 10.5px; }
   }
   @media (prefers-reduced-motion: reduce) {
     #stampBoardFx, #stampBoardFx.show { transition: none; }
     #stampBoardFx.show .sbf-bonus, #stampBoardFx.show .sbf-points, #stampBoardFx.show .sbf-sub,
-    #stampBoardFx.show .sbf-card, #stampBoardFx.show .sbf-stamp, #stampBoardFx.show .sbf-ring { animation: none; }
+    #stampBoardFx.show .sbf-card, #stampBoardFx.show .sbf-stamp,
+    #stampBoardFx.show .sbf-stamp-s, #stampBoardFx.show .sbf-stamp-f { animation: none; }
     .sbf-stamp { opacity: 1; }
-    .sbf-ring { display: none; }
   }
 
   .toast {
@@ -860,10 +897,10 @@
   <div class="fx-points" id="fxPoints">+100P</div>
   <div class="fx-bonus" id="fxBonus">연속 인증 보너스 +100P</div>
 </div>
-<!-- 스탬프판 쾅! 연출 (v82 / Patch 1.0.82) — 예전 #stampFx 연출은 되돌리기용으로 그대로 둡니다 -->
+<!-- 스탬프판 쾅! 연출 (v83 / Patch 1.0.83) — 예전 #stampFx 연출은 되돌리기용으로 그대로 둡니다 -->
 <div id="stampBoardFx" aria-hidden="true">
   <div class="sbf-bonus" id="sbfBonus" hidden>3일 연속 인증 보너스!</div>
-  <div class="sbf-points" id="sbfPoints">+200P 적립!</div>
+  <div class="sbf-points" id="sbfPoints">제출 완료! · 사범님 확인 후 +200P 적립</div>
   <div class="sbf-sub" id="sbfSub">19일 도장이 쾅! 찍혔어요</div>
   <div class="sbf-card">
     <div class="sbf-month" id="sbfMonth">12월</div>
@@ -1319,10 +1356,31 @@
 
   /* ---------- 포인트 계산 ---------- */
   function certTotal(c) { return (Number(c && c.points) || 100) + (Number(c && c.bonus) || 0); }
+  /* v83: 누적 포인트에는 사범님이 '✅ 확인 완료'(reviewed)한 기록만 합산합니다.
+     확인 전 제출 기록의 포인트는 확인 대기(pending)로만 보여 줍니다. */
   function sumPoints() {
     var t = 0;
-    Object.keys(state.certs || {}).forEach(function (d) { t += certTotal(state.certs[d]); });
+    Object.keys(state.certs || {}).forEach(function (d) {
+      var c = state.certs[d];
+      if (c && c.reviewed) t += certTotal(c);
+    });
     return t;
+  }
+  function sumPendingPoints() {
+    var t = 0;
+    Object.keys(state.certs || {}).forEach(function (d) {
+      var c = state.certs[d];
+      if (c && !c.reviewed) t += certTotal(c);
+    });
+    return t;
+  }
+  function countConfirmedDays() {
+    var n = 0;
+    Object.keys(state.certs || {}).forEach(function (d) {
+      var c = state.certs[d];
+      if (c && c.reviewed) n++;
+    });
+    return n;
   }
   function currentStreak() {
     var k = todayKey();
@@ -1335,15 +1393,27 @@
 
   function paintStats() {
     var total = sumPoints();
+    var pendingPts = sumPendingPoints();
+    var confDays = countConfirmedDays();
     var days = Object.keys(state.certs || {}).length;
     $('totalPts').innerHTML = fmtPts(total) + '<small>P</small>';
-    $('totalDays').textContent = days ? (days + '일 인증했어요') : '아직 인증 기록이 없어요';
+    /* v83: 누적 포인트는 확인된 기록만 — 확인 전 포인트는 아래 작은 글씨로만 안내 */
+    var subTxt;
+    if (!days) subTxt = '아직 인증 기록이 없어요';
+    else if (!confDays) subTxt = '확인 대기 +' + fmtPts(pendingPts) + 'P · 사범님 확인 후 적립돼요';
+    else if (pendingPts > 0) subTxt = '확인 대기 +' + fmtPts(pendingPts) + 'P · 확인된 ' + confDays + '일';
+    else subTxt = confDays + '일 확인 완료';
+    $('totalDays').textContent = subTxt;
     var st = currentStreak();
     $('streakNow').innerHTML = String(st) + '<small>일</small>';
     var today = todayKey();
     var yest = shiftKey(today, -1);
     var hint = '';
-    if (state.certs[today]) hint = st > 1 ? ('🔥 ' + st + '일 연속! 내일도 이어 가요') : '오늘 인증 완료! 내일 또 찍어요';
+    if (state.certs[today]) {
+      var todayRec = state.certs[today];
+      hint = st > 1 ? ('🔥 ' + st + '일 연속! 내일도 이어 가요')
+        : (todayRec.reviewed ? '오늘 인증 완료! 내일 또 찍어요' : '오늘 인증 제출 완료! 내일 또 찍어요');
+    }
     else if (state.certs[yest]) hint = '어제도 인증! 오늘 찍으면 +100P 보너스';
     else hint = '오늘 인증하면 +100P';
     $('streakHint').textContent = hint;
@@ -1352,9 +1422,14 @@
     if (state.certs[today]) {
       var c = state.certs[today];
       tb.className = 'today-banner done';
-      tb.innerHTML = '오늘의 수련 인증 완료! <b>+' + fmtPts(certTotal(c)) + 'P</b> 적립'
-        + (Number(c.bonus) > 0 ? ' <span>· 연속 보너스 +' + fmtPts(c.bonus) + 'P</span>' : '')
-        + (c.reviewed ? ' · ✅ 사범님 확인 완료' : ' · ⏳ 사범님 확인 중');
+      if (c.reviewed) {
+        tb.innerHTML = '오늘의 수련 인증 완료! <b>+' + fmtPts(certTotal(c)) + 'P</b> 적립'
+          + (Number(c.bonus) > 0 ? ' <span>· 연속 보너스 +' + fmtPts(c.bonus) + 'P</span>' : '')
+          + ' · ✅ 사범님 확인 완료';
+      } else {
+        /* v83: 사범님 확인 전에는 적립이 아니라 '확인 후 적립'으로 안내 */
+        tb.innerHTML = '오늘의 수련 인증 제출 완료 · ⏳ 사범님 확인 후 <b>+' + fmtPts(certTotal(c)) + 'P</b> 적립';
+      }
     } else if (state.certs[yest]) {
       tb.className = 'today-banner hot';
       tb.innerHTML = '어제도 인증했어요! 오늘도 인증하면 <b>100P + 연속 보너스 100P</b>를 받아요';
@@ -1451,7 +1526,8 @@
       html += '<div class="entry" data-date="' + esc(date) + '">'
         + '<div class="ehead"><span class="edate">' + esc(fmtKorean(date)) + '</span>'
         + '<span class="ebadge' + (reviewed ? ' done' : '') + '">' + (reviewed ? '✅ 사범님 확인 완료' : '⏳ 사범님 확인 중') + '</span></div>'
-        + '<div class="epoints">+' + certTotal(c) + 'P'
+        + '<div class="epoints' + (reviewed ? '' : ' pending') + '">'
+        + (reviewed ? ('+' + certTotal(c) + 'P') : ('사범님 확인 후 +' + certTotal(c) + 'P 적립 예정'))
         + (Number(c.bonus) > 0 ? '<span class="bonus">연속 보너스 +' + esc(String(c.bonus)) + 'P</span>' : '')
         + (Number(c.streak) > 1 ? '<span class="bonus" style="color:#1E3A8A;background:var(--blue-soft);border-color:var(--blue-line);">' + esc(String(c.streak)) + '일 연속</span>' : '')
         + '</div><div class="emedia">';
@@ -1833,7 +1909,7 @@
       p.busy = false;
       clearPending();
       paintCert();
-      /* v82: 스탬프판 전체 화면 연출 — 예전 연출로 되돌리려면 이 줄을 playStampFx(rec); 로 바꾸면 됩니다. */
+      /* v83: 스탬프판 전체 화면 연출 — 예전 연출로 되돌리려면 이 줄을 playStampFx(rec); 로 바꾸면 됩니다. */
       showStampBoardFx(rec);
     } catch (e) {
       p.busy = false;
@@ -1886,12 +1962,16 @@
     if (live) live.textContent = '스탬프 완료! ' + certTotal(rec) + '포인트가 적립되었습니다.' + (Number(rec.bonus) > 0 ? ' 연속 인증 보너스 포함.' : '');
   }
 
-  /* ---------- 스탬프판 쾅! 연출 (v82 / Patch 1.0.82) ----------
-     인증을 마치면 화면 전체에 이번 달 스탬프판을 띄웁니다. 이미 찍힌 날은 파란
-     '완료' 도장 그대로, 오늘 칸에는 '참잘했어요 {D}일' 빨간 도장이 쾅 찍히고
-     따뜻한 주황 물결 한 번이 퍼집니다. 화면을 누르면 바로 닫히고, 약 2.4초 뒤
-     자동으로 닫힙니다. 예전의 간단한 #stampFx 연출은 되돌리기 쉽게 그대로 둡니다. */
+  /* ---------- 스탬프판 쾅! 연출 (v83 / Patch 1.0.83) ----------
+     인증을 제출하면 화면 전체에 이번 달 스탬프판을 띄웁니다. 이미 찍힌 날은 붉은
+     잉크 미니 도장, 오늘 칸에는 IMG_3084 의 실제 잉크 도장 씰(TODAY'S TRAINING ·
+     인 증 · {M}.{D} · 차오름 태권도)이 공중에서 크게(scale 3.6 · -20deg) 머물다
+     0.38초 만에 쾅 내려앉습니다. 도장이 닿는 순간 스탬프판이 2.5px 쿵 흔들리고
+     타격음(thumpSound)과 짧은 진동(25ms)이 울립니다. 화면을 누르면 바로 닫히고,
+     약 2.6초 뒤 자동으로 닫힙니다. 예전의 간단한 #stampFx 연출은 되돌리기 쉽게
+     그대로 둡니다. */
   var sbfTimer = null, sbfSoundTimer = null;
+  var SBF_IMPACT_MS = 900;   /* sbfSealSlam delay 0.42s + 0.64s×75% = 0.90s (도장이 닿는 순간) */
   function showStampBoardFx(rec) {
     var ov = $('stampBoardFx');
     if (!ov) return;
@@ -1902,26 +1982,39 @@
     var bonus = Number(rec && rec.bonus) || 0;
     var streak = Number(rec && rec.streak) || (bonus > 0 ? 2 : 1);
     var total = certTotal(rec);
+    var reviewed = !!(rec && rec.reviewed);
 
     var bonusEl = $('sbfBonus');
     bonusEl.hidden = !(bonus > 0);
     bonusEl.textContent = streak + '일 연속 인증 보너스!';
-    $('sbfPoints').textContent = '+' + fmtPts(total) + 'P 적립!';
+    var ptsEl = $('sbfPoints');
+    if (reviewed) {
+      ptsEl.classList.remove('pending');
+      ptsEl.textContent = '+' + fmtPts(total) + 'P 적립!';
+    } else {
+      /* v83: 제출 직후에는 아직 사범님 확인 전 — 확인 후 적립될 포인트로 안내 */
+      ptsEl.classList.add('pending');
+      ptsEl.textContent = '제출 완료! · 사범님 확인 후 +' + fmtPts(total) + 'P 적립';
+    }
     $('sbfSub').textContent = dnum + '일 도장이 쾅! 찍혔어요';
     $('sbfMonth').textContent = mo + '월';
     $('sbfYear').textContent = y + '년 · 차오름 스탬프판';
 
+    var md = pad2(mo) + '.' + pad2(dnum);
     var html = '';
     for (var d = 1; d <= days; d++) {
       var key = y + '-' + pad2(mo) + '-' + pad2(d);
       if (key === dateKey) {
         html += '<div class="sbf-cell sbf-today">'
+          + '<span class="sbf-today-d" aria-hidden="true">' + d + '일</span>'
           + '<span class="sbf-stamp" aria-hidden="true">'
-          + '<span class="sbf-stamp-s">참잘했어요</span>'
-          + '<span class="sbf-stamp-d">' + d + '일</span>'
-          + '</span><span class="sbf-ring" aria-hidden="true"></span></div>';
+          + '<span class="sbf-stamp-s">TODAY\'S TRAINING</span>'
+          + '<span class="sbf-stamp-m">인 증</span>'
+          + '<span class="sbf-stamp-d">' + md + '</span>'
+          + '<span class="sbf-stamp-f">차오름 태권도</span>'
+          + '</span></div>';
       } else if (state.certs && state.certs[key]) {
-        html += '<div class="sbf-cell sbf-done"><span class="sbf-done-s">완료</span><b>' + d + '일</b></div>';
+        html += '<div class="sbf-cell sbf-done"><span class="sbf-done-s">인증</span><b>' + d + '일</b></div>';
       } else {
         html += '<div class="sbf-cell sbf-empty">' + d + '일</div>';
       }
@@ -1936,12 +2029,16 @@
 
     clearTimeout(sbfTimer);
     clearTimeout(sbfSoundTimer);
-    sbfTimer = setTimeout(hideStampBoardFx, 2400);
-    sbfSoundTimer = setTimeout(function () { try { thumpSound(); } catch (e) {} }, 520);
-    try { if (navigator.vibrate) navigator.vibrate([30, 40, 60]); } catch (e) {}
+    sbfTimer = setTimeout(hideStampBoardFx, 2600);
+    /* v83: 도장이 닿는 정확한 순간(impact)에 타격음 + 짧은 진동(25ms) */
+    sbfSoundTimer = setTimeout(function () {
+      try { thumpSound(); } catch (e) {}
+      try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+    }, SBF_IMPACT_MS);
     var live = $('srLive');
-    if (live) live.textContent = '스탬프 완료! ' + total + '포인트가 적립되었습니다.'
-      + (bonus > 0 ? ' ' + streak + '일 연속 인증 보너스 포함.' : '');
+    if (live) live.textContent = reviewed
+      ? ('스탬프 완료! ' + total + '포인트가 적립되었습니다.' + (bonus > 0 ? ' ' + streak + '일 연속 인증 보너스 포함.' : ''))
+      : ('수련 인증 제출 완료! 사범님 확인 후 ' + total + '포인트가 적립됩니다.' + (bonus > 0 ? ' ' + streak + '일 연속 인증 보너스 포함.' : ''));
   }
   function hideStampBoardFx() {
     var ov = $('stampBoardFx');
