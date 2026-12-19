@@ -569,6 +569,117 @@
     #stampFx.show, #stampFx.show .stamp-slam, #stampFx.show .fx-points, #stampFx.show .fx-bonus, #stampFx.show .fx-ring { animation-duration: 0.01s; animation-delay: 0s; }
   }
 
+  /* ---------- 스탬프판 쾅! 연출 (v82 / Patch 1.0.82) ---------- */
+  #stampBoardFx {
+    position: fixed; inset: 0; z-index: 92;
+    display: flex; flex-direction: column; align-items: center;
+    padding: calc(28px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+    background: #0F172A; color: #fff;
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.22s ease, visibility 0s linear 0.22s;
+    overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    cursor: pointer; -webkit-user-select: none; user-select: none;
+  }
+  #stampBoardFx.show { opacity: 1; visibility: visible; transition: opacity 0.18s ease; }
+  .sbf-bonus {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 5px 42px; border-radius: 999px; background: #EA580C; color: #fff;
+    font-size: 12px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.3;
+    white-space: nowrap;
+  }
+  .sbf-points {
+    margin-top: 12px; font-size: 27px; font-weight: 900; letter-spacing: -0.4px;
+    line-height: 1.1; color: #FDE047; white-space: nowrap;
+  }
+  .sbf-sub { margin-top: 4px; font-size: 12.5px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.25; color: #94A3B8; }
+  .sbf-card {
+    flex: 0 0 auto; width: 100%; max-width: 420px; margin-top: 15px;
+    background: #fff; color: #0F172A; border-radius: 28px;
+    padding: 17px 12px 30px; box-shadow: 0 26px 60px rgba(0, 0, 0, 0.45);
+  }
+  .sbf-month { text-align: center; font-size: 20px; font-weight: 900; letter-spacing: -0.6px; line-height: 1.1; color: #0F172A; }
+  .sbf-year { text-align: center; margin-top: 4px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.1px; line-height: 1.3; color: #64748B; }
+  .sbf-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); justify-items: center; row-gap: 14px; margin-top: 18px; }
+  .sbf-cell {
+    width: 100%; max-width: 50px; aspect-ratio: 1 / 1; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    line-height: 1; font-weight: 900; text-align: center;
+  }
+  .sbf-empty { border: 2px dashed #CBD5E1; background: #F8FAFC; color: #64748B; font-size: 10.5px; font-weight: 800; letter-spacing: -0.4px; }
+  .sbf-done { border: 2px solid #1D4ED8; background: #DBEAFE; color: #1E3A8A; }
+  .sbf-done-s { font-size: 10px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.05; color: #1D4ED8; }
+  .sbf-done b { margin-top: 2px; font-size: 11px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.05; }
+  .sbf-today {
+    position: relative; border: 2.5px solid #EA580C; background: #FFF7ED;
+    transform: scale(1.13); z-index: 1;
+  }
+  .sbf-stamp {
+    position: absolute; inset: 5.8px; border-radius: 50%;
+    background: radial-gradient(circle at 36% 28%, #E33B3B 0%, #DC2626 58%, #C92121 100%);
+    box-shadow: 0 0 0 2px #FEF08A, 0 4px 12px rgba(220, 38, 38, 0.35);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    line-height: 1; opacity: 0;
+  }
+  .sbf-stamp-s { font-size: 6.5px; font-weight: 800; letter-spacing: -0.4px; color: #fff; white-space: nowrap; }
+  .sbf-stamp-d { margin-top: 2px; font-size: 9px; font-weight: 900; letter-spacing: -0.4px; color: #FEF08A; white-space: nowrap; line-height: 1; }
+  .sbf-ring {
+    position: absolute; inset: -2.5px; border-radius: 50%;
+    border: 2.5px solid #FB923C; opacity: 0; pointer-events: none;
+  }
+  .sbf-hint {
+    margin-top: auto; padding-top: 20px; flex: 0 0 auto;
+    font-size: 11px; font-weight: 600; letter-spacing: -0.4px; color: #94A3B8; text-align: center;
+  }
+  @keyframes sbfPop {
+    0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes sbfCardIn {
+    0% { opacity: 0; transform: translateY(16px) scale(0.96); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes sbfSlam {
+    0% { opacity: 0; transform: translateY(-26px) scale(2.3) rotate(-14deg); }
+    58% { opacity: 1; transform: translateY(0) scale(0.9) rotate(0deg); }
+    76% { transform: scale(1.06); }
+    90% { transform: scale(0.98); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes sbfRipple {
+    0% { transform: scale(0.96); opacity: 0; }
+    10% { opacity: 0.95; }
+    65% { opacity: 0.75; }
+    100% { transform: scale(1.42); opacity: 0; }
+  }
+  #stampBoardFx.show .sbf-bonus { animation: sbfPop 0.32s cubic-bezier(0.2, 1.35, 0.32, 1) 0.06s both; }
+  #stampBoardFx.show .sbf-points { animation: sbfPop 0.36s cubic-bezier(0.2, 1.35, 0.32, 1) 0.12s both; }
+  #stampBoardFx.show .sbf-sub { animation: sbfPop 0.32s ease 0.20s both; }
+  #stampBoardFx.show .sbf-card { animation: sbfCardIn 0.34s cubic-bezier(0.2, 0.9, 0.3, 1) 0.10s both; }
+  #stampBoardFx.show .sbf-stamp { animation: sbfSlam 0.44s cubic-bezier(0.2, 1.3, 0.32, 1) 0.34s both; }
+  #stampBoardFx.show .sbf-ring { animation: sbfRipple 0.68s ease-out 0.60s both; }
+  @media (max-height: 720px) {
+    #stampBoardFx { padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+    .sbf-bonus { padding: 4px 34px; font-size: 11px; }
+    .sbf-points { font-size: 24px; margin-top: 8px; }
+    .sbf-sub { font-size: 11.5px; margin-top: 2px; }
+    .sbf-card { margin-top: 10px; padding: 12px 10px 20px; border-radius: 24px; }
+    .sbf-month { font-size: 18px; }
+    .sbf-grid { row-gap: 10px; margin-top: 12px; }
+    .sbf-cell { max-width: 42px; }
+    .sbf-empty, .sbf-done b { font-size: 9.5px; }
+    .sbf-done-s { font-size: 8.5px; }
+    .sbf-stamp-s { font-size: 6px; }
+    .sbf-stamp-d { font-size: 8.5px; }
+    .sbf-hint { padding-top: 12px; font-size: 10.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #stampBoardFx, #stampBoardFx.show { transition: none; }
+    #stampBoardFx.show .sbf-bonus, #stampBoardFx.show .sbf-points, #stampBoardFx.show .sbf-sub,
+    #stampBoardFx.show .sbf-card, #stampBoardFx.show .sbf-stamp, #stampBoardFx.show .sbf-ring { animation: none; }
+    .sbf-stamp { opacity: 1; }
+    .sbf-ring { display: none; }
+  }
+
   .toast {
     position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
     transform: translateX(-50%) translateY(14px);
@@ -748,6 +859,18 @@
   </div>
   <div class="fx-points" id="fxPoints">+100P</div>
   <div class="fx-bonus" id="fxBonus">연속 인증 보너스 +100P</div>
+</div>
+<!-- 스탬프판 쾅! 연출 (v82 / Patch 1.0.82) — 예전 #stampFx 연출은 되돌리기용으로 그대로 둡니다 -->
+<div id="stampBoardFx" aria-hidden="true">
+  <div class="sbf-bonus" id="sbfBonus" hidden>3일 연속 인증 보너스!</div>
+  <div class="sbf-points" id="sbfPoints">+200P 적립!</div>
+  <div class="sbf-sub" id="sbfSub">19일 도장이 쾅! 찍혔어요</div>
+  <div class="sbf-card">
+    <div class="sbf-month" id="sbfMonth">12월</div>
+    <div class="sbf-year" id="sbfYear">2026년 · 차오름 스탬프판</div>
+    <div class="sbf-grid" id="sbfGrid"></div>
+  </div>
+  <div class="sbf-hint">화면을 누르면 스탬프판으로 돌아갑니다</div>
 </div>
 <div id="srLive" class="sr-only" role="status" aria-live="polite"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1710,7 +1833,8 @@
       p.busy = false;
       clearPending();
       paintCert();
-      playStampFx(rec);
+      /* v82: 스탬프판 전체 화면 연출 — 예전 연출로 되돌리려면 이 줄을 playStampFx(rec); 로 바꾸면 됩니다. */
+      showStampBoardFx(rec);
     } catch (e) {
       p.busy = false;
       paintUploadState();
@@ -1762,6 +1886,74 @@
     if (live) live.textContent = '스탬프 완료! ' + certTotal(rec) + '포인트가 적립되었습니다.' + (Number(rec.bonus) > 0 ? ' 연속 인증 보너스 포함.' : '');
   }
 
+  /* ---------- 스탬프판 쾅! 연출 (v82 / Patch 1.0.82) ----------
+     인증을 마치면 화면 전체에 이번 달 스탬프판을 띄웁니다. 이미 찍힌 날은 파란
+     '완료' 도장 그대로, 오늘 칸에는 '참잘했어요 {D}일' 빨간 도장이 쾅 찍히고
+     따뜻한 주황 물결 한 번이 퍼집니다. 화면을 누르면 바로 닫히고, 약 2.4초 뒤
+     자동으로 닫힙니다. 예전의 간단한 #stampFx 연출은 되돌리기 쉽게 그대로 둡니다. */
+  var sbfTimer = null, sbfSoundTimer = null;
+  function showStampBoardFx(rec) {
+    var ov = $('stampBoardFx');
+    if (!ov) return;
+    var dateKey = (rec && rec.date) || todayKey();
+    var dt = parseKey(dateKey) || new Date();
+    var y = dt.getFullYear(), mo = dt.getMonth() + 1, dnum = dt.getDate();
+    var days = new Date(y, mo, 0).getDate();
+    var bonus = Number(rec && rec.bonus) || 0;
+    var streak = Number(rec && rec.streak) || (bonus > 0 ? 2 : 1);
+    var total = certTotal(rec);
+
+    var bonusEl = $('sbfBonus');
+    bonusEl.hidden = !(bonus > 0);
+    bonusEl.textContent = streak + '일 연속 인증 보너스!';
+    $('sbfPoints').textContent = '+' + fmtPts(total) + 'P 적립!';
+    $('sbfSub').textContent = dnum + '일 도장이 쾅! 찍혔어요';
+    $('sbfMonth').textContent = mo + '월';
+    $('sbfYear').textContent = y + '년 · 차오름 스탬프판';
+
+    var html = '';
+    for (var d = 1; d <= days; d++) {
+      var key = y + '-' + pad2(mo) + '-' + pad2(d);
+      if (key === dateKey) {
+        html += '<div class="sbf-cell sbf-today">'
+          + '<span class="sbf-stamp" aria-hidden="true">'
+          + '<span class="sbf-stamp-s">참잘했어요</span>'
+          + '<span class="sbf-stamp-d">' + d + '일</span>'
+          + '</span><span class="sbf-ring" aria-hidden="true"></span></div>';
+      } else if (state.certs && state.certs[key]) {
+        html += '<div class="sbf-cell sbf-done"><span class="sbf-done-s">완료</span><b>' + d + '일</b></div>';
+      } else {
+        html += '<div class="sbf-cell sbf-empty">' + d + '일</div>';
+      }
+    }
+    $('sbfGrid').innerHTML = html;
+
+    ov.classList.remove('show');
+    void ov.offsetWidth;
+    ov.classList.add('show');
+    ov.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+
+    clearTimeout(sbfTimer);
+    clearTimeout(sbfSoundTimer);
+    sbfTimer = setTimeout(hideStampBoardFx, 2400);
+    sbfSoundTimer = setTimeout(function () { try { thumpSound(); } catch (e) {} }, 520);
+    try { if (navigator.vibrate) navigator.vibrate([30, 40, 60]); } catch (e) {}
+    var live = $('srLive');
+    if (live) live.textContent = '스탬프 완료! ' + total + '포인트가 적립되었습니다.'
+      + (bonus > 0 ? ' ' + streak + '일 연속 인증 보너스 포함.' : '');
+  }
+  function hideStampBoardFx() {
+    var ov = $('stampBoardFx');
+    if (!ov || !ov.classList.contains('show')) return;
+    clearTimeout(sbfTimer);
+    clearTimeout(sbfSoundTimer);
+    ov.classList.remove('show');
+    ov.setAttribute('aria-hidden', 'true');
+    var otherOpen = ($('playerBack') && !$('playerBack').hidden) || ($('photoBack') && !$('photoBack').hidden);
+    document.body.style.overflow = otherOpen ? 'hidden' : '';
+  }
+
   /* ---------- 전체 다시 그리기 ---------- */
   function paintCert() {
     if (!state.kid) return;
@@ -1776,6 +1968,7 @@
     var t = ev.target;
     if (!t || !t.closest) return;
 
+    if (t.closest('#stampBoardFx')) { hideStampBoardFx(); return; }
     if (t.closest('#gGo')) { tryLogin(); return; }
     var pk = t.closest('[data-pick]');
     if (pk) {
@@ -1876,6 +2069,8 @@
   });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') {
+      var sbf = $('stampBoardFx');
+      if (sbf && sbf.classList.contains('show')) { hideStampBoardFx(); return; }
       if (!$('playerBack').hidden) closePlayer();
       if (!$('photoBack').hidden) closePhoto();
       return;
