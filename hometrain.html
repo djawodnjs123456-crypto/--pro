@@ -391,26 +391,29 @@
   .st-cell.today:not(.has) .st-slot { border-color: var(--blue-2); background: var(--blue-soft); color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10); }
   .st-cell.today:not(.has) .st-today-tag { display: block; }
 
-  /* 찍힌 날 — 점선 자리 안에 또렷한 원형 도장 (확인 전 = 붉은 도장 · 확인 완료 = 남색 도장) */
-  .st-cell.has .st-slot { border-color: #EBC9C5; background: #FFF9F8; }
+  /* 찍힌 날 — v83 파스텔 상태 색: 확인 전 = 파스텔 연빨강 · 확인 완료 = 파스텔 연초록 */
+  .st-cell.has .st-slot { border-color: #fda4af; background: #fff1f2; }
   .st-stamp {
     position: absolute; inset: 2px; border-radius: 50%;
-    border: 2px solid var(--seal); color: var(--seal);
-    background: radial-gradient(circle at 36% 30%, #FFFFFF 0%, #FDEFED 72%, #FBE4E1 100%);
-    box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3.5px rgba(179, 50, 44, 0.55);
+    border: 2px solid #fda4af; color: #be123c;
+    background: #fff1f2;
+    box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3.5px rgba(251, 113, 133, 0.7);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     transform: rotate(-9deg);
   }
-  .st-stamp .st-st-d { font-size: 8.5px; font-weight: 900; letter-spacing: 0.2px; line-height: 1.1; opacity: 0.82; }
-  .st-stamp .st-st-mark { margin-top: 1px; font-size: 15px; font-weight: 900; letter-spacing: 0.6px; line-height: 1.1; }
-  .st-cell.reviewed .st-slot { border-color: #C9D6EE; background: #F8FAFE; }
+  .st-stamp .st-st-d { font-size: 8.5px; font-weight: 900; letter-spacing: 0.2px; line-height: 1.1; color: #be123c; opacity: 0.85; }
+  .st-stamp .st-st-mark { margin-top: 1px; font-size: 15px; font-weight: 900; letter-spacing: 0.6px; line-height: 1.1; color: #be123c; }
+  .st-cell.reviewed .st-slot { border-color: #6ee7b7; background: #ecfdf5; }
   .st-cell.reviewed .st-stamp {
-    border-color: var(--navy); color: var(--navy);
-    background: radial-gradient(circle at 36% 30%, #FFFFFF 0%, #F1F5FD 72%, #E7EEFA 100%);
-    box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3.5px rgba(11, 27, 51, 0.45);
+    border-color: #6ee7b7; color: #047857;
+    background: #ecfdf5;
+    box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3.5px rgba(52, 211, 153, 0.75);
   }
+  .st-cell.reviewed .st-stamp .st-st-d { color: #047857; }
+  .st-cell.reviewed .st-stamp .st-st-mark { color: #047857; }
   .st-cell.has:active .st-slot { transform: scale(0.95); }
-  .st-cell.has.today .st-slot { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.20); }
+  .st-cell.has.today .st-slot { box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.28); }
+  .st-cell.reviewed.today .st-slot { box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.30); }
   .st-cell.sel .st-slot { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.32); }
 
   .st-meta {
@@ -448,7 +451,7 @@
   }
   .ebadge.done { border-color: var(--ok-line); background: var(--ok-bg); color: var(--ok); }
   .epoints { margin-top: 5px; font-size: 12.5px; font-weight: 900; color: var(--blue); }
-  /* v83: 사범님 확인 전 기록은 아직 적립 전 — 대기 색으로 표시 */
+  /* v83: 지도진 확인 전 기록은 아직 적립 전 — 대기 색으로 표시 */
   .epoints.pending { color: var(--wait); }
   .epoints .bonus {
     display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 900;
@@ -593,7 +596,7 @@
     margin-top: 12px; font-size: 27px; font-weight: 900; letter-spacing: -0.4px;
     line-height: 1.1; color: #FDE047; white-space: nowrap;
   }
-  /* v83: 제출 직후에는 아직 확인 전 — "제출 완료! · 사범님 확인 후 +NP 적립" */
+  /* v83: 제출 직후에는 아직 확인 전 — "제출 완료! · 지도진 확인 후 +NP 적립" */
   .sbf-points.pending { font-size: 19px; letter-spacing: -0.7px; white-space: normal; text-align: center; line-height: 1.25; }
   .sbf-sub { margin-top: 4px; font-size: 12.5px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.25; color: #94A3B8; }
   .sbf-card {
@@ -610,43 +613,50 @@
     line-height: 1; font-weight: 900; text-align: center;
   }
   .sbf-empty { border: 2px dashed #CBD5E1; background: #F8FAFC; color: #64748B; font-size: 10.5px; font-weight: 800; letter-spacing: -0.4px; }
-  /* v83: 찍힌 날도 같은 붉은 잉크 미니 도장 — 이중 테두리(#B3322C) + 안쪽 점선 링 */
+  /* v83 파스텔 미니 도장 — 확인 완료 = 파스텔 연초록 · 확인 전(.pending) = 파스텔 연빨강 */
   .sbf-done {
-    position: relative; border: 2.5px solid #B3322C; color: #B3322C;
-    background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.97) 0%, rgba(255, 247, 245, 0.95) 68%, rgba(255, 236, 233, 0.92) 100%);
-    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.9), inset 0 0 0 2.5px rgba(179, 50, 44, 0.5), 0 1px 3px rgba(140, 25, 22, 0.16);
+    position: relative; border: 2.5px solid #6ee7b7; color: #047857;
+    background: #ecfdf5;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.9), inset 0 0 0 2.5px rgba(52, 211, 153, 0.55), 0 1px 3px rgba(4, 120, 87, 0.14);
     transform: rotate(-8deg);
   }
   .sbf-done::before {
     content: ""; position: absolute; inset: 4px; border-radius: 50%;
-    border: 1px dashed rgba(179, 50, 44, 0.5);
+    border: 1px dashed rgba(52, 211, 153, 0.6);
   }
-  .sbf-done-s { position: relative; font-size: 8.5px; font-weight: 900; letter-spacing: -0.1px; line-height: 1.05; color: #B3322C; }
-  .sbf-done b { position: relative; margin-top: 1.5px; font-size: 9.5px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.05; color: #8E211D; }
+  .sbf-done-s { position: relative; font-size: 8.5px; font-weight: 900; letter-spacing: -0.1px; line-height: 1.05; color: #047857; }
+  .sbf-done b { position: relative; margin-top: 1.5px; font-size: 9.5px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.05; color: #065f46; }
+  .sbf-done.pending {
+    border-color: #fda4af; color: #be123c; background: #fff1f2;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.9), inset 0 0 0 2.5px rgba(251, 113, 133, 0.55), 0 1px 3px rgba(190, 18, 60, 0.14);
+  }
+  .sbf-done.pending::before { border-color: rgba(251, 113, 133, 0.65); }
+  .sbf-done.pending .sbf-done-s { color: #be123c; }
+  .sbf-done.pending b { color: #9f1239; }
   .sbf-today {
-    position: relative; border: 2.5px solid #EA580C; background: #FFF7ED;
+    position: relative; border: 2.5px solid #fb7185; background: #fff1f2;
     transform: scale(1.13); z-index: 1;
   }
-  .sbf-today-d { font-size: 12.5px; font-weight: 900; letter-spacing: -0.5px; color: #C2410C; }
-  /* v83: IMG_3084 의 실제 잉크 도장 씰 — 연한 종이빛 바탕 · 붉은 이중 테두리 · 점선 링 · 인증/날짜 */
+  .sbf-today-d { font-size: 12.5px; font-weight: 900; letter-spacing: -0.5px; color: #be123c; }
+  /* v83: IMG_3084 잉크 도장 씰의 파스텔 로즈 버전 — 제출 직후(지도진 확인 전) 오늘 도장 */
   .sbf-stamp {
     position: absolute; inset: 0.5px; border-radius: 50%;
-    border: 2.5px solid #B3322C; color: #B3322C;
-    background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.97) 0%, rgba(255, 247, 245, 0.95) 68%, rgba(255, 236, 233, 0.92) 100%);
-    box-shadow: 0 3px 8px rgba(140, 25, 22, 0.35), inset 0 0 0 1.5px rgba(255, 255, 255, 0.9), inset 0 0 0 2.8px rgba(179, 50, 44, 0.6);
+    border: 2.5px solid #fda4af; color: #be123c;
+    background: #fff1f2;
+    box-shadow: 0 3px 8px rgba(190, 18, 60, 0.22), inset 0 0 0 1.5px rgba(255, 255, 255, 0.9), inset 0 0 0 2.8px rgba(251, 113, 133, 0.75);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     line-height: 1; opacity: 0; transform: rotate(-8deg); transform-origin: 50% 50%;
   }
   .sbf-stamp::before {
     content: ""; position: absolute; inset: 3px; border-radius: 50%;
-    border: 1px dashed rgba(179, 50, 44, 0.55);
+    border: 1px dashed rgba(251, 113, 133, 0.8);
   }
   /* 작은 글씨(TODAY'S TRAINING · 차오름 태권도)는 공중의 큰 씰일 때만 또렷하게 보이고,
      쾅 찍힌 작은 도장에서는 '인 증 · 날짜'만 남겨 깔끔하게 유지합니다 (v83). */
-  .sbf-stamp-s { font-size: 2.3px; font-weight: 900; letter-spacing: 0.16px; line-height: 1.1; color: #B3322C; opacity: 0; white-space: nowrap; }
-  .sbf-stamp-m { margin-top: 0.4px; font-size: 9.8px; font-weight: 900; letter-spacing: 0.5px; line-height: 1; color: #B3322C; white-space: nowrap; }
-  .sbf-stamp-d { margin: 0.4px 0 0.3px; padding: 0.2px 1.8px; font-size: 4.4px; font-weight: 900; letter-spacing: 0.25px; line-height: 1.1; color: #B3322C; border-top: 0.5px solid rgba(179, 50, 44, 0.6); border-bottom: 0.5px solid rgba(179, 50, 44, 0.6); white-space: nowrap; }
-  .sbf-stamp-f { font-size: 2.3px; font-weight: 800; letter-spacing: 0.12px; line-height: 1.1; color: #B3322C; opacity: 0; white-space: nowrap; }
+  .sbf-stamp-s { font-size: 2.3px; font-weight: 900; letter-spacing: 0.16px; line-height: 1.1; color: #be123c; opacity: 0; white-space: nowrap; }
+  .sbf-stamp-m { margin-top: 0.4px; font-size: 9.8px; font-weight: 900; letter-spacing: 0.5px; line-height: 1; color: #be123c; white-space: nowrap; }
+  .sbf-stamp-d { margin: 0.4px 0 0.3px; padding: 0.2px 1.8px; font-size: 4.4px; font-weight: 900; letter-spacing: 0.25px; line-height: 1.1; color: #9f1239; border-top: 0.5px solid rgba(251, 113, 133, 0.8); border-bottom: 0.5px solid rgba(251, 113, 133, 0.8); white-space: nowrap; }
+  .sbf-stamp-f { font-size: 2.3px; font-weight: 800; letter-spacing: 0.12px; line-height: 1.1; color: #be123c; opacity: 0; white-space: nowrap; }
   .sbf-hint {
     margin-top: auto; padding-top: 20px; flex: 0 0 auto;
     font-size: 11px; font-weight: 600; letter-spacing: -0.4px; color: #94A3B8; text-align: center;
@@ -900,7 +910,7 @@
 <!-- 스탬프판 쾅! 연출 (v83 / Patch 1.0.83) — 예전 #stampFx 연출은 되돌리기용으로 그대로 둡니다 -->
 <div id="stampBoardFx" aria-hidden="true">
   <div class="sbf-bonus" id="sbfBonus" hidden>3일 연속 인증 보너스!</div>
-  <div class="sbf-points" id="sbfPoints">제출 완료! · 사범님 확인 후 +200P 적립</div>
+  <div class="sbf-points" id="sbfPoints">제출 완료! · 지도진 확인 후 +200P 적립</div>
   <div class="sbf-sub" id="sbfSub">19일 도장이 쾅! 찍혔어요</div>
   <div class="sbf-card">
     <div class="sbf-month" id="sbfMonth">12월</div>
@@ -1356,7 +1366,7 @@
 
   /* ---------- 포인트 계산 ---------- */
   function certTotal(c) { return (Number(c && c.points) || 100) + (Number(c && c.bonus) || 0); }
-  /* v83: 누적 포인트에는 사범님이 '✅ 확인 완료'(reviewed)한 기록만 합산합니다.
+  /* v83: 누적 포인트에는 지도진이 '✅ 확인 완료'(reviewed)한 기록만 합산합니다.
      확인 전 제출 기록의 포인트는 확인 대기(pending)로만 보여 줍니다. */
   function sumPoints() {
     var t = 0;
@@ -1400,7 +1410,7 @@
     /* v83: 누적 포인트는 확인된 기록만 — 확인 전 포인트는 아래 작은 글씨로만 안내 */
     var subTxt;
     if (!days) subTxt = '아직 인증 기록이 없어요';
-    else if (!confDays) subTxt = '확인 대기 +' + fmtPts(pendingPts) + 'P · 사범님 확인 후 적립돼요';
+    else if (!confDays) subTxt = '확인 대기 +' + fmtPts(pendingPts) + 'P · 지도진 확인 후 적립돼요';
     else if (pendingPts > 0) subTxt = '확인 대기 +' + fmtPts(pendingPts) + 'P · 확인된 ' + confDays + '일';
     else subTxt = confDays + '일 확인 완료';
     $('totalDays').textContent = subTxt;
@@ -1425,10 +1435,10 @@
       if (c.reviewed) {
         tb.innerHTML = '오늘의 수련 인증 완료! <b>+' + fmtPts(certTotal(c)) + 'P</b> 적립'
           + (Number(c.bonus) > 0 ? ' <span>· 연속 보너스 +' + fmtPts(c.bonus) + 'P</span>' : '')
-          + ' · ✅ 사범님 확인 완료';
+          + ' · ✅ 지도진 확인 완료';
       } else {
-        /* v83: 사범님 확인 전에는 적립이 아니라 '확인 후 적립'으로 안내 */
-        tb.innerHTML = '오늘의 수련 인증 제출 완료 · ⏳ 사범님 확인 후 <b>+' + fmtPts(certTotal(c)) + 'P</b> 적립';
+        /* v83: 지도진 확인 전에는 적립이 아니라 '확인 후 적립'으로 안내 */
+        tb.innerHTML = '오늘의 수련 인증 제출 완료 · ⏳ 지도진 확인 후 <b>+' + fmtPts(certTotal(c)) + 'P</b> 적립';
       }
     } else if (state.certs[yest]) {
       tb.className = 'today-banner hot';
@@ -1478,7 +1488,7 @@
           + '<span class="st-rv" aria-hidden="true">' + (c.reviewed ? '✅' : '⏳') + '</span>'
           + '</span>';
         html += '<button type="button" class="' + cls + '" data-day="' + key + '" aria-label="'
-          + esc(fmtKorean(key)) + ' 인증 ' + tot + '포인트 ' + (c.reviewed ? '사범님 확인 완료' : '사범님 확인 중') + '">'
+          + esc(fmtKorean(key)) + ' 인증 ' + tot + '포인트 ' + (c.reviewed ? '지도진 확인 완료' : '지도진 확인 중') + '">'
           + inner + '</button>';
       } else {
         var inner2 = '<span class="st-slot"><span class="st-day">' + d + '일</span>'
@@ -1505,7 +1515,7 @@
     if (!c) { el.innerHTML = '<b>' + esc(fmtKorean(key)) + '</b> · 이 날은 인증 기록이 없어요.'; return; }
     el.innerHTML = '<b>' + esc(fmtKorean(key)) + '</b> · ' + certTotal(c) + 'P'
       + (Number(c.bonus) > 0 ? ' <span class="bonus" style="font-size:10.5px;font-weight:900;color:#7A5A1C;background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;padding:1px 7px;">연속 보너스 +' + esc(String(c.bonus)) + 'P</span>' : '')
-      + '<br>' + (c.reviewed ? '<b>✅ 사범님 확인 완료</b>' : '<b>⏳ 사범님 확인 중</b>')
+      + '<br>' + (c.reviewed ? '<b>✅ 지도진 확인 완료</b>' : '<b>⏳ 지도진 확인 중</b>')
       + (c.videoData ? ' · 🎥 영상 인증' : '')
       + (Array.isArray(c.photos) && c.photos.length ? ' · 📷 사진 ' + c.photos.length + '장' : '');
   }
@@ -1525,9 +1535,9 @@
       var reviewed = !!c.reviewed;
       html += '<div class="entry" data-date="' + esc(date) + '">'
         + '<div class="ehead"><span class="edate">' + esc(fmtKorean(date)) + '</span>'
-        + '<span class="ebadge' + (reviewed ? ' done' : '') + '">' + (reviewed ? '✅ 사범님 확인 완료' : '⏳ 사범님 확인 중') + '</span></div>'
+        + '<span class="ebadge' + (reviewed ? ' done' : '') + '">' + (reviewed ? '✅ 지도진 확인 완료' : '⏳ 지도진 확인 중') + '</span></div>'
         + '<div class="epoints' + (reviewed ? '' : ' pending') + '">'
-        + (reviewed ? ('+' + certTotal(c) + 'P') : ('사범님 확인 후 +' + certTotal(c) + 'P 적립 예정'))
+        + (reviewed ? ('+' + certTotal(c) + 'P') : ('지도진 확인 후 +' + certTotal(c) + 'P 적립 예정'))
         + (Number(c.bonus) > 0 ? '<span class="bonus">연속 보너스 +' + esc(String(c.bonus)) + 'P</span>' : '')
         + (Number(c.streak) > 1 ? '<span class="bonus" style="color:#1E3A8A;background:var(--blue-soft);border-color:var(--blue-line);">' + esc(String(c.streak)) + '일 연속</span>' : '')
         + '</div><div class="emedia">';
@@ -1544,7 +1554,7 @@
         });
       }
       if (!hasVid && !hasPics && (c.type === 'video' || reviewed)) {
-        html += '<div class="gone">🎬 올린 사진·영상은 사범님 확인 후 <b>정리</b>되었어요. 스탬프와 포인트(' + certTotal(c) + 'P)는 그대로 남아 있습니다.</div>';
+        html += '<div class="gone">🎬 올린 사진·영상은 지도진 확인 후 <b>정리</b>되었어요. 스탬프와 포인트(' + certTotal(c) + 'P)는 그대로 남아 있습니다.</div>';
       }
       html += '</div></div>';
     });
@@ -1992,9 +2002,9 @@
       ptsEl.classList.remove('pending');
       ptsEl.textContent = '+' + fmtPts(total) + 'P 적립!';
     } else {
-      /* v83: 제출 직후에는 아직 사범님 확인 전 — 확인 후 적립될 포인트로 안내 */
+      /* v83: 제출 직후에는 아직 지도진 확인 전 — 확인 후 적립될 포인트로 안내 */
       ptsEl.classList.add('pending');
-      ptsEl.textContent = '제출 완료! · 사범님 확인 후 +' + fmtPts(total) + 'P 적립';
+      ptsEl.textContent = '제출 완료! · 지도진 확인 후 +' + fmtPts(total) + 'P 적립';
     }
     $('sbfSub').textContent = dnum + '일 도장이 쾅! 찍혔어요';
     $('sbfMonth').textContent = mo + '월';
@@ -2014,7 +2024,9 @@
           + '<span class="sbf-stamp-f">차오름 태권도</span>'
           + '</span></div>';
       } else if (state.certs && state.certs[key]) {
-        html += '<div class="sbf-cell sbf-done"><span class="sbf-done-s">인증</span><b>' + d + '일</b></div>';
+        /* v83: 확인 완료 = 파스텔 연초록 · 확인 전 = 파스텔 연빨강(.pending) */
+        var pc = state.certs[key];
+        html += '<div class="sbf-cell sbf-done' + (pc.reviewed ? '' : ' pending') + '"><span class="sbf-done-s">인증</span><b>' + d + '일</b></div>';
       } else {
         html += '<div class="sbf-cell sbf-empty">' + d + '일</div>';
       }
@@ -2038,7 +2050,7 @@
     var live = $('srLive');
     if (live) live.textContent = reviewed
       ? ('스탬프 완료! ' + total + '포인트가 적립되었습니다.' + (bonus > 0 ? ' ' + streak + '일 연속 인증 보너스 포함.' : ''))
-      : ('수련 인증 제출 완료! 사범님 확인 후 ' + total + '포인트가 적립됩니다.' + (bonus > 0 ? ' ' + streak + '일 연속 인증 보너스 포함.' : ''));
+      : ('수련 인증 제출 완료! 지도진 확인 후 ' + total + '포인트가 적립됩니다.' + (bonus > 0 ? ' ' + streak + '일 연속 인증 보너스 포함.' : ''));
   }
   function hideStampBoardFx() {
     var ov = $('stampBoardFx');
