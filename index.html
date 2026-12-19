@@ -3349,6 +3349,31 @@
     .pt-undo:active { transform: translateY(1px); }
     .pt-empty { padding: 12px 6px 6px; text-align: center; font-size: 11.5px; font-weight: 800; color: #94a3b8; line-height: 1.6; }
     .pt-more { font-size: 10.5px; font-weight: 800; color: #94a3b8; text-align: center; padding-top: 5px; }
+    /* v88 / Patch 1.0.88: 최근 지급·사용 내역 기본 접힘 토글 */
+    .pt-hist-toggle {
+      display: flex; align-items: center; gap: 5px; width: 100%; box-sizing: border-box;
+      margin-top: 12px; padding: 10px 11px;
+      border: 1.5px solid #dbe4f0; border-radius: 12px; background: #f8fafc;
+      font-family: inherit; color: #334155; cursor: pointer; text-align: left;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pt-hist-toggle:active { transform: translateY(1px); }
+    .pt-hist-toggle[aria-expanded="true"] { border-color: #bfdbfe; background: #f8fbff; }
+    .pt-hist-toggle .pt-hist-name { font-size: 12.5px; font-weight: 900; letter-spacing: -0.2px; color: #1e293b; white-space: nowrap; }
+    .pt-hist-toggle .pt-hist-count { font-size: 11.5px; font-weight: 900; color: #1d4ed8; white-space: nowrap; }
+    .pt-hist-toggle .pt-hist-act { margin-left: auto; font-size: 11px; font-weight: 900; color: #64748b; white-space: nowrap; flex: 0 0 auto; }
+    .pt-hist-body { margin-top: 6px; }
+    .pt-hist-body[hidden] { display: none; }
+    /* v88 / Patch 1.0.88: 학년별 필터 칩 */
+    .pt-grades { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .pt-grade {
+      font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -0.3px;
+      padding: 6px 10px; border-radius: 999px; border: 1.5px solid #dbe4f0;
+      background: #ffffff; color: #475569; cursor: pointer; white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pt-grade:active { transform: translateY(1px); }
+    .pt-grade.on { border-color: #2563eb; background: #2563eb; color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25); }
 
     /* 체험 예약 카드 */
     .tr-card {
@@ -3566,7 +3591,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.87 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.88 🔄</span>
           </div>
         </div>
       </div>
@@ -14757,19 +14782,21 @@
     }
 
     /* =========================================================
-       🎁 포인트·보상 관리 (v87 / Patch 1.0.87)
+       🎁 포인트·보상 관리 (v87 / Patch 1.0.87 · v88 / Patch 1.0.88)
        ---------------------------------------------------------
        · 서버 경로: dojangs/{room}/homeTrainPointLogs/{학생ID}/{txId}
            { delta: -500 | +100, memo: '간식 교환', at: Date.now(), by: '사범' }
        · 현재 보유 포인트 = 지도진 확인 완료(reviewed) 인증 적립 합계 + pointLogs delta 합계
        · 검색(이름·학년) → 체크박스로 여러 명 선택 · [전체 선택/선택 해제] → 차감(-)/추가(+) 한 번에 일괄 저장
        · 보유 포인트보다 많이 차감하면 남은 포인트까지만 차감하고 안내합니다(0 아래로 내려가지 않음).
-       · 최근 지급·사용 내역의 [취소]로 잘못 입력한 내역을 되돌립니다.
+       · 최근 지급·사용 내역은 기본 접힘(v88) — 누르면 펼쳐 최근 20건 표시, [취소]로 잘못 입력한 내역을 되돌립니다.
        · hometrain.html 도 같은 경로를 실시간 구독해 누적 포인트와 [포인트 사용·지급 내역]을 보여 줍니다.
        ========================================================= */
     let htPtQuery = '';
+    let htPtGrade = '';      /* 학년 필터 — '' = 전체 (v88) */
     let htPtSel = {};        /* 선택된 학생 — sid → true (검색어를 바꿔도 선택 유지) */
-    const HT_PT_LOG_MAX = 30;
+    let htPtLogsOpen = false; /* 최근 지급·사용 내역 — 기본 접힘 (v88) */
+    const HT_PT_LOG_MAX = 20; /* v88: 최근 20건 표시 */
 
     function htPointsPath() { const b = tkpSyncBasePath(); return b ? (b + '/homeTrainPointLogs') : ''; }
     function htCertPtsSum(sid) {
@@ -14803,12 +14830,27 @@
     }
     function htPtMatches(q) {
       const kw = String(q || '').trim().toLowerCase();
-      if (!kw) return [];
-      const words = kw.split(/\s+/).filter(Boolean);
+      const words = kw ? kw.split(/\s+/).filter(Boolean) : [];
+      const grade = String(htPtGrade || '');
+      if (!words.length && !grade) return [];
       return htPtActiveStudents().filter(function (s) {
+        if (grade && tkgGradeBuckets(s).indexOf(grade) < 0) return false;
+        if (!words.length) return true;
         const hay = (String(s.name || '') + ' ' + tkpDisplayName(s) + ' ' + String(s.grade || '') + ' ' + String(s.belt || '') + ' ' + String(s.num || '')).toLowerCase();
         return words.every(function (w) { return hay.indexOf(w) >= 0; });
       });
+    }
+    /* 재원 수련생에게 실제로 있는 학년 칸 — 앱 공통 다중 학년 토큰(tkgGradeBuckets) 기준.
+       '초1,줄넘기' 아이는 초1 칩과 줄넘기 칩 양쪽에 걸립니다. */
+    function htPtGradePresent() {
+      const seen = {};
+      htPtActiveStudents().forEach(function (s) {
+        tkgGradeBuckets(s).forEach(function (b) { seen[b] = true; });
+      });
+      const out = [];
+      TKG_BUCKETS.forEach(function (b) { if (seen[b]) out.push(b); });
+      if (seen[TKG_OTHER]) out.push(TKG_OTHER);
+      return out;
     }
     function htPtSelStudents() {
       return htPtActiveStudents().filter(function (s) { return !!htPtSel[String(s.id)]; });
@@ -14865,8 +14907,20 @@
       const meta = document.getElementById('ptMeta');
       const all = htPtActiveStudents();
       if (meta) meta.textContent = '재원 ' + all.length + '명';
+      /* 학년 필터 칩 — 전체 + 재원 수련생에게 있는 학년 */
+      const present = htPtGradePresent();
+      if (htPtGrade && present.indexOf(htPtGrade) < 0) htPtGrade = '';
+      const gradesBox = document.getElementById('ptGrades');
+      if (gradesBox) {
+        let gh = '<button class="pt-grade' + (!htPtGrade ? ' on' : '') + '" type="button" aria-pressed="' + (!htPtGrade ? 'true' : 'false') + '" data-pt-grade="" onclick="htPtSetGrade(\'\')">전체</button>';
+        present.forEach(function (b) {
+          const on = htPtGrade === b;
+          gh += '<button class="pt-grade' + (on ? ' on' : '') + '" type="button" aria-pressed="' + (on ? 'true' : 'false') + '" data-pt-grade="' + esc(b) + '" onclick="htPtSetGrade(\'' + htArg(b) + '\')">' + esc(b) + '</button>';
+        });
+        gradesBox.innerHTML = gh;
+      }
       const q = String(htPtQuery || '').trim();
-      const list = q ? htPtMatches(q) : [];
+      const list = htPtMatches(q);
       const cnt = Object.keys(htPtSel).length;
       const selCount = document.getElementById('ptSelCount');
       if (selCount) selCount.textContent = cnt + '명 선택';
@@ -14878,12 +14932,16 @@
         allBtn.textContent = allOn ? '선택 해제' : '전체 선택';
         allBtn.disabled = !list.length;
       }
-      if (!q) {
+      if (!q && !htPtGrade) {
         box.innerHTML = '<div class="pt-hint">이름이나 학년을 입력하면 재원 수련생의 <b>현재 보유 포인트</b>가 바로 나옵니다.<br>여러 명을 골라 <b>전체 선택</b>으로 한 번에 차감·추가할 수도 있어요.</div>';
         return;
       }
       if (!list.length) {
-        box.innerHTML = '<div class="pt-hint">‘' + esc(q) + '’ 검색 결과가 없습니다.<br>재원 수련생 이름·학년으로 찾아보세요.</div>';
+        let nh;
+        if (q && htPtGrade) nh = '‘' + esc(q) + '’ · ' + esc(htPtGrade) + ' 검색 결과가 없습니다.<br>검색어나 학년을 바꿔보세요.';
+        else if (q) nh = '‘' + esc(q) + '’ 검색 결과가 없습니다.<br>재원 수련생 이름·학년으로 찾아보세요.';
+        else nh = esc(htPtGrade) + ' 학년 수련생이 없습니다.<br>다른 학년을 눌러보세요.';
+        box.innerHTML = '<div class="pt-hint">' + nh + '</div>';
         return;
       }
       let html = '<div class="pt-results">';
@@ -14952,6 +15010,14 @@
       const box = document.getElementById('ptLogs');
       if (!box) return;
       const all = htPtLogsFlat();
+      const cntEl = document.getElementById('ptLogCount');
+      const actEl = document.getElementById('ptLogAct');
+      const toggleEl = document.getElementById('ptLogToggle');
+      if (cntEl) cntEl.textContent = '(' + all.length + '건)';
+      if (actEl) actEl.textContent = htPtLogsOpen ? '접기 ▴' : '펼치기 ▾';
+      if (toggleEl) toggleEl.setAttribute('aria-expanded', htPtLogsOpen ? 'true' : 'false');
+      box.hidden = !htPtLogsOpen;
+      if (!htPtLogsOpen) { box.innerHTML = ''; return; }
       if (!all.length) {
         box.innerHTML = '<div class="pt-empty">아직 지급·사용 내역이 없습니다.<br>위에서 수련생을 골라 포인트를 차감하거나 추가해 보세요.</div>';
         return;
@@ -14972,6 +15038,10 @@
       if (all.length > shown.length) html += '<div class="pt-more">최근 ' + shown.length + '건만 표시 · 전체 ' + all.length + '건</div>';
       box.innerHTML = html;
     }
+    function htPtToggleLogs() {
+      htPtLogsOpen = !htPtLogsOpen;
+      htPtPaintLogs();
+    }
     function htPtPaint() {
       /* 재원 명단에서 빠진 학생은 선택에서도 지웁니다. */
       const alive = {};
@@ -14988,6 +15058,10 @@
       htPtPaintLogs();
     }
     function htPtInput(v) { htPtQuery = String(v || ''); htPtPaintResults(); }
+    function htPtSetGrade(g) {
+      htPtGrade = String(g || '');
+      htPtPaintResults();
+    }
     function htPtToggle(sid) {
       const id = String(sid || '');
       if (!id) return;
@@ -14996,7 +15070,7 @@
     }
     function htPtSelectAll() {
       const list = htPtMatches(htPtQuery);
-      if (!list.length) { toast('전체 선택할 수련생이 없습니다 · 먼저 검색해 주세요'); return; }
+      if (!list.length) { toast('전체 선택할 수련생이 없습니다 · 먼저 검색하거나 학년을 골라 주세요'); return; }
       const allOn = list.every(function (s) { return !!htPtSel[String(s.id)]; });
       list.forEach(function (s) {
         const id = String(s.id);
@@ -15329,6 +15403,7 @@
       html += '<div class="sv-card" id="htPtCard">'
         + '<div class="sv-card-head"><span class="t">🎁 포인트·보상 관리</span><span class="rt" id="ptMeta"></span></div>'
         + '<div class="pt-search"><input id="ptSearch" type="search" placeholder="이름 검색 (예: 홍길동 · 초1)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="수련생 이름 검색" oninput="htPtInput(this.value)" value="' + esc(htPtQuery) + '" /></div>'
+        + '<div class="pt-grades" id="ptGrades" role="group" aria-label="학년별 보기"></div>'
         + '<div class="pt-selbar">'
         + '<span class="pt-selcount" id="ptSelCount">0명 선택</span>'
         + '<button class="pt-selall first" id="ptSelAllBtn" type="button" onclick="htPtSelectAll()">전체 선택</button>'
@@ -15336,8 +15411,12 @@
         + '</div>'
         + '<div id="ptResults"></div>'
         + '<div id="ptEditor"></div>'
-        + '<div class="sv-sublabel" style="margin-top:12px;">최근 지급·사용 내역</div>'
-        + '<div id="ptLogs"></div>'
+        + '<button class="pt-hist-toggle" id="ptLogToggle" type="button" aria-expanded="false" aria-controls="ptLogs" onclick="htPtToggleLogs()">'
+        + '<span class="pt-hist-name">최근 지급·사용 내역</span>'
+        + '<span class="pt-hist-count" id="ptLogCount">(0건)</span>'
+        + '<span class="pt-hist-act" id="ptLogAct">펼치기 ▾</span>'
+        + '</button>'
+        + '<div class="pt-hist-body" id="ptLogs" hidden></div>'
         + '<p class="sv-note">인증으로 확인된 포인트에서 차감하거나 추가로 지급하면 부모님 <b>수련 노트</b>의 <b>누적 포인트</b>와 <b>포인트 사용·지급 내역</b>에 바로 반영됩니다. 잘못 입력했으면 내역의 <b>[취소]</b>를 누르세요.</p>'
         + '</div>';
       html += '<div class="sv-card">'
