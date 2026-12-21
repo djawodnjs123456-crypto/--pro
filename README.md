@@ -394,3 +394,12 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - `.ht-link-tools` 2열 그리드(`repeat(2, minmax(0, 1fr))`) — 위 한 줄에 `링크 복사` + `카톡 안내문 복사`, 아래 전체 폭(`grid-column: 1 / -1`, `.ht-link-qr`) 한 칸에 `📷 수련 노트 QR 보기 / 저장`. 버튼 라벨은 `white-space: normal`·`white-space` 줄바꿈 허용으로 글자가 잘리지 않게 했고, 380px 이하에서는 글자 11.5px·여백을 조금 줄였습니다.
 - **`sw.js`** `CACHE_NAME = 'tkpro-v93'` · **`index.html`** `Patch 1.0.93 🔄`.
 - 검증: `verify_v93.py` (로컬·라이브 `https://taekwoncheck-pro.pages.dev/`) — 390×844 · 360×800에서 3버튼 모두 카드 내부(`rect.right <= card.right`), 버튼끼리 겹침 0, 문서·drawerBody·카드·버튼 가로 넘침 0, 라벨 텍스트 버튼 안(잘림 0), 콘솔 오류 0, esprima 문법 검사. 가짜 SDK·가짜 RTDB(`test_room`)만 사용(실제 `0000_9f628p` 방 미접촉). 스크린샷 `downloads/tkpro-v93-qr-btn-fixed-390.png` · `tkpro-v93-qr-btn-fixed-360.png`.
+
+## 🗑️ 체험 예약 삭제 기능 추가 (v94 / Patch 1.0.94)
+
+- `index.html` `🎟️ 체험 예약 확인` 카드마다 아래 줄 오른쪽에 **`[🗑️ 삭제]`** 버튼을 추가했습니다. 왼쪽에는 기존 접수 시각(`12-21 12:50 접수 · chaoreum-card`)이 같은 줄에 놓입니다(`.tr-foot` · `.tr-del` — 390·360px에서도 한 줄, 상태 버튼 3개와 겹치지 않음).
+- 누르면 `window.confirm` 확인 팝업(`[날짜 시간 · 아이 · 보호자] 체험 예약을 삭제할까요? … 이 폰과 서버에서 함께 지워지고 되돌릴 수 없습니다.`)을 띄웁니다. 취소하면 아무 일도 없고, 확인하면 Firebase RTDB `dojangs/{도장방}/trialBookings/{키}` 노드를 지웁니다(같은 id 가 옛 경로 `dojangs/0000/trialBookings/{키}` 에도 있으면 그쪽도 함께 `.remove()` — `trDeleteBooking`).
+- 삭제 즉시 로컬 캐시(`tkp_trial_v1`)·목록·`대기/확정/완료` 건수·`=` 허브의 `대기 N` 알림 배지를 바로 다시 그리고 `체험 예약을 삭제했습니다` 토스트를 띄웁니다. 실패하면 `서버에서 삭제하지 못했습니다 · 인터넷을 확인해 주세요`.
+- 화면 안내 문구와 사용 설명서(`명함 QR 체험 예약 확인`)에 `[🗑️ 삭제]` 설명을 추가했습니다.
+- **`sw.js`** `CACHE_NAME = 'tkpro-v94'` · **`index.html`** `Patch 1.0.94 🔄` (새 자산 없음 — `?v=` 변경 없음).
+- 검증: `verify_v94.py` (로컬·라이브 `https://taekwoncheck-pro.pages.dev/`) — 390×844 · 360×800에서 카드마다 삭제 버튼 카드 안, 상태 버튼·접수 시각과 겹침 0, 문서·drawerBody·카드 가로 넘침 0, 글자 잘림 0; 확인 팝업 취소 시 변화 0, 확인 시 목록 4→3장·건수(대기 2→1)·허브 배지(대기 2→1) 즉시 갱신, 가짜 RTDB 두 경로에서 `remove` 확인, 상태 버튼 회귀, 콘솔 오류 0, esprima 문법 검사. 가짜 SDK·가짜 RTDB(`test_room`)만 사용(실제 `0000_9f628p` 방 미접촉). 스크린샷 `downloads/tkpro-v94-trial-delete-390.png` · `tkpro-v94-trial-delete-360.png`.

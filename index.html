@@ -3425,7 +3425,16 @@
     .tr-stbtn.on.ok { background: #2563eb; border-color: #2563eb; color: #ffffff; }
     .tr-stbtn.on.done { background: #16a34a; border-color: #16a34a; color: #ffffff; }
     .tr-stbtn[disabled] { cursor: default; }
-    .tr-at { flex: 0 0 100%; font-size: 10px; font-weight: 800; color: #94a3b8; text-align: right; }
+    /* v94 / Patch 1.0.94: 카드 아래 줄 — 접수 시각(왼쪽) + 🗑️ 삭제(오른쪽). 360px에서도 넘침 없이 한 줄 */
+    .tr-foot { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .tr-at { flex: 1 1 auto; min-width: 0; font-size: 10px; font-weight: 800; color: #94a3b8; text-align: left; line-height: 1.35; word-break: keep-all; }
+    .tr-del {
+      flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; gap: 2px;
+      height: 30px; padding: 0 10px; border-radius: 9px; border: 1.5px solid #fecaca;
+      background: #fff5f5; color: #b91c1c; font-family: inherit; font-size: 11.5px; font-weight: 900;
+      cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+    }
+    .tr-del:active { transform: translateY(1px); background: #fee2e2; }
   </style>
 </head>
 <body>
@@ -3612,7 +3621,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.93 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.94 🔄</span>
           </div>
         </div>
       </div>
@@ -4972,7 +4981,8 @@
         t: '명함 QR 체험 예약 확인',
         lines: [
           'QR 명함 페이지로 부모님이 넣은 <b>무료 체험 예약</b>이 <b>[🎟️ 체험 예약 확인]</b>에 1초 안에 모여요.',
-          '체험 날짜·시간, 아이 나이, 인원, 보호자 이름·연락처, 메모를 보고 <b>[대기]·[확정]·[완료]</b>를 눌러 처리 상태를 바꿀 수 있어요. 연락처를 누르면 바로 전화가 걸려요.'
+          '체험 날짜·시간, 아이 나이, 인원, 보호자 이름·연락처, 메모를 보고 <b>[대기]·[확정]·[완료]</b>를 눌러 처리 상태를 바꿀 수 있어요. 연락처를 누르면 바로 전화가 걸려요.',
+          '테스트 예약처럼 필요 없는 예약은 카드 아래 <b>[🗑️ 삭제]</b>를 누르고 확인하면 지워져요.'
         ],
         steps: [
           { text: '<b>[🎟️ 체험 예약 확인]</b>에서 들어온 예약을 확인하고 <b>[대기]·[확정]·[완료]</b>로 상태를 바꿉니다.', img: './manual/trial-1.webp?v=75', alt: '체험 예약 확인 화면' }
@@ -15670,6 +15680,7 @@
        · 예약 필드: { id, parentName, phone, date:'YYYY-MM-DD', timeSlot, headcount,
                       children:[{name, age}], childAges, memo, status, source, createdAt, createdAtMs }
        · [대기]·[확정]·[완료] → trialBookings/{키}/status 만 바꿉니다.
+       · v94: [🗑️ 삭제] → 확인 후 trialBookings/{키} 노드를 지웁니다(두 경로에 같은 id 가 있으면 함께).
        ========================================================= */
     const LS_TRIAL = 'tkp_trial_v1';
     const TR_STATUS = ['대기', '확정', '완료'];
@@ -15888,6 +15899,63 @@
         toast('체험 예약을 [' + status + '] 상태로 바꿨습니다');
       }, function () { toast('서버에 저장하지 못했습니다 · 인터넷을 확인해 주세요'); });
     }
+    /* ---------- 🗑️ 체험 예약 삭제 (v94 / Patch 1.0.94) ----------
+       · 실수로 지우지 않도록 확인 팝업을 띄운 뒤, 서버 trialBookings/{키} 노드를 지웁니다.
+       · 같은 예약(id)이 옛 경로(dojangs/0000/trialBookings)에도 있으면 두 경로 모두 지웁니다.
+       · 지우면 화면에서 먼저 빼서 목록·대기/확정/완료 건수·`=` 허브 알림 배지를 바로 다시 그립니다. */
+    let trDelBusy = {};
+    function trDeleteBooking(pi, key) {
+      const paths = trPaths();
+      const selPath = paths[Number(pi)];
+      if (!selPath) return;
+      const s = trLoad();
+      const cur = (s.byPath[selPath] || {})[key];
+      if (!cur || typeof cur !== 'object') { toast('이미 없어진 예약입니다'); trPaintList(); return; }
+      if (!tkpSyncActive() || !SYNC_STATE || !SYNC_STATE.db) { toast('☁️ 실시간 연동을 먼저 켜 주세요'); return; }
+      const rec = trNorm(key, cur, selPath);
+      const when = [trDateText(rec.date) || '날짜 미정', rec.timeSlot].filter(Boolean).join(' ');
+      const who = [rec.childNames, rec.childAges].filter(Boolean).join(' · ');
+      const label = [when, who, rec.parentName ? ('보호자 ' + rec.parentName) : ''].filter(Boolean).join(' · ');
+      if (!window.confirm('[' + label + ']\n체험 예약을 삭제할까요?\n\n· 이 폰과 서버에서 함께 지워지고 되돌릴 수 없습니다.')) return;
+      const busyKey = selPath + '/' + key;
+      if (trDelBusy[busyKey]) return;
+      trDelBusy[busyKey] = true;
+      const curId = String(cur.id || key);
+      /* 같은 예약이 다른 경로에도 들어 있으면 함께 지웁니다 (키가 달라도 id 로 찾음). */
+      const targets = [];
+      paths.forEach(function (p) {
+        const obj = s.byPath[p];
+        if (!obj || typeof obj !== 'object') return;
+        Object.keys(obj).forEach(function (k) {
+          if (p === selPath && k === key) { targets.push({ path: p, key: k }); return; }
+          const o = obj[k];
+          if (!o || typeof o !== 'object') return;
+          if (String(o.id || k) === curId) targets.push({ path: p, key: k });
+        });
+      });
+      if (!targets.length) targets.push({ path: selPath, key: key });
+      let prs = [];
+      try {
+        prs = targets.map(function (t) { return SYNC_STATE.db.ref(t.path + '/' + t.key).remove(); });
+      } catch (e) { prs = []; }
+      if (!prs.length || prs.some(function (p) { return !p || !p.then; })) { delete trDelBusy[busyKey]; toast('서버에 저장하지 못했습니다'); return; }
+      Promise.all(prs).then(function () {
+        delete trDelBusy[busyKey];
+        /* 서버 응답을 기다리지 않고 화면에서 먼저 지워 바로 반영 (실시간 구독이 오면 그대로 맞춰집니다) */
+        targets.forEach(function (t) {
+          const obj = s.byPath[t.path];
+          if (obj && typeof obj === 'object') { delete obj[t.key]; }
+          if (trNoticeSeen[t.path]) { try { delete trNoticeSeen[t.path][curId]; } catch (e) {} }
+        });
+        trSaveLocal();
+        trPaintList();
+        try { tkpPaintHubBadges(); } catch (e) {}
+        toast('체험 예약을 삭제했습니다');
+      }, function () {
+        delete trDelBusy[busyKey];
+        toast('서버에서 삭제하지 못했습니다 · 인터넷을 확인해 주세요');
+      });
+    }
     function trPaintList() {
       const box = document.getElementById('trList');
       if (!box) return;
@@ -15934,7 +16002,11 @@
                 + (on ? ' disabled' : '')
                 + ' onclick="trSetStatus(' + pi + ',\'' + htArg(b.key) + '\',\'' + st + '\')">' + st + '</button>';
             }).join('')
+          + '</div>'
+          + '<div class="tr-foot">'
           + (b.createdAtMs ? '<span class="tr-at">' + esc(htTimeText(b.createdAtMs)) + ' 접수' + (b.source ? ' · ' + esc(b.source) : '') + '</span>' : (b.source ? '<span class="tr-at">' + esc(b.source) + '</span>' : ''))
+          + '<button type="button" class="tr-del" aria-label="' + esc([b.childNames, b.parentName].filter(Boolean).join(' ') || '체험 예약') + ' 삭제"'
+          + ' onclick="trDeleteBooking(' + pi + ',\'' + htArg(b.key) + '\')">🗑️ 삭제</button>'
           + '</div></div>';
       });
       box.innerHTML = html;
@@ -15976,7 +16048,7 @@
         + '<div id="trList" style="margin-top:8px;"></div>'
         + '<div class="sv-toolbar"><button class="pro-btn ghost" type="button" onclick="trRefresh()">🔄 새로 불러오기</button></div>'
         + permTr
-        + '<p class="sv-note">예약은 <b>QR 명함 페이지</b>에서 들어오면 1초 안에 여기에 나타납니다. <b>[대기]·[확정]·[완료]</b>를 누르면 그 예약의 처리 상태만 바뀝니다. 연락처를 누르면 전화가 걸려요. 새 예약이 들어오면 기기 알림을 허용한 폰에서는 알림으로도 알려드립니다.</p>'
+        + '<p class="sv-note">예약은 <b>QR 명함 페이지</b>에서 들어오면 1초 안에 여기에 나타납니다. <b>[대기]·[확정]·[완료]</b>를 누르면 그 예약의 처리 상태만 바뀝니다. 필요 없는 예약은 카드 아래 <b>[🗑️ 삭제]</b>를 누르고 확인하면 이 폰과 서버에서 함께 지워집니다. 연락처를 누르면 전화가 걸려요. 새 예약이 들어오면 기기 알림을 허용한 폰에서는 알림으로도 알려드립니다.</p>'
         + '</div>';
       body.innerHTML = html;
       trPaintList();
