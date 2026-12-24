@@ -526,35 +526,71 @@
   </style>
 
   <style id="tk-kr-pad-css">
-    /* ⌨️ 한글↔숫자 키패드 + 꾹 눌러 전체 삭제 + 이름·초성 출석 */
+    /* ⌨️ 한글(초성 14키)↔숫자 키패드 + 꾹 눌러 전체 삭제 + 이름·초성 출석
+       Patch 1.0.55 · 좁은 두벌식 자판 → 왕큰 초성 4×4(16칸) 키패드
+       ㄱ ㄴ ㄷ ㄹ / ㅁ ㅂ ㅅ ㅇ / ㅈ ㅊ ㅋ ㅌ / ㅍ ㅎ [숫자] [← 지움] */
     #krKeypad { display: none; }
     body.kr-mode #keypad, body.kr-mode #numKeypad { display: none !important; }
-    body.kr-mode #krKeypad { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-height: 0; }
     body.kr-mode #pinRow { display: none !important; }
+    body.kr-mode #krKeypad {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      align-items: stretch;
+      gap: 8px;
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      padding: 10px;
+      border-radius: 20px;
+      background: #eef3f9;
+      border: 1.5px solid #d5e0ee;
+    }
     .kr-display { display: none; }
     body.kr-mode .kr-display {
       display: flex; align-items: center; justify-content: center; text-align: center;
       width: 100%; min-height: 64px; padding: 6px 12px;
       border: 3px solid #93c5fd; border-radius: 18px; background: #eff6ff;
     }
-    .kr-display .kr-text { font-size: clamp(26px, 7.6vw, 48px); font-weight: 900; color: #1d4ed8; letter-spacing: 1px; line-height: 1.15; word-break: keep-all; }
+    .kr-display .kr-text { font-size: clamp(26px, 7.6vw, 48px); font-weight: 900; color: #1d4ed8; letter-spacing: 2px; line-height: 1.15; word-break: keep-all; }
     .kr-display .kr-text:empty { display: none; }
-    .kr-display .kr-ph { font-size: 14px; font-weight: 800; color: #64748b; word-break: keep-all; }
-    #krKeypad { padding: 8px; border-radius: 18px; background: #eef3f9; border: 1.5px solid #d5e0ee; min-height: 0; }
-    #krKeypad .kr-row { display: flex; gap: 6px; flex: 1 1 0; min-height: 0; min-width: 0; }
-    #krKeypad .kr-key {
-      flex: 1 1 0; min-width: 0; min-height: 0; height: auto; width: auto; padding: 0;
-      font-size: clamp(20px, 4.6vh, 40px); line-height: 1; border-radius: 12px;
+    .kr-display .kr-ph { font-size: clamp(13px, 3.6vw, 17px); font-weight: 800; color: #64748b; word-break: keep-all; }
+    /* 16칸 모두 같은 크기 · 손바닥만 한 큰 둥근 버튼 */
+    #krKeypad .key-btn {
+      width: auto; height: auto; min-width: 0; min-height: 0; padding: 0;
+      border-radius: 18px; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
       touch-action: manipulation; -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none;
     }
-    #krKeypad .key-btn.sub { font-size: clamp(12px, 2.3vh, 19px); letter-spacing: -0.4px; padding: 0 2px; }
-    #krKeypad .kr-bottom { flex: 1.08 1 0; }
-    #krKeypad .kr-bottom .key-mode-toggle { flex: 1 1 0; }
-    #krKeypad .kr-bottom .kr-shift { flex: 0.9 1 0; font-size: clamp(16px, 3.2vh, 26px); }
-    #krKeypad .kr-bottom .kr-space { flex: 1.9 1 0; }
-    #krKeypad .kr-bottom .key-back { flex: 1.25 1 0; }
-    #krKeypad .kr-shift.on { background: #2563eb; border-color: #1d4ed8; color: #ffffff; box-shadow: 0 3px 0 #1e40af; }
+    /* 초성 14키 — 아주 큰 굵은 글씨 */
+    #krKeypad .kr-cho {
+      font-size: clamp(28px, min(13vw, 13vh), 104px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    /* [숫자] — 부드러운 파랑 */
+    #krKeypad .kr-num {
+      background: #dbeafe;
+      border-color: #60a5fa;
+      color: #1d4ed8;
+      box-shadow: 0 4px 0 #93c5fd;
+      font-size: clamp(17px, min(5.8vw, 5.8vh), 40px);
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      white-space: nowrap;
+    }
+    #krKeypad .kr-num:hover { background: #bfdbfe; border-color: #3b82f6; }
+    #krKeypad .kr-num:active { background: #bfdbfe; border-color: #60a5fa; box-shadow: 0 1px 0 #93c5fd; }
+    /* [← 지움] — 짧게 탭 1자 삭제 · 450ms 꾹 누르면 전체 삭제(빨간 피드백) */
+    #krKeypad .key-back {
+      font-size: clamp(15px, min(4.8vw, 4.8vh), 34px);
+      font-weight: 900;
+      letter-spacing: -0.6px;
+      white-space: nowrap;
+      padding: 0 2px;
+    }
     #krKeypad .kr-key.pressing { background: #dbeafe; transform: translateY(2px); box-shadow: none; }
     .key-back { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     .key-back.pressing { background: #dbeafe !important; transform: translateY(2px); }
@@ -567,16 +603,25 @@
     .cand-card .c-flag.kr-go { color: #1e40af; background: #dbeafe; border-color: #93c5fd; }
     body.kr-mode .candidate-card.kr-card { min-height: 50px; }
     body.kr-mode .candidate-list { max-height: 150px; }
+
+    /* 입구 화면(.panel.pad)의 세로 폰: 숫자 키패드와 같은 '키패드 크기' 설정(--key-h)을 따라요 */
+    body.kr-mode .panel.pad #krKeypad { grid-template-rows: repeat(4, var(--key-h, 62px)); }
     @media (max-width: 599px) {
-      body.kr-mode #krKeypad { flex: 0 0 auto; }
-      #krKeypad .kr-row { min-height: 44px; }
+      body.kr-mode .panel.pad #krKeypad { grid-template-rows: repeat(4, min(var(--key-h, 62px), 80px)); }
     }
+    @media (min-width: 600px) {
+      body.kr-mode .panel.pad #krKeypad { grid-template-rows: repeat(4, minmax(0, 1fr)); height: 100%; }
+    }
+
+    /* 가로 폰(짧은 높이): 여백만 살짝 줄이고 키·글씨는 최대한 크게 유지 */
     @media (orientation: landscape) and (max-height: 520px) {
-      #krKeypad { padding: 5px; gap: 4px; border-radius: 13px; }
-      #krKeypad .kr-row { min-height: 0; gap: 4px; }
-      #krKeypad .kr-key { font-size: clamp(17px, 4.4vh, 24px); border-radius: 10px; }
-      #krKeypad .key-btn.sub { font-size: clamp(11px, 2.8vh, 15px); }
-      #krKeypad .kr-bottom .kr-shift { font-size: clamp(14px, 3.6vh, 18px); }
+      body.kr-mode #krKeypad { padding: 7px; gap: 6px; border-radius: 16px; }
+      #krKeypad .key-btn { border-radius: 13px; }
+      #krKeypad .kr-cho { font-size: clamp(26px, min(13vw, 11.4vh), 76px); }
+    }
+    @media (max-width: 380px) {
+      body.kr-mode #krKeypad { padding: 8px; gap: 6px; }
+      #krKeypad .key-btn { border-radius: 14px; }
     }
   </style>
 </head>
@@ -607,7 +652,7 @@
           <div class="pin-box" data-i="2"></div>
           <div class="pin-box" data-i="3"></div>
         </div>
-        <div class="kr-display" id="krDisplay" aria-live="polite"><span class="kr-text" id="krText"></span><span class="kr-ph" id="krPh">이름 또는 초성 (예: 김민준 · ㄱㅁㅈ)</span></div>
+        <div class="kr-display" id="krDisplay" aria-live="polite"><span class="kr-text" id="krText"></span><span class="kr-ph" id="krPh">이름 초성만 콕콕! (예: ㄱㅁㅈ)</span></div>
         <div class="cand-head">
           <span id="candLabel">번호를 누르면 이름이 나옵니다</span>
           <span class="today-count" id="todayCount">오늘 등원 0명</span>
@@ -631,49 +676,23 @@
           <button class="key-btn" type="button" data-key="0">0</button>
           <button class="key-btn sub key-back" type="button" data-key="back" aria-label="← 지움 (길게 누르면 전체 삭제)">← 지움</button>
         </div>
-        <div class="keypad kr-keypad" id="krKeypad" aria-label="한글 이름 키패드">
-          <div class="kr-row">
-            <button class="key-btn kr-key" type="button" data-kr="ㅂ">ㅂ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㅈ">ㅈ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㄷ">ㄷ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㄱ">ㄱ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㅅ">ㅅ</button>
-          </div>
-          <div class="kr-row">
-            <button class="key-btn kr-key" type="button" data-kr="ㅛ">ㅛ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㅕ">ㅕ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㅑ">ㅑ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㅐ">ㅐ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㅔ">ㅔ</button>
-          </div>
-          <div class="kr-row">
-            <button class="key-btn kr-key" type="button" data-kr="ㅁ">ㅁ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㄴ">ㄴ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㅇ">ㅇ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㄹ">ㄹ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㅎ">ㅎ</button>
-          </div>
-          <div class="kr-row">
-            <button class="key-btn kr-key" type="button" data-kr="ㅋ">ㅋ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㅌ">ㅌ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㅊ">ㅊ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㅍ">ㅍ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㅠ">ㅠ</button>
-          </div>
-          <div class="kr-row">
-            <button class="key-btn kr-key" type="button" data-kr="ㅗ">ㅗ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㅓ">ㅓ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㅏ">ㅏ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㅣ">ㅣ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㅜ">ㅜ</button>
-            <button class="key-btn kr-key" type="button" data-kr="ㅡ">ㅡ</button>
-          </div>
-          <div class="kr-row kr-bottom">
-            <button class="key-btn sub key-mode-toggle" type="button" data-kr="num" aria-label="숫자 키패드로 바꾸기">숫자</button>
-            <button class="key-btn sub kr-shift" type="button" data-kr="shift" aria-label="쌍자음·이중모음">⇧</button>
-            <button class="key-btn sub kr-space" type="button" data-kr="space">공백</button>
-            <button class="key-btn sub key-back" type="button" data-kr="back" aria-label="← 지움 (길게 누르면 전체 삭제)">← 지움</button>
-          </div>
+        <div class="keypad kr-keypad" id="krKeypad" aria-label="한글 초성 키패드">
+          <button class="key-btn kr-key kr-cho" type="button" data-kr="ㄱ">ㄱ</button>
+          <button class="key-btn kr-key kr-cho" type="button" data-kr="ㄴ">ㄴ</button>
+          <button class="key-btn kr-key kr-cho" type="button" data-kr="ㄷ">ㄷ</button>
+          <button class="key-btn kr-key kr-cho" type="button" data-kr="ㄹ">ㄹ</button>
+          <button class="key-btn kr-key kr-cho" type="button" data-kr="ㅁ">ㅁ</button>
+          <button class="key-btn kr-key kr-cho" type="button" data-kr="ㅂ">ㅂ</button>
+          <button class="key-btn kr-key kr-cho" type="button" data-kr="ㅅ">ㅅ</button>
+          <button class="key-btn kr-key kr-cho" type="button" data-kr="ㅇ">ㅇ</button>
+          <button class="key-btn kr-key kr-cho" type="button" data-kr="ㅈ">ㅈ</button>
+          <button class="key-btn kr-key kr-cho" type="button" data-kr="ㅊ">ㅊ</button>
+          <button class="key-btn kr-key kr-cho" type="button" data-kr="ㅋ">ㅋ</button>
+          <button class="key-btn kr-key kr-cho" type="button" data-kr="ㅌ">ㅌ</button>
+          <button class="key-btn kr-key kr-cho" type="button" data-kr="ㅍ">ㅍ</button>
+          <button class="key-btn kr-key kr-cho" type="button" data-kr="ㅎ">ㅎ</button>
+          <button class="key-btn sub key-mode-toggle kr-num" type="button" data-kr="num" aria-label="숫자 키패드로 바꾸기">숫자</button>
+          <button class="key-btn sub key-back kr-del" type="button" data-kr="back" aria-label="← 지움 (길게 누르면 전체 삭제)">← 지움</button>
         </div>
         <button class="confirm-btn" id="confirmBtn" type="button" disabled>출석 확인</button>
       </section>
@@ -757,7 +776,7 @@
         </section>
 
         <div class="patch-row">
-          <span class="patch-tag" id="patchTag" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="dot"></i>Patch 1.0.67 🔄</span>
+          <span class="patch-tag" id="patchTag" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="dot"></i>Patch 1.0.68 🔄</span>
         </div>
       </div>
     </div>
@@ -1048,9 +1067,9 @@
       var KR_SHIFT_MAP = { 'ㅂ':'ㅃ', 'ㅈ':'ㅉ', 'ㄷ':'ㄸ', 'ㄱ':'ㄲ', 'ㅅ':'ㅆ', 'ㅐ':'ㅒ', 'ㅔ':'ㅖ' };
       var KR_JONG_SET = 'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
       var KR_HINT_NUM = '출석번호 4자리를 누른 뒤 [출석 확인]을 눌러주세요 (등원 후 30분 뒤 하원 처리)';
-      var KR_HINT_KR = '이름이나 초성을 누르면 바로 출석됩니다 (동명이인은 이름을 눌러 주세요)';
+      var KR_HINT_KR = '이름 초성을 누른 뒤 [출석 확인]을 눌러 주세요 (이름을 눌러도 출석)';
       var KR_TITLE_NUM = '수련생 선택 (동일 번호 시 선택)';
-      var KR_TITLE_KR = '이름·초성으로 찾기 · 이름을 누르면 출석';
+      var KR_TITLE_KR = '이름·초성으로 찾기 · 이름을 누르거나 [출석 확인]';
 
       function krLocked() { return false; }
 
@@ -1134,6 +1153,12 @@
         if (m) s = m[1];
         return s;
       }
+      /* 초성 매칭: 쌍자음(ㄲㄸㅃㅆㅉ)은 기본 자음(ㄱㄷㅂㅅㅈ)으로 묶어 찾습니다.
+         예) '까치' → ㄲㅊ 이지만 ㄱㅊ 로도, '쌍둥이' → ㅆㄷㅇ 이지만 ㅅㄷㅇ 로도 찾힘 */
+      function krNormCho(s) {
+        return String(s || '').replace(/ㄲ/g, 'ㄱ').replace(/ㄸ/g, 'ㄷ').replace(/ㅃ/g, 'ㅂ')
+          .replace(/ㅆ/g, 'ㅅ').replace(/ㅉ/g, 'ㅈ');
+      }
       function krMatchStudents(text) {
         var t = String(text || '').replace(/\s+/g, '');
         var list = krGetStudents();
@@ -1163,7 +1188,7 @@
                   var rest = parts.slice(idx + mm[1].length);
                   if (rest.length >= mm[2].length) {
                     var good = true;
-                    for (var k = 0; k < mm[2].length; k++) { if (rest[k].cho !== mm[2].charAt(k)) { good = false; break; } }
+                    for (var k = 0; k < mm[2].length; k++) { if (krNormCho(rest[k].cho) !== krNormCho(mm[2].charAt(k))) { good = false; break; } }
                     if (good) ok = true;
                   }
                   idx = base.indexOf(mm[1], idx + 1);
@@ -1173,7 +1198,7 @@
           } else if (allCons) {
             var ini = '';
             for (var a = 0; a < parts.length; a++) ini += parts[a].cho;
-            if (ini.indexOf(t) >= 0) ok = true;
+            if (krNormCho(ini).indexOf(krNormCho(t)) >= 0) ok = true;
           } else {
             var full = '';
             for (var b = 0; b < parts.length; b++) full += parts[b].cho + parts[b].jung + parts[b].jong;
@@ -1184,12 +1209,13 @@
         return out;
       }
       function krUpdateKeyLabels() {
+        /* Patch 1.0.55 · 두벌식 쌍자음(⇧) 키가 없어져 라벨은 항상 초성 14키 그대로입니다. */
         var keys = document.querySelectorAll('#krKeypad [data-kr]');
         for (var i = 0; i < keys.length; i++) {
           var b = keys[i];
           var k = b.getAttribute('data-kr');
-          if (Object.prototype.hasOwnProperty.call(KR_SHIFT_MAP, k)) b.textContent = KR.shift ? KR_SHIFT_MAP[k] : k;
-          if (b.classList.contains('kr-shift')) b.classList.toggle('on', !!KR.shift);
+          if (k === 'num') b.textContent = '숫자';
+          else if (k === 'back') b.textContent = '← 지움';
         }
       }
       function krResetInput() {
@@ -1201,11 +1227,10 @@
       function krType(ch) {
         if (krLocked()) return;
         if (ch === 'num') { krSetMode(false); return; }
-        if (ch === 'shift') { KR.shift = !KR.shift; krUpdateKeyLabels(); return; }
         if (KR.locked) return;
-        if (ch === 'space') KR.jamos.push(' ');
-        else KR.jamos.push(KR.shift && KR_SHIFT_MAP[ch] ? KR_SHIFT_MAP[ch] : ch);
-        if (KR.shift) { KR.shift = false; krUpdateKeyLabels(); }
+        /* Patch 1.0.55 · 초성 14키(ㄱ~ㅎ)만 받아 그대로 초성 검색어로 쌓습니다. */
+        if (!/^[ㄱ-ㅎ]$/.test(ch)) return;
+        KR.jamos.push(ch);
         KR.text = krCompose(KR.jamos);
         try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
         krAfterType();
@@ -1213,12 +1238,15 @@
       function krAfterType() {
         if (krLocked()) return;
         KR.locked = false;
-        krRefreshUi();
+        /* Patch 1.0.55 · 초성 모드는 1명만 맞아도 자동 출석하지 않습니다.
+           후보 카드를 미리 선택해 두고, 카드를 누르거나 [출석 확인]을 눌러야 출석! */
         var t = KR.text.replace(/\s+/g, '');
+        var matches = t ? krMatchStudents(KR.text) : [];
+        state.selectedId = (matches.length === 1) ? matches[0].id : null;
+        krRefreshUi();
         if (!t) { setBanner(KR_IDLE); return; }
-        var matches = krMatchStudents(KR.text);
         if (!matches.length) { setBanner('일치하는 수련생이 없습니다 · 다시 눌러 주세요', 'err'); return; }
-        if (matches.length === 1) { krPickAndConfirm(matches[0].id); return; }
+        if (matches.length === 1) { setBanner('1명 찾았습니다 · [출석 확인]을 눌러 주세요', 'warn'); return; }
         setBanner(matches.length + '명 찾았습니다 · 이름을 눌러 출석해 주세요', 'warn');
       }
       function krBackspace() {
@@ -1227,11 +1255,13 @@
         if (!KR.jamos.length) { setBanner(KR_IDLE); return; }
         KR.jamos.pop();
         KR.text = krCompose(KR.jamos);
-        krRefreshUi();
         var t = KR.text.replace(/\s+/g, '');
+        var m = t ? krMatchStudents(KR.text) : [];
+        state.selectedId = (m.length === 1) ? m[0].id : null;
+        krRefreshUi();
         if (!t) { setBanner(KR_IDLE); return; }
-        var m = krMatchStudents(KR.text);
         if (!m.length) setBanner('일치하는 수련생이 없습니다 · 다시 눌러 주세요', 'err');
+        else if (m.length === 1) setBanner('1명 찾았습니다 · [출석 확인]을 눌러 주세요', 'warn');
         else setBanner(m.length + '명 찾았습니다 · 이름을 눌러 출석해 주세요', 'warn');
       }
       function krDeleteOne() {
@@ -1309,7 +1339,13 @@
         if (txt) txt.textContent = KR.text;
         if (ph) ph.style.display = KR.text.replace(/\s+/g, '') ? 'none' : '';
         var cb = el('confirmBtn');
-        if (cb) cb.disabled = true;
+        /* 1명만 맞으면 미리 선택된 그 학생을 [출석 확인]으로 처리할 수 있게 버튼을 켭니다(자동 출석 안 함). */
+        var can = false;
+        if (cb && KR.text && KR.text.replace(/\s+/g, '')) {
+          var ms = krMatchStudents(KR.text);
+          can = (ms.length === 1 && String(state.selectedId) === String(ms[0].id));
+        }
+        if (cb) cb.disabled = !can;
       }
       function krRenderStudents() {
         var wrap = el('candidates');
@@ -1322,7 +1358,7 @@
           return;
         }
         if (!KR.text || !KR.text.replace(/\s+/g, '')) {
-          wrap.innerHTML = '<div class="cand-empty">이름이나 초성을 누르면 바로 출석됩니다<br>예: 김민준 → 초성 ㄱㅁㅈ / 풀네임 김민준</div>';
+          wrap.innerHTML = '<div class="cand-empty">이름 초성을 누르면 후보가 나옵니다<br>예: 김민준 → ㄱㅁㅈ · 이름을 누르거나 [출석 확인]</div>';
           if (label) label.textContent = '이름·초성으로 찾기';
           renderTodayCount();
           return;
@@ -1345,13 +1381,13 @@
           else flag = '<span class="c-flag kr-go">출석 ›</span>';
           var tail = String(s.d4 || String(s.phone || '').replace(/\D/g, '').slice(-4) || '');
           var meta = [s.grade, s.belt, tail ? ('뒷번호 ' + tail) : ''].filter(Boolean).join(' · ');
-          html += '<button class="cand-card kr-card" type="button" data-kr-pick="' + esc(s.id) + '">'
+          html += '<button class="cand-card kr-card' + (String(state.selectedId) === String(s.id) ? ' on' : '') + '" type="button" data-kr-pick="' + esc(s.id) + '">'
             + '<span><span class="c-name">' + esc(displayName(s)) + '</span>'
             + (meta ? '<span class="c-meta" style="display:block;">' + esc(meta) + '</span>' : '')
             + '</span>' + flag + '</button>';
         }
         wrap.innerHTML = html;
-        if (label) label.textContent = matches.length > 1 ? (matches.length + '명 · 이름을 누르면 출석') : '출석 처리';
+        if (label) label.textContent = matches.length > 1 ? (matches.length + '명 · 이름을 누르면 출석') : '1명 · [출석 확인]을 눌러 주세요';
         renderTodayCount();
       }
       function krPickAndConfirm(id) {

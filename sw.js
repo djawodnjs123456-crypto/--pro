@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tkpro-v101';
+const CACHE_NAME = 'tkpro-v102';
 const ASSETS = ['./', './index.html', './tour.js?v=4', './entry.html', './install.html', './pickup-survey.html', './hometrain.html', './assets/chaoreum-mark.webp', './vendor/qrcode.min.js', './manifest-pro.json', './manifest-entry.json', './hometrain-manifest.json', './icons/hometrain-192.png?v=1', './icons/hometrain-512.png?v=1', './icons/hometrain-180.png?v=1', './icon-pro.svg', './icon-pro-192.png?v=64', './icon-pro-512.png?v=64', './manual/contacts-1.webp', './manual/contacts-2.webp', './manual/contacts-3.webp', './manual/contacts-4.webp', './manual/prepay-1.webp', './manual/prepay-2.webp', './manual/prepay-3.webp', './manual/grades-1.webp', './manual/grades-2.webp', './manual/grades-3.webp', './manual/hometrain-1.webp?v=75', './manual/hometrain-2.webp?v=75', './manual/trial-1.webp?v=75'];
 
 self.addEventListener('install', (e) => {
