@@ -3721,7 +3721,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.96 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.97 🔄</span>
           </div>
         </div>
       </div>
@@ -5938,6 +5938,10 @@
         tkgGradeBuckets(s).forEach(function (b) { buckets[b] = true; });
       });
       return tkgGroupsFor(tkgDraft).filter(function (g) {
+        if (tkgDraft && tkgDraft.mode === 'custom' && /^c\d+$/.test(g.id)) {
+          const raw = (tkgDraft.custom || [])[Number(g.id.slice(1))];
+          if (raw && raw._unsaved) return false;
+        }
         return g.grades.some(function (b) { return buckets[b]; });
       }).map(function (g) {
         const studs = list.filter(function (s) { return tkgStudentInGroup(s, g); });
@@ -6073,6 +6077,7 @@
         + '</div>'
         + '<div class="tkg-g-lbl" style="margin-top:8px;">학년 선택 <span style="font-weight:700;color:#64748b;">(여러 개 체크)</span></div>'
         + '<div class="tkg-g-grades">' + chips + '</div>'
+        + '<button class="small-btn green" type="button" style="margin-top:10px;width:100%;" onclick="tkgCommitGroup(' + gi + ')">✅ 저장</button>'
         + '</div>';
     }
     function tkgRenderModal() {
@@ -6116,32 +6121,43 @@
       if (tkgDraft.mode !== 'custom') {
         tkgDraft.mode = 'custom';
         tkgDraft.preset = 'separate';
-        tkgDraft.custom = [{ name: '', grades: [] }];
+        tkgDraft.custom = [{ name: '', grades: [], _unsaved: true }];
         /* 프리셋 묶음(p0…) 이름은 풀리고, 개별 학년(b_…) 이름은 그대로 둡니다. */
         const names = {};
         Object.keys(tkgDraft.names || {}).forEach(function (k) { if (k.indexOf('p') !== 0) names[k] = tkgDraft.names[k]; });
         tkgDraft.names = names;
       }
-      if (!tkgDraft.custom || !tkgDraft.custom.length) tkgDraft.custom = [{ name: '', grades: [] }];
+      if (!tkgDraft.custom || !tkgDraft.custom.length) tkgDraft.custom = [{ name: '', grades: [], _unsaved: true }];
       tkgEditRow = null;
       tkgRenderModal();
     }
     function tkgAddGroup() {
       if (!tkgDraft || tkgDraft.mode !== 'custom') return;
-      tkgDraft.custom.push({ name: '', grades: [] });
+      tkgDraft.custom.push({ name: '', grades: [], _unsaved: true });
       tkgEditRow = null;
       tkgRenderModal();
+    }
+    function tkgCommitGroup(gi) {
+      if (!tkgDraft || tkgDraft.mode !== 'custom' || !tkgDraft.custom[gi]) return;
+      const g = tkgDraft.custom[gi];
+      if (!g.grades || !g.grades.length) { toast('학년을 하나 이상 체크해 주세요'); return; }
+      g.name = String(g.name || '').replace(/\s+/g, ' ').trim().slice(0, 20) || tkgAutoName(g.grades);
+      g._unsaved = false;
+      tkgEditRow = null;
+      tkgRenderModal();
+      toast('✅ \'' + g.name + '\' 시트가 저장되었어요!');
     }
     function tkgDelGroup(gi) {
       if (!tkgDraft || tkgDraft.mode !== 'custom') return;
       tkgDraft.custom.splice(gi, 1);
-      if (!tkgDraft.custom.length) tkgDraft.custom = [{ name: '', grades: [] }];
+      if (!tkgDraft.custom.length) tkgDraft.custom = [{ name: '', grades: [], _unsaved: true }];
       tkgEditRow = null;
       tkgRenderModal();
     }
     function tkgDraftName(gi, v) {
       if (!tkgDraft || !tkgDraft.custom[gi]) return;
       tkgDraft.custom[gi].name = String(v || '').slice(0, 20);
+      if (tkgDraft.custom[gi]._unsaved) return;
       const label = document.querySelector('.tkg-sheet-row[data-gid="c' + gi + '"] .tkg-sheet-name');
       if (label) label.textContent = tkgDraft.custom[gi].name.trim() || tkgAutoName(tkgDraft.custom[gi].grades);
     }
@@ -6167,9 +6183,9 @@
       });
       const hidden = (d.hidden || []).slice();
       if (d.mode === 'custom') {
-        const custom = (d.custom || []).map(function (g, i) {
+        const custom = (d.custom || []).filter(function (g) { return !g._unsaved && g.grades && g.grades.length; }).map(function (g, i) {
           return { id: 'c' + i, name: String(g.name || '').trim() || tkgAutoName(g.grades), grades: (g.grades || []).slice() };
-        }).filter(function (g) { return g.grades.length; });
+        });
         tkgSaveCfg({ mode: 'custom', preset: 'separate', custom: custom, names: names, hidden: hidden });
       } else {
         tkgSaveCfg({ mode: 'preset', preset: d.preset || 'separate', custom: [], names: names, hidden: hidden });
