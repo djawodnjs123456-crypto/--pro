@@ -280,7 +280,7 @@
       {
         id: 'g-custom-btn', num: 4,
         target: function () { return document.getElementById('tkgCustomBtn'); },
-        html: '<b>⚙️ 직접 묶기</b>를 누르면 초1·초2처럼 원하는 학년을 골라 <b>내가 정한 이름</b>(예: 고학년부)으로 시트를 만들 수 있어요.',
+        html: '<b>⚙️ 직접 묶기</b>를 누르면 <b>태권도와 줄넘기를 같이 하는 친구</b>(예: 김태권 · 초3 + 줄넘기)처럼 여러 부서를 골라 원하는 이름의 시트로 묶을 수 있어요!',
         hint: '강조된 버튼을 눌러 보세요',
         onEnter: function () {
           if (!document.getElementById('tkgCustomBtn') && typeof tkgOpenModal === 'function') call('tkgOpenModal');
@@ -290,11 +290,22 @@
       {
         id: 'g-save-btn', num: 5,
         target: function () { return document.querySelector('.tkg-g .small-btn.green') || document.querySelector('.tkg-g .tkg-chip'); },
-        html: '학년을 고르고 시트 이름을 적은 뒤 <b>✅ 저장</b>을 누르면 새 시트가 만들어져요.',
+        html: '예를 들어 <b>초3 + 줄넘기</b>를 함께 체크하고 시트 이름에 <b>초3·줄넘기반</b>을 적은 뒤 <b>✅ 저장</b>을 누르면, 두 수업을 같이 다니는 친구도 한 시트에 깔끔하게 모여요!',
         hint: '화면을 터치하면 다음으로 넘어가요',
         onEnter: function () {
           const m = document.querySelector('#modalBox .tkg-custom');
           if (m && !document.querySelector('#modalBox .tkg-g .small-btn.green')) call('tkgPickCustom');
+          setTimeout(function () {
+            const nameIn = document.querySelector('#modalBox .tkg-g input[type="text"]');
+            if (nameIn && !nameIn.value) nameIn.value = '초3·줄넘기반 (예시)';
+            document.querySelectorAll('#modalBox .tkg-g .tkg-chip').forEach(function (ch) {
+              const tx = (ch.textContent || '').trim();
+              if (tx === '초3' || tx === '줄넘기') {
+                ch.classList.add('on');
+                ch.style.outline = '2.5px solid #2563eb';
+              }
+            });
+          }, 60);
         },
         onTap: function () { next(); }
       },
