@@ -414,3 +414,10 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - **1명만 매칭되거나 후보를 누르면** 기존 번호 출석과 같은 `confirmAttendance` 로 바로 출석 처리(문자·등원 기록·중복 체크·성공 연출·자동 초기화 포함). 입구(`entry.html`)에도 같은 키패드를 넣었습니다.
 - **`sw.js`** `CACHE_NAME = 'tkpro-v95'` · **`index.html`** `Patch 1.0.95 🔄` · **`entry.html`** `Patch 1.0.67 🔄` (새 자산 없음).
 - 검증: `verify_krpad_local.py` (로컬 4파일 × 3화면 390×844·1024×768·915×412, 252/252 통과) + 라이브 4주소 점검. 스크린샷 `downloads/tk_hangul_num_pad.png` · `tk_hangul_kr_pad.png` · `tk_hangul_landscape.png`.
+
+
+## 📲 아이폰 사파리 설치 안내 통일 — ☰(줄 3개) → ⬆️ 공유 → 더 보기 → "홈 화면에 추가" → "추가" (v96 / Patch 1.0.96)
+
+- 최신 iOS 사파리는 공유 버튼이 바로 안 보이고 주소창 옆 **`☰`(줄 3개)** 버튼을 먼저 눌러야 합니다. 아이폰 설치 안내를 모두 **`☰(줄 3개) 또는 ⬆️ 공유 → 더 보기 → "홈 화면에 추가" → "추가"`** 로 통일하고 `하단 가운데`·`오른쪽 위` 같은 **위치 표현을 제거**했습니다.
+- 수정: `install.html`(아이폰·아이패드 3단계·상태문구) · `hometrain.html`(수련 노트 아이폰 설치 안내 모달 3단계).
+- **`sw.js`** `CACHE_NAME = 'tkpro-v96'` · **`index.html`** `Patch 1.0.96 🔄` · **`entry.html`** `Patch 1.0.67 🔄` (변경 없음).
