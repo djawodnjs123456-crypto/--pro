@@ -199,8 +199,27 @@
           next();
         }
       },
+      ...(S ? [{
+        id: 'sms-3min', num: 5,
+        target: function () {
+          return document.querySelector('#smsSetupDetails > summary.sms-guide-head')
+            || document.getElementById('smsSetupDetails');
+        },
+        html: '여기가 <b>📖 보호자 문자 연동 3분 세팅</b>이에요! 오른쪽 파란 <b>열기 ▾</b> 버튼을 누르면 따라하기 영상과 사진이 나와서 그대로만 따라 하면 바로 완성돼요!',
+        hint: '화면을 터치하면 다음으로 넘어가요',
+        onEnter: function () {
+          if (!isLevelOpenDom()) enterAttend();
+          const btn = document.querySelector('#attMore [data-tab="sms"]');
+          if (btn) call('switchTab', ['sms', btn]);
+          setTimeout(function () {
+            const det = document.getElementById('smsSetupDetails');
+            if (det && det.hasAttribute('open')) det.removeAttribute('open');
+          }, 40);
+        },
+        onTap: function () { next(); }
+      }] : []),
       {
-        id: 'today-tab', num: 5,
+        id: 'today-tab', num: S ? 6 : 5,
         target: function () { return tabBtn('today'); },
         html: '매일 쓰는 <b>오늘 등·하원</b> 화면이에요! 아이 이름을 누르면 등원·하원이 바로 체크되고, 연동해 두면 문자까지 자동으로 나가요.',
         hint: '화면을 터치하면 다음으로 넘어가요',
@@ -211,7 +230,7 @@
         onTap: function () { next(); }
       },
       {
-        id: 'grade-group', num: 6,
+        id: 'grade-group', num: S ? 7 : 6,
         target: function () { return document.getElementById('tkgGroupBtn'); },
         html: '<b>월별 출석현황</b>의 <b>학년 묶기</b>로 원하는 학년끼리 시트를 묶고, <b>✅ 저장</b>을 누르면 화면과 엑셀 시트가 똑같이 정리돼요!',
         hint: '화면을 터치하면 다음으로 넘어가요',
@@ -222,7 +241,7 @@
         onTap: function () { next(); }
       },
       {
-        id: 'finish-hub', num: 7,
+        id: 'finish-hub', num: S ? 8 : 7,
         target: function () { return hubCard('manual'); },
         html: '핵심 끝! <b>차량·도보 픽업</b> 같은 자세한 기능은 메인 화면의 <b>📖 튜토리얼</b>을 눌러 원하는 메뉴를 고르면 언제든 볼 수 있어요!',
         hint: '화면을 터치하면 튜토리얼이 끝나요',
@@ -629,7 +648,7 @@
   function courseList() {
     const S = isSales();
     const list = [
-      { id: 'core', ico: '📋', icl: 'blue', title: '수련생 등록 · 문자 연동 · 출석', sub: '처음이면 여기부터! 꼭 필요한 7가지를 1분 만에', main: true },
+      { id: 'core', ico: '📋', icl: 'blue', title: '수련생 등록 · 문자 연동 · 출석', sub: '처음이면 여기부터! 꼭 필요한 ' + (S ? '8' : '7') + '가지를 1분 만에', main: true },
       { id: 'grades', ico: '📊', icl: 'green', title: '월별 출석현황 · 학년 묶기', sub: '학년 묶기 · ✅ 저장 · 엑셀 출석부까지', main: true },
       { id: 'vehicle', ico: '🚌', icl: 'amber', title: '차량 · 도보 픽업', sub: '요일·시간대 픽업, 미탑승, 학부모 조사', main: true }
     ];
