@@ -1162,7 +1162,7 @@
     const timer = setInterval(() => {
       tries++;
       if (T.active) { clearInterval(timer); return; }
-      if (tries > 80) { clearInterval(timer); return; }
+      if (tries > 720) { clearInterval(timer); return; }   // 3분까지 기다림 (첫 방문 잠금 화면에서 체험 시작을 마치면 이어서 시작)
       let fresh = false;
       try { fresh = isFreshFirstRun(); } catch (e) { fresh = false; }
       if (!fresh) { clearInterval(timer); return; }
