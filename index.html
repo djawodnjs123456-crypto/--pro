@@ -3701,11 +3701,12 @@
                     <span class="hub-sub">출석 키오스크 이동</span>
                   </span>
                 </button>
-                <button class="hub-card manual" type="button" onclick="openManual()" aria-label="사용 설명서 열기">
+                <!-- Patch 1.0.98 · 사용 설명서 → 📖 튜토리얼 (게임식 스포트라이트 안내 선택 창 · tour.js) -->
+                <button class="hub-card manual" type="button" onclick="tkpTourOpenPicker()" aria-label="튜토리얼 열기">
                   <span class="hub-ico" aria-hidden="true">📖</span>
                   <span class="hub-text">
-                    <span class="hub-title">사용 설명서</span>
-                    <span class="hub-sub">쉬운 사용 안내</span>
+                    <span class="hub-title">튜토리얼</span>
+                    <span class="hub-sub">처음 사용법 안내</span>
                   </span>
                 </button>
               </div>
@@ -3721,7 +3722,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.97 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.98 🔄</span>
           </div>
         </div>
       </div>
@@ -17632,5 +17633,7 @@
     /* 1월 1일이 지난 뒤 처음 열었는데 아직 진급 전이면 반영합니다. (연동 중이면 서버 명단을 받은 뒤) */
     tkpGradePromoCheck('boot');
   </script>
+  <!-- Patch 1.0.98 · 📖 게임식 스포트라이트 튜토리얼 -->
+  <script src="./tour.js?v=1" defer></script>
 </body>
 </html>
