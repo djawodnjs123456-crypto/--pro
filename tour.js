@@ -1060,7 +1060,8 @@
 
   function skipTour() {
     if (!T.active) return;
-    cleanup({ closeDrawer: true });
+    cleanup({ closeDrawer: false });
+    try { goHub(); } catch (e) {}
     showSkipNotice();
   }
 
