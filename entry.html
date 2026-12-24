@@ -524,6 +524,61 @@
       * { animation: none !important; transition: none !important; }
     }
   </style>
+
+  <style id="tk-kr-pad-css">
+    /* ⌨️ 한글↔숫자 키패드 + 꾹 눌러 전체 삭제 + 이름·초성 출석 */
+    #krKeypad { display: none; }
+    body.kr-mode #keypad, body.kr-mode #numKeypad { display: none !important; }
+    body.kr-mode #krKeypad { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-height: 0; }
+    body.kr-mode #pinRow { display: none !important; }
+    .kr-display { display: none; }
+    body.kr-mode .kr-display {
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      width: 100%; min-height: 64px; padding: 6px 12px;
+      border: 3px solid #93c5fd; border-radius: 18px; background: #eff6ff;
+    }
+    .kr-display .kr-text { font-size: clamp(26px, 7.6vw, 48px); font-weight: 900; color: #1d4ed8; letter-spacing: 1px; line-height: 1.15; word-break: keep-all; }
+    .kr-display .kr-text:empty { display: none; }
+    .kr-display .kr-ph { font-size: 14px; font-weight: 800; color: #64748b; word-break: keep-all; }
+    #krKeypad { padding: 8px; border-radius: 18px; background: #eef3f9; border: 1.5px solid #d5e0ee; min-height: 0; }
+    #krKeypad .kr-row { display: flex; gap: 6px; flex: 1 1 0; min-height: 0; min-width: 0; }
+    #krKeypad .kr-key {
+      flex: 1 1 0; min-width: 0; min-height: 0; height: auto; width: auto; padding: 0;
+      font-size: clamp(20px, 4.6vh, 40px); line-height: 1; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      touch-action: manipulation; -webkit-user-select: none; user-select: none;
+    }
+    #krKeypad .key-btn.sub { font-size: clamp(12px, 2.3vh, 19px); letter-spacing: -0.4px; padding: 0 2px; }
+    #krKeypad .kr-bottom { flex: 1.08 1 0; }
+    #krKeypad .kr-bottom .key-mode-toggle { flex: 1 1 0; }
+    #krKeypad .kr-bottom .kr-shift { flex: 0.9 1 0; font-size: clamp(16px, 3.2vh, 26px); }
+    #krKeypad .kr-bottom .kr-space { flex: 1.9 1 0; }
+    #krKeypad .kr-bottom .key-back { flex: 1.25 1 0; }
+    #krKeypad .kr-shift.on { background: #2563eb; border-color: #1d4ed8; color: #ffffff; box-shadow: 0 3px 0 #1e40af; }
+    #krKeypad .kr-key.pressing { background: #dbeafe; transform: translateY(2px); box-shadow: none; }
+    .key-back { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .key-back.pressing { background: #dbeafe !important; transform: translateY(2px); }
+    .key-back.long-fired { background: #ef4444 !important; border-color: #dc2626 !important; color: #ffffff !important; box-shadow: 0 0 0 4px rgba(239,68,68,0.28) !important; transform: translateY(2px); }
+    .kr-empty { text-align: center; color: #64748b; padding: 12px 6px; font-weight: 800; font-size: 13.5px; line-height: 1.5; word-break: keep-all; }
+    .kr-empty.err { color: #dc2626; }
+    .kr-empty span { display: block; font-size: 11.5px; font-weight: 700; color: #94a3b8; margin-top: 3px; }
+    .kr-card { cursor: pointer; }
+    .kr-card .kr-go { font-weight: 900; color: #1d4ed8; font-size: 14px; white-space: nowrap; margin-left: 8px; }
+    .cand-card .c-flag.kr-go { color: #1e40af; background: #dbeafe; border-color: #93c5fd; }
+    body.kr-mode .candidate-card.kr-card { min-height: 50px; }
+    body.kr-mode .candidate-list { max-height: 150px; }
+    @media (max-width: 599px) {
+      body.kr-mode #krKeypad { flex: 0 0 auto; }
+      #krKeypad .kr-row { min-height: 44px; }
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
+      #krKeypad { padding: 5px; gap: 4px; border-radius: 13px; }
+      #krKeypad .kr-row { min-height: 0; gap: 4px; }
+      #krKeypad .kr-key { font-size: clamp(17px, 4.4vh, 24px); border-radius: 10px; }
+      #krKeypad .key-btn.sub { font-size: clamp(11px, 2.8vh, 15px); }
+      #krKeypad .kr-bottom .kr-shift { font-size: clamp(14px, 3.6vh, 18px); }
+    }
+  </style>
 </head>
 <body>
   <div class="app">
@@ -552,6 +607,7 @@
           <div class="pin-box" data-i="2"></div>
           <div class="pin-box" data-i="3"></div>
         </div>
+        <div class="kr-display" id="krDisplay" aria-live="polite"><span class="kr-text" id="krText"></span><span class="kr-ph" id="krPh">이름 또는 초성 (예: 김민준 · ㄱㅁㅈ)</span></div>
         <div class="cand-head">
           <span id="candLabel">번호를 누르면 이름이 나옵니다</span>
           <span class="today-count" id="todayCount">오늘 등원 0명</span>
@@ -571,9 +627,53 @@
           <button class="key-btn" type="button" data-key="7">7</button>
           <button class="key-btn" type="button" data-key="8">8</button>
           <button class="key-btn" type="button" data-key="9">9</button>
-          <button class="key-btn sub" type="button" data-key="clear">전체지움</button>
+          <button class="key-btn sub key-mode-toggle" type="button" data-key="mode" aria-label="한글 키패드로 바꾸기">한글</button>
           <button class="key-btn" type="button" data-key="0">0</button>
-          <button class="key-btn sub" type="button" data-key="back">← 지움</button>
+          <button class="key-btn sub key-back" type="button" data-key="back" aria-label="← 지움 (길게 누르면 전체 삭제)">← 지움</button>
+        </div>
+        <div class="keypad kr-keypad" id="krKeypad" aria-label="한글 이름 키패드">
+          <div class="kr-row">
+            <button class="key-btn kr-key" type="button" data-kr="ㅂ">ㅂ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㅈ">ㅈ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㄷ">ㄷ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㄱ">ㄱ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㅅ">ㅅ</button>
+          </div>
+          <div class="kr-row">
+            <button class="key-btn kr-key" type="button" data-kr="ㅛ">ㅛ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㅕ">ㅕ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㅑ">ㅑ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㅐ">ㅐ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㅔ">ㅔ</button>
+          </div>
+          <div class="kr-row">
+            <button class="key-btn kr-key" type="button" data-kr="ㅁ">ㅁ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㄴ">ㄴ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㅇ">ㅇ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㄹ">ㄹ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㅎ">ㅎ</button>
+          </div>
+          <div class="kr-row">
+            <button class="key-btn kr-key" type="button" data-kr="ㅋ">ㅋ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㅌ">ㅌ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㅊ">ㅊ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㅍ">ㅍ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㅠ">ㅠ</button>
+          </div>
+          <div class="kr-row">
+            <button class="key-btn kr-key" type="button" data-kr="ㅗ">ㅗ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㅓ">ㅓ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㅏ">ㅏ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㅣ">ㅣ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㅜ">ㅜ</button>
+            <button class="key-btn kr-key" type="button" data-kr="ㅡ">ㅡ</button>
+          </div>
+          <div class="kr-row kr-bottom">
+            <button class="key-btn sub key-mode-toggle" type="button" data-kr="num" aria-label="숫자 키패드로 바꾸기">숫자</button>
+            <button class="key-btn sub kr-shift" type="button" data-kr="shift" aria-label="쌍자음·이중모음">⇧</button>
+            <button class="key-btn sub kr-space" type="button" data-kr="space">공백</button>
+            <button class="key-btn sub key-back" type="button" data-kr="back" aria-label="← 지움 (길게 누르면 전체 삭제)">← 지움</button>
+          </div>
         </div>
         <button class="confirm-btn" id="confirmBtn" type="button" disabled>출석 확인</button>
       </section>
@@ -657,7 +757,7 @@
         </section>
 
         <div class="patch-row">
-          <span class="patch-tag" id="patchTag" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="dot"></i>Patch 1.0.66 🔄</span>
+          <span class="patch-tag" id="patchTag" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="dot"></i>Patch 1.0.67 🔄</span>
         </div>
       </div>
     </div>
@@ -930,7 +1030,358 @@
         b.className = 'banner' + (tone ? ' ' + tone : '');
       }
 
+
+      /* =========================================================
+         ⌨️ 한글↔숫자 키패드 + 꾹 눌러 전체 삭제 + 이름·초성 출석
+         ========================================================= */
+      var krMode = false;
+      var KR_IDLE = '대기 중 · 이름이나 초성을 눌러 주세요';
+      var KR_IDLE_NUM = '대기 중 · 번호를 입력해 주세요';
+      var KR = { jamos: [], text: '', shift: false, locked: false };
+      var KR_CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+      var KR_JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+      var KR_JONG = ['', 'ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+      var KR_VOWEL = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+      var KR_VOWEL_COMB = { 'ㅗㅏ':'ㅘ', 'ㅗㅐ':'ㅙ', 'ㅗㅣ':'ㅚ', 'ㅜㅓ':'ㅝ', 'ㅜㅔ':'ㅞ', 'ㅜㅣ':'ㅟ', 'ㅡㅣ':'ㅢ' };
+      var KR_JONG_COMB = { 'ㄱㅅ':'ㄳ', 'ㄴㅈ':'ㄵ', 'ㄴㅎ':'ㄶ', 'ㄹㄱ':'ㄺ', 'ㄹㅁ':'ㄻ', 'ㄹㅂ':'ㄼ', 'ㄹㅅ':'ㄽ', 'ㄹㅌ':'ㄾ', 'ㄹㅍ':'ㄿ', 'ㄹㅎ':'ㅀ', 'ㅂㅅ':'ㅄ' };
+      var KR_JONG_SPLIT = { 'ㄳ':['ㄱ','ㅅ'], 'ㄵ':['ㄴ','ㅈ'], 'ㄶ':['ㄴ','ㅎ'], 'ㄺ':['ㄹ','ㄱ'], 'ㄻ':['ㄹ','ㅁ'], 'ㄼ':['ㄹ','ㅂ'], 'ㄽ':['ㄹ','ㅅ'], 'ㄾ':['ㄹ','ㅌ'], 'ㄿ':['ㄹ','ㅍ'], 'ㅀ':['ㄹ','ㅎ'], 'ㅄ':['ㅂ','ㅅ'] };
+      var KR_SHIFT_MAP = { 'ㅂ':'ㅃ', 'ㅈ':'ㅉ', 'ㄷ':'ㄸ', 'ㄱ':'ㄲ', 'ㅅ':'ㅆ', 'ㅐ':'ㅒ', 'ㅔ':'ㅖ' };
+      var KR_JONG_SET = 'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+      var KR_HINT_NUM = '출석번호 4자리를 누른 뒤 [출석 확인]을 눌러주세요 (등원 후 30분 뒤 하원 처리)';
+      var KR_HINT_KR = '이름이나 초성을 누르면 바로 출석됩니다 (동명이인은 이름을 눌러 주세요)';
+      var KR_TITLE_NUM = '수련생 선택 (동일 번호 시 선택)';
+      var KR_TITLE_KR = '이름·초성으로 찾기 · 이름을 누르면 출석';
+
+      function krLocked() { return false; }
+
+      function krSyllable(cho, jung, jong) {
+        var ci = KR_CHO.indexOf(cho), ji = KR_JUNG.indexOf(jung), ti = jong ? KR_JONG.indexOf(jong) : 0;
+        if (ci < 0 || ji < 0) return cho + jung + (jong || '');
+        if (ti < 0) ti = 0;
+        return String.fromCharCode(0xAC00 + ci * 588 + ji * 28 + ti);
+      }
+      function krCompose(jamos) {
+        var out = '';
+        var s = null;
+        function flush() {
+          if (!s) return;
+          if (s.cho && s.jung) out += krSyllable(s.cho, s.jung, s.jong || '');
+          else if (s.cho) out += s.cho;
+          else if (s.jung) out += s.jung;
+          s = null;
+        }
+        for (var i = 0; i < jamos.length; i++) {
+          var ch = jamos[i];
+          if (ch === ' ') { flush(); out += ' '; continue; }
+          var isV = KR_VOWEL.indexOf(ch) >= 0;
+          if (!isV) {
+            if (!s) { s = { cho: ch, jung: '', jong: '' }; continue; }
+            if (!s.cho) { flush(); s = { cho: ch, jung: '', jong: '' }; continue; }
+            if (!s.jung) { out += s.cho; s = { cho: ch, jung: '', jong: '' }; continue; }
+            if (!s.jong) {
+              if (KR_JONG_SET.indexOf(ch) >= 0) s.jong = ch;
+              else { flush(); s = { cho: ch, jung: '', jong: '' }; }
+              continue;
+            }
+            var comb = KR_JONG_COMB[s.jong + ch];
+            if (comb) s.jong = comb;
+            else { flush(); s = { cho: ch, jung: '', jong: '' }; }
+          } else {
+            if (!s) { s = { cho: '', jung: ch, jong: '' }; continue; }
+            if (!s.cho) {
+              var vc0 = KR_VOWEL_COMB[s.jung + ch];
+              if (vc0) s.jung = vc0;
+              else { flush(); s = { cho: '', jung: ch, jong: '' }; }
+              continue;
+            }
+            if (!s.jung) { s.jung = ch; continue; }
+            if (!s.jong) {
+              var vc = KR_VOWEL_COMB[s.jung + ch];
+              if (vc) s.jung = vc;
+              else { flush(); s = { cho: '', jung: ch, jong: '' }; }
+              continue;
+            }
+            var sp = KR_JONG_SPLIT[s.jong];
+            var moveCho;
+            if (sp) { s.jong = sp[0]; moveCho = sp[1]; }
+            else { moveCho = s.jong; s.jong = ''; }
+            out += krSyllable(s.cho, s.jung, s.jong || '');
+            s = { cho: moveCho, jung: ch, jong: '' };
+          }
+        }
+        flush();
+        return out;
+      }
+      function krIsSyllable(c) { var code = c.charCodeAt(0); return code >= 0xAC00 && code <= 0xD7A3; }
+      function krDecomp(str) {
+        var out = [];
+        for (var i = 0; i < str.length; i++) {
+          var c = str.charAt(i), code = c.charCodeAt(0);
+          if (code >= 0xAC00 && code <= 0xD7A3) {
+            var n = code - 0xAC00;
+            out.push({ syl: c, cho: KR_CHO.charAt(Math.floor(n / 588)), jung: KR_JUNG.charAt(Math.floor((n % 588) / 28)), jong: KR_JONG[n % 28] || '' });
+          } else if (KR_VOWEL.indexOf(c) >= 0) {
+            out.push({ syl: '', cho: '', jung: c, jong: '' });
+          } else if (KR_JONG_SET.indexOf(c) >= 0 || c === 'ㄸ' || c === 'ㅃ' || c === 'ㅉ') {
+            out.push({ syl: '', cho: c, jung: '', jong: '' });
+          }
+        }
+        return out;
+      }
+      function krBaseName(raw) {
+        var s = String(raw == null ? '' : raw).replace(/\s+/g, '');
+        var m = s.match(/^([가-힣]{2,6})[A-Za-z]{1,2}$/);
+        if (m) s = m[1];
+        return s;
+      }
+      function krMatchStudents(text) {
+        var t = String(text || '').replace(/\s+/g, '');
+        var list = krGetStudents();
+        if (!t || !list || !list.length) return [];
+        var hasSyl = false, allCons = true;
+        for (var i = 0; i < t.length; i++) {
+          var c = t.charAt(i);
+          if (krIsSyllable(c)) { hasSyl = true; allCons = false; }
+          else if (KR_VOWEL.indexOf(c) >= 0) { allCons = false; }
+          else if (KR_JONG_SET.indexOf(c) >= 0 || c === 'ㄸ' || c === 'ㅃ' || c === 'ㅉ') { /* 자음 */ }
+          else { allCons = false; }
+        }
+        var out = [];
+        for (var j = 0; j < list.length; j++) {
+          var st = list[j];
+          var base = krBaseName(st && st.name);
+          if (!base) continue;
+          var parts = krDecomp(base);
+          var ok = false;
+          if (hasSyl) {
+            if (base.indexOf(t) >= 0) ok = true;
+            else {
+              var mm = t.match(/^([가-힣]+)([ㄱ-ㅎ]+)$/);
+              if (mm) {
+                var idx = base.indexOf(mm[1]);
+                while (idx >= 0 && !ok) {
+                  var rest = parts.slice(idx + mm[1].length);
+                  if (rest.length >= mm[2].length) {
+                    var good = true;
+                    for (var k = 0; k < mm[2].length; k++) { if (rest[k].cho !== mm[2].charAt(k)) { good = false; break; } }
+                    if (good) ok = true;
+                  }
+                  idx = base.indexOf(mm[1], idx + 1);
+                }
+              }
+            }
+          } else if (allCons) {
+            var ini = '';
+            for (var a = 0; a < parts.length; a++) ini += parts[a].cho;
+            if (ini.indexOf(t) >= 0) ok = true;
+          } else {
+            var full = '';
+            for (var b = 0; b < parts.length; b++) full += parts[b].cho + parts[b].jung + parts[b].jong;
+            if (full.indexOf(t) >= 0) ok = true;
+          }
+          if (ok) out.push(st);
+        }
+        return out;
+      }
+      function krUpdateKeyLabels() {
+        var keys = document.querySelectorAll('#krKeypad [data-kr]');
+        for (var i = 0; i < keys.length; i++) {
+          var b = keys[i];
+          var k = b.getAttribute('data-kr');
+          if (Object.prototype.hasOwnProperty.call(KR_SHIFT_MAP, k)) b.textContent = KR.shift ? KR_SHIFT_MAP[k] : k;
+          if (b.classList.contains('kr-shift')) b.classList.toggle('on', !!KR.shift);
+        }
+      }
+      function krResetInput() {
+        KR.jamos = []; KR.text = ''; KR.shift = false; KR.locked = false;
+        krUpdateKeyLabels();
+      }
+      function krIdleBanner() { return krMode ? KR_IDLE : KR_IDLE_NUM; }
+
+      function krType(ch) {
+        if (krLocked()) return;
+        if (ch === 'num') { krSetMode(false); return; }
+        if (ch === 'shift') { KR.shift = !KR.shift; krUpdateKeyLabels(); return; }
+        if (KR.locked) return;
+        if (ch === 'space') KR.jamos.push(' ');
+        else KR.jamos.push(KR.shift && KR_SHIFT_MAP[ch] ? KR_SHIFT_MAP[ch] : ch);
+        if (KR.shift) { KR.shift = false; krUpdateKeyLabels(); }
+        KR.text = krCompose(KR.jamos);
+        try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
+        krAfterType();
+      }
+      function krAfterType() {
+        if (krLocked()) return;
+        KR.locked = false;
+        krRefreshUi();
+        var t = KR.text.replace(/\s+/g, '');
+        if (!t) { setBanner(KR_IDLE); return; }
+        var matches = krMatchStudents(KR.text);
+        if (!matches.length) { setBanner('일치하는 수련생이 없습니다 · 다시 눌러 주세요', 'err'); return; }
+        if (matches.length === 1) { krPickAndConfirm(matches[0].id); return; }
+        setBanner(matches.length + '명 찾았습니다 · 이름을 눌러 출석해 주세요', 'warn');
+      }
+      function krBackspace() {
+        if (krLocked()) return;
+        if (KR.locked) return;
+        if (!KR.jamos.length) { setBanner(KR_IDLE); return; }
+        KR.jamos.pop();
+        KR.text = krCompose(KR.jamos);
+        krRefreshUi();
+        var t = KR.text.replace(/\s+/g, '');
+        if (!t) { setBanner(KR_IDLE); return; }
+        var m = krMatchStudents(KR.text);
+        if (!m.length) setBanner('일치하는 수련생이 없습니다 · 다시 눌러 주세요', 'err');
+        else setBanner(m.length + '명 찾았습니다 · 이름을 눌러 출석해 주세요', 'warn');
+      }
+      function krDeleteOne() {
+        if (krMode) krBackspace();
+        else backspacePin();
+      }
+      function krDeleteAll() {
+        clearPin();
+      }
+      function krBindBackButton(btn) {
+        var st = { timer: null, down: false, long: false };
+        function cancel() {
+          if (st.timer) clearTimeout(st.timer);
+          st.timer = null; st.down = false;
+          btn.classList.remove('pressing');
+        }
+        btn.addEventListener('pointerdown', function (ev) {
+          if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+          try { ev.preventDefault(); } catch (e) {}
+          st.down = true; st.long = false;
+          btn.classList.add('pressing');
+          if (st.timer) clearTimeout(st.timer);
+          st.timer = setTimeout(function () {
+            if (!st.down) return;
+            st.long = true;
+            btn.classList.remove('pressing');
+            btn.classList.add('long-fired');
+            setTimeout(function () { btn.classList.remove('long-fired'); }, 300);
+            try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+            krDeleteAll();
+          }, 450);
+        });
+        btn.addEventListener('pointerup', function () {
+          if (!st.down) return;
+          var wasLong = st.long;
+          cancel(); st.long = false;
+          if (!wasLong) {
+            try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+            krDeleteOne();
+          }
+        });
+        btn.addEventListener('pointerleave', cancel);
+        btn.addEventListener('pointercancel', cancel);
+        btn.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+        if (!('PointerEvent' in window)) {
+          btn.addEventListener('click', function () { krDeleteOne(); });
+        }
+      }
+      function krInit() {
+        if (window.__tkKrPadInit) return;
+        window.__tkKrPadInit = true;
+        var backs = document.querySelectorAll('.key-back');
+        for (var i = 0; i < backs.length; i++) krBindBackButton(backs[i]);
+        var kp = document.getElementById('krKeypad');
+        if (kp) kp.addEventListener('click', function (e) {
+          var b = e.target.closest ? e.target.closest('[data-kr]') : null;
+          if (!b) return;
+          var kval = b.getAttribute('data-kr');
+          if (kval === 'back') { if (e.detail === 0) krDeleteOne(); return; }
+          krType(kval);
+        });
+        var cl = document.getElementById('candidateList');
+        if (cl) cl.addEventListener('click', function (e) {
+          var b = e.target.closest ? e.target.closest('[data-kr-pick]') : null;
+          if (b) krPickAndConfirm(b.getAttribute('data-kr-pick'));
+        });
+        krUpdateKeyLabels();
+      }
+
+      function krGetStudents() { return state.students || []; }
+      function krRefreshUi() { renderPin(); renderStudents(); }
+      function krRenderPin() {
+        var txt = el('krText');
+        var ph = el('krPh');
+        if (txt) txt.textContent = KR.text;
+        if (ph) ph.style.display = KR.text.replace(/\s+/g, '') ? 'none' : '';
+        var cb = el('confirmBtn');
+        if (cb) cb.disabled = true;
+      }
+      function krRenderStudents() {
+        var wrap = el('candidates');
+        if (!wrap) return;
+        var label = el('candLabel');
+        if (!state.students.length) {
+          wrap.innerHTML = '<div class="cand-empty">수련생 명단이 아직 없습니다.<br>= 설정 → ☁️ 실시간 연동을 켜 주세요.</div>';
+          if (label) label.textContent = '명단 없음';
+          renderTodayCount();
+          return;
+        }
+        if (!KR.text || !KR.text.replace(/\s+/g, '')) {
+          wrap.innerHTML = '<div class="cand-empty">이름이나 초성을 누르면 바로 출석됩니다<br>예: 김민준 → 초성 ㄱㅁㅈ / 풀네임 김민준</div>';
+          if (label) label.textContent = '이름·초성으로 찾기';
+          renderTodayCount();
+          return;
+        }
+        var matches = krMatchStudents(KR.text);
+        if (!matches.length) {
+          wrap.innerHTML = '<div class="cand-empty err">일치하는 수련생이 없습니다 · 다시 눌러 주세요</div>';
+          if (label) label.textContent = '일치하는 수련생 없음';
+          renderTodayCount();
+          return;
+        }
+        var recs = state.attendance[todayKey()] || {};
+        var html = '';
+        for (var i = 0; i < matches.length; i++) {
+          var s = matches[i];
+          var rec = recs[s.id];
+          var flag = '';
+          if (rec) flag = rec.outTime ? '<span class="c-flag out">하원 ' + esc(rec.outTime) + '</span>' : '<span class="c-flag">등원 ' + esc(rec.inTime) + '</span>';
+          else if (isPaused(s)) flag = '<span class="c-flag" style="color:#92400e;background:#fef3c7;border-color:#fcd34d;">휴관</span>';
+          else flag = '<span class="c-flag kr-go">출석 ›</span>';
+          var tail = String(s.d4 || String(s.phone || '').replace(/\D/g, '').slice(-4) || '');
+          var meta = [s.grade, s.belt, tail ? ('뒷번호 ' + tail) : ''].filter(Boolean).join(' · ');
+          html += '<button class="cand-card kr-card" type="button" data-kr-pick="' + esc(s.id) + '">'
+            + '<span><span class="c-name">' + esc(displayName(s)) + '</span>'
+            + (meta ? '<span class="c-meta" style="display:block;">' + esc(meta) + '</span>' : '')
+            + '</span>' + flag + '</button>';
+        }
+        wrap.innerHTML = html;
+        if (label) label.textContent = matches.length > 1 ? (matches.length + '명 · 이름을 누르면 출석') : '출석 처리';
+        renderTodayCount();
+      }
+      function krPickAndConfirm(id) {
+        if (krLocked()) return;
+        if (!id) return;
+        var st = state.byId[id];
+        if (!st) return;
+        state.selectedId = id;
+        confirmAttendance();
+        krRefreshUi();
+      }
+      function krSetMode(on) {
+        if (krLocked()) return;
+        on = !!on;
+        if (krMode === on) return;
+        krMode = on;
+        document.body.classList.toggle('kr-mode', krMode);
+        state.pin = '';
+        state.selectedId = null;
+        clearTimeout(autoTimer);
+        clearTimeout(mismatchTimer);
+        krResetInput();
+        renderPin();
+        renderStudents();
+        setBanner(krMode ? KR_IDLE : KR_IDLE_NUM);
+        try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+      }
+
       function renderPin() {
+        if (krMode) { krRenderPin(); return; }
         var boxes = el('pinRow').children;
         for (var i = 0; i < boxes.length; i++) {
           boxes[i].textContent = state.pin.charAt(i) || '';
@@ -941,6 +1392,7 @@
       }
 
       function renderStudents() {
+        if (krMode) { krRenderStudents(); return; }
         var wrap = el('candidates');
         if (!wrap) return;
         var matches = matchStudents();
@@ -1069,11 +1521,13 @@
         state.pin = '';
         state.selectedId = null;
         clearTimeout(autoTimer);
+        krResetInput();
         renderPin();
         renderStudents();
-        if (!silent) setBanner(BANNER_IDLE);
+        if (!silent) setBanner(krIdleBanner());
       }
       function pressDigit(d) {
+        if (krMode) return;
         if (state.pin.length >= 4) return;
         state.pin += d;
         renderPin();
@@ -1107,7 +1561,7 @@
         state.selectedId = null;
         renderPin();
         renderStudents();
-        setBanner(BANNER_IDLE);
+        setBanner(krIdleBanner());
       }
       function clearPin() {
         clearTimeout(autoTimer);
@@ -1165,7 +1619,7 @@
           : (displayName(st) + ' 하원 완료 · ' + timeStr), 'ok');
         clearTimeout(mismatchTimer);
         mismatchTimer = setTimeout(function () {
-          if (!state.pin) setBanner(BANNER_IDLE);
+          if (!state.pin) setBanner(krIdleBanner());
         }, 4200);
       }
 
@@ -1728,13 +2182,16 @@
           var b = e.target.closest ? e.target.closest('[data-key]') : null;
           if (!b) return;
           var k = b.getAttribute('data-key');
+          if (k === 'back') { if (e.detail === 0) krDeleteOne(); return; }
+          if (k === 'mode') { krSetMode(true); return; }
           try { if (navigator.vibrate) navigator.vibrate(8); } catch (er) {}
           if (k === 'clear') clearPin();
-          else if (k === 'back') backspacePin();
           else pressDigit(k);
         });
         el('confirmBtn').addEventListener('click', confirmAttendance);
         el('candidates').addEventListener('click', function (e) {
+          var kp = e.target.closest ? e.target.closest('[data-kr-pick]') : null;
+          if (kp) { krPickAndConfirm(kp.getAttribute('data-kr-pick')); return; }
           var b = e.target.closest ? e.target.closest('[data-pick]') : null;
           if (!b) return;
           pickCandidate(b.getAttribute('data-pick'));
@@ -1774,9 +2231,9 @@
             return;
           }
           if (sheetOpen) return;
-          if (/^[0-9]$/.test(e.key)) { pressDigit(e.key); return; }
-          if (e.key === 'Backspace') { e.preventDefault(); backspacePin(); return; }
-          if (e.key === 'Enter') { confirmAttendance(); }
+          if (/^[0-9]$/.test(e.key)) { if (!krMode) pressDigit(e.key); return; }
+          if (e.key === 'Backspace') { e.preventDefault(); krDeleteOne(); return; }
+          if (e.key === 'Enter') { if (!krMode) confirmAttendance(); }
         });
 
         window.addEventListener('offline', function () {
@@ -1793,6 +2250,7 @@
       bootLocal();
       bind();
       renderAll();
+      krInit();
       renderTodayList();
       tickClock();
       setInterval(tickClock, 1000);
