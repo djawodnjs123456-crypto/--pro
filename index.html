@@ -1822,6 +1822,28 @@
     .pkc-missbtn.on { background: #dc2626; border-color: #dc2626; color: #ffffff; }
     .pkc-missbtn:disabled { border-color: #e2e8f0; background: #f8fafc; color: #cbd5e1; cursor: default; }
     .pkc-missbtn:active { transform: translateY(1px); }
+    /* Patch 1.0.101 · [미탑승] → 📅 오늘만 미탑승 / 🚫 앞으로 미탑승 선택 창 */
+    .pkm-who { text-align: center; font-size: 15px; font-weight: 900; color: #0f172a; letter-spacing: -0.3px; word-break: keep-all; }
+    .pkm-who b { color: #b91c1c; }
+    .pkm-sub { text-align: center; font-size: 12px; font-weight: 800; color: #64748b; letter-spacing: -0.2px; word-break: keep-all; }
+    .pkm-choice { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+    .pkm-opt {
+      display: flex; align-items: center; width: 100%; padding: 12px 13px; border-radius: 13px;
+      border: 1.5px solid #dbe4f0; background: #ffffff; text-align: left;
+      font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .pkm-opt .tx { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .pkm-opt .t { font-size: 15px; font-weight: 900; letter-spacing: -0.3px; color: #0f172a; }
+    .pkm-opt .d { font-size: 11.5px; font-weight: 700; color: #64748b; line-height: 1.4; word-break: keep-all; }
+    .pkm-opt.today { border-color: #fecaca; background: #fff8f7; }
+    .pkm-opt.today .t { color: #b91c1c; }
+    .pkm-opt.forever { border-color: #cbd5e1; background: #f8fafc; }
+    .pkm-opt:active { transform: translateY(1px); }
+    .pkm-cancel {
+      border: 0; background: transparent; padding: 9px 10px; margin-top: 1px; border-radius: 10px;
+      font-family: inherit; font-size: 13.5px; font-weight: 800; color: #64748b; cursor: pointer;
+    }
+    .pkm-cancel:active { background: #f1f5f9; }
     .badge-only {
       display: inline-block;
       margin-left: 4px;
@@ -3741,7 +3763,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.100 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.101 🔄</span>
           </div>
         </div>
       </div>
@@ -5073,9 +5095,9 @@
         KR.locked = true;
         var res = confirmAttendance();
         if (res && res.action) {
-          /* 성공: 확인 함수가 배너·축하 연출을 띄웠고 1.4초 뒤 clearPin()이 초기화합니다. */
-          KR.jamos = []; KR.text = ''; KR.shift = false; selectedStudentId = null;
-          krUpdateKeyLabels();
+          /* 성공: 숫자 모드처럼 카드에 '등원 HH:MM' 배지를 보여 주고,
+             1.4초 뒤 clearPin()이 초성 입력칸을 비웁니다. 그때까지는 추가 입력을 잠가 둡니다. */
+          KR.locked = true;
           renderPin();
         } else {
           KR.locked = false;
@@ -5208,8 +5230,8 @@
         /* v38: 실패는 출석 처리에 영향을 주지 않도록 여기서만 조용히 무시합니다. */
         sendAutoSms(smsConfig.autoSmsUrl.trim(), cleanPhone, smsName, isCheckoutEvent ? 'out' : 'in', timeStr, day, msg).catch(function () {});
       }
-      /* Patch 1.0.55 · 초성 모드에서 [출석 확인]·카드로 출석하면 입력칸을 바로 비웁니다. */
-      if (krMode) { KR.jamos = []; KR.text = ''; KR.locked = false; selectedStudentId = null; }
+      /* Patch 1.0.101 · 초성 모드도 숫자 모드와 똑같이 — 카드에 '등원 HH:MM' 배지를 보여 주고
+         음성·타이머(1.4초)가 끝난 뒤 setTimeout(clearPin)이 입력칸을 비웁니다. (여기서 바로 비우지 않음) */
       renderPin();
       /* v55: renderPin이 배너를 '선택됨'으로 되돌리기 때문에, 다른 날짜일 때는 문자를
          안 보냈다는 안내를 배너·토스트로 다시 띄워 줍니다. */
@@ -8811,7 +8833,7 @@
         const btn = '<button type="button" class="pkc-missbtn' + (isMiss ? ' on' : '') + '"'
           + ' aria-pressed="' + (isMiss ? 'true' : 'false') + '"'
           + (enabled
-            ? ' onclick="togglePickupMiss(\'' + esc(slot.id) + '\',\'' + esc(loc.id) + '\',\'' + esc(su.key) + '\')"'
+            ? ' onclick="openPickupMissChoice(\'' + esc(slot.id) + '\',\'' + esc(loc.id) + '\',\'' + esc(su.key) + '\')"'
             : ' disabled title="오늘 운행에서만 표시할 수 있습니다"')
           + '>' + (isMiss ? '✓ 미탑승' : '미탑승') + '</button>';
         return '<div class="pkc-stu' + (isMiss ? ' miss' : '') + '"><span class="nm">' + esc(tkpDisplayName(su)) + '</span>' + btn + '</div>';
@@ -9779,6 +9801,82 @@
       writeJSON(LS_KEYS.pickupV2, pickupLogV2);
       renderPickupSection();
       if (marked) { try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {} }
+    }
+
+    /* Patch 1.0.101 · [미탑승] → 📅 오늘만 미탑승 / 🚫 앞으로 미탑승 선택 창 */
+    function pickupFixedStudent(slotId, locId, suKey) {
+      let hit = null;
+      (pickupSchedule[pickupDay] || []).forEach(function (slot) {
+        if (slot.id !== slotId) return;
+        (slot.locations || []).forEach(function (loc) {
+          if (loc.id !== locId) return;
+          const su = (loc.students || []).filter(function (x) { return String(x.key) === String(suKey); })[0];
+          if (su) hit = { slot: slot, loc: loc, su: su };
+        });
+      });
+      return hit;
+    }
+    function openPickupMissChoice(slotId, locId, suKey) {
+      if (!pickupCheckReady()) { toast('미탑승 표시는 오늘 운행에서만 됩니다'); return; }
+      const hit = pickupFixedStudent(slotId, locId, suKey);
+      if (!hit) { toast('이미 차량표에서 빠진 수련생입니다'); renderPickupSection(); return; }
+      const nm = tkpDisplayName(hit.su);
+      const stuLog = ((pickupLogV2[todayKey()] || {})[slotId] || {}).students || {};
+      const cur = stuLog[locKey(locId, suKey)];
+      const isMiss = !!(cur && cur.status === '미탑승');
+      openModal(''
+        + '<div class="modal-head"><strong>🚫 미탑승</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<div class="pkm-who"><b>' + esc(nm) + '</b> 학생, 어떻게 할까요?</div>'
+        + '<div class="pkm-sub">' + esc(hit.slot.name) + (hit.loc.name ? ' · ' + esc(hit.loc.name) : '') + '</div>'
+        + '<div class="pkm-choice">'
+        + '  <button class="pkm-opt today" type="button" id="pkmTodayBtn" onclick="pickupMissToday(\'' + esc(slotId) + '\',\'' + esc(locId) + '\',\'' + esc(suKey) + '\')">'
+        + '    <span class="tx"><span class="t">📅 오늘만 미탑승</span>'
+        + '    <span class="d">' + (isMiss ? '오늘 미탑승 표시를 풀어요' : '오늘 하루만 차가 기다리지 않아요 · 내일은 그대로') + '</span></span>'
+        + '  </button>'
+        + '  <button class="pkm-opt forever" type="button" id="pkmForeverBtn" onclick="pickupMissForever(\'' + esc(slotId) + '\',\'' + esc(locId) + '\',\'' + esc(suKey) + '\')">'
+        + '    <span class="tx"><span class="t">🚫 앞으로 미탑승</span>'
+        + '    <span class="d">' + esc(pickupDay) + '요일 이 시간대 차량표에서 아예 빼요 · 다른 요일은 그대로</span></span>'
+        + '  </button>'
+        + '</div>'
+        + '<button class="pkm-cancel" type="button" onclick="closeModal()">취소</button>'
+        + '</div>');
+    }
+    /* ① 오늘만 미탑승 — 기존 오늘 하루 미탑승 토글 그대로 */
+    function pickupMissToday(slotId, locId, suKey) {
+      if (!pickupCheckReady()) { closeModal(); toast('미탑승 표시는 오늘 운행에서만 됩니다'); return; }
+      const hit = pickupFixedStudent(slotId, locId, suKey);
+      const nm = hit ? tkpDisplayName(hit.su) : '수련생';
+      const stuLog = ((pickupLogV2[todayKey()] || {})[slotId] || {}).students || {};
+      const cur = stuLog[locKey(locId, suKey)];
+      const wasMiss = !!(cur && cur.status === '미탑승');
+      closeModal();
+      togglePickupMiss(slotId, locId, suKey);
+      toast(wasMiss ? (nm + ' · 오늘 미탑승을 풀었어요') : (nm + ' · 오늘만 미탑승 표시했어요'));
+    }
+    /* ② 앞으로 미탑승 — 이 요일·시간대 차량표에서 아예 빼고 오늘 기록도 정리합니다. */
+    function pickupMissForever(slotId, locId, suKey) {
+      closeModal();
+      const hit = pickupFixedStudent(slotId, locId, suKey);
+      if (!hit) { toast('이미 차량표에서 빠진 수련생입니다'); renderPickupSection(); return; }
+      const nm = tkpDisplayName(hit.su);
+      hit.loc.students = (hit.loc.students || []).filter(function (x) { return String(x.key) !== String(suKey); });
+      /* 오늘 미탑승 표시가 남아 있으면 함께 지웁니다. */
+      const date = todayKey();
+      const slotRec = (pickupLogV2[date] || {})[slotId];
+      if (slotRec && slotRec.students) {
+        delete slotRec.students[locKey(locId, suKey)];
+        if (!Object.keys(slotRec.students).length) delete slotRec.students;
+        if (!Object.keys(slotRec).length) delete pickupLogV2[date][slotId];
+        if (pickupLogV2[date] && !Object.keys(pickupLogV2[date]).length) delete pickupLogV2[date];
+      }
+      /* 🧹 수련생을 빼서 0명이 된 장소는 차량표에서 바로 정리 */
+      sweepEmptyLocations();
+      writeJSON(LS_KEYS.schedule, pickupSchedule);
+      writeJSON(LS_KEYS.pickupV2, pickupLogV2);
+      renderPickupSection();
+      toast(nm + ' · 앞으로 이 차량 시간표에서 제외했어요');
     }
 
     /* ---------- + 오늘만 추가 (오늘 날짜에만 저장, 고정 일정은 그대로) ---------- */
@@ -17669,6 +17767,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=4" defer></script>
+  <script src="./tour.js?v=5" defer></script>
 </body>
 </html>

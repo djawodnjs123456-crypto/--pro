@@ -362,7 +362,7 @@
       {
         id: 'v-list', num: 4,
         target: function () { return document.querySelector('#drawerBody .slot-list'); },
-        html: '시간대·위치별로 <b>학생 명단</b>이 여기에 나와요. 안 태운 아이만 <b>미탑승</b>을 누르면 차가 기다리지 않아요.',
+        html: '시간대·위치별로 <b>학생 명단</b>이 여기에 나와요. 안 태우는 아이의 <b>미탑승</b>을 누르면 <b>📅 오늘만 미탑승</b>과 <b>🚫 앞으로 미탑승</b> 중에 골라요. 오늘만 미탑승은 오늘 하루만 차가 기다리지 않고, 앞으로 미탑승은 이 요일·시간대 차량표에서 아예 빼 둬요.',
         hint: '화면을 터치하면 다음으로 넘어가요',
         onEnter: function () {},
         onTap: function () { next(); }
