@@ -320,7 +320,7 @@
       {
         id: 'g-save-xlsx', num: 7,
         target: function () { return document.getElementById('tkgSaveBtn'); },
-        html: '다 정리했으면 <b>📥 이 달 출석부 저장</b>으로 엑셀 파일을 받아요! 묶은 대로 시트가 한 장씩 만들어져요.',
+        html: '다 정리했으면 <b>📥 이 달 출석부 저장</b>에서 <b>📊 엑셀(.xlsx)</b>이나 <b>🖨️ 바로 인쇄 (PDF)</b>를 골라요! 엑셀은 <b>연도(노랑)·월(파랑)</b> 칸만 바꾸면 날짜·한글 요일·주말 음영이 자동으로 바뀌고 <b>A4 가로 1장</b>에 딱 맞춰요. 묶은 대로 시트가 한 장씩 만들어져요.',
         hint: '화면을 터치하면 튜토리얼이 끝나요',
         onEnter: function () {
           closeAnyModalDom();
@@ -660,7 +660,7 @@
     const S = isSales();
     const list = [
       { id: 'core', ico: '📋', icl: 'blue', title: '수련생 등록 · 문자 연동 · 출석', sub: '처음이면 여기부터! 꼭 필요한 ' + (S ? '8' : '7') + '가지를 1분 만에', main: true },
-      { id: 'grades', ico: '📊', icl: 'green', title: '월별 출석현황 · 학년 묶기', sub: '학년 묶기 · ✅ 저장 · 엑셀 출석부까지', main: true },
+      { id: 'grades', ico: '📊', icl: 'green', title: '월별 출석현황 · 학년 묶기', sub: '학년 묶기 · ✅ 저장 · 엑셀·바로 인쇄 출석부까지', main: true },
       { id: 'vehicle', ico: '🚌', icl: 'amber', title: '차량 · 도보 픽업', sub: '요일·시간대 픽업, 미탑승, 학부모 조사', main: true }
     ];
     if (S) {

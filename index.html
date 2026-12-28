@@ -1540,6 +1540,54 @@
       font-weight: 900;
     }
 
+    .png-pick-btn.print { border-color: #fde68a; background: #fffbeb; }
+    .png-pick-btn.print:hover { background: #fef3c7; border-color: #fcd34d; }
+    .png-pick-btn.print .png-pick-t { color: #92400e; }
+    .png-pick-btn.print .png-pick-go { border-color: #fcd34d; color: #b45309; }
+
+    /* ---------- v102: 🖨️ 바로 인쇄 (PDF) — A4 가로 1장씩 (평소엔 숨김 · 인쇄할 때만 표시) ---------- */
+    #tkgPrintRoot { display: none; }
+    #tkgPrintRoot, #tkgPrintRoot * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #tkgPrintRoot .ps-sheet { font-family: 'Pretendard', 'Malgun Gothic', '맑은 고딕', 'Apple SD Gothic Neo', sans-serif; color: #0f172a; background: #fff; }
+    #tkgPrintRoot .ps-top { display: flex; align-items: baseline; gap: 10px; border: 1px solid #cbd5e1; border-bottom: none; background: #dbeafe; padding: 5px 8px; }
+    #tkgPrintRoot .ps-group { font-size: 15px; font-weight: 900; color: #1e3a8a; }
+    #tkgPrintRoot .ps-when { font-size: 11px; font-weight: 800; color: #1e293b; margin-left: auto; }
+    #tkgPrintRoot .ps-meta { font-size: 9.5px; font-weight: 700; color: #475569; }
+    #tkgPrintRoot .ps-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    #tkgPrintRoot .ps-table col.c-no { width: 4.2%; }
+    #tkgPrintRoot .ps-table col.c-name { width: 11%; }
+    #tkgPrintRoot .ps-table col.c-day { width: 2.55%; }
+    #tkgPrintRoot .ps-table col.c-tot { width: 5.3%; }
+    #tkgPrintRoot .ps-table th, #tkgPrintRoot .ps-table td { border: 1px solid #cbd5e1; text-align: center; vertical-align: middle; padding: 0; font-size: 9.5px; line-height: 1.25; font-weight: 500; color: #1e293b; background: #fff; }
+    #tkgPrintRoot .ps-table thead th { background: #eff6ff; color: #1e3a8a; font-weight: 900; height: 17px; }
+    #tkgPrintRoot .ps-table thead tr.ps-wd td { background: #edf4fe; color: #334155; font-weight: 800; height: 15px; font-size: 9px; }
+    #tkgPrintRoot .ps-table th.c-no, #tkgPrintRoot .ps-table th.c-name, #tkgPrintRoot .ps-table th.c-tot { background: #eff6ff; font-weight: 900; color: #1e3a8a; }
+    #tkgPrintRoot .ps-table tbody td { height: 20px; }
+    #tkgPrintRoot .ps-table td.nm { font-weight: 800; font-size: 10.5px; white-space: nowrap; overflow: hidden; word-break: keep-all; }
+    #tkgPrintRoot .ps-table td.mk { color: #1d4ed8; font-size: 11px; font-weight: 700; }
+    #tkgPrintRoot .ps-table td.tot { font-weight: 900; font-size: 10px; color: #111827; }
+    #tkgPrintRoot .ps-table .sat { background: #edf1f5 !important; }
+    #tkgPrintRoot .ps-table .sun { background: #dde3ea !important; }
+    #tkgPrintRoot .ps-table .out { background: #fff !important; }
+    #tkgPrintRoot .ps-note { font-size: 8.5px; color: #94a3b8; padding: 4px 2px 0; }
+    #tkgPrintRoot .ps-sheet.dense .ps-table th, #tkgPrintRoot .ps-sheet.dense .ps-table td { font-size: 8.5px; }
+    #tkgPrintRoot .ps-sheet.dense .ps-table tbody td { height: 15.5px; }
+    #tkgPrintRoot .ps-sheet.dense .ps-table td.nm { font-size: 9px; }
+    #tkgPrintRoot .ps-sheet.xdense .ps-table th, #tkgPrintRoot .ps-sheet.xdense .ps-table td { font-size: 7.5px; }
+    #tkgPrintRoot .ps-sheet.xdense .ps-table tbody td { height: 13px; }
+    #tkgPrintRoot .ps-sheet.xdense .ps-table td.nm { font-size: 8px; }
+    #tkgPrintRoot .ps-sheet.xxdense .ps-table th, #tkgPrintRoot .ps-sheet.xxdense .ps-table td { font-size: 6.5px; }
+    #tkgPrintRoot .ps-sheet.xxdense .ps-table tbody td { height: 10.5px; }
+    #tkgPrintRoot .ps-sheet.xxdense .ps-table td.nm { font-size: 7px; }
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      html, body { margin: 0 !important; padding: 0 !important; width: auto !important; height: auto !important; min-height: 0 !important; overflow: visible !important; background: #fff !important; }
+      body > *:not(#tkgPrintRoot) { display: none !important; }
+      #tkgPrintRoot { display: block !important; width: 100% !important; }
+      #tkgPrintRoot .ps-sheet { page-break-after: always; break-after: page; }
+      #tkgPrintRoot .ps-sheet:last-child { page-break-after: auto; break-after: auto; }
+    }
+
     /* ---------- 배지 ---------- */
     .badge.b-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
     .badge.b-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
@@ -3763,7 +3811,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.101 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.102 🔄</span>
           </div>
         </div>
       </div>
@@ -6254,7 +6302,7 @@
       if (drawerLevelOpen) renderDrawer();
       toast('📊 학년 묶기 · ' + tkgCfgLabel());
     }
-    /* ---------- 📥 이 달 출석부 저장 (엑셀 · CSV) ---------- */
+    /* ---------- 📥 이 달 출석부 저장 (엑셀 · CSV · 바로 인쇄) ---------- */
     function tkgMonthSaveChooser() {
       const groups = tkgMonthGroups().filter(function (g) { return g.students.length; });
       const ymd = String(selectedMonth || '').split('-');
@@ -6267,9 +6315,17 @@
         + '    <span class="png-pick-ico">📊</span>'
         + '    <span class="png-pick-txt">'
         + '      <span class="png-pick-t">엑셀(.xlsx) · 묶음마다 시트 1장</span>'
-        + '      <span class="png-pick-s">' + groups.map(function (g) { return esc(g.name) + ' ' + g.students.length + '명'; }).join(' · ') + '</span>'
+        + '      <span class="png-pick-s">A4 가로 1장 · 연도(노랑)·월(파랑) 바꾸면 날짜·요일·주말 음영 자동 · ' + groups.map(function (g) { return esc(g.name) + ' ' + g.students.length + '명'; }).join(' · ') + '</span>'
         + '    </span>'
         + '    <span class="png-pick-go">저장 ›</span>'
+        + '  </button>'
+        + '  <button class="png-pick-btn print" type="button" id="tkgSavePrint" onclick="printMonthlyAttendance()">'
+        + '    <span class="png-pick-ico">🖨️</span>'
+        + '    <span class="png-pick-txt">'
+        + '      <span class="png-pick-t">바로 인쇄 (PDF) · 묶음마다 A4 가로 1장</span>'
+        + '      <span class="png-pick-s">엑셀·한글 없이 인쇄 창 열기 · 날짜·요일·주말 음영 자동 · ○·출석계</span>'
+        + '    </span>'
+        + '    <span class="png-pick-go">인쇄 ›</span>'
         + '  </button>'
         + '  <button class="png-pick-btn csv" type="button" id="tkgSaveCsv" onclick="saveMonthlyAttendanceCSV()">'
         + '    <span class="png-pick-ico">📋</span>'
@@ -6292,8 +6348,17 @@
         sstList.push(t);
         return sstMap[t];
       }
-      function cellXml(ref, v, s) {
+      function cellXml(ref, c, s) {
         const st = (s === undefined || s === null || isNaN(s)) ? 0 : s;
+        /* v102: 수식 칸 — 계산 결과를 함께 저장하고(fullCalcOnLoad) 연도·월을 바꾸면 자동 재계산 */
+        if (c && c.f) {
+          const fv = c.v;
+          if (typeof fv === 'number' && isFinite(fv)) {
+            return '<c r="' + ref + '" s="' + st + '"><f>' + xlsxEsc(c.f) + '</f><v>' + fv + '</v></c>';
+          }
+          return '<c r="' + ref + '" s="' + st + '" t="str"><f>' + xlsxEsc(c.f) + '</f><v>' + xlsxEsc(fv == null ? '' : fv) + '</v></c>';
+        }
+        const v = c ? c.v : '';
         if (v === null || v === undefined || v === '') return '<c r="' + ref + '" s="' + st + '"/>';
         if (typeof v === 'number') return '<c r="' + ref + '" s="' + st + '"><v>' + v + '</v></c>';
         return '<c r="' + ref + '" s="' + st + '" t="s"><v>' + sid(v) + '</v></c>';
@@ -6301,12 +6366,19 @@
       const sheetXmls = sheets.map(function (sh, si) {
         const rowsXml = sh.rows.map(function (row, ri) {
           const cells = (row.cells || []).map(function (c, ci) {
-            return cellXml(xlsxCol(ci) + (ri + 1), c.v, c.s);
+            return cellXml(xlsxCol(ci) + (ri + 1), c, c ? c.s : 0);
           }).join('');
           return '<row r="' + (ri + 1) + '"' + (row.ht ? ' ht="' + row.ht + '" customHeight="1"' : '') + '>' + cells + '</row>';
         }).join('');
         const maxCols = sh.rows.reduce(function (mm, r) { return Math.max(mm, (r.cells || []).length); }, 1);
         const lastRef = xlsxCol(maxCols - 1) + Math.max(sh.rows.length, 1);
+        const cfXml = (sh.conditionalFormatting || []).map(function (cf) {
+          return '<conditionalFormatting sqref="' + cf.sqref + '">'
+            + cf.rules.map(function (r) {
+                return '<cfRule type="expression" dxfId="' + r.dxfId + '" priority="' + r.priority + '"><formula>' + xlsxEsc(r.formula) + '</formula></cfRule>';
+              }).join('')
+            + '</conditionalFormatting>';
+        }).join('');
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
           + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
           + 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
@@ -6317,14 +6389,16 @@
           + '</sheetView></sheetViews>'
           + '<sheetFormatPr defaultRowHeight="16.5"/>'
           + (sh.cols && sh.cols.length ? '<cols>' + sh.cols.map(function (w, i) {
+              if (!w) return '';
               return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
             }).join('') + '</cols>' : '')
           + '<sheetData>' + rowsXml + '</sheetData>'
           + (sh.merges && sh.merges.length ? '<mergeCells count="' + sh.merges.length + '">'
               + sh.merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join('') + '</mergeCells>' : '')
+          + cfXml
           + '<printOptions horizontalCentered="1"/>'
-          + '<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>'
-          + '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>'
+          + '<pageMargins left="0.25" right="0.25" top="0.3" bottom="0.3" header="0.15" footer="0.15"/>'
+          + '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="' + (sh.fitToHeight != null ? sh.fitToHeight : 0) + '"/>'
           + '</worksheet>';
       });
       const sstXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -6365,14 +6439,15 @@
         + '<sheets>' + sheets.map(function (sh, i) {
             return '<sheet name="' + xlsxEsc(sh.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>';
           }).join('') + '</sheets>'
-        + '<calcPr calcId="191029"/>'
+        + '<calcPr calcId="191029" fullCalcOnLoad="1"/>'
         + '</workbook>';
+      const stylesXml = (typeof bk === 'string') ? bk : ((bk && typeof bk.buildXml === 'function') ? bk.buildXml() : ((bk && bk.xml) ? bk.xml : xlsxStylesXml(bk)));
       const files = [
         { name: '[Content_Types].xml', data: enc.encode(contentTypes) },
         { name: '_rels/.rels', data: enc.encode(rootRels) },
         { name: 'xl/workbook.xml', data: enc.encode(workbookXml) },
         { name: 'xl/_rels/workbook.xml.rels', data: enc.encode(wbRels) },
-        { name: 'xl/styles.xml', data: enc.encode(xlsxStylesXml(bk)) },
+        { name: 'xl/styles.xml', data: enc.encode(stylesXml) },
         { name: 'xl/sharedStrings.xml', data: enc.encode(sstXml) }
       ].concat(sheetXmls.map(function (x, i) {
         return { name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: enc.encode(x) };
@@ -6384,78 +6459,324 @@
         size: zip.length
       };
     }
-    /* v72 총출결: 지금 시트 그대로 시트 1장씩 — 이름 변경·묶기·숨김을 그대로 따라갑니다. */
+    /* ---------- v102: 월별 출석부 전용 서식 (시안 ② · 연도·월 입력칸 · 조건부 주말 음영) ---------- */
+    function tkgAttStyleBook() {
+      const fontDefs = [
+        '<sz val="10"/><color rgb="FF1E293B"/>',                       /* 0 기본 */
+        '<b/><sz val="13"/><color rgb="FF1E3A8A"/>',                    /* 1 묶음 제목 */
+        '<b/><sz val="9.5"/><color rgb="FF475569"/>',                   /* 2 연도·월 라벨 */
+        '<b/><sz val="12"/><color rgb="FF111827"/>',                    /* 3 연도·월 값 */
+        '<sz val="8.5"/><color rgb="FF64748B"/>',                       /* 4 안내문 */
+        '<b/><sz val="10.5"/><color rgb="FF1E3A8A"/>',                  /* 5 머리글(순번·성명·출석계) */
+        '<b/><sz val="9.5"/><color rgb="FF334155"/>',                   /* 6 날짜·요일 */
+        '<b/><sz val="10"/><color rgb="FF1E293B"/>',                    /* 7 수련생 이름 */
+        '<sz val="10"/><color rgb="FF1E293B"/>',                        /* 8 순번 */
+        '<sz val="10.5"/><color rgb="FF1D4ED8"/>',                      /* 9 ○ 표시 */
+        '<b/><sz val="10"/><color rgb="FF111827"/>',                    /* 10 출석계 */
+        '<sz val="8.5"/><color rgb="FF94A3B8"/>'                        /* 11 각주 */
+      ];
+      const fillDefs = [
+        '<fill><patternFill patternType="none"/></fill>',               /* 0 없음 */
+        '<fill><patternFill patternType="gray125"/></fill>',            /* 1 */
+        xlsxFillXml('FFDBEAFE'),                                        /* 2 묶음 제목 · 월 값 */
+        xlsxFillXml('FFFFF2CC'),                                        /* 3 연도 노랑 */
+        xlsxFillXml('FFEFF6FF'),                                        /* 4 머리글·날짜행 */
+        xlsxFillXml('FFEDF4FE'),                                        /* 5 요일행 */
+        xlsxFillXml('FFEAF2FF')                                         /* 6 월 라벨 */
+      ];
+      const borderDefs = [
+        '<border><left/><right/><top/><bottom/><diagonal/></border>',   /* 0 없음 */
+        '<border><left style="thin"><color rgb="FFD1D5DB"/></left><right style="thin"><color rgb="FFD1D5DB"/></right><top style="thin"><color rgb="FFD1D5DB"/></top><bottom style="thin"><color rgb="FFD1D5DB"/></bottom><diagonal/></border>', /* 1 격자 */
+        '<border><left style="thin"><color rgb="FFBFDBFE"/></left><right style="thin"><color rgb="FFBFDBFE"/></right><top style="thin"><color rgb="FFBFDBFE"/></top><bottom style="medium"><color rgb="FF334155"/></bottom><diagonal/></border>', /* 2 머리글 아래 굵은 선 */
+        '<border><left style="medium"><color rgb="FFD97706"/></left><right style="medium"><color rgb="FFD97706"/></right><top style="medium"><color rgb="FFD97706"/></top><bottom style="medium"><color rgb="FFD97706"/></bottom><diagonal/></border>', /* 3 연도 입력칸 */
+        '<border><left style="medium"><color rgb="FF2563EB"/></left><right style="medium"><color rgb="FF2563EB"/></right><top style="medium"><color rgb="FF2563EB"/></top><bottom style="medium"><color rgb="FF2563EB"/></bottom><diagonal/></border>' /* 4 월 입력칸 */
+      ];
+      const dxfs = [
+        '<dxf><font><color rgb="FF1E293B"/></font><fill><patternFill><bgColor rgb="FFEDF1F5"/></patternFill></fill></dxf>',   /* 0 토요일 */
+        '<dxf><font><color rgb="FF1E293B"/></font><fill><patternFill><bgColor rgb="FFDDE3EA"/></patternFill></fill></dxf>'    /* 1 일요일 */
+      ];
+      const xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];
+      const map = { '0|0|0|none|0': 0 };
+      function xf(fontId, fillId, borderId, align, numFmtId) {
+        const a = align || 'none';
+        const nf = Number(numFmtId) || 0;
+        const key = fontId + '|' + fillId + '|' + borderId + '|' + a + '|' + nf;
+        if (Object.prototype.hasOwnProperty.call(map, key)) return map[key];
+        const al = a === 'center-wrap' ? '<alignment horizontal="center" vertical="center" wrapText="1"/>'
+          : a === 'left-wrap' ? '<alignment horizontal="left" vertical="center" wrapText="1"/>'
+          : a === 'center' ? '<alignment horizontal="center" vertical="center"/>'
+          : a === 'left' ? '<alignment horizontal="left" vertical="center"/>'
+          : a === 'right' ? '<alignment horizontal="right" vertical="center"/>'
+          : '';
+        map[key] = xfs.length;
+        xfs.push('<xf numFmtId="' + nf + '" fontId="' + fontId + '" fillId="' + fillId + '" borderId="' + borderId + '" xfId="0"'
+          + ' applyFont="1" applyFill="1"' + (borderId ? ' applyBorder="1"' : '') + (nf ? ' applyNumberFormat="1"' : '')
+          + (al ? ' applyAlignment="1">' + al + '</xf>' : '/>'));
+        return map[key];
+      }
+      const book = { xf: xf, xfs: xfs };
+      book.buildXml = function () { return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        + '<numFmts count="1"><numFmt numFmtId="164" formatCode="d"/></numFmts>'
+        + '<fonts count="' + fontDefs.length + '">' + fontDefs.map(function (f) {
+            return '<font>' + f + '<name val="' + XLSX_FONT + '"/><family val="3"/></font>';
+          }).join('') + '</fonts>'
+        + '<fills count="' + fillDefs.length + '">' + fillDefs.join('') + '</fills>'
+        + '<borders count="' + borderDefs.length + '">' + borderDefs.join('') + '</borders>'
+        + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+        + '<cellXfs count="' + xfs.length + '">' + xfs.join('') + '</cellXfs>'
+        + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+        + '<dxfs count="' + dxfs.length + '">' + dxfs.join('') + '</dxfs>'
+        + '<tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleMedium9"/>'
+        + '</styleSheet>'; };
+      return book;
+    }
+    /* v102: 이 달 출석부 엑셀 — 시안 ② 월별 출석부
+       · 칸: 순번 · 성명 · 1~31일(날짜·한글 요일 자동) · 출석계 (현급·줄넘기 없음)
+       · 연도(E1, 노랑)·월(G1, 파랑)만 바꾸면 날짜·요일·주말 음영이 자동으로 바뀝니다.
+       · ○ 표시는 이 달 실제 출석 기록, 출석계는 ○ 개수 자동 합계(수식), A4 가로 1장 인쇄 설정. */
+    function tkgFileNameSafe(s) {
+      return String(s == null ? '' : s)
+        .replace(/[\u0000-\u001F\u007F]/g, '')
+        .replace(/[\\/:*?"<>|]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/[. ]+$/g, '')
+        .slice(0, 40);
+    }
+    function tkgAttFilename(dojo, year, month) {
+      const safe = tkgFileNameSafe(dojo) || '태권체크PRO';
+      return safe + '_출석부_' + year + '년' + pad2(month) + '월.xlsx';
+    }
+    function tkgAttDojoName() {
+      /* 판매용 앱은 이용권에 저장된 도장 이름, 도장용 앱은 우리 도장 이름 */
+      return '차오름태권도';
+    }
     function saveMonthlyAttendanceXlsx() {
-      const days = getMonthDays(selectedMonth);
+      const ymd = String(selectedMonth || '').split('-');
+      const now = new Date();
+      const year = Number(ymd[0]) || now.getFullYear();
+      const month = Number(ymd[1]) || (now.getMonth() + 1);
+      const days = getMonthDays(year + '-' + pad2(month));
+      const daysInMonth = days.length;
       const groups = tkgMonthGroups().filter(function (g) { return g.students.length; });
       if (!groups.length) { toast('이 달에 내보낼 수련생이 없습니다'); return; }
-      const bk = pickupXlsxStyleBook();
-      const ymd = String(selectedMonth || '').split('-');
-      const when = ymd[0] + '년 ' + Number(ymd[1]) + '월';
-      const lastCol = xlsxCol(3 + days.length);
+      const bk = tkgAttStyleBook();
       const used = {};
+      const firstSerial = Math.floor((Date.UTC(year, month - 1, 1) - Date.UTC(1899, 11, 30)) / 86400000);
+      const DAYS = 31;
+      const FIRST_COL = 2;                               /* C열 = 1일 */
+      const LAST_DAY_COL = FIRST_COL + DAYS - 1;         /* AG열 = 31일 */
+      const TOTAL_COL = LAST_DAY_COL + 1;                /* AH열 = 출석계 */
+      const DATE_ROW = 2, WD_ROW = 3, FIRST_STU_ROW = 4;
+      const sTitle = bk.xf(1, 2, 0, 'left');
+      const sYearLbl = bk.xf(2, 3, 0, 'center');
+      const sYearVal = bk.xf(3, 3, 3, 'center');
+      const sMonLbl = bk.xf(2, 6, 0, 'center');
+      const sMonVal = bk.xf(3, 2, 4, 'center');
+      const sHint = bk.xf(4, 0, 0, 'left');
+      const sHead = bk.xf(5, 4, 2, 'center');
+      const sDate = bk.xf(6, 4, 1, 'center', 164);
+      const sWd = bk.xf(6, 5, 1, 'center');
+      const sNo = bk.xf(8, 0, 1, 'center');
+      const sName = bk.xf(7, 0, 1, 'center');
+      const sMark = bk.xf(9, 0, 1, 'center');
+      const sBlank = bk.xf(0, 0, 1, 'center');
+      const sTot = bk.xf(10, 0, 1, 'center');
+      const sNote = bk.xf(11, 0, 0, 'left');
+
       const sheets = groups.map(function (g) {
         const rows = [];
-        rows.push({ ht: 34, cells: [{ v: when + ' 출석현황 · ' + g.name, s: bk.xf(1, 3, 0, 'center') }] });
-        rows.push({
-          ht: 20,
-          cells: [{
-            v: g.students.length + '명 · 전체 ' + students.length + '명 · 학년 묶기: ' + tkgCfgLabel() + ' · 기준일 ' + todayKey(),
-            s: bk.xf(3, 0, 0, 'center')
-          }]
-        });
-        const head = [
-          { v: '번호', s: bk.xf(2, 2, 1, 'center') },
-          { v: '성명', s: bk.xf(2, 2, 1, 'center') },
-          { v: '학년/부', s: bk.xf(2, 2, 1, 'center') },
-          { v: '합계', s: bk.xf(2, 2, 1, 'center') }
-        ];
-        days.forEach(function (d) { head.push({ v: Number(d.slice(8)) + '일', s: bk.xf(2, 2, 1, 'center') }); });
-        rows.push({ ht: 28, cells: head });
-        let groupSum = 0;
-        g.students.forEach(function (s) {
-          let total = 0;
-          const cells = [
-            { v: (s.num === '' || s.num == null) ? '' : String(s.num), s: bk.xf(5, 0, 1, 'center') },
-            { v: tkpDisplayName(s), s: bk.xf(6, 0, 1, 'center') },
-            { v: tkgGradeText(s.grade) || '-', s: bk.xf(5, 0, 1, 'center') }
-          ];
-          const dayCells = days.map(function (d) {
-            const r = (attendanceLog[d] || {})[s.id];
-            if (!r) return { v: '·', s: bk.xf(5, 0, 1, 'center') };
-            total++;
-            return r.outTime
-              ? { v: '하', s: bk.xf(4, 10, 1, 'center') }
-              : { v: '출', s: bk.xf(4, 12, 1, 'center') };
+        /* 1행 — 묶음 이름 + 연도(노랑)·월(파랑) 입력칸 + 안내 */
+        const top = [];
+        top.push({ v: g.name, s: sTitle });                         /* A1 (A1:B1) */
+        top.push({ v: '', s: sTitle });                              /* B1 */
+        top.push({ v: '연도', s: sYearLbl });                        /* C1 (C1:D1) */
+        top.push({ v: '', s: sYearLbl });                            /* D1 */
+        top.push({ v: year, s: sYearVal });                          /* E1 ← 연도 입력칸 */
+        top.push({ v: '월', s: sMonLbl });                           /* F1 */
+        top.push({ v: month, s: sMonVal });                          /* G1 ← 월 입력칸 */
+        for (let ci = 7; ci < TOTAL_COL + 1; ci++) {                 /* H1:AH1 안내 (병합) */
+          top.push({ v: ci === 7 ? '※ 노란(연도)·파란(월) 칸만 바꾸면 날짜·요일·주말 음영이 자동으로 바뀝니다 (2월이면 29~31일 자동 빈칸)' : '', s: sHint });
+        }
+        rows.push({ ht: 30, cells: top });
+
+        /* 2행 — 머리글 + 날짜 수식(1~31, d 서식) */
+        const h1 = [];
+        h1.push({ v: '순번', s: sHead });                            /* A2 (A2:A3) */
+        h1.push({ v: '성명', s: sHead });                            /* B2 (B2:B3) */
+        for (let n = 1; n <= DAYS; n++) {
+          h1.push({
+            f: 'IF(' + n + '<=DAY(DATE($E$1,$G$1+1,0)),DATE($E$1,$G$1,' + n + '),"")',
+            v: n <= daysInMonth ? firstSerial + n - 1 : '',
+            s: sDate
           });
-          groupSum += total;
-          cells.push({ v: total, s: bk.xf(4, 0, 1, 'center') });
-          rows.push({ cells: cells.concat(dayCells) });
+        }
+        h1.push({ v: '출석계', s: sHead });                          /* AH2 (AH2:AH3) */
+        rows.push({ ht: 17, cells: h1 });
+
+        /* 3행 — 한글 요일 수식 */
+        const h2 = [];
+        h2.push({ v: '', s: sHead });                                /* A3 (A2:A3) */
+        h2.push({ v: '', s: sHead });                                /* B3 (B2:B3) */
+        for (let n = 1; n <= DAYS; n++) {
+          const col = xlsxCol(FIRST_COL + n - 1);
+          const wd = n <= daysInMonth ? WD[new Date(year, month - 1, n).getDay()] : '';
+          h2.push({
+            f: 'IF(' + col + '2="","",CHOOSE(WEEKDAY(' + col + '2),"일","월","화","수","목","금","토"))',
+            v: wd,
+            s: sWd
+          });
+        }
+        h2.push({ v: '', s: sHead });                                /* AH3 (AH2:AH3) */
+        rows.push({ ht: 15, cells: h2 });
+
+        /* 4행~ — 수련생별 ○ 표시 + 출석계 수식 */
+        let r = FIRST_STU_ROW;
+        g.students.forEach(function (s, si) {
+          const cells = [];
+          cells.push({ v: si + 1, s: sNo });                         /* 순번 */
+          cells.push({ v: tkpDisplayName(s), s: sName });                     /* 성명 */
+          let total = 0;
+          for (let n = 1; n <= DAYS; n++) {
+            let marked = false;
+            if (n <= daysInMonth) {
+              const rec = (attendanceLog[days[n - 1]] || {})[s.id];
+              if (rec) { marked = true; total++; }
+            }
+            cells.push(marked ? { v: '○', s: sMark } : { v: '', s: sBlank });
+          }
+          const range = xlsxCol(FIRST_COL) + r + ':' + xlsxCol(LAST_DAY_COL) + r;
+          cells.push({
+            f: 'IF(COUNTIF(' + range + ',"○")=0,"",COUNTIF(' + range + ',"○"))',
+            v: total > 0 ? total : '',
+            s: sTot
+          });
+          rows.push({ ht: 20, cells: cells });
+          r++;
         });
-        rows.push({
-          ht: 22,
-          cells: [
-            { v: '합계', s: bk.xf(2, 2, 1, 'center') },
-            { v: g.name, s: bk.xf(2, 2, 1, 'center') },
-            { v: g.students.length + '명', s: bk.xf(2, 2, 1, 'center') },
-            { v: groupSum, s: bk.xf(2, 2, 1, 'center') }
-          ]
-        });
+        const lastStuRow = r - 1;
+
+        /* 각주 */
+        rows.push({ ht: 18, cells: [{ v: '○ 표시 = 출석 체크 · 출석계는 ○ 개수 자동 합계 · 토·일요일은 음영 자동 표시', s: sNote }] });
+        const noteRow = r;
+
+        const widths = [5.2, 13].concat(new Array(DAYS).fill(3.9)).concat([7]);
+        widths[4] = 5.6;   /* E열 연도 입력칸 */
+        widths[6] = 4.6;   /* G열 월 입력칸 */
+
         return {
           name: tkgSheetName(g.name, used),
           rows: rows,
-          cols: [6, 14, 9, 6.5].concat(days.map(function () { return 4.6; })),
-          merges: ['A1:' + lastCol + '1', 'A2:' + lastCol + '2'],
-          freeze: 3
+          cols: widths,
+          merges: ['A1:B1', 'C1:D1', 'H1:' + xlsxCol(TOTAL_COL) + '1', 'A2:A3', 'B2:B3', 'AH2:AH3', 'A' + noteRow + ':' + xlsxCol(TOTAL_COL) + noteRow],
+          freeze: 3,
+          fitToHeight: 1,
+          conditionalFormatting: [{
+            sqref: xlsxCol(FIRST_COL) + DATE_ROW + ':' + xlsxCol(LAST_DAY_COL) + lastStuRow,
+            rules: [
+              { formula: 'AND(C$2<>"",WEEKDAY(C$2,2)=6)', dxfId: 0, priority: 1 },
+              { formula: 'AND(C$2<>"",WEEKDAY(C$2,2)=7)', dxfId: 1, priority: 2 }
+            ]
+          }]
         };
       });
       const out = tkgXlsxBuild(sheets, bk);
       const a = document.createElement('a');
       a.href = URL.createObjectURL(out.blob);
-      a.download = '태권체크PRO_' + selectedMonth + '_출석부_학년묶기.xlsx';
+      a.download = tkgAttFilename(tkgAttDojoName(), year, month);
       a.click();
       closeModal();
-      toast('📊 엑셀 저장 · 시트 ' + out.sheetNames.length + '장 (' + tkgCfgLabel() + ')');
+      toast('📊 엑셀 저장 · 시트 ' + out.sheetNames.length + '장 · A4 가로 1장 (' + tkgCfgLabel() + ')');
+    }
+
+    /* ---------- v102: 🖨️ 바로 인쇄 (PDF) — 엑셀·한글 없이 A4 가로 1장씩 ---------- */
+    let tkgPrintTimer = null;
+    let tkgPrintRootEl = null;
+    function tkgPrintCleanup() {
+      if (tkgPrintTimer) { clearTimeout(tkgPrintTimer); tkgPrintTimer = null; }
+      const el = tkgPrintRootEl || document.getElementById('tkgPrintRoot');
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      tkgPrintRootEl = null;
+      try { window.removeEventListener('afterprint', tkgPrintCleanup); } catch (e) {}
+    }
+    function tkgBuildMonthlyPrintHtml() {
+      const ymd = String(selectedMonth || '').split('-');
+      const now = new Date();
+      const year = Number(ymd[0]) || now.getFullYear();
+      const month = Number(ymd[1]) || (now.getMonth() + 1);
+      const days = getMonthDays(year + '-' + pad2(month));
+      const daysInMonth = days.length;
+      const groups = tkgMonthGroups().filter(function (g) { return g.students.length; });
+      if (!groups.length) return null;
+      const dojo = tkgFileNameSafe(tkgAttDojoName()) || '태권체크PRO';
+      const dayHead = [], wdHead = [];
+      for (let n = 1; n <= 31; n++) {
+        if (n <= daysInMonth) {
+          const wd = new Date(year, month - 1, n).getDay();
+          const cls = wd === 6 ? ' class="sat"' : (wd === 0 ? ' class="sun"' : '');
+          dayHead.push('<th' + cls + '>' + n + '</th>');
+          wdHead.push('<td' + cls + '>' + WD[wd] + '</td>');
+        } else {
+          dayHead.push('<th class="out"></th>');
+          wdHead.push('<td class="out"></td>');
+        }
+      }
+      const sheetsHtml = groups.map(function (g) {
+        const nStu = g.students.length;
+        const dens = nStu > 48 ? ' xxdense' : (nStu > 38 ? ' xdense' : (nStu > 30 ? ' dense' : ''));
+        let sum = 0;
+        const body = g.students.map(function (s, si) {
+          let total = 0;
+          const cells = [];
+          for (let n = 1; n <= 31; n++) {
+            if (n <= daysInMonth) {
+              const wd = new Date(year, month - 1, n).getDay();
+              const cls = wd === 6 ? 'sat' : (wd === 0 ? 'sun' : '');
+              const rec = (attendanceLog[days[n - 1]] || {})[s.id];
+              if (rec) { total++; cells.push('<td class="mk' + (cls ? ' ' + cls : '') + '">○</td>'); }
+              else cells.push('<td' + (cls ? ' class="' + cls + '"' : '') + '></td>');
+            } else {
+              cells.push('<td class="out"></td>');
+            }
+          }
+          sum += total;
+          return '<tr><td class="no">' + (si + 1) + '</td><td class="nm">' + esc(tkpDisplayName(s)) + '</td>'
+            + cells.join('') + '<td class="tot">' + (total > 0 ? total : '') + '</td></tr>';
+        }).join('');
+        return '<section class="ps-sheet' + dens + '">'
+          + '<div class="ps-top">'
+          + '<div class="ps-group">' + esc(g.name) + '</div>'
+          + '<div class="ps-when">' + esc(dojo) + ' · ' + year + '년 ' + month + '월 출석부</div>'
+          + '<div class="ps-meta">' + nStu + '명 · 출석 ' + sum + '회</div>'
+          + '</div>'
+          + '<table class="ps-table">'
+          + '<colgroup><col class="c-no"><col class="c-name">' + new Array(32).join('<col class="c-day">') + '<col class="c-tot"></colgroup>'
+          + '<thead><tr class="ps-dates"><th rowspan="2" class="c-no">순번</th><th rowspan="2" class="c-name">성명</th>'
+          + dayHead.join('') + '<th rowspan="2" class="c-tot">출석계</th></tr>'
+          + '<tr class="ps-wd">' + wdHead.join('') + '</tr></thead>'
+          + '<tbody>' + body + '</tbody>'
+          + '</table>'
+          + '<div class="ps-note">○ 표시 = 출석 체크 · 출석계는 ○ 개수 자동 합계 · 토·일요일은 음영 표시</div>'
+          + '</section>';
+      }).join('');
+      return { html: sheetsHtml, year: year, month: month, dojo: dojo, sheets: groups.length };
+    }
+    function printMonthlyAttendance() {
+      const out = tkgBuildMonthlyPrintHtml();
+      if (!out) { toast('이 달에 인쇄할 수련생이 없습니다'); return; }
+      tkgPrintCleanup();
+      const root = document.createElement('div');
+      root.id = 'tkgPrintRoot';
+      root.innerHTML = out.html;
+      document.body.appendChild(root);
+      tkgPrintRootEl = root;
+      closeModal();
+      window.addEventListener('afterprint', tkgPrintCleanup);
+      tkgPrintTimer = setTimeout(tkgPrintCleanup, 180000);
+      setTimeout(function () {
+        try { window.print(); } catch (e) { toast('인쇄 창을 열 수 없습니다'); tkgPrintCleanup(); }
+      }, 60);
     }
 
     function renderAttendBody() {
@@ -17767,6 +18088,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=5" defer></script>
+  <script src="./tour.js?v=6" defer></script>
 </body>
 </html>
