@@ -17,6 +17,7 @@
  *   Patch 1.0.108 · 띠 · 줄넘기 급수 과정 3단계 문구를 짧고 쉬운 1~2줄로 줄임 (긴 설명·어려운 말 제거)
  *   Patch 1.0.109 · 띠 · 줄넘기 급수 과정 3단계 짧은 문구 유지 (품·단 화살표 탭·+ 추가는 ② 화면 안내 문구가 그대로 포함)
  *     · ① 순서 설정 화면의 ② 품·단 질문 부제 · ③ 줄넘기 1탭 4버튼(안 써요 / 9급~1급 / 주니어~마스터 / 직접 적기)에 맞춤
+ *   Patch 1.0.111 · ③ 줄넘기 급수가 편집형 화살표 알약 흐름(×로 빼고 + 추가로 붙이기)으로 바뀌어 ② 단계 문구에 한 줄 추가
  *
  *   과정(course)
  *     core     — 📋 수련생 등록 · 문자 연동 · 출석 (첫 실행 자동 시작 · 7단계)
@@ -744,7 +745,7 @@
           if (document.getElementById('tkbBeltInput')) return document.getElementById('tkbBeltInput');
           return document.getElementById('tkbSearchInput') || document.querySelector('#drawerBody .tkb-seg');
         },
-        html: '<b>색깔띠·품단·줄넘기</b>를 우리 도장대로 고른 뒤 <b>[이 순서로 시작하기]</b>만 누르세요!',
+        html: '<b>색깔띠·품단·줄넘기</b>를 우리 도장대로 고른 뒤 <b>[이 순서로 시작하기]</b>만 누르세요!<br>줄넘기는 <b>×로 빼고 + 추가로 붙이기</b>',
         hint: '화면을 터치하면 다음으로 넘어가요',
         onEnter: function () {
           if (!document.querySelector('.hub-card.belt')) return;

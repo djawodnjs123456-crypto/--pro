@@ -3978,8 +3978,6 @@
     .tkb-grow { flex: 1 1 auto; }
     .tkb-helper { margin-top: 4px; padding-left: 1px; font-size: 12px; font-weight: 700; color: #64748b; letter-spacing: -0.25px; }
     .tkb-belt-input { display: block; width: 100%; min-height: 52px; margin-top: 8px; padding: 8px 11px; border: 1.6px solid #2563eb; border-radius: 12px; background: #ffffff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); font-family: inherit; font-size: 14.5px; font-weight: 800; color: #0f172a; line-height: 1.42; letter-spacing: -0.3px; resize: none; outline: none; box-sizing: border-box; }
-    .tkb-rope-input { border-color: #cbd5e1; box-shadow: none; }
-    .tkb-rope-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
     .tkb-prev-lbl { margin-top: 9px; padding-left: 1px; font-size: 11px; font-weight: 800; color: #94a3b8; letter-spacing: -0.2px; }
     .tkb-prev-wrap { margin-top: 5px; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 2px; }
     .tkb-prev-empty { font-size: 11.5px; font-weight: 700; color: #94a3b8; }
@@ -4048,19 +4046,28 @@
     /* Patch 1.0.108 · ②③ 직관 UI — 질문 부제 · 줄넘기 버튼 / Patch 1.0.109 · 품·단 화살표 알약 탭 */
     .tkb-ques { margin-top: 3px; padding-left: 1px; font-size: 13.5px; font-weight: 900; color: #1d4ed8; letter-spacing: -0.35px; line-height: 1.35; word-break: keep-all; }
     .tkb-ques-sub { margin-top: 2px; padding-left: 1px; font-size: 11.5px; font-weight: 700; color: #64748b; letter-spacing: -0.25px; line-height: 1.45; word-break: keep-all; }
-    .tkb-rmodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 9px; }
-    .tkb-rmode { display: flex; align-items: center; justify-content: center; gap: 2px; height: 42px; padding: 0 2px; border-radius: 12px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #334155; font-family: inherit; font-size: 12px; font-weight: 900; letter-spacing: -0.5px; white-space: nowrap; cursor: pointer; box-sizing: border-box; }
-    .tkb-rmode.on { background: #2563eb; border-color: #2563eb; color: #ffffff; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28); }
-    .tkb-rmode:active { transform: translateY(1px); }
-    .tkb-rmode-ck { font-size: 11px; font-weight: 900; }
-    .tkb-custom { margin-top: 8px; padding: 9px 9px 10px; background: #f8fbff; border: 1.5px solid #dbe6f3; border-radius: 12px; }
-    .tkb-custom .tkb-rope-input { margin-top: 0; font-size: 13.5px; word-break: keep-all; overflow-wrap: normal; }
-    .tkb-custom-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
-    .tkb-rope-none { margin-top: 9px; padding: 11px 10px; border-radius: 11px; background: #f8fafc; border: 1.5px dashed #cbd5e1; color: #64748b; font-size: 12px; font-weight: 800; letter-spacing: -0.25px; line-height: 1.4; text-align: center; word-break: keep-all; }
+    /* Patch 1.0.111 · ③ 줄넘기 급수 — 100% 편집형 화살표 알약 흐름 · ×로 빼기 · + 추가 · 빠른 채우기 */
+    .tkb-rflow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 1px; margin-top: 9px; }
+    .tkb-rpill-wrap { display: inline-flex; align-items: center; }
+    .tkb-rpill-wrap::after { content: '›'; display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 34px; font-size: 12px; font-weight: 900; color: #94a3b8; line-height: 1; }
+    .tkb-rpill { display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 4px 0 10px; border-radius: 999px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #334155; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.4px; white-space: nowrap; cursor: pointer; box-sizing: border-box; }
+    .tkb-rpill-tx { line-height: 1; }
+    .tkb-rpill-x { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: none; border-radius: 50%; background: #f1f5f9; color: #64748b; font-family: inherit; font-size: 14px; font-weight: 900; line-height: 1; cursor: pointer; box-sizing: border-box; }
+    .tkb-rpill-x:active { background: #fee2e2; color: #b91c1c; transform: translateY(1px); }
+    .tkb-rpill-add { display: inline-flex; align-items: center; justify-content: center; padding: 0 11px; border-style: dashed; border-color: #93c5fd; color: #1d4ed8; background: #eff6ff; cursor: pointer; }
+    .tkb-rpill-add.on { background: #1d4ed8; border-style: solid; border-color: #1d4ed8; color: #ffffff; }
+    .tkb-rpill-add:active { transform: translateY(1px); }
+    .tkb-rope-empty { margin-top: 9px; padding: 10px 10px; border-radius: 11px; background: #f8fafc; border: 1.5px dashed #cbd5e1; color: #64748b; font-size: 12px; font-weight: 800; letter-spacing: -0.25px; line-height: 1.4; text-align: center; word-break: keep-all; }
+    .tkb-rope-empty + .tkb-rflow { margin-top: 6px; }
+    .tkb-rope-addbox { margin-top: 8px; }
+    .tkb-rope-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 4px; margin-top: 9px; }
+    .tkb-rope-quick-lbl { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: #64748b; letter-spacing: -0.25px; white-space: nowrap; }
+    .tkb-rope-quick .tkb-chip { height: 27px; padding: 0 8px; font-size: 11px; }
+    .tkb-rope-clear { margin-left: auto; flex: 0 0 auto; height: 27px; padding: 0 4px; border: none; background: transparent; color: #94a3b8; font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: -0.2px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+    .tkb-rope-clear:active { color: #b91c1c; }
     /* 줄넘기 직접 적기 안의 빠른 추가 칩 */
     .tkb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .tkb-chip { display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border-radius: 999px; background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1d4ed8; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; cursor: pointer; }
-    .tkb-custom-chips .tkb-chip { height: 28px; padding: 0 9px; font-size: 11px; }
     .tkb-chip:active { transform: translateY(1px); background: #dbeafe; }
     /* 하단 큰 파란 CTA */
     .tkb-cta { width: 100%; height: 56px; border: none; border-radius: 16px; background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%); color: #ffffff; font-family: inherit; font-size: 16.5px; font-weight: 900; letter-spacing: -0.5px; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.30); white-space: nowrap; cursor: pointer; }
@@ -4174,7 +4181,10 @@
       .tkb-ptab .tkb-ptab-n { min-width: 15px; height: 15px; padding: 0 3px; font-size: 9px; }
       .tkb-ptab-wrap::after { width: 9px; font-size: 11px; }
       .tkb-ptab-add { padding: 0 7px; }
-      .tkb-rmode { font-size: 11px; letter-spacing: -0.6px; }
+      .tkb-rpill { font-size: 11.5px; padding: 0 3px 0 8px; }
+      .tkb-rpill-x { width: 22px; height: 22px; font-size: 13px; }
+      .tkb-rpill-wrap::after { width: 9px; font-size: 11px; }
+      .tkb-rpill-add { padding: 0 9px; }
       .tkb-none-pill { padding: 6px 12px; font-size: 13px; }
       .tkb-sb { font-size: 12px; letter-spacing: -0.5px; }
       .tkb-pseg .tkb-p { padding: 0 10px; }
@@ -4418,7 +4428,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.110 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.111 🔄</span>
           </div>
         </div>
       </div>
@@ -5062,19 +5072,12 @@
     const TKB_UNDO_KEY = 'tkp_belt_undo';
     const TKB_BELT_DEFAULT = ['흰', '노', '초', '파1', '파2', '주1', '주2', '밤1', '밤2', '보1', '보2', '빨'];
     const TKB_ROPE_DEFAULT = ['주니어', '9급', '8급', '7급', '6급', '5급', '4급', '3급', '2급', '1급', '마스터'];
-    const TKB_ROPE_NINE = ['9급', '8급', '7급', '6급', '5급', '4급', '3급', '2급', '1급'];
-    /* Patch 1.0.108 · 줄넘기 급수 버튼 / Patch 1.0.109 · 안 써요는 작은 알약 · 큰 버튼 3개 (9급~1급 / 주니어~마스터 / 직접 적기) */
-    /* Patch 1.0.109 · 줄넘기 급수 — '안 써요'는 카드 오른쪽 작은 알약으로 분리 · 큰 버튼은 3개만 */
-    const TKB_ROPE_MODES = [
-      { id: 'nine', label: '9급~1급' },
-      { id: 'all', label: '주니어~마스터' },
-      { id: 'custom', label: '직접 적기' }
-    ];
+    /* Patch 1.0.111 · 줄넘기 급수 — 모드 버튼 없이 100% 편집형 화살표 알약 흐름 · 빠른 채우기 칩(스마트 위치) */
     const TKB_ROPE_CHIPS = [
-      { label: '+ 9급~1급', items: ['9급', '8급', '7급', '6급', '5급', '4급', '3급', '2급', '1급'] },
-      { label: '+ 주니어', items: ['주니어'] },
-      { label: '+ 1~3단', items: ['1단', '2단', '3단'] },
-      { label: '+ 마스터', items: ['마스터'] }
+      { id: 'nine', label: '+ 9급~1급', items: ['9급', '8급', '7급', '6급', '5급', '4급', '3급', '2급', '1급'] },
+      { id: 'junior', label: '+ 주니어', items: ['주니어'] },
+      { id: 'master', label: '+ 마스터', items: ['마스터'] },
+      { id: 'dan', label: '+ 1~3단', items: ['1단', '2단', '3단'] }
     ];
     const TKB_POOM = [
       { poom: 1, n: 12 },
@@ -5415,10 +5418,10 @@
       for (let g = 12; g >= 1; g--) poomSel[tkbPoomLabel(1, g)] = true;
       return {
         beltText: TKB_BELT_DEFAULT.join(', '),
-        ropeText: TKB_ROPE_DEFAULT.join(', '),
-        ropeMode: 'all',
-        ropePrevMode: 'all',
-        ropeCustomText: '',
+        ropeList: TKB_ROPE_DEFAULT.slice(),
+        ropeNoneBackup: null,
+        ropeAddOpen: false,
+        ropeAddText: '',
         poomSel: poomSel,
         poomStages: [],
         poomTab: 'p1',
@@ -5428,30 +5431,20 @@
         poomNoneBackup: null
       };
     }
-    /* 저장된 줄넘기 목록 → 4버튼 중 어느 것과 같은지 ([] = 안 써요 · 9급~1급 · 주니어~마스터 · 나머지 = 직접 적기) */
-    function tkbRopeModeOfList(list) {
-      const clean = tkbCleanList(list, 60);
-      const sig = clean.map(tkbKey).join('|');
-      if (!clean.length) return 'none';
-      if (sig === TKB_ROPE_NINE.map(tkbKey).join('|')) return 'nine';
-      if (sig === TKB_ROPE_DEFAULT.map(tkbKey).join('|')) return 'all';
-      return 'custom';
-    }
     function tkbDraftFromConfig(cfg) {
       if (!cfg) return tkbDefaultDraft();
       const poomSel = {};
       (cfg.poomRanks || []).forEach(function (lab) { poomSel[lab] = true; });
       const ropeList = tkbCleanList(cfg.ropeOrder, 60);
-      const ropeMode = tkbRopeModeOfList(ropeList);
       const poomStages = (Array.isArray(cfg.poomStages) ? cfg.poomStages : []).map(function (s) {
         return { id: String(s.id || ''), name: String(s.name || ''), start: Number(s.start) || 0 };
       }).filter(function (s) { return !!s.id && !!s.name; });
       return {
         beltText: (cfg.beltOrder || []).join(', '),
-        ropeText: ropeList.join(', '),
-        ropeMode: ropeMode,
-        ropePrevMode: ropeMode === 'none' ? 'all' : ropeMode,
-        ropeCustomText: ropeMode === 'custom' ? ropeList.join(', ') : '',
+        ropeList: ropeList,
+        ropeNoneBackup: null,
+        ropeAddOpen: false,
+        ropeAddText: '',
         poomSel: poomSel,
         poomStages: poomStages,
         poomTab: 'p1',
@@ -5466,13 +5459,6 @@
       if (!list.length) return '<span class="tkb-prev-empty">띠 이름을 적으면 여기에 색깔 순서가 보여요</span>';
       return list.map(function (lb, i) {
         return (i ? '<span class="tkb-parrow">›</span>' : '') + tkbPreviewPill(lb);
-      }).join('');
-    }
-    function tkbRopePreviewHtml(text) {
-      const list = tkbParseText(text, 60);
-      if (!list.length) return '<span class="tkb-prev-empty">줄넘기 급수를 적으면 여기에 순서가 보여요</span>';
-      return list.map(function (lb, i) {
-        return (i ? '<span class="tkb-parrow">›</span>' : '') + '<span class="tkb-ppill nodot">' + esc(lb) + '</span>';
       }).join('');
     }
     function tkbDraftPoomRanks(d) {
@@ -5621,64 +5607,164 @@
     function tkbPoomUiHtml(d) {
       return tkbPoomTabsHtml(d) + tkbPoomPanelHtml(d) + tkbPoomAddHtml(d);
     }
-    /* Patch 1.0.108 · 줄넘기 급수 본문 — 큰 버튼 3개 · 직접 적기일 때만 입력칸 · 나머지는 깔끔한 화살표 미리보기만 */
-    function tkbRopeBodyHtml(d) {
-      const mode = d.ropeMode || 'all';
-      let html = '<div class="tkb-rmodes" role="group" aria-label="줄넘기 급수 고르기">';
-      TKB_ROPE_MODES.forEach(function (m) {
-        const on = mode === m.id;
-        html += '<button type="button" class="tkb-rmode' + (on ? ' on' : '') + '" data-rope-mode="' + m.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="tkbRopeSetMode(\'' + m.id + '\')">'
-          + (on ? '<span class="tkb-rmode-ck">✓</span>' : '') + esc(m.label) + '</button>';
+    /* Patch 1.0.111 · 줄넘기 급수 — 100% 편집형 화살표 알약 흐름 · ×로 빼고 + 추가로 붙이기 */
+    function tkbRopeFlowHtml(d) {
+      const list = d.ropeList || [];
+      let html = '';
+      if (!list.length) {
+        html += '<div class="tkb-rope-empty" id="tkbRopeEmpty">안 쓰는 상태 · 아래 빠른 채우기나 + 추가로 넣으세요</div>';
+      }
+      html += '<div class="tkb-rflow" id="tkbRopeFlow" role="group" aria-label="줄넘기 급수 순서">';
+      list.forEach(function (lb, i) {
+        html += '<span class="tkb-rpill-wrap">'
+          + '<span class="tkb-rpill" data-rope-pill="' + i + '" data-rope-label="' + esc(lb) + '">'
+          + '<span class="tkb-rpill-tx">' + esc(lb) + '</span>'
+          + '<button type="button" class="tkb-rpill-x" data-rope-del="' + i + '" aria-label="' + esc(lb) + ' 빼기" onclick="tkbRopeRemove(' + i + ')">×</button>'
+          + '</span></span>';
       });
+      html += '<button type="button" class="tkb-rpill tkb-rpill-add' + (d.ropeAddOpen ? ' on' : '') + '" id="tkbRopeAddBtn" aria-expanded="' + (d.ropeAddOpen ? 'true' : 'false') + '" onclick="tkbRopeToggleAdd()">+ 추가</button>';
       html += '</div>';
-      if (mode === 'custom') {
-        html += '<div class="tkb-custom" id="tkbRopeCustom">'
-          + '<textarea id="tkbRopeInput" class="tkb-belt-input tkb-rope-input" rows="2" spellcheck="false" autocomplete="off" placeholder="예: 주니어, 9급, 8급, ..., 1급, 마스터" oninput="tkbSetupRopeInput(this.value)" onblur="tkbSetupRopeBlur(this)">' + esc(d.ropeText) + '</textarea>'
-          + '<div class="tkb-custom-chips">' + TKB_ROPE_CHIPS.map(function (c, i) {
-              return '<button type="button" class="tkb-chip" data-rope-chip="' + i + '" onclick="tkbRopeChip(' + i + ')">' + esc(c.label) + '</button>';
-            }).join('') + '</div>'
-          + '</div>';
-      }
-      if (mode === 'none') {
-        html += '<div class="tkb-rope-none" id="tkbRopePreview">출석부 줄넘기 칸은 빈칸으로 나와요.</div>';
-        return html;
-      }
-      html += '<div class="tkb-prev-lbl">이렇게 순서가 잡혀요</div>'
-        + '<div class="tkb-prev-wrap tkb-rope-prev" id="tkbRopePreview">' + tkbRopePreviewHtml(d.ropeText) + '</div>';
       return html;
     }
-    function tkbRopeSetMode(mode) {
+    function tkbRopeAddHtml(d) {
+      if (!d.ropeAddOpen) return '';
+      return '<div class="tkb-addbox tkb-rope-addbox" id="tkbRopeAddBox">'
+        + '<div class="tkb-addrow">'
+        + '<input id="tkbRopeAddInput" class="tkb-addin" type="text" placeholder="예: 마스터 또는 1단, 2단" value="' + esc(d.ropeAddText || '') + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="tkbRopeAddInput(this.value)" onkeydown="if(event.key===\'Enter\'){tkbRopeAdd();}" />'
+        + '<button type="button" class="tkb-findbtn tkb-addbtn" id="tkbRopeAddOk" onclick="tkbRopeAdd()">추가</button>'
+        + '</div>'
+        + '</div>';
+    }
+    function tkbRopeQuickHtml(d) {
+      const has = (d.ropeList || []).length > 0;
+      let html = '<div class="tkb-rope-quick" id="tkbRopeQuickRow"><span class="tkb-rope-quick-lbl">빠른 채우기:</span>';
+      TKB_ROPE_CHIPS.forEach(function (c, i) {
+        html += '<button type="button" class="tkb-chip" data-rope-quick="' + esc(c.id) + '" onclick="tkbRopeQuick(' + i + ')">' + esc(c.label) + '</button>';
+      });
+      if (has) html += '<button type="button" class="tkb-rope-clear" id="tkbRopeClearBtn" onclick="tkbRopeClear()">비우기</button>';
+      html += '</div>';
+      return html;
+    }
+    function tkbRopeBodyHtml(d) {
+      return tkbRopeFlowHtml(d) + tkbRopeAddHtml(d) + tkbRopeQuickHtml(d);
+    }
+    function tkbRopeInsertPos(list, item) {
+      /* 스마트 위치 — 주니어는 맨 앞 · N급은 급수 무리 안 제 순서(9급→1급) · 마스터·N단·직접 이름은 끝 */
+      if (tkbKey(item) === tkbKey('주니어')) return 0;
+      const gm = String(item).match(/^(\d{1,2})급$/);
+      if (gm) {
+        const n = Number(gm[1]);
+        let pos = 0;
+        for (let i = 0; i < list.length; i++) {
+          const lb = String(list[i]);
+          if (tkbKey(lb) === tkbKey('주니어')) { pos = Math.max(pos, i + 1); continue; }
+          const m2 = lb.match(/^(\d{1,2})급$/);
+          if (m2 && Number(m2[1]) > n) pos = Math.max(pos, i + 1);
+        }
+        return pos;
+      }
+      return list.length;
+    }
+    function tkbRopeRemove(i) {
+      const d = tkbUi.draft;
+      if (!d || !Array.isArray(d.ropeList)) return;
+      i = Number(i);
+      if (i < 0 || i >= d.ropeList.length) return;
+      d.ropeList.splice(i, 1);
+      d.ropeNoneBackup = null;
+      tkbRepaintRope();
+    }
+    function tkbRopeToggleAdd() {
       const d = tkbUi.draft;
       if (!d) return;
-      if (mode === 'custom') {
-        if (d.ropeCustomText) d.ropeText = d.ropeCustomText;
-        else if (d.ropeMode === 'none') d.ropeText = '';
-        else d.ropeText = tkbParseText(d.ropeText, 60).join(', ');
-      } else {
-        if (d.ropeMode === 'custom') d.ropeCustomText = d.ropeText;
-        if (mode === 'none') d.ropeText = '';
-        else if (mode === 'nine') d.ropeText = TKB_ROPE_NINE.join(', ');
-        else if (mode === 'all') d.ropeText = TKB_ROPE_DEFAULT.join(', ');
-      }
-      d.ropeMode = mode;
-      if (mode !== 'none') d.ropePrevMode = mode;
+      d.ropeAddOpen = !d.ropeAddOpen;
+      if (!d.ropeAddOpen) d.ropeAddText = '';
       tkbRepaintRope();
-      if (mode === 'custom') {
-        const inp = document.getElementById('tkbRopeInput');
+      if (d.ropeAddOpen) {
+        const inp = document.getElementById('tkbRopeAddInput');
         if (inp) { try { inp.focus(); } catch (e) {} }
       }
     }
-    /* Patch 1.0.109 · 카드 오른쪽 작은 [안 써요] 알약 — 다시 누르면 직전에 고른 모드로 돌아와요 */
+    function tkbRopeAddInput(v) { if (tkbUi.draft) tkbUi.draft.ropeAddText = String(v == null ? '' : v); }
+    function tkbRopeAdd() {
+      const d = tkbUi.draft;
+      if (!d) return;
+      const el = document.getElementById('tkbRopeAddInput');
+      const raw = el ? el.value : (d.ropeAddText || '');
+      const items = tkbParseText(raw, 60);
+      if (!items.length) {
+        toast('추가할 급수 이름을 적어 주세요');
+        if (el) { try { el.focus(); } catch (e) {} }
+        return;
+      }
+      const list = d.ropeList || (d.ropeList = []);
+      if (list.length >= 60) { toast('줄넘기 급수는 60개까지 넣을 수 있어요'); return; }
+      const seen = {};
+      list.forEach(function (x) { seen[tkbKey(x)] = true; });
+      let added = 0, skipped = 0;
+      items.forEach(function (it) {
+        const k = tkbKey(it);
+        if (seen[k] || list.length >= 60) { skipped++; return; }
+        seen[k] = true;
+        list.push(it);
+        added++;
+      });
+      if (!added) { toast('이미 목록에 있는 급수예요'); return; }
+      d.ropeNoneBackup = null;
+      d.ropeAddOpen = false;
+      d.ropeAddText = '';
+      tkbRepaintRope();
+      toast(skipped ? ('✅ ' + added + '개 붙였어요 · 이미 있는 ' + skipped + '개는 건너뜀') : ('✅ ' + added + '개 붙였어요'));
+    }
+    function tkbRopeQuick(idx) {
+      const chip = TKB_ROPE_CHIPS[Number(idx)];
+      const d = tkbUi.draft;
+      if (!chip || !d) return;
+      const list = d.ropeList || (d.ropeList = []);
+      const seen = {};
+      list.forEach(function (x) { seen[tkbKey(x)] = true; });
+      let added = 0;
+      chip.items.forEach(function (it) {
+        const k = tkbKey(it);
+        if (seen[k] || list.length >= 60) return;
+        seen[k] = true;
+        list.splice(tkbRopeInsertPos(list, it), 0, it);
+        added++;
+      });
+      if (!added) { toast('이미 목록에 다 들어 있어요'); return; }
+      d.ropeNoneBackup = null;
+      tkbRepaintRope();
+      toast('✅ ' + added + '개 붙였어요');
+    }
+    function tkbRopeClear() {
+      const d = tkbUi.draft;
+      if (!d || !(d.ropeList || []).length) return;
+      d.ropeNoneBackup = d.ropeList.slice();
+      d.ropeList = [];
+      d.ropeAddOpen = false;
+      d.ropeAddText = '';
+      tkbRepaintRope();
+      toast('줄넘기 급수를 비웠어요');
+    }
+    /* 카드 오른쪽 [안 써요] 알약 — 비우고, 다시 누르면 직전 목록 그대로 복원 */
     function tkbRopeToggleNone() {
       const d = tkbUi.draft;
       if (!d) return;
-      if (d.ropeMode === 'none') {
-        let prev = d.ropePrevMode && d.ropePrevMode !== 'none' ? d.ropePrevMode : 'all';
-        if (prev === 'custom' && !d.ropeCustomText) prev = 'all';
-        tkbRopeSetMode(prev);
+      const list = d.ropeList || (d.ropeList = []);
+      if (list.length) {
+        d.ropeNoneBackup = list.slice();
+        d.ropeList = [];
+        d.ropeAddOpen = false;
+        d.ropeAddText = '';
+        tkbRepaintRope();
+        toast('줄넘기 급수를 안 쓰는 걸로 비워 두었어요');
+      } else if (d.ropeNoneBackup && d.ropeNoneBackup.length) {
+        d.ropeList = d.ropeNoneBackup.slice();
+        d.ropeNoneBackup = null;
+        tkbRepaintRope();
+        toast('줄넘기 급수를 다시 채웠어요');
       } else {
-        d.ropePrevMode = d.ropeMode || 'all';
-        tkbRopeSetMode('none');
+        toast('빠른 채우기나 + 추가로 급수를 넣어 주세요');
       }
     }
     function tkbRepaintRope() {
@@ -5687,10 +5773,10 @@
       const body = document.getElementById('tkbRopeBody');
       if (body) body.innerHTML = tkbRopeBodyHtml(d);
       const cnt = document.getElementById('tkbRopeCnt');
-      if (cnt) cnt.textContent = tkbParseText(d.ropeText, 60).length + '단계';
+      if (cnt) cnt.textContent = (d.ropeList || []).length + '단계';
       const pill = document.getElementById('tkbRopeNonePill');
       if (pill) {
-        const on = (d.ropeMode || 'all') === 'none';
+        const on = (d.ropeList || []).length === 0;
         pill.classList.toggle('on', on);
         pill.setAttribute('aria-pressed', on ? 'true' : 'false');
       }
@@ -5714,9 +5800,10 @@
         + '  <div id="tkbPoomWrap">' + tkbPoomUiHtml(d) + '</div>'
         + '</section>'
         + '<section class="tkb-card" id="tkbRopeCard">'
-        + '  <div class="tkb-cardh"><span class="tkb-step">3</span><span class="tkb-cardt">줄넘기 급수</span><span class="tkb-grow"></span><span class="tkb-cardcnt" id="tkbRopeCnt">' + tkbParseText(d.ropeText, 60).length + '단계</span>'
-        + '  <button type="button" class="tkb-none-pill' + ((d.ropeMode || 'all') === 'none' ? ' on' : '') + '" id="tkbRopeNonePill" aria-pressed="' + ((d.ropeMode || 'all') === 'none' ? 'true' : 'false') + '" onclick="tkbRopeToggleNone()">안 써요</button></div>'
-        + '  <div class="tkb-ques">줄넘기 급수 쓰시나요?</div>'
+        + '  <div class="tkb-cardh"><span class="tkb-step">3</span><span class="tkb-cardt">줄넘기 급수</span><span class="tkb-grow"></span><span class="tkb-cardcnt" id="tkbRopeCnt">' + (d.ropeList || []).length + '단계</span>'
+        + '  <button type="button" class="tkb-none-pill' + ((d.ropeList || []).length ? '' : ' on') + '" id="tkbRopeNonePill" aria-pressed="' + ((d.ropeList || []).length ? 'false' : 'true') + '" onclick="tkbRopeToggleNone()">안 써요</button></div>'
+        + '  <div class="tkb-ques">우리 도장 줄넘기 급수 순서를 맞추세요</div>'
+        + '  <div class="tkb-ques-sub">×로 빼고, + 추가로 붙이세요!</div>'
         + '  <div id="tkbRopeBody">' + tkbRopeBodyHtml(d) + '</div>'
         + '</section>'
         + '</div>';
@@ -5749,50 +5836,6 @@
       if (prev) prev.innerHTML = tkbBeltPreviewHtml(tkbUi.draft.beltText);
       const sum = document.getElementById('tkbBeltSummary');
       if (sum) sum.innerHTML = tkbSetupSummaryHtml(tkbUi.draft);
-    }
-    function tkbSetupRopeInput(v) {
-      if (!tkbUi.draft) tkbUi.draft = tkbDefaultDraft();
-      tkbUi.draft.ropeText = String(v == null ? '' : v);
-      if (tkbUi.draft.ropeMode === 'custom') tkbUi.draft.ropeCustomText = tkbUi.draft.ropeText;
-      const prev = document.getElementById('tkbRopePreview');
-      if (prev) prev.innerHTML = tkbRopePreviewHtml(tkbUi.draft.ropeText);
-      const cnt = document.getElementById('tkbRopeCnt');
-      if (cnt) cnt.textContent = tkbParseText(tkbUi.draft.ropeText, 60).length + '단계';
-    }
-    /* 입력칸을 벗어나면 뒤쪽 쉼표·중복을 정리 (예: '마스터,' → '마스터') */
-    function tkbSetupRopeBlur(el) {
-      if (!tkbUi.draft || !el) return;
-      const clean = tkbParseText(el.value, 60).join(', ');
-      if (el.value !== clean) el.value = clean;
-      tkbUi.draft.ropeText = clean;
-      if (tkbUi.draft.ropeMode === 'custom') tkbUi.draft.ropeCustomText = clean;
-      const prev = document.getElementById('tkbRopePreview');
-      if (prev) prev.innerHTML = tkbRopePreviewHtml(clean);
-      const cnt = document.getElementById('tkbRopeCnt');
-      if (cnt) cnt.textContent = tkbParseText(clean, 60).length + '단계';
-    }
-    function tkbRopeChip(idx) {
-      const chip = TKB_ROPE_CHIPS[Number(idx)];
-      if (!chip || !tkbUi.draft) return;
-      const list = tkbParseText(tkbUi.draft.ropeText, 60);
-      const seen = {};
-      list.forEach(function (x) { seen[tkbKey(x)] = true; });
-      let added = 0;
-      chip.items.forEach(function (it) {
-        if (seen[tkbKey(it)]) return;
-        seen[tkbKey(it)] = true;
-        list.push(it);
-        added++;
-      });
-      if (!added) { toast('이미 목록에 다 들어 있어요'); return; }
-      tkbUi.draft.ropeText = list.join(', ');
-      if (tkbUi.draft.ropeMode === 'custom') tkbUi.draft.ropeCustomText = tkbUi.draft.ropeText;
-      const inp = document.getElementById('tkbRopeInput');
-      if (inp) inp.value = tkbUi.draft.ropeText;
-      const prev = document.getElementById('tkbRopePreview');
-      if (prev) prev.innerHTML = tkbRopePreviewHtml(tkbUi.draft.ropeText);
-      const cnt = document.getElementById('tkbRopeCnt');
-      if (cnt) cnt.textContent = list.length + '단계';
     }
     function tkbPoomTab(id) {
       const d = tkbUi.draft;
@@ -5962,7 +6005,7 @@
       const d = tkbUi.draft;
       if (!d) return;
       const beltOrder = tkbParseText(d.beltText, 60);
-      const ropeOrder = tkbParseText(d.ropeText, 60);
+      const ropeOrder = tkbCleanList(d.ropeList, 60);
       const poomRanks = tkbDraftPoomRanks(d);
       if (!beltOrder.length && !poomRanks.length) {
         toast('색깔띠 순서를 한 개 이상 적어 주세요');
@@ -20830,6 +20873,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=12" defer></script>
+  <script src="./tour.js?v=13" defer></script>
 </body>
 </html>
