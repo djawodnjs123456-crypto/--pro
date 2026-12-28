@@ -7,8 +7,11 @@
  *   · 어두운 가림막 + 노란 발광 컷아웃 + 말풍선 카드(STEP X / Y · 점 진행바 · 상단 [건너뛰기])
  *   · 모바일 세로(390×844) · 데스크톱(1280×720) 모두에서 매 프레임 위치 재계산
  *   · 말풍선은 강조 영역 위/아래 중 공간이 있는 쪽에 자동 배치(강조 영역을 가리지 않음)
- *   · 두 앱은 메뉴·탭 이름이 조금 달라서(예: 판매용은 [더보기] 안에 문자 연동, 도장용은 탭이 바로 보임)
+ *   · 두 앱의 메뉴·탭 이름이 달라서(예: 판매용은 첫 화면이 관리 메뉴 허브, 도장용은 키패드가 첫 화면)
  *     화면에 실제로 있는 요소(.hub-card.keypad 등)를 보고 알맞은 안내로 바꿔 줍니다.
+ *   Patch 1.0.104 · 판매용 1.0.65 역이식 — 출석체크 4탭(오늘 등·하원 · 월별 출석현황 · 수련생 등록·관리 · 장기 결석자)에 맞춰
+ *      문자 연동 안내를 메인 메뉴 [💬 보호자 자동문자] 카드 순서로 바꿈(출석 안 문자 탭 제거)
+ *     · 다시 보기 안내를 실제 버튼(전체 메뉴 맨 아래 '📖 튜토리얼 · 처음 사용법 안내')과 일치
  *
  *   과정(course)
  *     core     — 📋 수련생 등록 · 문자 연동 · 출석 (첫 실행 자동 시작 · 7단계)
@@ -18,7 +21,7 @@
  *              — 메인 메뉴에 실제로 있는 기능마다 짧고 쉬운 안내
  *
  *   첫 실행 자동 시작: tkp_tour_done 이 '1'이 아니고, 수련생이 정말 한 명도 없는 새 도장일 때만.
- *   (기존 도장은 절대 방해하지 않습니다 — 메인 메뉴의 [📖 튜토리얼]로 언제든 다시 볼 수 있어요.)
+ *   (기존 도장은 절대 방해하지 않습니다 — 전체 메뉴 맨 아래의 [📖 튜토리얼 · 처음 사용법 안내]로 언제든 다시 볼 수 있어요.)
  *
  *   ⚠️ 이 파일은 앱의 인라인 스크립트 다음에 defer 로 로드됩니다.
  *      앱의 전역 함수(switchTab · switchCategory · openModal · closeModal · toast · tkgOpenModal …)를 그대로 사용합니다.
@@ -31,7 +34,9 @@
   const VM = 10;         // 화면 가장자리 여유
 
   const FINISH_MSG = '🎉 튜토리얼 완료! 편하게 사용해 보세요!';
-  const SKIP_MSG = "메인 화면의 '📖 튜토리얼' 버튼을 누르면 언제든 다시 볼 수 있습니다.";
+  /* Patch 1.0.104 · 실제 버튼(전체 메뉴 맨 아래 기기·설정 구역의 📖 튜토리얼 · 처음 사용법 안내)과 문구를 그대로 맞춤 */
+  const REOPEN_HINT = "전체 메뉴 맨 아래 '📖 튜토리얼 · 처음 사용법 안내' 버튼";
+  const SKIP_MSG = REOPEN_HINT + "을 누르면 언제든 다시 볼 수 있습니다.";
 
   const T = {
     active: false,
@@ -119,8 +124,13 @@
     if (isLevelOpenDom() && typeof goDrawerHub === 'function') call('goDrawerHub');
   }
   function enterAttend() {
-    if (isSales()) { call('openAttendTab', ['today']); return; }
+    if (typeof window.openAttendTab === 'function') { call('openAttendTab', ['today']); return; }
     call('switchCategory', ['attend']);
+  }
+  /* Patch 1.0.104 · 💬 보호자 자동문자 — 메인 메뉴 카드에서 여는 문자 연동 화면 */
+  function openSmsScreen() {
+    if (typeof window.tkOpenSmsScreen === 'function') call('tkOpenSmsScreen');
+    else call('openAttendTab', ['sms']);
   }
   function selectTab(tab) {
     const b = tabBtn(tab);
@@ -151,8 +161,7 @@
       {
         id: 'students-tab', num: 2,
         target: function () {
-          if (S) return document.getElementById('stuPanelManual') || tabBtn('students');
-          return document.querySelector('#drawerBody .form-row') || tabBtn('students');
+          return document.getElementById('stuPanelManual') || tabBtn('students') || document.querySelector('#drawerBody .form-row');
         },
         html: S
           ? '여기서 <b>수련생을 등록·수정</b>하고, 엑셀 명단도 한 번에 불러올 수 있어요!'
@@ -160,44 +169,32 @@
         hint: '화면을 터치하면 다음으로 넘어가요',
         onEnter: function () {
           if (!isLevelOpenDom()) enterAttend();
-          if (S) call('setStuAddMode', ['manual']);
+          call('setStuAddMode', ['manual']);
           selectTab('students');
         },
         onTap: function () { next(); }
       },
       {
         id: 'sms-entry', num: 3,
-        target: function () { return S ? document.getElementById('attMoreBtn') : tabBtn('sms'); },
-        html: S
-          ? '자, 이제 등하원 문자를 보내는 방법을 배워볼까요?<br><b>더보기</b>를 눌러 보세요!'
-          : '자, 이제 등하원 문자를 보내는 방법을 배워볼까요?<br><b>보호자 문자 연동</b>을 눌러 보세요!',
-        hint: S ? '강조된 버튼을 눌러 보세요' : '화면을 터치하면 다음으로 넘어가요',
-        onEnter: function () { if (!isLevelOpenDom()) enterAttend(); },
-        onTap: function () {
-          if (S) { call('toggleAttMore'); next(); }
-          else { selectTab('sms'); next(); }
-        }
+        target: function () { return hubCard('sms') || tabBtn('sms'); },
+        html: '자, 이제 등하원 문자를 보내는 방법을 배워볼까요?<br><b>💬 보호자 자동문자</b>를 눌러 보세요!',
+        hint: '강조된 버튼을 눌러 보세요',
+        onEnter: function () { goHub(); },
+        onTap: function () { openSmsScreen(); next(); }
       },
       {
         id: 'sms-tab', num: 4,
         target: function () {
-          if (S) return document.querySelector('#attMore [data-tab="sms"]');
           return document.getElementById('smsUrlInput') || document.querySelector('#drawerBody .info-card');
         },
         html: S
           ? '여기가 <b>보호자 문자 연동</b> 메뉴예요! 안의 <b>3분 세팅</b>만 따라 하시면 부모님께 <b>등·하원 문자 발송 시스템</b>을 바로 만들 수 있어요.'
-          : '여기가 <b>보호자 문자 연동</b> 메뉴예요! 사범님이 세팅해 둔 자동 문자 주소와 등·하원 문구를 여기서 확인하고, <b>[등원 테스트]</b>로 직접 보내 볼 수 있어요.',
-        hint: S ? '강조된 버튼을 눌러 보세요' : '화면을 터치하면 다음으로 넘어가요',
+          : '여기가 <b>보호자 자동문자</b> 메뉴예요! 사범님이 세팅해 둔 자동 문자 주소와 등·하원 문구를 여기서 확인하고, <b>[등원 테스트]</b>로 직접 보내 볼 수 있어요.',
+        hint: '화면을 터치하면 다음으로 넘어가요',
         onEnter: function () {
-          if (S) {
-            const m = document.getElementById('attMore');
-            if (m && m.hidden) call('toggleAttMore');
-          }
+          if (!document.getElementById('smsUrlInput')) openSmsScreen();
         },
-        onTap: function () {
-          if (S) call('switchTab', ['sms', document.querySelector('#attMore [data-tab="sms"]')]);
-          next();
-        }
+        onTap: function () { next(); }
       },
       ...(S ? [{
         id: 'sms-3min', num: 5,
@@ -208,9 +205,7 @@
         html: '여기가 <b>📖 보호자 문자 연동 3분 세팅</b>이에요! 오른쪽 파란 <b>열기 ▾</b> 버튼을 누르면 따라하기 영상과 사진이 나와서 그대로만 따라 하면 바로 완성돼요!',
         hint: '화면을 터치하면 다음으로 넘어가요',
         onEnter: function () {
-          if (!isLevelOpenDom()) enterAttend();
-          const btn = document.querySelector('#attMore [data-tab="sms"]');
-          if (btn) call('switchTab', ['sms', btn]);
+          if (!document.getElementById('smsSetupDetails')) openSmsScreen();
           setTimeout(function () {
             const det = document.getElementById('smsSetupDetails');
             if (det && det.hasAttribute('open')) det.removeAttribute('open');
@@ -243,7 +238,7 @@
       {
         id: 'finish-hub', num: S ? 8 : 7,
         target: function () { return hubCard('manual'); },
-        html: '핵심 끝! <b>차량·도보 픽업</b> 같은 자세한 기능은 메인 화면의 <b>📖 튜토리얼</b>을 눌러 원하는 메뉴를 고르면 언제든 볼 수 있어요!',
+        html: '핵심 끝! <b>차량·도보 픽업</b> 같은 자세한 기능은 <b>전체 메뉴 맨 아래</b>의 <b>📖 튜토리얼 · 처음 사용법 안내</b>를 눌러 원하는 메뉴를 고르면 언제든 볼 수 있어요!',
         hint: '화면을 터치하면 튜토리얼이 끝나요',
         onEnter: function () { goHub(); },
         onTap: function () { finishTour(); }
@@ -556,22 +551,82 @@
     ];
   }
 
-  function licenseSteps() {
+  /* ───────────────────────── 💬 보호자 자동문자 과정 (Patch 1.0.104) ─────────────────────────
+   * 메인 메뉴의 💬 보호자 자동문자 카드에서 기존 '보호자 문자 연동' 화면으로 한 번에 들어갑니다. */
+  function smsSteps() {
+    const S = isSales();
+    const openSms = function () {
+      if (typeof window.tkOpenSmsScreen === 'function') call('tkOpenSmsScreen');
+      else call('openAttendTab', ['sms']);
+    };
+    if (!S) {
+      return [
+        {
+          id: 'sm-hub', num: 1,
+          target: function () { return hubCard('sms'); },
+          html: '여기가 <b>💬 보호자 자동문자</b> 메뉴예요! 눌러 보세요. 아이가 등원·하원할 때 부모님께 문자가 자동으로 나가요.',
+          hint: '강조된 버튼을 눌러 보세요',
+          onEnter: function () { goHub(); },
+          onTap: function () { openSms(); next(); }
+        },
+        {
+          id: 'sm-key', num: 2,
+          target: function () { return document.getElementById('smsUrlInput') || document.querySelector('#drawerBody .info-card'); },
+          html: '여기에 <b>자동 문자 주소</b>와 <b>등·하원 문구</b>를 확인하고, <b>[문자 설정 저장]</b>을 누르면 돼요.',
+          hint: '화면을 터치하면 다음으로 넘어가요',
+          onEnter: function () { if (!document.getElementById('smsUrlInput')) openSms(); },
+          onTap: function () { next(); }
+        },
+        {
+          id: 'sm-test', num: 3,
+          target: function () { return document.getElementById('smsTestPhoneInput') || document.querySelector('.sms-test-btn-row') || document.getElementById('smsUrlInput'); },
+          html: '맨 아래에서 <b>본인 번호</b>를 넣고 <b>[등원 테스트]</b>를 누르면 문자가 잘 가는지 바로 확인할 수 있어요!',
+          hint: '화면을 터치하면 튜토리얼이 끝나요',
+          onEnter: function () { if (!document.getElementById('smsUrlInput')) openSms(); },
+          onTap: function () { finishTour(); }
+        }
+      ];
+    }
+    const openSetup = function () {
+      openSms();
+      setTimeout(function () {
+        const det = document.getElementById('smsSetupDetails');
+        if (det) det.setAttribute('open', '');
+      }, 80);
+    };
     return [
       {
-        id: 'l-hub', num: 1,
-        target: function () { return hubCard('license'); },
-        html: '<b>이용권</b>이에요. 무료 체험 남은 날이나 정식 이용권 기간을 여기서 확인해요. 눌러 보세요!',
+        id: 'sm-hub', num: 1,
+        target: function () { return hubCard('sms'); },
+        html: '여기가 <b>💬 보호자 자동문자</b> 메뉴예요! 눌러 보세요. 아이가 등원·하원할 때 부모님께 문자가 자동으로 나가요.',
         hint: '강조된 버튼을 눌러 보세요',
         onEnter: function () { goHub(); },
-        onTap: function () { call('tkLicPanelModal'); next(); }
+        onTap: function () { openSms(); next(); }
       },
       {
-        id: 'l-card', num: 2,
-        target: function () { return document.querySelector('#modalBox .licp-card') || document.querySelector('#modalBox .modal-body'); },
-        html: '여기서 이용권 코드와 남은 기간을 볼 수 있어요. 궁금한 점은 <b>1:1 오픈채팅</b>으로 편하게 물어보세요!',
+        id: 'sm-3min', num: 2,
+        target: function () { return document.querySelector('#smsSetupDetails > summary.sms-guide-head') || document.getElementById('smsSetupDetails'); },
+        html: '여기가 <b>📖 보호자 문자 연동 3분 세팅</b>이에요! 오른쪽 파란 <b>열기 ▾</b>를 누르면 따라하기 영상과 사진이 나와서 그대로만 따라 하면 돼요.',
+        hint: '화면을 터치하면 다음으로 넘어가요',
+        onEnter: function () {
+          openSms();
+          setTimeout(function () {
+            const det = document.getElementById('smsSetupDetails');
+            if (det && det.hasAttribute('open')) det.removeAttribute('open');
+          }, 40);
+        },
+        onTap: function () {
+          const det = document.getElementById('smsSetupDetails');
+          if (det) det.setAttribute('open', '');
+          next();
+        }
+      },
+      {
+        id: 'sm-key', num: 3,
+        target: function () { return document.getElementById('smsUrlInput') || document.querySelector('#smsSetupDetails .sms-key-box') || document.getElementById('smsSetupDetails'); },
+        html: '여기에 <b>이메일</b>과 <b>🔑 문자 비밀키</b>를 넣고 <b>[문자 설정 저장]</b>을 누른 뒤, <b>[등원 테스트]</b>로 부모님께 문자가 잘 가는지 확인해요!',
         hint: '화면을 터치하면 튜토리얼이 끝나요',
-        onEnter: function () {},
+        onEnter: function () { openSetup(); },
         onTap: function () { finishTour(); }
       }
     ];
@@ -675,6 +730,7 @@
     } else {
       list.push(
         { id: 'keypad', ico: '🔢', title: '출석 키패드', sub: '아이가 번호로 직접 출석해요' },
+        { id: 'sms', ico: '💬', title: '보호자 자동문자', sub: '등·하원 문자 설정 · 테스트 발송' },
         { id: 'fees', ico: '💳', title: '월 회비 · 형제 묶기', sub: '월 회비 · 형제 묶기 · 일괄 납부' },
         { id: 'events', ico: '🎪', title: '행사 · 특강', sub: '신청·입금·출석·대기자 관리' },
         { id: 'home', ico: '📸', title: '홈트 인증', sub: '수련 인증 · 포인트 · 학부모 링크' },
@@ -695,7 +751,7 @@
     if (kind === 'events') return eventsSteps();
     if (kind === 'backup') return backupSteps();
     if (kind === 'entry') return entrySteps();
-    if (kind === 'license') return licenseSteps();
+    if (kind === 'sms') return smsSteps();
     if (kind === 'home') return homeSteps();
     if (kind === 'trial') return trialSteps();
     if (kind === 'sync') return syncSteps();

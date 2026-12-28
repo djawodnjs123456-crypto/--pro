@@ -980,32 +980,33 @@
     .drawer-view[hidden] { display: none; }
     .hub-body { padding: 12px 0 0; }
     .hub-sections { display: block; }
-    .hub-section { margin: 0 0 13px; }
+    /* Patch 1.0.104 · 판매용 1.0.38~1.0.39 초보자 친화 카드 크기·가독성 */
+    .hub-section { margin: 0 0 16px; }
     .hub-section-title {
-      margin: 0 2px 6px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #64748b;
-      letter-spacing: -0.2px;
+      margin: 0 2px 8px;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #475569;
+      letter-spacing: -0.3px;
       line-height: 1.3;
     }
     .hub-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      gap: 10px;
       align-items: stretch;
     }
     .hub-card {
       position: relative;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       width: 100%;
       min-width: 0;
       margin: 0;
-      padding: 10px 9px;
-      border: 1.5px solid #dbe4f0;
-      border-radius: 14px;
+      padding: 13px 11px;
+      border: 1.6px solid #cfdcec;
+      border-radius: 16px;
       background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
       color: #0f172a;
       font-family: inherit;
@@ -1025,11 +1026,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       background: #eff6ff;
-      font-size: 18px;
+      font-size: 20px;
       line-height: 1;
     }
     .hub-card.attend .hub-ico { background: #eff6ff; }
@@ -1040,25 +1041,33 @@
     .hub-card.home .hub-ico { background: #dbeafe; }
     .hub-card.trial .hub-ico { background: #fee2e2; }
     .hub-card.entry .hub-ico { background: #f3e8ff; }
+    .hub-card.sms .hub-ico { background: #cffafe; }
+    .hub-card.students .hub-ico { background: #e0f2fe; }
+    .hub-card.backup .hub-ico { background: #fef3c7; }
     .hub-card.manual .hub-ico { background: #ecfdf5; }
+    /* Patch 1.0.104 · 홈(관리 메뉴)은 폰에서 화면 가득 — 앱의 첫 화면처럼 (판매용 1.0.39) */
+    @media (max-width: 700px) {
+      .drawer-backdrop { background: #eef3f9; }
+      .drawer { width: 100vw; border-left: 0; box-shadow: none; }
+    }
     .hub-text { min-width: 0; flex: 1 1 auto; }
     .hub-title {
       display: block;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 900;
-      letter-spacing: -0.4px;
-      line-height: 1.25;
+      letter-spacing: -0.5px;
+      line-height: 1.28;
       word-break: keep-all;
     }
     .hub-sub {
       display: block;
-      margin-top: 2px;
-      font-size: 10.5px;
+      margin-top: 3px;
+      font-size: 11.5px;
       font-weight: 700;
-      color: #64748b;
-      line-height: 1.35;
+      color: #5b6b82;
+      line-height: 1.4;
       letter-spacing: -0.2px;
-      white-space: nowrap;
+      white-space: normal;
       word-break: keep-all;
     }
     .hub-hint {
@@ -1071,15 +1080,304 @@
     }
     /* 좁은 폰(360~380px)에서 2열 카드 글자가 넘치지 않게 살짝 줄임 */
     @media (max-width: 380px) {
-      .hub-grid { gap: 7px; }
-      .hub-card { padding: 9px 8px; gap: 7px; border-radius: 13px; }
-      .hub-ico { width: 30px; height: 30px; border-radius: 9px; font-size: 16px; }
-      .hub-title { font-size: 13px; letter-spacing: -0.5px; }
-      .hub-sub { font-size: 9.5px; letter-spacing: -0.3px; }
+      .hub-grid { gap: 8px; }
+      .hub-card { padding: 11px 9px; gap: 8px; border-radius: 14px; }
+      .hub-ico { width: 34px; height: 34px; border-radius: 10px; font-size: 18px; }
+      .hub-title { font-size: 14px; letter-spacing: -0.5px; }
+      .hub-sub { font-size: 10.8px; letter-spacing: -0.3px; }
     }
     /* 아주 좁은 폰(<320px)만 1열 */
     @media (max-width: 319px) {
       .hub-grid { grid-template-columns: 1fr; }
+    }
+    /* =========================================================
+       Patch 1.0.104 · 판매용 1.0.38~1.0.47 초보자 UI 이식 (잠금·역할 제외)
+       · 출석 4탭 세그먼트(모바일 2×2) · 1줄 4칸 출석 요약 바
+       · 수련생 등록 카드 · 차량·도보 관리 아코디언 · 회비 아코디언
+       · 알림 권한 강조 · 학부모 조사 자동 반영 카드 · 문자 기기 안내
+       ========================================================= */
+    /* ---------- 출석체크: 4탭 세그먼트 (모바일 2×2로 글자 잘림 0) ---------- */
+    .att-tabs { display: flex; align-items: center; margin: 10px 0 11px; }
+    .att-seg {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1 1 auto; min-width: 0;
+      gap: 5px; padding: 5px;
+      border-radius: 13px; background: #e8eef7; border: 1.5px solid #d5e0ee;
+    }
+    .att-seg .tab-btn {
+      display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px;
+      padding: 10px 6px; border: none; border-radius: 10px;
+      background: transparent; color: #475569; font-family: inherit;
+      font-size: 15px; font-weight: 800; letter-spacing: -0.4px; line-height: 1.25;
+      white-space: nowrap; text-align: center; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .att-seg .tab-btn.active { background: #2563eb; color: #ffffff; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28); }
+    @media (min-width: 700px) {
+      .att-seg { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    /* ---------- 출석 현황: 배경색이 다른 1줄 4칸 요약 바 ---------- */
+    .att-summary {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin: 0 0 12px; border-radius: 14px; border: 1.5px solid #bfdbfe;
+      background: linear-gradient(180deg, #eff6ff 0%, #dfecff 100%); overflow: hidden;
+    }
+    .att-sum-cell {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      padding: 9px 2px 8px; border-left: 1px solid #c2d8f8; min-width: 0;
+    }
+    .att-sum-cell:first-child { border-left: none; }
+    .att-sum-lbl { font-size: 11px; font-weight: 800; color: #47607f; letter-spacing: -0.3px; white-space: nowrap; }
+    .att-sum-num { font-size: 18px; font-weight: 900; color: #1d4ed8; line-height: 1.15; letter-spacing: -0.5px; white-space: nowrap; }
+    .att-sum-cell.warn .att-sum-num { color: #dc2626; }
+    /* ---------- 수련생 등록 화면: 등록 방법 버튼 + 카드형 폼 ---------- */
+    .stu-add-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; }
+    .stu-mode-btn {
+      padding: 11px 4px; border-radius: 12px; border: 1.5px solid #cbd5e1;
+      background: #f8fafc; color: #334155; font-family: inherit;
+      font-size: 12.5px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.25;
+      cursor: pointer; text-align: center; word-break: keep-all;
+    }
+    .stu-mode-btn.on { background: #2563eb; border-color: #2563eb; color: #ffffff; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25); }
+    .stu-add-panel { margin-bottom: 10px; }
+    .stu-form-card {
+      background: #ffffff; border: 1.5px solid #cfe0f5; border-radius: 16px;
+      padding: 13px 12px 12px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.06);
+    }
+    .stu-form-title { margin: 0 2px 10px; font-size: 15.5px; font-weight: 900; color: #0f172a; letter-spacing: -0.4px; }
+    .stu-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .stu-lbl { padding-left: 2px; font-size: 12px; font-weight: 900; color: #334155; letter-spacing: -0.2px; line-height: 1.2; }
+    .stu-form-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 10px; align-items: stretch; }
+    .stu-form-row.wide-phone { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
+    .stu-form-row input, .stu-form-row .grade-input {
+      width: 100%; min-width: 0; height: 47px; padding: 0 12px; margin: 0;
+      border: 1.5px solid #cbd5e1; border-radius: 12px; background: #f8fbff;
+      font-family: inherit; font-size: 15px; font-weight: 800; color: #0f172a;
+      user-select: text; -webkit-user-select: text;
+    }
+    .stu-form-row input::placeholder, .stu-form-row .grade-input::placeholder { color: #8394ab; font-weight: 700; font-size: 14px; }
+    .stu-form-row input:focus { outline: none; border-color: #2563eb; background: #ffffff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13); }
+    .stu-form-row .grade-field { min-width: 0; width: 100%; flex: 0 0 auto; display: block; }
+    .stu-form-row .grade-field .grade-input { padding-right: 28px; cursor: pointer; background: #f8fbff; }
+    .stu-add-btn {
+      display: block; width: 100%; height: 50px; margin-top: 2px; border: none; border-radius: 14px;
+      background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%); color: #ffffff;
+      font-family: inherit; font-size: 16px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer;
+      box-shadow: 0 5px 14px rgba(37, 99, 235, 0.26);
+    }
+    .stu-add-btn:active { transform: translateY(1px); box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22); }
+    #stuSearchRow[hidden] { display: none !important; }
+    .stu-empty-note[hidden] { display: none !important; }
+    .stu-empty-note {
+      padding: 16px 12px; border-radius: 14px; border: 1.5px dashed #cbd5e1; background: #f8fafc;
+      text-align: center; font-size: 13px; font-weight: 800; color: #64748b; line-height: 1.5; word-break: keep-all;
+    }
+    /* ---------- 차량·도보: ⚙️ 시간표 관리 · 저장 접기 ---------- */
+    .pk-admin { margin: 10px 0 4px; border: 1.5px solid #d5e0ee; border-radius: 14px; background: #f8fafc; }
+    .pk-admin > summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 12px 13px; cursor: pointer; list-style: none;
+      font-size: 14px; font-weight: 900; color: #334155; letter-spacing: -0.3px;
+    }
+    .pk-admin > summary::-webkit-details-marker { display: none; }
+    .pk-admin > summary::marker { content: ''; }
+    .pk-admin[open] { background: #fbfdff; border-color: #bfdbfe; }
+    .pk-admin-body { padding: 0 11px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .pk-admin-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .pk-admin-row .pro-btn { width: 100%; text-align: center; padding: 10px 6px; font-size: 12.5px; white-space: normal; word-break: keep-all; line-height: 1.3; }
+    /* ---------- Patch 1.0.42 · 차량·도보 알림 권한 강조 ---------- */
+    .pkc-perm-cta {
+      flex: 1 0 100%;
+      width: 100%;
+      margin-top: 3px;
+      padding: 13px 12px;
+      border: 0;
+      border-radius: 13px;
+      background: linear-gradient(180deg, #fb923c 0%, #f97316 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      line-height: 1.25;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      animation: pkcPermPulse 1.6s ease-in-out infinite;
+    }
+    .pkc-perm-cta:active { transform: translateY(1px); }
+    @keyframes pkcPermPulse {
+      0%, 100% { box-shadow: 0 4px 12px rgba(249, 115, 22, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 0 0 rgba(249, 115, 22, 0.42); }
+      50% { box-shadow: 0 4px 12px rgba(249, 115, 22, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 0 6px rgba(249, 115, 22, 0); }
+    }
+    .pkc-perm-note {
+      flex: 1 0 100%;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.35;
+      text-align: center;
+    }
+    .pkc-perm-note.warn {
+      color: #9a3412;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+    .pkc-perm-note.denied {
+      color: #b45309;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 7px 9px;
+    }
+    @media (prefers-reduced-motion: reduce) { .pkc-perm-cta { animation: none; } }
+    /* ---------- Patch 1.0.44 · 💳 월 회비 화면 단순화 ---------- */
+    .fee-sum-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-bottom: 9px;
+      border: 1.5px solid #cfdcec;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #f3f7fc 0%, #e9f1fa 100%);
+      overflow: hidden;
+    }
+    .fee-sum-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+      padding: 6px 10px;
+    }
+    .fee-sum-item:nth-child(odd) { border-right: 1px solid #d7e3f2; }
+    .fee-sum-item:nth-child(-n+2) { border-bottom: 1px solid #d7e3f2; }
+    .fee-sum-lbl {
+      flex: 0 0 auto;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #5b6b82;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+    }
+    .fee-sum-val {
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: right;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #1d4ed8;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fee-sum-item.ok .fee-sum-val { color: #166534; }
+    .fee-sum-item.warn .fee-sum-val { color: #b45309; }
+    details.fee-admin {
+      margin: 0 0 9px;
+      border: 1.5px solid #d5e0ee;
+      border-radius: 13px;
+      background: #f8fafc;
+    }
+    details.fee-admin > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 12px;
+      cursor: pointer;
+      list-style: none;
+      font-size: 13px;
+      font-weight: 900;
+      color: #334155;
+      letter-spacing: -0.3px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    details.fee-admin > summary::-webkit-details-marker { display: none; }
+    details.fee-admin > summary::marker { content: ''; }
+    details.fee-admin[open] { background: #fbfdff; border-color: #bfdbfe; }
+    details.fee-admin > summary .fee-admin-chev,
+    .pk-admin > summary .pk-admin-chev {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #e8f1fd;
+      border: 1.5px solid #bfd7f7;
+      color: #1d4ed8;
+      transition: transform 0.22s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    details.fee-admin > summary .fee-admin-chev svg,
+    .pk-admin > summary .pk-admin-chev svg { display: block; width: 20px; height: 20px; }
+    details.fee-admin[open] > summary .fee-admin-chev,
+    .pk-admin[open] > summary .pk-admin-chev { transform: rotate(180deg); background: #dbeafe; border-color: #93c5fd; }
+    .fee-admin-body { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+    .fee-admin-body .fee-cfg { margin-bottom: 0; }
+    .fee-admin-body .hint { font-size: 10.5px; line-height: 1.4; }
+    .fee-admin-body .exp-row { margin: 0; }
+    #tuitionSearchRow[hidden], #tuitionFilters[hidden] { display: none !important; }
+    /* ---------- Patch 1.0.43 · 차량표 | 학부모 조사 세그먼트 탭 + 자동 반영 카드 ---------- */
+    .pkc-view-switch { margin-bottom: 10px; }
+    .pkc-view-switch button { padding: 11px 4px; font-size: 13.5px; }
+    .pkc-view-switch button[aria-selected="true"], .pkc-view-switch button.on { background: #ffffff; color: #1d4ed8; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1); }
+    .sv-sched-card { border-color: #bfdbfe; background: #f8fbff; }
+    .sv-sched-days { display: flex; flex-direction: column; gap: 6px; }
+    .sv-sched-day { background: #ffffff; border: 1px solid #dbe4f0; border-radius: 10px; padding: 7px 8px; }
+    .sv-sched-dh { font-size: 12px; font-weight: 900; color: #1d4ed8; margin-bottom: 2px; }
+    .sv-sched-row { font-size: 11.5px; font-weight: 700; color: #334155; line-height: 1.5; padding: 1px 0; word-break: keep-all; }
+    .sv-sched-row b { color: #0f172a; }
+    .sv-sched-row .off { color: #94a3b8; }
+    .sv-sched-tag { display: inline-block; padding: 0 5px; border-radius: 6px; font-size: 10px; font-weight: 900; }
+    .sv-sched-tag.car { background: #dbeafe; color: #1d4ed8; }
+    .sv-sched-tag.walk { background: #dcfce7; color: #166534; }
+    /* ---------- 보호자 문자 연동: 기기(유심·안드로이드) 조건 안내 ---------- */
+    .sms-device-note { display: flex; gap: 8px; align-items: flex-start; padding: 11px 12px; margin: 0 0 10px; border: 1.5px solid #f59e0b; border-left: 5px solid #f59e0b; border-radius: 12px; background: #fffbeb; color: #7c2d12; font-size: 12.5px; line-height: 1.6; font-weight: 800; }
+    .sms-device-note .sms-device-ico { font-size: 16px; line-height: 1.35; flex: 0 0 auto; }
+    .sms-device-note b { font-weight: 900; color: #9a3412; }
+    .sms-device-note .sms-device-ok { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 800; color: #92400e; }
+    /* ---------- Patch 1.0.43 · 가로 화면(폰 가로·태블릿) 키패드를 화면 높이에 꽉 차게 ---------- */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .app-container { padding: 3px 8px 4px 8px; }
+      header { height: 36px; margin-bottom: 1px; padding: 0 2px; }
+      .brand { gap: 7px; }
+      .brand-icon { width: 26px; height: 26px; border-radius: 7px; }
+      header .brand-title { font-size: 15px; }
+      .clock-badge { font-size: 12px; padding: 3px 9px; }
+      .date-toolbar { padding: 2px 8px; font-size: 11px; gap: 4px; }
+      .date-toolbar input[type="date"] { padding: 1px 4px; font-size: 11px; }
+      .date-toolbar .small-btn { padding: 3px 8px; }
+      .pill-btn { font-size: 12px; padding: 4px 10px; }
+      .menu-btn { width: 32px; height: 32px; font-size: 16px; }
+      main { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 7px; padding-bottom: 0; }
+      .panel { padding: 6px 8px; border-radius: 14px; }
+      .pin-row { gap: 7px; padding: 0; }
+      .pin-box { width: clamp(48px, 18.5vh, 80px); height: clamp(48px, 18.5vh, 80px); font-size: clamp(28px, 11vh, 46px); border-radius: 13px; }
+      .candidate-area { margin: 3px 0; }
+      .candidate-label { font-size: 11px; margin-bottom: 2px; }
+      .candidate-list { max-height: none; gap: 4px; }
+      .candidate-card { padding: 6px 9px; border-radius: 10px; }
+      .candidate-card .name { font-size: 16px; }
+      .candidate-card .meta { font-size: 11.5px; }
+      .status-banner { display: none; }
+      .keypad { padding: 5px; gap: 6px; border-radius: 13px; }
+      .key-btn { font-size: clamp(34px, 10.6vh, 48px); border-radius: 12px; }
+      .key-btn.sub { font-size: clamp(17px, 5.2vh, 24px); letter-spacing: -0.6px; }
+      .confirm-btn { margin-top: 5px; height: 42px; font-size: 18.5px; border-radius: 12px; flex-shrink: 0; }
+    }
+    @media (orientation: landscape) and (min-height: 541px) {
+      .keypad { padding: 12px; gap: 11px; }
+      .key-btn { font-size: clamp(46px, 7.2vh, 70px); padding: 0 6px; }
+      .key-btn.sub { font-size: clamp(20px, 2.6vw, 32px); letter-spacing: -0.6px; }
+      .confirm-btn { height: clamp(58px, 9vh, 76px); font-size: clamp(22px, 3.2vh, 28px); }
+    }
+    @media (orientation: landscape) and (min-height: 541px) and (min-width: 760px) {
+      main { grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: 14px; }
+      .pin-row { gap: 10px; }
+      .pin-box { width: clamp(64px, 10vw, 112px); height: clamp(64px, 10vw, 112px); flex: 0 0 auto; font-size: clamp(34px, 5vw, 58px); }
     }
     /* ---------- 패치 버전 · 원터치 새로고침 배지 ---------- */
     .patch-row {
@@ -3718,11 +4016,27 @@
             <section class="hub-section" aria-label="도장 운영">
               <p class="hub-section-title">도장 운영</p>
               <div class="hub-grid">
-                <button class="hub-card attend" type="button" onclick="switchCategory('attend')">
+                <button class="hub-card attend" type="button" onclick="openAttendTab('today')">
                   <span class="hub-ico" aria-hidden="true">📋</span>
                   <span class="hub-text">
                     <span class="hub-title">출석체크</span>
-                    <span class="hub-sub">명단·장기결석·백업</span>
+                    <span class="hub-sub">오늘·월별·장기결석</span>
+                  </span>
+                </button>
+                <!-- Patch 1.0.104 · 💬 보호자 자동문자 — 판매용 1.0.62/1.0.65 · 출석 탭에서 메인 메뉴 카드로 꺼냄 -->
+                <button class="hub-card sms" type="button" onclick="tkOpenSmsScreen()" aria-label="보호자 자동문자 열기">
+                  <span class="hub-ico" aria-hidden="true">💬</span>
+                  <span class="hub-text">
+                    <span class="hub-title">보호자 자동문자</span>
+                    <span class="hub-sub">등·하원 문자 설정</span>
+                  </span>
+                </button>
+                <!-- Patch 1.0.104 · 수련생 등록·관리 — 출석 탭에서 메인 메뉴 카드로 -->
+                <button class="hub-card students" type="button" onclick="openAttendTab('students')">
+                  <span class="hub-ico" aria-hidden="true">👦</span>
+                  <span class="hub-text">
+                    <span class="hub-title">수련생 등록·관리</span>
+                    <span class="hub-sub">연락처·번호·휴관</span>
                   </span>
                 </button>
                 <button class="hub-card pickup" type="button" onclick="switchCategory('pickup')">
@@ -3790,6 +4104,14 @@
                     <span class="hub-sub">출석 키오스크 이동</span>
                   </span>
                 </button>
+                <!-- Patch 1.0.104 · 💾 백업·복원 — 출석 탭에서 메인 메뉴 카드로 (판매용 1.0.39/1.0.65) -->
+                <button class="hub-card backup" type="button" onclick="switchCategory('backup')">
+                  <span class="hub-ico" aria-hidden="true">💾</span>
+                  <span class="hub-text">
+                    <span class="hub-title">백업·복원</span>
+                    <span class="hub-sub">폰 옮기기·되돌리기</span>
+                  </span>
+                </button>
                 <!-- Patch 1.0.99 · 사용 설명서 → 📖 튜토리얼 (게임식 스포트라이트 안내 선택 창 · tour.js) -->
                 <button class="hub-card manual" type="button" onclick="tkpTourOpenPicker()" aria-label="튜토리얼 열기">
                   <span class="hub-ico" aria-hidden="true">📖</span>
@@ -3811,24 +4133,25 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.103 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.104 🔄</span>
           </div>
         </div>
       </div>
       <!-- 2단계: 선택한 분류의 상세 -->
       <div class="drawer-view" id="drawerLevel" hidden>
         <div class="drawer-header level-header">
+          <!-- Patch 1.0.104 · 판매용 1.0.40처럼 닫기 ✕는 메인 관리 메뉴(허브)에만 -->
           <button class="back-btn" type="button" onclick="goDrawerHub()">← 전체 메뉴</button>
           <strong class="level-title" id="drawerLevelTitle">📋 출석체크</strong>
-          <button class="small-btn gray" type="button" onclick="closeDrawer()">닫기 ✕</button>
         </div>
-        <div class="drawer-tabs tab-grid" id="drawerTabs">
-          <button class="tab-btn active" type="button" data-tab="today" onclick="switchTab('today', this)">오늘 등·하원</button>
-          <button class="tab-btn" type="button" data-tab="monthly" onclick="switchTab('monthly', this)">월별 출석현황·저장</button>
-          <button class="tab-btn" type="button" data-tab="students" onclick="switchTab('students', this)">수련생·번호·휴관</button>
-          <button class="tab-btn" type="button" data-tab="sms" onclick="switchTab('sms', this)">보호자 문자 연동</button>
-          <button class="tab-btn" type="button" data-tab="absent" onclick="switchTab('absent', this)">장기 결석자</button>
-          <button class="tab-btn" type="button" data-tab="backup" onclick="switchTab('backup', this)">백업·복원</button>
+        <!-- Patch 1.0.104 · 판매용 1.0.65 · 출석 4탭 (모바일 2×2 세그먼트 · 💬 문자 연동·💾 백업은 메인 메뉴 카드에서) -->
+        <div class="drawer-tabs att-tabs" id="drawerTabs">
+          <div class="att-seg" role="tablist" aria-label="출석체크 메뉴">
+            <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="today" onclick="switchTab('today', this)">오늘 등·하원</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="monthly" onclick="switchTab('monthly', this)">월별 출석현황</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="students" onclick="switchTab('students', this)">수련생 등록·관리</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="absent" onclick="switchTab('absent', this)">장기 결석자</button>
+          </div>
         </div>
         <div class="drawer-body" id="drawerBody"></div>
       </div>
@@ -4456,7 +4779,8 @@
     let todaySearchKeyword = '';
     let monthlyGradeFilter = 'ALL';
     let pickupDay = (function () { const w = WD[new Date().getDay()]; return w === '일' ? '월' : w; })();
-    let pickupSlotFilter = 'ALL';
+    let pickupSlotFilter = 'ALL';   /* Patch 1.0.104 · 차량·도보 태그 필터: 'ALL' | '차량' | '도보' */
+    let pickupAdminOpen = false;    /* ⚙️ 시간표 관리 · 저장 접기 상태 */
     let activeEventId = events.length ? events[0].id : null;
     let eventDateChoice = {};
     let eventSearchKeyword = '';
@@ -4464,6 +4788,7 @@
     let eventFilterEventId = null;
     let enrollComposing = false;
     let feeTab = 'tuition';
+    let tuitionCfgOpen = false;   /* Patch 1.0.104 · 판매용 1.0.44 · ⚙️ 회비 설정 · 일괄 납부 · 저장 접기 상태 */
     let tuitionMonth = (function () {
       const d = new Date();
       return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
@@ -4586,7 +4911,7 @@
         }
       });
     }
-    function tkpShowSectionDom(cat) {
+    function tkpShowSectionDom(cat, allowLocked) {
       activeCategory = DRAWER_CATEGORY_TITLES[cat] ? cat : 'attend';
       drawerLevelOpen = true;
       const hub = document.getElementById('drawerHub');
@@ -5375,8 +5700,10 @@
       fees: '💳 월 회비·도복비 관리',
       sync: '☁️ 실시간 연동',
       hometrain: '📸 홈트 인증·시범 영상',
-      trial: '🎟️ 체험 예약 확인'
+      trial: '🎟️ 체험 예약 확인',
+      backup: '💾 백업·복원'
     };
+    let stuAddMode = 'manual';   /* Patch 1.0.104 · 수련생 등록 방법: 'manual' | 'contacts' */
     function openDrawer() {
       updateFullscreenUi();
       tkpShowHubDom();
@@ -5393,9 +5720,40 @@
       tkpShowHubDom();
       tkpGo('hub');
     }
+    /* Patch 1.0.104 · 판매용 1.0.65 · 출석 4탭 직행 (오늘·월별·수련생·장기결석) */
+    function openAttendTab(tab) {
+      activeTab = (tab === 'monthly' || tab === 'students' || tab === 'absent') ? tab : 'today';
+      switchCategory('attend');
+    }
+    /* Patch 1.0.104 · 💬 보호자 자동문자 — 메인 메뉴 카드에서 기존 문자 연동 화면으로 한 번에 (판매용 1.0.62/1.0.65) */
+    function tkOpenSmsScreen() {
+      pickupFindQuery = '';
+      activeTab = 'sms';
+      activeCategory = 'attend';
+      /* 문자 연동은 출석체크 탭이 아닌 별도 화면 → syncTabButtons가 출석 탭 줄을 숨기고 제목을 '💬 보호자 자동문자'로 바꿉니다 */
+      tkpShowSectionDom('attend', true);
+      tkpGo('section', { section: 'attend' });
+    }
+    function setStuAddMode(mode) {
+      stuAddMode = (mode === 'contacts') ? 'contacts' : 'manual';
+      renderDrawer();
+      const body = document.getElementById('drawerBody');
+      if (body) body.scrollTop = 0;
+    }
     function syncTabButtons() {
+      /* 💬 보호자 문자 연동은 출석체크 탭이 아니라 메인 메뉴 카드에서 여는 별도 화면
+         → 문자 화면일 때는 출석 탭 줄을 통째로 숨기고 제목도 바꿔 줍니다 */
+      const smsView = activeTab === 'sms';
+      const tabsEl = document.getElementById('drawerTabs');
+      if (tabsEl) tabsEl.classList.toggle('hidden', activeCategory !== 'attend' || smsView);
+      const titleEl = document.getElementById('drawerLevelTitle');
+      if (titleEl && activeCategory === 'attend') {
+        titleEl.textContent = smsView ? '💬 보호자 자동문자' : DRAWER_CATEGORY_TITLES.attend;
+      }
       document.querySelectorAll('#drawerTabs .tab-btn').forEach(function (b) {
-        b.classList.toggle('active', b.getAttribute('data-tab') === activeTab);
+        const on = b.getAttribute('data-tab') === activeTab;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
       });
     }
     function switchCategory(cat) {
@@ -5403,6 +5761,8 @@
       tkpGo('section', { section: activeCategory });
     }
     function switchTab(tab, el) {
+      /* Patch 1.0.104 · 💬 보호자 문자 연동은 탭이 아닌 별도 화면(메인 메뉴 카드)에서 열립니다 */
+      if (tab === 'sms') { tkOpenSmsScreen(); return; }
       activeTab = tab;
       syncTabButtons();
       if (el) el.classList.add('active');
@@ -5418,6 +5778,7 @@
       else if (activeCategory === 'sync') renderSyncSection();
       else if (activeCategory === 'hometrain') renderHomeTrainSection();
       else if (activeCategory === 'trial') renderTrialSection();
+      else if (activeCategory === 'backup') renderBackupSection();
       else renderAttendBody();
     }
 
@@ -5441,7 +5802,7 @@
         ico: '📇',
         t: '연락처로 명단 한 번에 가져오기 (형제도 따로따로)',
         lines: [
-          '[📋 출석체크] → <b>[수련생·번호·휴관]</b> 맨 위 <b>[📇 연락처에서 가져오기]</b>를 누르면 폰 연락처를 명단으로 한 번에 가져와요.',
+          '[📋 출석체크] → <b>[수련생 등록·관리]</b> 맨 위 <b>[📇 연락처에서 가져오기]</b>를 누르면 폰 연락처를 명단으로 한 번에 가져와요.',
           '이름이 <b>홍길동 어머니</b>면 어머니 번호, <b>홍길동 아버지</b>면 아버지 번호로 들어가요.',
           '<b>김하늘,바다 어머니</b>처럼 형제가 한 연락처에 적혀 있으면 <b>김하늘·김바다</b>처럼 나눠서 둘 다 같은 보호자 번호로 들어가요.',
           '이미 명단에 있는 아이는 새로 넣지 않고 <b>비어 있던 번호·출석번호만</b> 채우고, 이미 다 있으면 <b>이미 완료</b>로 넘어가요.'
@@ -5510,7 +5871,7 @@
         ico: '📊',
         t: '총출결 · 엑셀 시트 학년 묶기 (중등부·고등부)',
         lines: [
-          '[📋 출석체크] → <b>[월별 출석현황·저장]</b> 맨 위 <b>[📊 학년 묶기]</b>를 누르면 지금 들어간 시트가 쭉 보이고, 이름·묶음을 바꿀 수 있어요.',
+          '[📋 출석체크] → <b>[월별 출석현황]</b> 맨 위 <b>[📊 학년 묶기]</b>를 누르면 지금 들어간 시트가 쭉 보이고, 이름·묶음을 바꿀 수 있어요.',
           '맨 위 <b>[📄 현재 추가된 시트]</b>에서 줄마다 <b>[수정]</b>으로 이름을 바꾸고(예: 초1 → 1학년), <b>[삭제]</b>로 묶음을 풀거나 그 시트를 숨겨요. 숨긴 시트는 <b>[되살리기]</b>로 돌아와요.',
           '학년 칸은 <b>여러 개를 함께</b> 고를 수 있어요 — 예) <b>초1</b> + <b>줄넘기</b>를 고르면 <b>초1,줄넘기</b>가 되고, 그 아이는 <b>초1 출결표</b>와 <b>줄넘기 출결표</b>에 <b>모두</b> 나와요. (회비는 <b>한 줄</b>로만 나옵니다)',
           '<b>따로 보기</b>는 유치부·초1~초6·중1~중3·고1~고3·성인·줄넘기를 각각 따로, <b>중등·고등 묶기</b>는 중1~중3을 <b>중등부</b>, 고1~고3을 <b>고등부</b>로, <b>중고등 한 번에</b>는 중고등부 하나로 묶어요. <b>[⚙️ 직접 묶기]</b>에서는 원하는 학년을 체크하고 <b>시트 이름</b>(예: 고학년부)을 적어 새 시트로 묶고, <b>[+ 묶음 추가]</b>로 여러 개도 됩니다.',
@@ -6774,28 +7135,54 @@
     function renderAttendBody() {
       const body = document.getElementById('drawerBody');
       if (activeTab === 'students') {
+        /* Patch 1.0.104 · 판매용 1.0.39/1.0.40 · 등록 방법 버튼(직접 추가 / 연락처) + 카드형 폼 */
+        const manualPanel = ''
+          + '<div class="stu-add-panel" id="stuPanelManual">'
+          + '  <div class="stu-form-card">'
+          + '    <div class="stu-form-title">✍️ 수련생 1명 직접 등록</div>'
+          + '    <div class="stu-form-row">'
+          + '      <label class="stu-field"><span class="stu-lbl">이름</span>'
+          + '        <input id="newName" type="text" placeholder="예: 홍길동" />'
+          + '      </label>'
+          + '      <div class="stu-field"><span class="stu-lbl">학년/부</span>'
+          + '        <div class="grade-field">'
+          + '          <input id="newGrade" type="text" class="grade-input" readonly inputmode="none" autocomplete="off" placeholder="선택" onclick="gradePickForNew()" />'
+          + '          <span class="grade-caret" aria-hidden="true">▼</span>'
+          + '        </div>'
+          + '      </div>'
+          + '    </div>'
+          + '    <input id="newBelt" type="hidden" value="" />'
+          + '    <div class="stu-form-row wide-phone">'
+          + '      <label class="stu-field"><span class="stu-lbl">보호자 연락처</span>'
+          + '        <input id="newPhone" type="text" inputmode="tel" placeholder="010-0000-0000" oninput="onNewPhoneInput(this.value)" />'
+          + '      </label>'
+          + '      <label class="stu-field"><span class="stu-lbl">출석번호 4자리</span>'
+          + '        <input id="newPin" type="text" maxlength="4" inputmode="numeric" placeholder="4자리 숫자" />'
+          + '      </label>'
+          + '    </div>'
+          + '    <button class="stu-add-btn" type="button" onclick="addStudent()">+ 수련생 추가</button>'
+          + '  </div>'
+          + '</div>';
+        const contactsPanel = ''
+          + '<div class="stu-add-panel" id="stuPanelContacts">'
+          + '  <div class="ct-card">'
+          + '    <div class="ct-card-t"><b>📱 폰 연락처에서 불러오기</b></div>'
+          + '    <button class="small-btn green" type="button" onclick="ctOpenImport()">📱 연락처에서 가져오기</button>'
+          + '  </div>'
+          + '</div>';
         body.innerHTML = ''
           + '<div id="studentToast" class="toast-msg"></div>'
-          + '<div class="form-row">'
-          + '  <input id="newName" type="text" placeholder="이름" />'
-          + '  <div class="grade-field">'
-          + '    <input id="newGrade" type="text" class="grade-input" readonly inputmode="none" autocomplete="off" placeholder="학년/부" onclick="gradePickForNew()" />'
-          + '    <span class="grade-caret" aria-hidden="true">▼</span>'
-          + '  </div>'
-          + '  <input id="newBelt" type="hidden" value="" />'
-          + '  <input id="newPhone" type="text" placeholder="보호자 연락처" oninput="onNewPhoneInput(this.value)" />'
-          + '  <input id="newPin" type="text" maxlength="4" placeholder="출석번호 4자리" />'
-          + '  <button class="small-btn" type="button" onclick="addStudent()">+ 추가</button>'
+          + '<div class="stu-add-modes" role="tablist" aria-label="수련생 등록 방법">'
+          + '  <button class="stu-mode-btn' + (stuAddMode === 'manual' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (stuAddMode === 'manual' ? 'true' : 'false') + '" onclick="setStuAddMode(\'manual\')">✍️ 직접 추가</button>'
+          + '  <button class="stu-mode-btn' + (stuAddMode === 'contacts' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (stuAddMode === 'contacts' ? 'true' : 'false') + '" onclick="setStuAddMode(\'contacts\')">📱 연락처 불러오기</button>'
           + '</div>'
-          + '<div class="ct-card">'
-          + '  <div class="ct-card-t"><b>📇 연락처에서 가져오기</b><span>폰 연락처에서 아이 이름·어머님·아버님 번호를 한 번에 명단으로</span></div>'
-          + '  <button class="small-btn green" type="button" onclick="ctOpenImport()">📇 연락처에서 가져오기</button>'
-          + '</div>'
-          + '<div class="form-row">'
-          + '  <input id="searchBox" type="text" placeholder="이름, 상태(예: 휴관), 학년, 번호 검색..." />'
+          + (stuAddMode === 'contacts' ? contactsPanel : manualPanel)
+          + '<div class="form-row" id="stuSearchRow">'
+          + '  <input id="searchBox" type="text" placeholder="이름·학년·번호 검색" />'
           + '  <button class="small-btn amber" type="button" id="filterPauseBtn">휴관만 보기</button>'
           + '  <button class="small-btn gray" type="button" id="clearSearchBtn">전체보기</button>'
           + '</div>'
+          + '<div class="stu-empty-note" id="stuEmptyNote" hidden>아직 등록된 수련생이 없어요. 위에서 첫 수련생을 추가해 보세요!</div>'
           + '<div id="studentRowsList"></div>';
         const searchInput = document.getElementById('searchBox');
         searchInput.value = searchKeyword;
@@ -6828,11 +7215,11 @@
           + (isTodayDay(day)
             ? ''
             : '<div class="hint" style="margin:0 0 8px;color:#b45309;font-weight:900;">기준일이 ' + esc(formatKoreanDayLabel(day)) + ' 입니다 · 오늘이 아니라 이 날짜로 등·하원을 찍으면 보호자 문자는 보내지 않고 출석표에만 기록됩니다</div>')
-          + '<div class="stat-grid four">'
-          + '  <div class="stat-box"><div class="stat-num">' + checkedIds.length + '명</div><div class="stat-lbl">오늘 등원</div></div>'
-          + '  <div class="stat-box"><div class="stat-num" style="color:#dc2626;">' + unattendedStudents.length + '명</div><div class="stat-lbl">미등원</div></div>'
-          + '  <div class="stat-box"><div class="stat-num">' + outCount + '명</div><div class="stat-lbl">하원 완료</div></div>'
-          + '  <div class="stat-box"><div class="stat-num">' + activeStudents.length + '명</div><div class="stat-lbl">재원 인원</div></div>'
+          + '<div class="att-summary" role="group" aria-label="오늘 출석 현황">'
+          + '  <div class="att-sum-cell"><span class="att-sum-lbl">오늘 등원</span><strong class="att-sum-num">' + checkedIds.length + '명</strong></div>'
+          + '  <div class="att-sum-cell warn"><span class="att-sum-lbl">미등원</span><strong class="att-sum-num">' + unattendedStudents.length + '명</strong></div>'
+          + '  <div class="att-sum-cell"><span class="att-sum-lbl">하원 완료</span><strong class="att-sum-num">' + outCount + '명</strong></div>'
+          + '  <div class="att-sum-cell"><span class="att-sum-lbl">재원 인원</span><strong class="att-sum-num">' + activeStudents.length + '명</strong></div>'
           + '</div>'
           + '<div class="form-row" style="gap:8px; margin-bottom:8px; margin-top:10px;">'
           + '  <input id="todaySearchInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="이름, 번호(4자리), 학년/부 검색..." />'
@@ -6909,6 +7296,11 @@
       if (activeTab === 'sms') {
         const isCheckInOnlyChecked = smsConfig.checkInOnly !== false ? 'checked' : '';
         body.innerHTML = ''
+          + '<div class="sms-device-note" role="note">'
+          + '  <span class="sms-device-ico" aria-hidden="true">📌</span>'
+          + '  <span>유심이 꽂힌 <b>안드로이드(갤럭시 등) 폰</b> 전용입니다. <b>아이폰</b>이나 <b>유심 없는 공기계</b>에서는 자동 문자 발송이 되지 않습니다.'
+          + '    <span class="sms-device-ok">· 출석체크·차량·관리 앱은 아이폰/공기계/PC 모두 사용 가능</span></span>'
+          + '</div>'
           + '<div class="info-card"><strong>📱 부모님 문자 연동 (등원 중심)</strong><br/><span style="font-size:12px;color:#475569;">Automate(<code>llamalab.com/automate/cloud/message?secret=...&amp;to=...</code>) 또는 MacroDroid(<code>trigger.macrodroid.com</code>) 주소를 넣으면 자동 발송됩니다. 비어 있으면 출석만 처리합니다.<br/>🔕 <b>오늘 날짜가 아닌 날</b>(과거·미래 날짜를 골라 놓은 경우)에 등·하원을 찍으면 문자는 보내지 않고 출석표에만 기록합니다.</span></div>'
           + '<div class="form-row"><label style="width:100%;">자동 문자 웹훅/API 주소</label><input id="smsUrlInput" value="' + esc(smsConfig.autoSmsUrl || '') + '" placeholder="https://llamalab.com/automate/cloud/message?secret=...&amp;to=..." /></div>'
           + '<div class="form-row"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:800;"><input type="checkbox" id="smsCheckInOnlyInput" ' + isCheckInOnlyChecked + ' /> 등원 시에만 문자 발송 (하원 문자는 CCTV 확인으로 생략)</label></div>'
@@ -6953,28 +7345,35 @@
       }
 
       if (activeTab === 'backup') {
-        const storedDays = Object.keys(attendanceLog || {}).length;
-        body.innerHTML = ''
-          + '<div class="info-card">'
-          + '  <strong>💾 백업 · 복원</strong><br/>'
-          + '  <span style="font-size:12px;color:#475569;">이 기기에만 저장된 PRO 전체 데이터(명단·출석·차량 픽업·행사/미납)를 한 파일로 보관합니다. '
-          + '기존 태권체크 앱의 <b>taekwoncheck_backup_*.json</b> 파일도 그대로 가져올 수 있습니다.</span>'
-          + '</div>'
-          + '<div class="form-row"><button class="small-btn green" type="button" onclick="exportProBackup()">💾 PRO 전체 백업 저장 (JSON)</button></div>'
-          + '<div class="form-row" style="margin-top:12px; display:block;">'
-          + '  <label style="display:block;width:100%;font-weight:800;font-size:13px;margin-bottom:6px;">백업 파일 가져오기 (PRO · 기존 태권체크 모두 가능)</label>'
-          + '  <input type="file" accept=".json,application/json" style="display:block;" onchange="handleImportFile(this.files && this.files[0]); this.value=\'\';" />'
-          + '</div>'
-          + '<div class="info-card" style="margin-top:12px;">'
-          + '  현재 저장된 데이터<br/>'
-          + '  · 수련생 <b>' + students.length + '명</b> · 출석 기록 <b>' + storedDays + '일</b><br/>'
-          + '  · 픽업 시간대 <b>' + pickupScheduleSlotTotal() + '개</b> · 픽업 기록 <b>' + pickupLogDayCount() + '일</b><br/>'
-          + '  · 행사·특강 <b>' + events.length + '개</b> · 월 회비 <b>' + Object.keys(tuition).length + '개월</b><br/>'
-          + '  · 도복·용품비 <b>' + gearFees.length + '건</b> (미납 ' + gearStats().unpaidCnt + '건) · 반별 회비 <b>' + (tuitionCfg.plans || []).length + '개 반</b><br/>'
-          + '  · 일할 계산 <b>' + won(calcRateValue()) + '/일</b>'
-          + '</div>';
+        renderBackupSection();
         return;
       }
+    }
+
+    /* Patch 1.0.104 · 💾 백업·복원 — 판매용 1.0.39/1.0.65처럼 출석 탭이 아닌 별도 화면(메인 메뉴 카드)에서 열립니다 */
+    function renderBackupSection() {
+      const body = document.getElementById('drawerBody');
+      if (!body) return;
+      const storedDays = Object.keys(attendanceLog || {}).length;
+      body.innerHTML = ''
+        + '<div class="info-card">'
+        + '  <strong>💾 백업 · 복원</strong><br/>'
+        + '  <span style="font-size:12px;color:#475569;">이 기기에만 저장된 PRO 전체 데이터(명단·출석·차량 픽업·행사/미납)를 한 파일로 보관합니다. '
+        + '기존 태권체크 앱의 <b>taekwoncheck_backup_*.json</b> 파일도 그대로 가져올 수 있습니다.</span>'
+        + '</div>'
+        + '<div class="form-row"><button class="small-btn green" type="button" onclick="exportProBackup()">💾 PRO 전체 백업 저장 (JSON)</button></div>'
+        + '<div class="form-row" style="margin-top:12px; display:block;">'
+        + '  <label style="display:block;width:100%;font-weight:800;font-size:13px;margin-bottom:6px;">백업 파일 가져오기 (PRO · 기존 태권체크 모두 가능)</label>'
+        + '  <input type="file" accept=".json,application/json" style="display:block;" onchange="handleImportFile(this.files && this.files[0]); this.value=\'\';" />'
+        + '</div>'
+        + '<div class="info-card" style="margin-top:12px;">'
+        + '  현재 저장된 데이터<br/>'
+        + '  · 수련생 <b>' + students.length + '명</b> · 출석 기록 <b>' + storedDays + '일</b><br/>'
+        + '  · 픽업 시간대 <b>' + pickupScheduleSlotTotal() + '개</b> · 픽업 기록 <b>' + pickupLogDayCount() + '일</b><br/>'
+        + '  · 행사·특강 <b>' + events.length + '개</b> · 월 회비 <b>' + Object.keys(tuition).length + '개월</b><br/>'
+        + '  · 도복·용품비 <b>' + gearFees.length + '건</b> (미납 ' + gearStats().unpaidCnt + '건) · 반별 회비 <b>' + (tuitionCfg.plans || []).length + '개 반</b><br/>'
+        + '  · 일할 계산 <b>' + won(calcRateValue()) + '/일</b>'
+        + '</div>';
     }
 
     function renderTodayRowsOnly() {
@@ -7085,6 +7484,13 @@
     function renderStudentRowsOnly() {
       const listContainer = document.getElementById('studentRowsList');
       if (!listContainer) return;
+      /* Patch 1.0.104 · 판매용 1.0.40 · 0명이면 검색줄·필터 숨기고 안내 1줄만, 1명 이상이면 검색줄·필터 표시 */
+      const searchRow = document.getElementById('stuSearchRow');
+      const emptyNote = document.getElementById('stuEmptyNote');
+      const none = students.length === 0;
+      if (searchRow) searchRow.hidden = none;
+      if (emptyNote) emptyNote.hidden = !none;
+      if (none) { listContainer.innerHTML = ''; return; }
       const filtered = getFilteredStudents();
       if (filtered.length === 0) {
         listContainer.innerHTML = '<div style="padding:18px; text-align:center; color:#94a3b8;">조건에 맞는 수련생이 없습니다.</div>';
@@ -8787,7 +9193,7 @@
       const scrollTop = body.scrollTop;
 
       const slots = pickupSchedule[pickupDay] || [];
-      if (pickupSlotFilter !== 'ALL' && !slots.some(function (s) { return s.id === pickupSlotFilter; })) pickupSlotFilter = 'ALL';
+      if (pickupSlotFilter !== 'ALL' && pickupSlotFilter !== '차량' && pickupSlotFilter !== '도보') pickupSlotFilter = 'ALL';
 
       const daybar = PICKUP_DAYS.map(function (d) {
         const n = (pickupSchedule[d] || []).length;
@@ -8797,12 +9203,11 @@
           + '<span class="cnt">' + (n ? n + '개' : '비움') + '</span></button>';
       }).join('');
 
-      const filterBar = slots.length > 1
+      const filterBar = slots.length
         ? '<div class="pkc-filters">'
-          + '<button type="button" class="filter-pill' + (pickupSlotFilter === 'ALL' ? ' on' : '') + '" onclick="setPickupSlotFilter(\'ALL\')">전체</button>'
-          + slots.map(function (s) {
-              return '<button type="button" class="filter-pill' + (pickupSlotFilter === s.id ? ' on' : '') + '"'
-                + ' onclick="setPickupSlotFilter(\'' + esc(s.id) + '\')">' + esc(s.name) + '</button>';
+          + [['ALL', '전체'], ['차량', '차량'], ['도보', '도보']].map(function (t) {
+              return '<button type="button" class="filter-pill' + (pickupSlotFilter === t[0] ? ' on' : '') + '"'
+                + ' onclick="setPickupTagFilter(\'' + t[0] + '\')">' + t[1] + '</button>';
             }).join('')
           + '</div>'
         : '';
@@ -8834,39 +9239,50 @@
         summaryHtml = '<div class="pkc-note">오늘은 일요일이라 픽업 운행이 없습니다. 요일을 골라 일정을 확인하거나 수정할 수 있어요.</div>';
       }
 
-      const visible = slots.filter(function (s) { return pickupSlotFilter === 'ALL' || s.id === pickupSlotFilter; });
-      const slotsHtml = visible.length
-        ? visible.map(function (slot) { return renderPickupSlot(slot, checkReady); }).join('')
-        : '<div class="empty-box">' + pickupDay + '요일에 등록된 시간대가 없습니다.<br/>[+ 시간대 추가]로 만들거나 [다른 요일에서 복사]로 가져와 보세요.</div>';
+      const visible = slots.filter(function (sl) { return pickupSlotFilter === 'ALL' || sl.tag === pickupSlotFilter; });
+      let slotsHtml;
+      if (!slots.length) {
+        slotsHtml = '<div class="empty-box pk-empty-box">'
+          + '아직 ' + pickupDay + '요일에 등록된 시간대가 없어요<br>위 [시간표 관리 · 저장]에서 추가하거나 불러와 주세요.'
+          + '</div>';
+      } else if (!visible.length) {
+        slotsHtml = '<div class="empty-box">' + esc(pickupSlotFilter) + ' 시간대가 없습니다.'
+          + '<br/><button class="pro-btn ghost sm" type="button" onclick="setPickupTagFilter(\'ALL\')">전체 보기</button></div>';
+      } else {
+        slotsHtml = visible.map(function (slot) { return renderPickupSlot(slot, checkReady); }).join('');
+      }
 
-      body.innerHTML = ''
-        + '<div class="pk-head"><div>'
-        + '  <div class="pk-title">🚌 차량·도보 픽업</div>'
-        + '  <div class="hint">요일 → 시간대(부) → 위치 순서로 확인하고 수정합니다</div>'
-        + '</div></div>'
-        + '<div class="sv-switch">'
-        + '<button type="button" class="on" onclick="setPickupView(\'schedule\')">🚌 차량표</button>'
-        + '<button type="button" onclick="setPickupView(\'survey\')">📋 학부모 조사</button>'
-        + '</div>'
-        + '<div class="pk-find-wrap">'
-        + '  <input id="pkFind" class="pk-find" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"'
-        + '    placeholder="🔍 학생 이름·초성" aria-label="학생별 차량 보기" value="' + esc(pickupFindQuery) + '" oninput="onPickupFind(this.value)" />'
-        + '  <div class="pk-find-list" id="pkFindList"' + (pickupFindQuery ? '' : ' hidden') + '></div>'
-        + '</div>'
-        + renderPickupAlarmBar()
-        + '<div class="pkc-daybar">' + daybar + '</div>'
-        + filterBar
-        + '<div class="pkc-toolbar">'
-        + '  <button class="pro-btn" type="button" onclick="openSlotEditor(null)">+ 시간대 추가</button>'
-        + '  <button class="pro-btn ghost" type="button" onclick="openCopyDayModal()">다른 요일에서 복사</button>'
-        + '  <button class="pro-btn ghost pkc-import" type="button" onclick="pickShuttleFile()" title="차량 시간표 .json 파일만 골라 시간표만 바꿉니다 (명단·출석·회비는 그대로)">📥 차량 시간표 불러오기</button>'
+      /* Patch 1.0.104 · 판매용 1.0.43/1.0.45 · 관리·내보내기 도구는 [⚙️ 시간표 관리 · 저장] 안에 쏙 접어 둡니다 */
+      const adminHtml = '<details class="pk-admin" id="pkAdminDetails"' + (pickupAdminOpen ? ' open' : '') + ' ontoggle="pickupAdminToggle(this)">'
+        + '<summary><span>⚙️ 시간표 관리 · 저장</span><span class="pk-admin-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5.5 9 12 15.5 18.5 9"/></svg></span></summary>'
+        + '<div class="pk-admin-body">'
+        + '  <div class="pk-admin-row">'
+        + '    <button class="pro-btn" type="button" onclick="openSlotEditor(null)">+ 시간대 직접 추가</button>'
+        + '    <button class="pro-btn ghost" type="button" onclick="pickupQuickTemplates()">✨ 기본 틀(3시·4시·5시부) 만들기</button>'
+        + '    <button class="pro-btn ghost" type="button" onclick="openCopyDayModal()">다른 요일에서 복사</button>'
+        + '    <button class="pro-btn ghost pkc-import" type="button" onclick="pickShuttleFile()" title="차량 시간표 .json 파일만 골라 시간표만 바꿉니다 (명단·출석·회비는 그대로)">📥 시간표 불러오기</button>'
+        + '    <button class="pro-btn ghost" type="button" id="pickupExpCsv" onclick="openPickupExcelChooser()" title="일주일 차량시간표(.xlsx) 또는 ' + esc(pickupDay) + '요일 전체 명단(.csv)으로 저장합니다">📊 엑셀 저장</button>'
+        + '    <button class="pro-btn ghost" type="button" id="pickupExpPng" onclick="openPickupPngChooser()" title="' + esc(pickupDay) + '요일 또는 일주일 차량표를 이미지(PNG)로 저장합니다">🖼️ 이미지 저장</button>'
+        + '  </div>'
         + '  <input id="shuttleFileInput" type="file" accept=".json,application/json" style="display:none;" onchange="handleShuttleFile(this.files && this.files[0]); this.value=\'\';" />'
         + '</div>'
-        + summaryHtml
-        + '<div class="exp-row">'
-        + '  <button class="pro-btn ghost" type="button" id="pickupExpCsv" onclick="openPickupExcelChooser()" title="일주일 차량시간표(.xlsx) 또는 ' + esc(pickupDay) + '요일 전체 명단(.csv)으로 저장합니다">📊 엑셀 저장</button>'
-        + '  <button class="pro-btn ghost" type="button" id="pickupExpPng" onclick="openPickupPngChooser()" title="' + esc(pickupDay) + '요일 또는 일주일 차량표를 이미지(PNG)로 저장합니다">🖼️ 이미지 저장</button>'
+        + '</details>';
+
+      body.innerHTML = ''
+        + '<div class="sv-switch pkc-view-switch" role="tablist" aria-label="차량표와 학부모 조사">'
+        + '  <button type="button" role="tab" aria-selected="true" class="on" onclick="setPickupView(\'schedule\')">🚌 차량표</button>'
+        + '  <button type="button" role="tab" aria-selected="false" onclick="setPickupView(\'survey\')">📋 학부모 조사</button>'
         + '</div>'
+        + '<div class="pkc-daybar">' + daybar + '</div>'
+        + '<div class="pk-find-wrap">'
+        + '  <input id="pkFind" class="pk-find" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"'
+        + '    placeholder="🔍 학생 이름 검색" aria-label="학생별 차량 보기" value="' + esc(pickupFindQuery) + '" oninput="onPickupFind(this.value)" />'
+        + '  <div class="pk-find-list" id="pkFindList"' + (pickupFindQuery ? '' : ' hidden') + '></div>'
+        + '</div>'
+        + filterBar
+        + summaryHtml
+        + renderPickupAlarmBar()
+        + adminHtml
         + '<div class="slot-list">' + slotsHtml + '</div>';
 
       body.scrollTop = scrollTop;
@@ -10087,9 +10503,23 @@
       if (body) body.scrollTop = 0;
     }
 
-    function setPickupSlotFilter(id) {
-      pickupSlotFilter = (id === 'ALL') ? 'ALL' : id;
+    /* Patch 1.0.104 · 판매용 1.0.43/1.0.45 · 전체/차량/도보 태그 필터 + 기본 틀 3개 만들기 */
+    function pickupAdminToggle(el) { pickupAdminOpen = !!(el && el.open); }
+    function setPickupTagFilter(tag) {
+      pickupSlotFilter = (tag === '차량' || tag === '도보') ? tag : 'ALL';
       renderPickupSection();
+    }
+    function pickupQuickTemplates() {
+      const day = pickupDay;
+      if ((pickupSchedule[day] || []).length) { toast(day + '요일에 이미 시간대가 있습니다'); return; }
+      const names = [['3시부', '차량'], ['4시부', '차량'], ['5시부', '도보']];
+      pickupSchedule[day] = names.map(function (x) {
+        return { id: uid('SL'), name: x[0], tag: x[1], note: '', alarm: '', alarmOn: false, locations: [] };
+      });
+      writeJSON(LS_KEYS.schedule, pickupSchedule);
+      pickupSlotFilter = 'ALL';
+      renderPickupSection();
+      toast('✨ ' + day + '요일 기본 틀 3개를 만들었습니다');
     }
 
     /* 미탑승 표시는 '오늘 이 수련생은 기다리지 않는다'는 뜻입니다. 다시 누르면 풀립니다. */
@@ -10456,38 +10886,88 @@
     }
 
     /* ---------- 알람 ---------- */
+    /* Patch 1.0.104 · 판매용 1.0.42 · 알람 바: 알람 ON인데 기기 알림이 아직 허용되지 않았으면 크게 안내 */
+    function pickupAlarmPermState() {
+      try { return ('Notification' in window) ? Notification.permission : 'unsupported'; }
+      catch (e) { return 'unsupported'; }
+    }
+    let pickupAlarmPermRendered = null;
     function renderPickupAlarmBar() {
       const on = pickupAlarmCfg.on !== false;
-      let permBtn = '';
-      try {
-        if ('Notification' in window && Notification.permission === 'default') {
-          permBtn = '<button class="pkc-mini" type="button" onclick="requestPickupAlarmPermission()">기기 알림 허용</button>';
-        }
-      } catch (e) {}
+      const perm = pickupAlarmPermState();
+      pickupAlarmPermRendered = perm;
+      let permHtml = '';
+      if (on && perm === 'default') {
+        permHtml = '<button class="pkc-perm-cta" type="button" onclick="requestPickupAlarmPermission()">🔔 기기 알림 허용하기</button>'
+          + '<div class="pkc-perm-note warn" role="note">⚠️ 이걸 눌러야 폰 알림이 울려요</div>';
+      } else if (on && perm === 'denied') {
+        permHtml = '<div class="pkc-perm-note denied" role="note">⚠️ 브라우저 설정에서 알림을 허용해 주세요</div>';
+      }
       return '<div class="pkc-alarmbar">'
         + '<button class="pkc-alarm-sw' + (on ? ' on' : '') + '" type="button" onclick="togglePickupAlarm()">'
         + (on ? '🔔 알람 ON' : '🔕 알람 OFF') + '</button>'
         + '<button class="pkc-mini" type="button" onclick="testPickupAlarm()">테스트</button>'
-        + permBtn
+        + permHtml
         + '</div>';
     }
 
     function togglePickupAlarm() {
-      pickupAlarmCfg.on = !(pickupAlarmCfg.on !== false);
+      const turningOn = !(pickupAlarmCfg.on !== false);
+      pickupAlarmCfg.on = turningOn;
       writeJSON(LS_KEYS.alarmCfg, pickupAlarmCfg);
       renderPickupSection();
-      toast(pickupAlarmCfg.on ? '시간대 알람을 켰습니다' : '시간대 알람을 껐습니다');
+      if (turningOn) {
+        toast('시간대 알람을 켰습니다');
+        requestPickupAlarmPermission({ auto: true });
+      } else {
+        toast('시간대 알람을 껐습니다');
+      }
     }
 
-    function requestPickupAlarmPermission() {
-      if (!('Notification' in window)) { toast('이 브라우저는 기기 알림을 지원하지 않습니다'); return; }
-      if (Notification.permission === 'granted') { toast('기기 알림이 이미 허용되어 있습니다'); return; }
-      if (Notification.permission === 'denied') { toast('브라우저 설정에서 이 사이트 알림을 허용해야 합니다'); return; }
+    /* 브라우저 설정에서 알림을 바꾸고 앱으로 돌아오면 버튼·안내를 바로 맞춥니다. */
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible') return;
+      if (typeof drawerLevelOpen === 'undefined' || !drawerLevelOpen) return;
+      if (typeof activeCategory === 'undefined' || activeCategory !== 'pickup') return;
+      if (typeof pickupView !== 'undefined' && pickupView === 'survey') return;
+      if (typeof pickupAlarmPermState !== 'function' || pickupAlarmPermRendered === pickupAlarmPermState()) return;
+      try { renderPickupSection(); } catch (e) {}
+    });
+
+    function requestPickupAlarmPermission(opts) {
+      const auto = !!(opts && opts.auto);
+      const perm = pickupAlarmPermState();
+      const done = function (p) {
+        if (p === 'granted') toast('기기 알림을 허용했습니다');
+        else if (p === 'denied') toast('기기 알림이 차단되어 있어요 · 브라우저 설정에서 알림을 허용해 주세요');
+        else if (!auto) toast('기기 알림이 허용되지 않았습니다');
+      };
+      if (perm === 'unsupported' || typeof Notification.requestPermission !== 'function') {
+        if (!auto) toast('이 브라우저는 기기 알림을 지원하지 않습니다');
+        return;
+      }
+      if (perm === 'granted') {
+        if (!auto) toast('기기 알림이 이미 허용되어 있습니다');
+        renderPickupSection();
+        return;
+      }
+      if (perm === 'denied') {
+        if (!auto) toast('브라우저 설정에서 이 사이트 알림을 허용해야 합니다');
+        renderPickupSection();
+        return;
+      }
       try {
-        Notification.requestPermission().then(function (p) {
-          toast(p === 'granted' ? '기기 알림을 허용했습니다' : '기기 알림이 허용되지 않았습니다');
-          renderPickupSection();
-        }).catch(function () {});
+        let settled = false;
+        const finish = function (p) {
+          if (settled) return;
+          settled = true;
+          try { renderPickupSection(); } catch (e) {}
+          done(p || pickupAlarmPermState());
+        };
+        const ret = Notification.requestPermission(function (p) { finish(p); });
+        if (ret && typeof ret.then === 'function') {
+          ret.then(function (p) { finish(p); }).catch(function () {});
+        }
       } catch (e) {}
     }
 
@@ -11801,19 +12281,43 @@
       const missing = activeStu.filter(function (x) { return !covered[x.id]; });
 
       let html = '';
+      html += '<div class="sv-switch pkc-view-switch" role="tablist" aria-label="차량표와 학부모 조사">'
+        + '<button type="button" role="tab" aria-selected="false" onclick="setPickupView(\'schedule\')">🚌 차량표</button>'
+        + '<button type="button" role="tab" aria-selected="true" class="on" onclick="setPickupView(\'survey\')">📋 학부모 조사</button>'
+        + '</div>';
       html += '<div class="pk-head"><div>'
         + '  <div class="pk-title">🚌 차량·도보 픽업</div>'
         + '  <div class="hint">학부모님이 링크로 보낸 시간·차량을 차량표에 그대로 반영합니다</div>'
         + '</div></div>';
-      html += '<div class="sv-switch">'
-        + '<button type="button" onclick="setPickupView(\'schedule\')">🚌 차량표</button>'
-        + '<button type="button" class="on" onclick="setPickupView(\'survey\')">📋 학부모 조사</button>'
-        + '</div>';
 
       if (!on) {
         html += '<div class="sv-note warn" style="margin-bottom:10px;">'
           + '☁️ <b>실시간 연동이 꺼져 있습니다.</b><br>학부모 링크로 받은 응답은 실시간 연동을 켜야 이 화면으로 모입니다.'
           + '<div class="sv-toolbar"><button class="pro-btn sm" type="button" onclick="surveyGoSync()">☁️ 실시간 연동 열기</button></div>'
+          + '</div>';
+      }
+
+      /* Patch 1.0.104 · 판매용 1.0.43 · 차량표에서 자동 반영된 시간대·위치·학생 현황 (조사 탭에서 한눈에) */
+      const schedDays = PICKUP_DAYS.filter(function (day) { return (pickupSchedule[day] || []).length; });
+      if (schedDays.length) {
+        let schedStuTotal = 0;
+        const schedDayRows = schedDays.map(function (day) {
+          const rows = [];
+          (pickupSchedule[day] || []).forEach(function (slot) {
+            (slot.locations || []).forEach(function (loc) {
+              const names = (loc.students || []).map(function (su) { return su.name; }).filter(Boolean);
+              schedStuTotal += names.length;
+              rows.push('<div class="sv-sched-row"><b>' + esc(slot.name) + '</b>'
+                + ' <span class="sv-sched-tag ' + (slot.tag === '도보' ? 'walk' : 'car') + '">' + (slot.tag === '도보' ? '도보' : '차량') + '</span>'
+                + ' ' + esc(loc.name) + ' — ' + (names.length ? esc(names.join(', ')) : '<span class="off">없음</span>') + '</div>');
+            });
+          });
+          return '<div class="sv-sched-day"><div class="sv-sched-dh">' + day + '요일</div>' + rows.join('') + '</div>';
+        }).join('');
+        html += '<div class="sv-card sv-sched-card" id="svSchedCard">'
+          + '<div class="sv-card-head"><span class="t">🚌 차량표에서 자동 반영</span><span class="rt">' + schedDays.length + '개 요일 · ' + schedStuTotal + '명 배정</span></div>'
+          + '<div class="sv-sched-days">' + schedDayRows + '</div>'
+          + '<p class="sv-note">차량표에 저장한 시간대·위치·학생이 여기와 아래 [조사 설정]의 시간대·위치 칩에 그대로 들어갑니다.</p>'
           + '</div>';
       }
 
@@ -13456,7 +13960,7 @@
       toast(s.name + ' · ' + plan.name + ' (' + won(plan.price) + ')로 배정했습니다');
     }
     function tuitionEmptyHtml(st) {
-      if (!st.total) return '<div class="empty-box">재원 수련생이 없습니다.<br>[출석체크 → 수련생·번호·휴관]에서 명단을 먼저 등록해 주세요.</div>';
+      if (!st.total) return '<div class="empty-box">재원 수련생이 없습니다.<br>[출석체크 → 수련생 등록·관리]에서 명단을 먼저 등록해 주세요.</div>';
       return '<div class="empty-box">조건에 맞는 수련생이 없습니다.<br>검색어를 지우거나 [초기화]를 눌러 주세요.</div>';
     }
     function paintTuitionFilterPills(st) {
@@ -13489,10 +13993,16 @@
       const listEl = document.getElementById('tuitionList');
       if (!statEl || !listEl) return;
       const st = tuitionStats(tuitionMonth);
-      statEl.innerHTML = '<div class="stat-box"><div class="stat-num">' + st.total + '명</div><div class="stat-lbl">대상 인원</div></div>'
-        + '<div class="stat-box ok"><div class="stat-num">' + won(st.paidAmt) + '</div><div class="stat-lbl">입금 완료 합계</div></div>'
-        + '<div class="stat-box warn"><div class="stat-num">' + st.unpaidCnt + '명</div><div class="stat-lbl">미납 인원</div></div>'
-        + '<div class="stat-box warn"><div class="stat-num">' + won(st.unpaidAmt) + '</div><div class="stat-lbl">미납 금액</div></div>';
+      /* Patch 1.0.104 · 판매용 1.0.44 · 2×2 큰 카드 → 은은한 배경의 얕은 2×2 미니 요약 바 */
+      statEl.innerHTML = '<div class="fee-sum-item"><span class="fee-sum-lbl">대상 인원</span><span class="fee-sum-val">' + st.total + '명</span></div>'
+        + '<div class="fee-sum-item ok"><span class="fee-sum-lbl">입금 완료 합계</span><span class="fee-sum-val">' + won(st.paidAmt) + '</span></div>'
+        + '<div class="fee-sum-item warn"><span class="fee-sum-lbl">미납 인원</span><span class="fee-sum-val">' + st.unpaidCnt + '명</span></div>'
+        + '<div class="fee-sum-item warn"><span class="fee-sum-lbl">미납 금액</span><span class="fee-sum-val">' + won(st.unpaidAmt) + '</span></div>';
+      /* 재원 수련생 0명이면 이름 검색·초기화·필터 칩 숨김 */
+      const searchRow = document.getElementById('tuitionSearchRow');
+      const filtersEl = document.getElementById('tuitionFilters');
+      if (searchRow) searchRow.hidden = !st.total;
+      if (filtersEl) filtersEl.hidden = !st.total;
       const rows = tuitionFilteredRows();
       listEl.innerHTML = rows.length ? rows.map(tuitionRowHtml).join('') : tuitionEmptyHtml(st);
       const hasQuery = !!String(tuitionSearchKeyword || '').trim() || tuitionFilter !== 'ALL';
@@ -14164,7 +14674,7 @@
         + '<input id="sibPickSearch" class="pk-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="이름·번호 검색..." aria-label="형제로 묶을 수련생 검색" oninput="filterSiblingPickList(this.value)" />'
         + '<div class="sib-pick-meta"><strong id="sibPickCount"></strong><span class="hint">한 수련생은 한 묶음에만</span></div>'
         + '<div class="pick-list" id="sibPickList">'
-        + (rows || '<div class="empty-box">명단이 비어 있습니다.<br>[출석체크 → 수련생·번호·휴관]에서 명단을 먼저 등록해 주세요.</div>')
+        + (rows || '<div class="empty-box">명단이 비어 있습니다.<br>[출석체크 → 수련생 등록·관리]에서 명단을 먼저 등록해 주세요.</div>')
         + '</div>'
         + '</div>'
         + '<div class="modal-actions">'
@@ -14283,20 +14793,31 @@
       const plan = tuitionStudentPlan(sid);
       toast((plan ? plan.name : '반') + ' 금액(' + won(plan ? plan.price : tuitionCfg.defaultFee) + ')을 사용합니다');
     }
+    /* Patch 1.0.104 · 판매용 1.0.44 · ⚙️ 회비 설정 · 일괄 납부 · 저장 아코디언 접기 상태 */
+    function tuitionCfgToggle(el) {
+      tuitionCfgOpen = !!(el && el.open);
+    }
     function renderTuitionTab() {
       const pane = document.getElementById('feePane');
       if (!pane) return;
       const dplan = tuitionDefaultPlan();
+      const activeCount = tuitionStats(tuitionMonth).total;
+      if (!activeCount) { tuitionSearchKeyword = ''; tuitionFilter = 'ALL'; tuitionComposing = false; }
       pane.innerHTML = '<div class="month-nav">'
         + '<button class="month-btn" type="button" onclick="shiftTuitionMonth(-1)" aria-label="이전 달">‹</button>'
         + '<div class="month-info"><strong id="tuitionMonthLabel">' + monthText(tuitionMonth) + '</strong><span class="hint">월 회비 입금·미납 현황</span></div>'
         + '<button class="month-btn" type="button" onclick="shiftTuitionMonth(1)" aria-label="다음 달">›</button>'
         + '</div>'
+        + '<div class="fee-sum-bar" id="tuitionStatGrid" role="group" aria-label="월 회비 요약"></div>'
+        + '<details class="fee-admin" id="tuitionCfgDetails"' + (tuitionCfgOpen ? ' open' : '') + ' ontoggle="tuitionCfgToggle(this)">'
+        + '<summary><span>⚙️ 회비 설정 · 일괄 납부 · 저장</span><span class="fee-admin-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5.5 9 12 15.5 18.5 9"/></svg></span></summary>'
+        + '<div class="fee-admin-body">'
         + '<div class="fee-cfg">'
         + '<div class="fee-cfg-text"><div class="fee-cfg-title">기본 회비 · ' + esc(dplan ? dplan.name : '기본 반') + '</div><div class="hint">' + esc(tuitionPlansSummary()) + '</div></div>'
         + '<div class="fee-cfg-input"><input id="tuitionDefaultFee" class="pk-input" type="number" min="0" step="1000" inputmode="numeric" value="' + Math.round(Number(dplan ? dplan.price : tuitionCfg.defaultFee) || 0) + '" onchange="saveTuitionDefaultFee(this.value)" aria-label="기본 반 월 회비" /><span class="unit">원</span></div>'
         + '</div>'
-        + '<div class="fee-tool-row" style="margin-bottom:6px;">'
+        + '<div class="hint">수련생 행에서 반을 바꾸면 이번 달부터 적용됩니다</div>'
+        + '<div class="fee-tool-row">'
         + '<button class="pro-btn ghost sm" type="button" onclick="openTuitionPlanEditor()">⚙ 반별 회비 설정</button>'
         + '<button class="pro-btn ghost sm" type="button" onclick="openSiblingGroupEditor()">👨‍👧‍👦 형제 묶기</button>'
         + '<button class="pro-btn ghost sm span2" type="button" onclick="openBatchTuitionModal()">✅ 이름 일괄 납부</button>'
@@ -14305,14 +14826,14 @@
         + '<button class="pro-btn ghost" type="button" id="tuitionExpCsv" onclick="exportTuitionCsv()">📊 엑셀 저장</button>'
         + '<button class="pro-btn ghost" type="button" id="tuitionExpPng" onclick="exportTuitionPng()">🖼️ 이미지 저장</button>'
         + '</div>'
-        + '<div class="hint" style="margin-bottom:9px;">수련생 행에서 반을 바꾸면 이번 달부터 적용됩니다</div>'
-        + '<div class="stat-grid four" id="tuitionStatGrid"></div>'
+        + '</div>'
+        + '</details>'
         + '<div class="prepay-summary" id="tuitionPrepaySummary" hidden></div>'
-        + '<div class="enroll-search mt8">'
+        + '<div class="enroll-search mt8" id="tuitionSearchRow"' + (activeCount ? '' : ' hidden') + '>'
         + '<input id="tuitionSearch" class="pk-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="이름 검색..." aria-label="월 회비 명단 이름 검색" value="' + esc(tuitionSearchKeyword) + '" />'
         + '<button class="pro-btn ghost sm" type="button" onclick="resetTuitionFilter()">초기화</button>'
         + '</div>'
-        + '<div class="enroll-filters mt8" id="tuitionFilters" role="group" aria-label="납부 상태 필터">'
+        + '<div class="enroll-filters mt8" id="tuitionFilters" role="group" aria-label="납부 상태 필터"' + (activeCount ? '' : ' hidden') + '>'
         + '<button class="filter-pill all" type="button" data-tu-filter="ALL" onclick="setTuitionFilter(\'ALL\')">전체</button>'
         + '<button class="filter-pill unpaid" type="button" data-tu-filter="unpaid" onclick="setTuitionFilter(\'unpaid\')">미납</button>'
         + '<button class="filter-pill paid" type="button" data-tu-filter="paid" onclick="setTuitionFilter(\'paid\')">납부완료</button>'
@@ -17197,6 +17718,10 @@
         + '<button class="sync-btn ghost" type="button" onclick="syncCopyLinkTap()">🔗 다른 폰 연결 링크 복사</button>'
         + (on ? '<button class="sync-btn danger" type="button" onclick="syncDisconnectTap()">연동 해제 (로컬 모드)</button>' : '')
         + '</div>';
+      /* Patch 1.0.104 · 판매용 1.0.63 · 연결 실패(오류) 상태에서는 [🔄 다시 시도]를 바로 보여 줍니다 */
+      if (info.key === 'error') {
+        html += '<div class="sync-actions"><button class="sync-btn primary" type="button" onclick="tkSyncRetry()">🔄 다시 시도</button></div>';
+      }
       html += '<details class="sync-help">'
         + '<summary>Firebase 무료 DB 만드는 법 (처음 한 번만)</summary>'
         + '<div class="body">'
@@ -17628,6 +18153,53 @@
     }
 
     /* ---------- 연결 ---------- */
+    /* Patch 1.0.104 · 판매용 1.0.63 · 서버 연동 실패 안내 + [🔄 다시 시도]
+       · 전체 연결 시도에 18초 워치독 — SDK 파일·첫 읽기 어느 단계에서 서버가 멈춰도
+         오래 기다리지 않고 실패로 끝내 [🔄 다시 시도] 안내를 띄웁니다.
+       · 버튼을 누르면 곧바로 tkpSyncConnect(true)를 다시 실행하고, 그동안 '연결 중…' 로딩 표시를 합니다. */
+    let tkSyncRetrying = false;
+    function tkSyncFailShow() {
+      if (tkpIsModalOpen()) { toast('서버에 연결하지 못했습니다 · 잠시 후 다시 시도해 주세요'); return; }
+      openModal(''
+        + '<div class="modal-head"><strong>⚠️ 서버에 연결하지 못했습니다</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<p class="hint" id="tkSyncFailMsg" style="font-size:13.5px;line-height:1.65;">서버 연동을 켜지 못했습니다.<br>인터넷 연결을 확인한 뒤 <b>🔄 다시 시도</b>를 눌러 주세요.</p>'
+        + '<p class="hint" style="font-size:12.5px;line-height:1.6;">그동안에도 이 기기에서 <b>출석 · 차량·도보 픽업 · 행사·특강 · 회비·미납 · 수련생 관리</b>는 그대로 쓰실 수 있습니다.</p>'
+        + '</div>'
+        + '<div class="modal-actions">'
+        + '<button class="pro-btn" type="button" id="tkSyncRetryBtn" onclick="tkSyncRetry()">🔄 다시 시도</button>'
+        + '<button class="pro-btn ghost" type="button" onclick="closeModal()">나중에 할게요</button>'
+        + '</div>');
+    }
+    function tkSyncRetry() {
+      if (tkSyncRetrying) return;
+      tkSyncRetrying = true;
+      const btn = document.getElementById('tkSyncRetryBtn');
+      const msg = document.getElementById('tkSyncFailMsg');
+      const restore = function (text) {
+        if (btn) { btn.disabled = false; btn.textContent = '🔄 다시 시도'; }
+        if (msg) msg.innerHTML = text;
+      };
+      if (btn) { btn.disabled = true; btn.textContent = '연결 중…'; }
+      if (msg) msg.innerHTML = '서버에 다시 연결하는 중입니다…';
+      toast('서버에 다시 연결하는 중…');
+      try {
+        if (SYNC_STATE && SYNC_STATE.status === 'connecting') { SYNC_STATE.attempt++; SYNC_STATE.status = 'error'; tkpSyncRefreshBadge(); }
+      } catch (e) {}
+      Promise.resolve().then(function () { return tkpSyncConnect(true); }).then(function (ok) {
+        tkSyncRetrying = false;
+        if (ok) {
+          if (document.getElementById('tkSyncRetryBtn')) { try { closeModal(); } catch (e) {} }
+          toast('☁️ 서버 연동을 연결했습니다');
+          return;
+        }
+        restore('서버 연동을 켜지 못했습니다.<br>인터넷 연결을 확인한 뒤 <b>🔄 다시 시도</b>를 눌러 주세요.');
+      }, function () {
+        tkSyncRetrying = false;
+        restore('서버 연동을 켜지 못했습니다.<br>인터넷 연결을 확인한 뒤 <b>🔄 다시 시도</b>를 눌러 주세요.');
+      });
+    }
     async function tkpSyncConnect(silent) {
       if (!SYNC_STATE || SYNC_STATE.status === 'connecting') return false;
       if (!syncDraft) {
@@ -17640,20 +18212,34 @@
       const attempt = ++SYNC_STATE.attempt;   /* 연동 해제·재연결이 있으면 이전 시도는 버립니다 */
       const stale = function () { return SYNC_STATE.attempt !== attempt; };
       tkpSyncSetStatus('connecting');
+      /* Patch 1.0.104 · 판매용 1.0.63 · 전체 연결 시도에 18초 워치독 */
+      let wdDone = false;
+      const wdTimer = setTimeout(function () {
+        if (wdDone || stale()) return;
+        wdDone = true;
+        SYNC_STATE.attempt++;
+        tkpSyncSetStatus('error');
+        if (!silent) { try { tkSyncFailShow(); } catch (e) {} }
+      }, 18000);
+      const end = function (val) { wdDone = true; try { clearTimeout(wdTimer); } catch (e) {} return val; };
+      const fail = function (toastMsg) {
+        if (stale()) return end(false);
+        if (wdDone) return false;
+        tkpSyncSetStatus('error');
+        if (toastMsg) toast(toastMsg);
+        /* 자동 재연결(앱 시작 시 silent) 때는 창을 띄우지 않고 배지에만 오류를 표시합니다. */
+        if (!silent) { try { tkSyncFailShow(); } catch (e) {} }
+        return end(false);
+      };
       let db = null;
       try {
         db = await tkpSyncOpenDb(v.url);
       } catch (e) {
-        if (stale()) return false;
-        tkpSyncSetStatus('error');
-        toast('Firebase 연결 파일을 받지 못했습니다 · 인터넷을 확인해 주세요');
-        return false;
+        return fail('서버 연결 파일을 받지 못했습니다 · 인터넷을 확인해 주세요');
       }
-      if (stale()) return false;
+      if (stale() || wdDone) return end(false);
       if (!db) {
-        tkpSyncSetStatus('error');
-        toast('연결하지 못했습니다 · DB 주소를 확인해 주세요');
-        return false;
+        return fail('서버에 연결하지 못했습니다 · 잠시 후 다시 시도해 주세요');
       }
       SYNC_STATE.db = db;
       const cfg = { url: v.url, code: v.code, pin: v.pin, room: tkpSyncRoomName(v.code, v.pin), on: true, at: Date.now() };
@@ -17664,35 +18250,25 @@
         const snap = await tkpSyncWithTimeout(db.ref(tkpSyncBasePath()).once('value'), 15000, 'timeout');
         snapVal = (snap && typeof snap.val === 'function') ? snap.val() : null;
       } catch (e) {
-        if (stale()) return false;
         const msg = String((e && (e.code || e.message)) || '');
-        if (/PERMISSION|permission/i.test(msg)) {
-          tkpSyncSetStatus('error');
-          toast('Firebase 규칙에서 읽기·쓰기를 허용해야 합니다 (도움말 참고)');
-        } else if (/timeout/i.test(msg)) {
-          tkpSyncSetStatus('error');
-          toast('DB 주소를 찾지 못했습니다 · 주소를 다시 확인해 주세요');
-        } else {
-          tkpSyncSetStatus('error');
-          toast('서버에 연결하지 못했습니다 · 인터넷과 DB 주소를 확인해 주세요');
-        }
-        return false;
+        if (/PERMISSION|permission/i.test(msg)) return fail('Firebase 규칙에서 읽기·쓰기를 허용해야 합니다 (도움말 참고)');
+        return fail(/timeout/i.test(msg) ? '서버 응답이 없습니다 · 잠시 후 다시 시도해 주세요' : '서버에 연결하지 못했습니다 · 인터넷을 확인해 주세요');
       }
       const serverHas = !!(snapVal && typeof snapVal === 'object' && Object.keys(snapVal).length);
-      if (stale()) return false;
+      if (stale() || wdDone) return end(false);
       if (!serverHas) {
         await tkpSyncFinish('server');
         if (!silent) toast('연결되었습니다 · 서버가 비어 있어요. [⬆ 지금 내 폰 데이터 서버로 올리기]를 눌러 주세요');
-        return true;
+        return end(true);
       }
       if (silent || !tkpSyncLocalHasData()) {
         await tkpSyncFinish('server');
-        if (!silent) toast('실시간 도장 연동이 연결되었습니다!');
-        return true;
+        if (!silent) toast('☁️ 실시간 도장 연동이 연결되었습니다');
+        return end(true);
       }
       SYNC_STATE.pendingMode = 'server';
       tkpSyncShowModeModal(tkpSyncServerSummary(snapVal));
-      return true;
+      return end(true);
     }
     async function tkpSyncFinish(mode) {
       if (!SYNC_STATE || !SYNC_STATE.db) return;
@@ -18080,6 +18656,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=7" defer></script>
+  <script src="./tour.js?v=8" defer></script>
 </body>
 </html>
