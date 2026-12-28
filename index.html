@@ -4111,8 +4111,7 @@
     .tkb-notestrip .d { width: 15px; height: 15px; border-radius: 50%; background: #2563eb; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; flex: 0 0 auto; }
     .tkb-undo-btn { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 38px; margin-bottom: 7px; border-radius: 11px; background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.35px; white-space: nowrap; cursor: pointer; }
     .tkb-undo-btn:active { transform: translateY(1px); background: #fef3c7; }
-    /* 허브 카드 — 2열 그리드 아래 가로 한 줄로 균형 */
-    .hub-card.belt { grid-column: 1 / -1; }
+    /* Patch 1.0.107 · 허브 카드 — 다른 2열 카드와 똑같은 1칸(50%) 비율 (가로 한 줄 늘이기 제거) */
     .hub-card.belt .hub-ico { background: #f1f5f9; }
     /* 좁은 폰 보정 */
     @media (max-width: 380px) {
@@ -4282,12 +4281,12 @@
                     <span class="hub-sub">수련비·도복·일할</span>
                   </span>
                 </button>
-                <!-- Patch 1.0.105 · 🥋 띠 · 줄넘기 급수 — 2열 그리드 아래 가로 한 줄 -->
+                <!-- Patch 1.0.105 · 🥋 띠 · 줄넘기 급수 — Patch 1.0.107 부터 다른 카드와 같은 2열 1칸(왼쪽) -->
                 <button class="hub-card belt" type="button" onclick="switchCategory('belt')" aria-label="🥋 띠 · 줄넘기 급수 열기">
                   <span class="hub-ico" aria-hidden="true">🥋</span>
                   <span class="hub-text">
                     <span class="hub-title">띠 · 줄넘기 급수</span>
-                    <span class="hub-sub">배정 · 출석 기준 승급</span>
+                    <span class="hub-sub">배정·출석 기준 승급</span>
                   </span>
                 </button>
               </div>
@@ -4363,7 +4362,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.106 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.107 🔄</span>
           </div>
         </div>
       </div>
