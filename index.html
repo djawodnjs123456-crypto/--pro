@@ -3811,7 +3811,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.102 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.103 🔄</span>
           </div>
         </div>
       </div>
@@ -6302,7 +6302,7 @@
       if (drawerLevelOpen) renderDrawer();
       toast('📊 학년 묶기 · ' + tkgCfgLabel());
     }
-    /* ---------- 📥 이 달 출석부 저장 (엑셀 · CSV · 바로 인쇄) ---------- */
+    /* ---------- 📥 이 달 출석부 저장 (엑셀 · 바로 인쇄) ---------- */
     function tkgMonthSaveChooser() {
       const groups = tkgMonthGroups().filter(function (g) { return g.students.length; });
       const ymd = String(selectedMonth || '').split('-');
@@ -6326,14 +6326,6 @@
         + '      <span class="png-pick-s">엑셀·한글 없이 인쇄 창 열기 · 날짜·요일·주말 음영 자동 · ○·출석계</span>'
         + '    </span>'
         + '    <span class="png-pick-go">인쇄 ›</span>'
-        + '  </button>'
-        + '  <button class="png-pick-btn csv" type="button" id="tkgSaveCsv" onclick="saveMonthlyAttendanceCSV()">'
-        + '    <span class="png-pick-ico">📋</span>'
-        + '    <span class="png-pick-txt">'
-        + '      <span class="png-pick-t">CSV 한 장 · 묶음 칸 포함</span>'
-        + '      <span class="png-pick-s">전체 수련생을 한 줄씩 · 다른 앱으로 옮길 때</span>'
-        + '    </span>'
-        + '    <span class="png-pick-go">저장 ›</span>'
         + '  </button>'
         + '</div>');
     }
@@ -18088,6 +18080,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=6" defer></script>
+  <script src="./tour.js?v=7" defer></script>
 </body>
 </html>
