@@ -556,3 +556,15 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - **📖 튜토리얼 (`tour.js?v=12`)**: 🥋 띠 · 줄넘기 급수 3단계 짧은 문구는 그대로 유지했습니다.
 - **`sw.js`** `CACHE_NAME = 'tkpro-v111'` · **`index.html`** `Patch 1.0.109 🔄` · **`tour.js?v=12`** (새 자산 없음 · `entry.html`·`install.html` 변경 없음). 판매용 `taekwoncheck-pro-sales`는 건드리지 않았습니다.
 - 검증: `tkdev_v109_live.py local` **78/78** · `live` **85/85** (CF·GH MD5 일치 · 1품›2품›3품›4품 탭 전환 · 시작 급수 11/24/36/48 자동 체크 · 개별 12급 토글 · + 1단 1탭 추가 후 `poomRanks` 22개·`poomStages` 저장 · 새로고침 유지 · 배정 필·승급 `1단10급→1단9급`·출석부 인쇄 HTML에 `1단10급` 반영 · 이름만 `유단자`(급수 없음)·중복 거부·`× 삭제` · ② `안 써요` 비우기/복원 · ③ 알약 `안 써요`↔3열 버튼 복원 · 108 저장 데이터 호환 · 390×844·360×800·1280×800 가로 넘침 0·콘솔 오류 0·튜토리얼 3단계 문구 유지). 미리보기 `downloads/tkdev-v109-poom-tabs-390.png` · `downloads/tkdev-v109-poom-add-390.png`.
+
+## 🔎 띠 · 줄넘기 설정 ②③ '안 써요' 알약 크기 키우기 (Patch 1.0.110 · v112)
+
+`🥋 띠 · 줄넘기 급수 설정`의 ② `품·단 급수`·③ `줄넘기 급수` 카드 오른쪽 위 **`안 써요`** 알약이 너무 작다는 피드백(`"아니 줄넘기 안써요가 좀 작어,"`)에 맞춰 두 알약을 중간 크기로 키웠습니다. 자리는 그대로 **카드 헤더 오른쪽 알약**(`#tkbPoomNonePill` · `#tkbRopeNonePill`)이고, 큰 2×2 버튼으로 되돌리지 않았습니다.
+
+- **`.tkb-none-pill` 크기**: `font-size: 13px; font-weight: 700;` · `padding: 6px 13px; min-height: 34px;` · `border: 1.5px solid #CBD5E1` · 글씨 `#334155` · 흰 바탕 · `white-space: nowrap`.
+  - 390×844: **69.1 × 34px** (기존 25px 높이 · 10.5px 글씨) · 360×800: **67.1 × 34px** (`padding: 6px 12px`, 글씨는 13px 유지) · 1280×800: 69.1 × 34px.
+  - 헤더(번호 + 제목 + 개수 + 알약)는 390·360·1280 모두 **한 줄** 유지 — 넘침 0 · 겹침 0 · 알약 오른쪽 끝 = 카드 안쪽 오른쪽 끝(390: 363px · 360: 333px) · 개수(390: `12개` 265.5→286.9px, `0단계` 260→286.9px)와 간격 7px.
+- **켜짐 강조 `.tkb-none-pill.on`**: 옅은 회색 대신 **`#2563EB` 파란 바탕 · 흰 글씨 · 같은 색 테두리 · 그림자**로 또렷하게 (③ 줄넘기 `안 써요`를 누르면 `0단계` + `출석부 줄넘기 칸은 빈칸으로 나와요.` · 다시 누르면 직전 모드 복귀 · ②는 `0개`로 비웠다가 다시 누르면 12개 복원).
+- **≤380px 좁은 폰 보정**: 예전 `padding: 0 7px; font-size: 10px;` 를 `padding: 6px 12px; font-size: 13px;` 로 바꿔 좁은 폰에서도 글씨가 작아지지 않습니다.
+- **`sw.js`** `CACHE_NAME = 'tkpro-v112'` · **`index.html`** `Patch 1.0.110 🔄` · **`tour.js?v=12`** (변경 없음 · `entry.html`·`install.html` 변경 없음). 판매용 `taekwoncheck-pro-sales`는 건드리지 않았습니다.
+- 검증: `tkdev_v110_live.py local` **31/31** · `live` **38/38** (CF·GH MD5 일치 · 390×844·360×800·1280×800에서 ②③ 알약 13px/700·높이 34px·padding 6px 13px·#334155 글씨·#CBD5E1 테두리·헤더 한 줄·오른쪽 정렬·가로 넘침 0·콘솔 오류 0 · ③/② 안 써요 켜짐 파란 강조·끄면 원래대로 복원·aria-pressed). 미리보기 `downloads/tkdev-v110-none-pill-390.png`.
