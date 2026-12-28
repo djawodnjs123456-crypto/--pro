@@ -3994,8 +3994,9 @@
     /* 품·단 체크박스 */
     .tkb-poombox { margin-top: 8px; background: #f8fbff; border: 1.5px solid #dbe6f3; border-radius: 12px; padding: 8px; }
     /* Patch 1.0.109 · 품·단 화살표 알약 탭 · 시작 급수 · [+ 추가] · ③ 안 써요 작은 알약 */
-    .tkb-none-pill { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; height: 25px; padding: 0 9px; border-radius: 999px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #64748b; font-family: inherit; font-size: 10.5px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; cursor: pointer; box-sizing: border-box; }
-    .tkb-none-pill.on { background: #e2e8f0; border-color: #94a3b8; color: #334155; }
+    /* Patch 1.0.110 · ②③ 안 써요 알약 — 읽기·누르기 좋은 중간 크기(13px · 최소 34px) · 켜짐은 파란 강조 */
+    .tkb-none-pill { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 6px 13px; border-radius: 999px; background: #ffffff; border: 1.5px solid #CBD5E1; color: #334155; font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.15; white-space: nowrap; cursor: pointer; box-sizing: border-box; }
+    .tkb-none-pill.on { background: #2563eb; border-color: #2563eb; color: #ffffff; font-weight: 700; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28); }
     .tkb-none-pill:active { transform: translateY(1px); }
     .tkb-ptabs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 1px; margin-top: 9px; }
     .tkb-ptab-wrap { display: inline-flex; align-items: center; }
@@ -4174,7 +4175,7 @@
       .tkb-ptab-wrap::after { width: 9px; font-size: 11px; }
       .tkb-ptab-add { padding: 0 7px; }
       .tkb-rmode { font-size: 11px; letter-spacing: -0.6px; }
-      .tkb-none-pill { padding: 0 7px; font-size: 10px; }
+      .tkb-none-pill { padding: 6px 12px; font-size: 13px; }
       .tkb-sb { font-size: 12px; letter-spacing: -0.5px; }
       .tkb-pseg .tkb-p { padding: 0 10px; }
       .tkb-cta { font-size: 15.5px; }
@@ -4417,7 +4418,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.109 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.110 🔄</span>
           </div>
         </div>
       </div>
