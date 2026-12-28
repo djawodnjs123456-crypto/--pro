@@ -14,6 +14,8 @@
  *     · 다시 보기 안내를 실제 버튼(전체 메뉴 맨 아래 '📖 튜토리얼 · 처음 사용법 안내')과 일치
  *   Patch 1.0.105 · 🥋 띠 · 줄넘기 급수 과정 추가 (① 순서 설정 · ② 묶음 배정 · ③ 출석 기준 원터치 승급)
  *     · 단계 문구(html)는 화면 상태에 따라 함수로 바꿔 보여 줄 수 있음
+ *   Patch 1.0.108 · 띠 · 줄넘기 급수 과정 3단계 문구를 짧고 쉬운 1~2줄로 줄임 (긴 설명·어려운 말 제거)
+ *     · ① 순서 설정 화면의 ② 품·단 질문 부제 · ③ 줄넘기 1탭 4버튼(안 써요 / 9급~1급 / 주니어~마스터 / 직접 적기)에 맞춤
  *
  *   과정(course)
  *     core     — 📋 수련생 등록 · 문자 연동 · 출석 (첫 실행 자동 시작 · 7단계)
@@ -721,16 +723,16 @@
     ];
   }
 
-  /* ───────────────────────── 🥋 띠 · 줄넘기 급수 과정 (Patch 1.0.105) ─────────────────────────
+  /* ───────────────────────── 🥋 띠 · 줄넘기 급수 과정 (Patch 1.0.105 · 문구 축약 Patch 1.0.108) ─────────────────────────
      3단계: ① 순서 설정 · ② 묶음 배정 · ③ 출석 기준 원터치 승급
-     · 처음 설정 전이면 ① 순서 설정 화면을, 이미 설정했으면 ② 묶음 배정 화면을 보여 줍니다.
+     · Patch 1.0.108: 단계마다 1~2줄짜리 짧은 한 문장만 보여 줍니다(어려운 말·긴 설명 없음).
      · 실제 데이터는 하나도 바꾸지 않습니다. */
   function beltSteps() {
     return [
       {
         id: 'b-order', num: 1,
         target: function () { return hubCard('belt'); },
-        html: '<b>🥋 띠 · 줄넘기 급수</b>를 눌러 보세요! <b>① 순서 설정</b> → <b>② 묶음 배정</b> → <b>③ 출석 기준 원터치 승급</b>, 딱 3화면이면 끝나요.',
+        html: '<b>아이들 띠·줄넘기 급수</b>를 한 번에 배정하고 출석 기준으로 승급하는 메뉴예요.',
         hint: '강조된 버튼을 눌러 보세요',
         onEnter: function () { goHub(); },
         onTap: function () { call('switchCategory', ['belt']); next(); }
@@ -741,12 +743,7 @@
           if (document.getElementById('tkbBeltInput')) return document.getElementById('tkbBeltInput');
           return document.getElementById('tkbSearchInput') || document.querySelector('#drawerBody .tkb-seg');
         },
-        html: function () {
-          if (document.getElementById('tkbBeltInput')) {
-            return '<b>① 순서 설정</b>이에요. 색깔띠 순서를 쉼표로 적고 <b>품·단 급수</b>는 체크만 하세요. 줄넘기 급수는 프리셋 칩을 눌러도 돼요! <b>[이 순서로 시작하기]</b>를 누르면 <b>② 묶음 배정</b>이 열려요. 거기서 급수 필·<b>학년 필</b>·<b>미지정만 보기</b>로 좁혀 한 번에 배정하고, 이름을 <b>띄어쓰기·쉼표</b>로 여러 명 적어 <b>[찾아 체크]</b>할 수도 있어요.';
-          }
-          return '<b>② 묶음 배정</b>이에요. 위에서 급수 필을 고르고, <b>학년 필</b>·<b>미지정만 보기</b>로 좁힌 뒤 아이들을 체크해 한 번에 배정해요. 이름을 <b>띄어쓰기·쉼표</b>로 여러 명 적고 <b>[찾아 체크]</b>를 누르면 한 번에 체크돼요! 오른쪽 <b>⚙️ 순서</b>로 설정을 바꿀 수 있어요.';
-        },
+        html: '<b>색깔띠·품단·줄넘기</b>를 우리 도장대로 고른 뒤 <b>[이 순서로 시작하기]</b>만 누르세요!',
         hint: '화면을 터치하면 다음으로 넘어가요',
         onEnter: function () {
           if (!document.querySelector('.hub-card.belt')) return;
@@ -767,12 +764,7 @@
           if (document.getElementById('tkbStartBtn')) return document.getElementById('tkbStartBtn');
           return hubCard('belt');
         },
-        html: function () {
-          if (document.getElementById('tkbStartBtn')) {
-            return '<b>③ 원터치 승급</b>은 <b>[이 순서로 시작하기]</b>를 누른 뒤 <b>↑ 승급</b> 탭에서 써요. <b>1달·2달·3달</b> 출석 합산과 <b>기준 횟수(예: 15회)</b>를 정하면 기준을 넘은 아이들이 <b>승급 대상</b>으로 자동 체크돼요. <b>한 단계 승급하기</b>로 한 번에 올리고, 잘못 눌렀으면 <b>↩️ 되돌리기</b>를 누르면 돼요!';
-          }
-          return '<b>③ 출석 기준 원터치 승급</b>이에요. <b>1달·2달·3달</b> 출석 합산과 <b>기준 횟수(예: 15회)</b>를 정하면 기준을 넘은 아이들이 <b>승급 대상</b>으로 자동 체크돼요. 체크를 풀면 <b>유지 · 미달</b>로 바로 넘어가고, <b>한 단계 승급하기</b>를 누른 뒤 잘못 눌렀으면 <b>↩️ 되돌리기</b>를 누르면 돼요!';
-        },
+        html: '급수를 고르고 아이들을 체크해 저장하세요. 승급은 <b>[↑ 승급]</b> 탭에서 한 번에!',
         hint: '강조된 곳을 누르면 튜토리얼이 끝나요',
         onEnter: function () {
           if (!document.querySelector('.hub-card.belt')) return;

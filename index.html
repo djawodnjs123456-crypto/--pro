@@ -4008,9 +4008,22 @@
     .tkb-cb.sm { width: 14px; height: 14px; border-radius: 4.5px; font-size: 9px; }
     .tkb-chk .tkb-cb.sm { border-width: 0; background: #2563eb; color: #ffffff; }
     .tkb-chk.off .tkb-cb.sm { background: #ffffff; border: 1.8px solid #cbd5e1; color: transparent; }
-    /* 줄넘기 프리셋 칩 */
+    /* Patch 1.0.108 · ②③ 직관 UI — 질문 부제 · 줄넘기 1탭 4버튼 */
+    .tkb-ques { margin-top: 3px; padding-left: 1px; font-size: 13.5px; font-weight: 900; color: #1d4ed8; letter-spacing: -0.35px; line-height: 1.35; word-break: keep-all; }
+    .tkb-ques-sub { margin-top: 2px; padding-left: 1px; font-size: 11.5px; font-weight: 700; color: #64748b; letter-spacing: -0.25px; line-height: 1.45; word-break: keep-all; }
+    .tkb-rmodes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 9px; }
+    .tkb-rmode { display: flex; align-items: center; justify-content: center; gap: 4px; height: 44px; padding: 0 6px; border-radius: 12px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #334155; font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: -0.4px; white-space: nowrap; cursor: pointer; box-sizing: border-box; }
+    .tkb-rmode.on { background: #2563eb; border-color: #2563eb; color: #ffffff; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28); }
+    .tkb-rmode:active { transform: translateY(1px); }
+    .tkb-rmode-ck { font-size: 11px; font-weight: 900; }
+    .tkb-custom { margin-top: 8px; padding: 9px 9px 10px; background: #f8fbff; border: 1.5px solid #dbe6f3; border-radius: 12px; }
+    .tkb-custom .tkb-rope-input { margin-top: 0; font-size: 13.5px; word-break: keep-all; overflow-wrap: normal; }
+    .tkb-custom-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .tkb-rope-none { margin-top: 9px; padding: 11px 10px; border-radius: 11px; background: #f8fafc; border: 1.5px dashed #cbd5e1; color: #64748b; font-size: 12px; font-weight: 800; letter-spacing: -0.25px; line-height: 1.4; text-align: center; word-break: keep-all; }
+    /* 줄넘기 직접 적기 안의 빠른 추가 칩 */
     .tkb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .tkb-chip { display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border-radius: 999px; background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1d4ed8; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; cursor: pointer; }
+    .tkb-custom-chips .tkb-chip { height: 28px; padding: 0 9px; font-size: 11px; }
     .tkb-chip:active { transform: translateY(1px); background: #dbeafe; }
     /* 하단 큰 파란 CTA */
     .tkb-cta { width: 100%; height: 56px; border: none; border-radius: 16px; background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%); color: #ffffff; font-family: inherit; font-size: 16.5px; font-weight: 900; letter-spacing: -0.5px; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.30); white-space: nowrap; cursor: pointer; }
@@ -4362,7 +4375,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.107 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.108 🔄</span>
           </div>
         </div>
       </div>
@@ -5006,6 +5019,14 @@
     const TKB_UNDO_KEY = 'tkp_belt_undo';
     const TKB_BELT_DEFAULT = ['흰', '노', '초', '파1', '파2', '주1', '주2', '밤1', '밤2', '보1', '보2', '빨'];
     const TKB_ROPE_DEFAULT = ['주니어', '9급', '8급', '7급', '6급', '5급', '4급', '3급', '2급', '1급', '마스터'];
+    const TKB_ROPE_NINE = ['9급', '8급', '7급', '6급', '5급', '4급', '3급', '2급', '1급'];
+    /* Patch 1.0.108 · 줄넘기 급수 1탭 4버튼 (안 써요 / 9급~1급 / 주니어~마스터 / 직접 적기) */
+    const TKB_ROPE_MODES = [
+      { id: 'none', label: '안 써요' },
+      { id: 'nine', label: '9급~1급' },
+      { id: 'all', label: '주니어~마스터' },
+      { id: 'custom', label: '직접 적기' }
+    ];
     const TKB_ROPE_CHIPS = [
       { label: '+ 9급~1급', items: ['9급', '8급', '7급', '6급', '5급', '4급', '3급', '2급', '1급'] },
       { label: '+ 주니어', items: ['주니어'] },
@@ -5283,17 +5304,32 @@
       return {
         beltText: TKB_BELT_DEFAULT.join(', '),
         ropeText: TKB_ROPE_DEFAULT.join(', '),
+        ropeMode: 'all',
+        ropeCustomText: '',
         poomSel: poomSel,
         poomOpen: { 1: true, 2: false, 3: false, 4: false }
       };
+    }
+    /* 저장된 줄넘기 목록 → 4버튼 중 어느 것과 같은지 ([] = 안 써요 · 9급~1급 · 주니어~마스터 · 나머지 = 직접 적기) */
+    function tkbRopeModeOfList(list) {
+      const clean = tkbCleanList(list, 60);
+      const sig = clean.map(tkbKey).join('|');
+      if (!clean.length) return 'none';
+      if (sig === TKB_ROPE_NINE.map(tkbKey).join('|')) return 'nine';
+      if (sig === TKB_ROPE_DEFAULT.map(tkbKey).join('|')) return 'all';
+      return 'custom';
     }
     function tkbDraftFromConfig(cfg) {
       if (!cfg) return tkbDefaultDraft();
       const poomSel = {};
       (cfg.poomRanks || []).forEach(function (lab) { poomSel[lab] = true; });
+      const ropeList = tkbCleanList(cfg.ropeOrder, 60);
+      const ropeMode = tkbRopeModeOfList(ropeList);
       return {
         beltText: (cfg.beltOrder || []).join(', '),
-        ropeText: (cfg.ropeOrder || []).join(', '),
+        ropeText: ropeList.join(', '),
+        ropeMode: ropeMode,
+        ropeCustomText: ropeMode === 'custom' ? ropeList.join(', ') : '',
         poomSel: poomSel,
         poomOpen: { 1: true, 2: false, 3: false, 4: false }
       };
@@ -5355,6 +5391,60 @@
         return html;
       }).join('');
     }
+    /* Patch 1.0.108 · 줄넘기 급수 본문 — 1탭 4버튼 · 직접 적기일 때만 입력칸 · 나머지는 깔끔한 화살표 미리보기만 */
+    function tkbRopeBodyHtml(d) {
+      const mode = d.ropeMode || 'all';
+      let html = '<div class="tkb-rmodes" role="group" aria-label="줄넘기 급수 고르기">';
+      TKB_ROPE_MODES.forEach(function (m) {
+        const on = mode === m.id;
+        html += '<button type="button" class="tkb-rmode' + (on ? ' on' : '') + '" data-rope-mode="' + m.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="tkbRopeSetMode(\'' + m.id + '\')">'
+          + (on ? '<span class="tkb-rmode-ck">✓</span>' : '') + esc(m.label) + '</button>';
+      });
+      html += '</div>';
+      if (mode === 'custom') {
+        html += '<div class="tkb-custom" id="tkbRopeCustom">'
+          + '<textarea id="tkbRopeInput" class="tkb-belt-input tkb-rope-input" rows="2" spellcheck="false" autocomplete="off" placeholder="예: 주니어, 9급, 8급, ..., 1급, 마스터" oninput="tkbSetupRopeInput(this.value)" onblur="tkbSetupRopeBlur(this)">' + esc(d.ropeText) + '</textarea>'
+          + '<div class="tkb-custom-chips">' + TKB_ROPE_CHIPS.map(function (c, i) {
+              return '<button type="button" class="tkb-chip" data-rope-chip="' + i + '" onclick="tkbRopeChip(' + i + ')">' + esc(c.label) + '</button>';
+            }).join('') + '</div>'
+          + '</div>';
+      }
+      if (mode === 'none') {
+        html += '<div class="tkb-rope-none" id="tkbRopePreview">출석부 줄넘기 칸은 빈칸으로 나와요.</div>';
+        return html;
+      }
+      html += '<div class="tkb-prev-lbl">이렇게 순서가 잡혀요</div>'
+        + '<div class="tkb-prev-wrap tkb-rope-prev" id="tkbRopePreview">' + tkbRopePreviewHtml(d.ropeText) + '</div>';
+      return html;
+    }
+    function tkbRopeSetMode(mode) {
+      const d = tkbUi.draft;
+      if (!d) return;
+      if (mode === 'custom') {
+        if (d.ropeCustomText) d.ropeText = d.ropeCustomText;
+        else if (d.ropeMode === 'none') d.ropeText = '';
+        else d.ropeText = tkbParseText(d.ropeText, 60).join(', ');
+      } else {
+        if (d.ropeMode === 'custom') d.ropeCustomText = d.ropeText;
+        if (mode === 'none') d.ropeText = '';
+        else if (mode === 'nine') d.ropeText = TKB_ROPE_NINE.join(', ');
+        else if (mode === 'all') d.ropeText = TKB_ROPE_DEFAULT.join(', ');
+      }
+      d.ropeMode = mode;
+      tkbRepaintRope();
+      if (mode === 'custom') {
+        const inp = document.getElementById('tkbRopeInput');
+        if (inp) { try { inp.focus(); } catch (e) {} }
+      }
+    }
+    function tkbRepaintRope() {
+      const d = tkbUi.draft;
+      if (!d) return;
+      const body = document.getElementById('tkbRopeBody');
+      if (body) body.innerHTML = tkbRopeBodyHtml(d);
+      const cnt = document.getElementById('tkbRopeCnt');
+      if (cnt) cnt.textContent = tkbParseText(d.ropeText, 60).length + '단계';
+    }
     function tkbSetupHtml() {
       const d = tkbUi.draft || tkbDefaultDraft();
       return '<div class="tkb-root tkb-setup-root">'
@@ -5366,18 +5456,16 @@
         + '  <div class="tkb-prev-wrap" id="tkbBeltPreview">' + tkbBeltPreviewHtml(d.beltText) + '</div>'
         + '  <div class="tkb-prev-sum" id="tkbBeltSummary">' + tkbSetupSummaryHtml(d) + '</div>'
         + '</section>'
-        + '<section class="tkb-card">'
-        + '  <div class="tkb-cardh"><span class="tkb-step">2</span><span class="tkb-cardt">품·단 급수</span><span class="tkb-cardhelp">(체크만 하세요!)</span></div>'
+        + '<section class="tkb-card" id="tkbPoomCard">'
+        + '  <div class="tkb-cardh"><span class="tkb-step">2</span><span class="tkb-cardt">품·단 급수</span></div>'
+        + '  <div class="tkb-ques">우리 도장은 품 안에 몇 급부터 쓰시나요?</div>'
+        + '  <div class="tkb-ques-sub">예) 1품이 12급~1급이면 \'전체 선택\', 11급부터면 12급만 빼기!</div>'
         + '  <div id="tkbPoomWrap">' + tkbPoomBoxHtml(d) + '</div>'
         + '</section>'
-        + '<section class="tkb-card">'
+        + '<section class="tkb-card" id="tkbRopeCard">'
         + '  <div class="tkb-cardh"><span class="tkb-step">3</span><span class="tkb-cardt">줄넘기 급수</span><span class="tkb-grow"></span><span class="tkb-cardcnt" id="tkbRopeCnt">' + tkbParseText(d.ropeText, 60).length + '단계</span></div>'
-        + '  <div class="tkb-chips">' + TKB_ROPE_CHIPS.map(function (c, i) {
-            return '<button type="button" class="tkb-chip" data-rope-chip="' + i + '" onclick="tkbRopeChip(' + i + ')">' + esc(c.label) + '</button>';
-          }).join('') + '</div>'
-        + '  <textarea id="tkbRopeInput" class="tkb-belt-input tkb-rope-input" rows="2" spellcheck="false" autocomplete="off" placeholder="예: 주니어, 9급, 8급, ..., 1급, 마스터" oninput="tkbSetupRopeInput(this.value)">' + esc(d.ropeText) + '</textarea>'
-        + '  <div class="tkb-prev-lbl">이렇게 순서가 잡혀요</div>'
-        + '  <div class="tkb-prev-wrap tkb-rope-prev" id="tkbRopePreview">' + tkbRopePreviewHtml(d.ropeText) + '</div>'
+        + '  <div class="tkb-ques">줄넘기 급수 쓰시나요?</div>'
+        + '  <div id="tkbRopeBody">' + tkbRopeBodyHtml(d) + '</div>'
         + '</section>'
         + '</div>';
     }
@@ -5405,10 +5493,23 @@
     function tkbSetupRopeInput(v) {
       if (!tkbUi.draft) tkbUi.draft = tkbDefaultDraft();
       tkbUi.draft.ropeText = String(v == null ? '' : v);
+      if (tkbUi.draft.ropeMode === 'custom') tkbUi.draft.ropeCustomText = tkbUi.draft.ropeText;
       const prev = document.getElementById('tkbRopePreview');
       if (prev) prev.innerHTML = tkbRopePreviewHtml(tkbUi.draft.ropeText);
       const cnt = document.getElementById('tkbRopeCnt');
       if (cnt) cnt.textContent = tkbParseText(tkbUi.draft.ropeText, 60).length + '단계';
+    }
+    /* 입력칸을 벗어나면 뒤쪽 쉼표·중복을 정리 (예: '마스터,' → '마스터') */
+    function tkbSetupRopeBlur(el) {
+      if (!tkbUi.draft || !el) return;
+      const clean = tkbParseText(el.value, 60).join(', ');
+      if (el.value !== clean) el.value = clean;
+      tkbUi.draft.ropeText = clean;
+      if (tkbUi.draft.ropeMode === 'custom') tkbUi.draft.ropeCustomText = clean;
+      const prev = document.getElementById('tkbRopePreview');
+      if (prev) prev.innerHTML = tkbRopePreviewHtml(clean);
+      const cnt = document.getElementById('tkbRopeCnt');
+      if (cnt) cnt.textContent = tkbParseText(clean, 60).length + '단계';
     }
     function tkbRopeChip(idx) {
       const chip = TKB_ROPE_CHIPS[Number(idx)];
@@ -5425,6 +5526,7 @@
       });
       if (!added) { toast('이미 목록에 다 들어 있어요'); return; }
       tkbUi.draft.ropeText = list.join(', ');
+      if (tkbUi.draft.ropeMode === 'custom') tkbUi.draft.ropeCustomText = tkbUi.draft.ropeText;
       const inp = document.getElementById('tkbRopeInput');
       if (inp) inp.value = tkbUi.draft.ropeText;
       const prev = document.getElementById('tkbRopePreview');
@@ -20335,6 +20437,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=10" defer></script>
+  <script src="./tour.js?v=11" defer></script>
 </body>
 </html>
