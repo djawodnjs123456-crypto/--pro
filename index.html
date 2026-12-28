@@ -1852,16 +1852,19 @@
     #tkgPrintRoot .ps-when { font-size: 11px; font-weight: 800; color: #1e293b; margin-left: auto; }
     #tkgPrintRoot .ps-meta { font-size: 9.5px; font-weight: 700; color: #475569; }
     #tkgPrintRoot .ps-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-    #tkgPrintRoot .ps-table col.c-no { width: 4.2%; }
-    #tkgPrintRoot .ps-table col.c-name { width: 11%; }
-    #tkgPrintRoot .ps-table col.c-day { width: 2.55%; }
-    #tkgPrintRoot .ps-table col.c-tot { width: 5.3%; }
+    #tkgPrintRoot .ps-table col.c-no { width: 3.6%; }
+    #tkgPrintRoot .ps-table col.c-name { width: 9.4%; }
+    #tkgPrintRoot .ps-table col.c-belt { width: 5.8%; }
+    #tkgPrintRoot .ps-table col.c-rope { width: 6.4%; }
+    #tkgPrintRoot .ps-table col.c-day { width: 2.26%; }
+    #tkgPrintRoot .ps-table col.c-tot { width: 4.6%; }
     #tkgPrintRoot .ps-table th, #tkgPrintRoot .ps-table td { border: 1px solid #cbd5e1; text-align: center; vertical-align: middle; padding: 0; font-size: 9.5px; line-height: 1.25; font-weight: 500; color: #1e293b; background: #fff; }
     #tkgPrintRoot .ps-table thead th { background: #eff6ff; color: #1e3a8a; font-weight: 900; height: 17px; }
     #tkgPrintRoot .ps-table thead tr.ps-wd td { background: #edf4fe; color: #334155; font-weight: 800; height: 15px; font-size: 9px; }
-    #tkgPrintRoot .ps-table th.c-no, #tkgPrintRoot .ps-table th.c-name, #tkgPrintRoot .ps-table th.c-tot { background: #eff6ff; font-weight: 900; color: #1e3a8a; }
+    #tkgPrintRoot .ps-table th.c-no, #tkgPrintRoot .ps-table th.c-name, #tkgPrintRoot .ps-table th.c-belt, #tkgPrintRoot .ps-table th.c-rope, #tkgPrintRoot .ps-table th.c-tot { background: #eff6ff; font-weight: 900; color: #1e3a8a; }
     #tkgPrintRoot .ps-table tbody td { height: 20px; }
     #tkgPrintRoot .ps-table td.nm { font-weight: 800; font-size: 10.5px; white-space: nowrap; overflow: hidden; word-break: keep-all; }
+    #tkgPrintRoot .ps-table td.belt, #tkgPrintRoot .ps-table td.rope { font-weight: 800; font-size: 8.6px; white-space: nowrap; overflow: hidden; color: #334155; }
     #tkgPrintRoot .ps-table td.mk { color: #1d4ed8; font-size: 11px; font-weight: 700; }
     #tkgPrintRoot .ps-table td.tot { font-weight: 900; font-size: 10px; color: #111827; }
     #tkgPrintRoot .ps-table .sat { background: #edf1f5 !important; }
@@ -3903,6 +3906,172 @@
       body.kr-mode #krKeypad { padding: 8px; gap: 6px; }
       #krKeypad .key-btn { border-radius: 14px; }
     }
+  <style id="tk-belt-css">
+    /* =========================================================
+       🥋 띠 · 줄넘기 급수 (Patch 1.0.105)
+       순서 설정(①) → 묶음 배정(②) → 원터치 승급(③)
+       기존 파란 PRO 색·둥근 카드 토큰을 그대로 씁니다.
+       ========================================================= */
+    #drawerFoot[hidden] { display: none !important; }
+    .tkb-foot { flex: 0 0 auto; padding: 10px 0 2px; background: #ffffff; box-shadow: 0 -8px 16px rgba(15, 23, 42, 0.05); }
+    .tkb-root { padding-top: 10px; padding-bottom: 8px; display: flex; flex-direction: column; gap: 11px; color: #0f172a; letter-spacing: -0.2px; }
+    .tkb-assign-list, .tkb-promote { display: flex; flex-direction: column; gap: 9px; }
+    .tkb-card { background: #ffffff; border: 1.5px solid #cfe0f5; border-radius: 16px; padding: 12px 12px 13px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.06); }
+    .tkb-cardh { display: flex; align-items: center; gap: 7px; min-height: 24px; }
+    .tkb-step { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 8px; background: #dbeafe; color: #1d4ed8; font-size: 12px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
+    .tkb-cardt { font-size: 15px; font-weight: 900; letter-spacing: -0.45px; color: #0f172a; white-space: nowrap; }
+    .tkb-cardhelp { font-size: 11.5px; font-weight: 800; color: #64748b; letter-spacing: -0.3px; white-space: nowrap; }
+    .tkb-cardcnt { font-size: 11px; font-weight: 800; color: #64748b; white-space: nowrap; }
+    .tkb-grow { flex: 1 1 auto; }
+    .tkb-helper { margin-top: 4px; padding-left: 1px; font-size: 12px; font-weight: 700; color: #64748b; letter-spacing: -0.25px; }
+    .tkb-belt-input { display: block; width: 100%; min-height: 52px; margin-top: 8px; padding: 8px 11px; border: 1.6px solid #2563eb; border-radius: 12px; background: #ffffff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); font-family: inherit; font-size: 14.5px; font-weight: 800; color: #0f172a; line-height: 1.42; letter-spacing: -0.3px; resize: none; outline: none; box-sizing: border-box; }
+    .tkb-rope-input { border-color: #cbd5e1; box-shadow: none; }
+    .tkb-rope-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .tkb-prev-lbl { margin-top: 9px; padding-left: 1px; font-size: 11px; font-weight: 800; color: #94a3b8; letter-spacing: -0.2px; }
+    .tkb-prev-wrap { margin-top: 5px; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 2px; }
+    .tkb-prev-empty { font-size: 11.5px; font-weight: 700; color: #94a3b8; }
+    .tkb-ppill { display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 7px 0 5px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #ffffff; font-size: 11px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; }
+    .tkb-ppill.nodot { padding-left: 7px; }
+    .tkb-parrow { display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 24px; font-size: 10px; font-weight: 900; color: #94a3b8; line-height: 1; }
+    .tkb-prev-sum { margin-top: 7px; font-size: 10.5px; font-weight: 800; color: #64748b; letter-spacing: -0.2px; line-height: 1.4; }
+    /* 스마트 색깔 점 — ● 한 색 · ◐ 반반(두 색) · 색 단어가 없으면 점 없음 */
+    .tkb-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: 0 0 auto; box-sizing: border-box; }
+    .tkb-dot.w { background: #ffffff; box-shadow: inset 0 0 0 1.4px #94a3b8; }
+    .tkb-dot.split.whitehalf { box-shadow: inset 0 0 0 1.2px #94a3b8; }
+    /* 품·단 체크박스 */
+    .tkb-poombox { margin-top: 8px; background: #f8fbff; border: 1.5px solid #dbe6f3; border-radius: 12px; padding: 8px; }
+    .tkb-poomrow { display: flex; align-items: center; gap: 5px; min-height: 28px; }
+    .tkb-poomname { flex: 0 0 auto; font-size: 14px; font-weight: 900; color: #0f172a; letter-spacing: -0.4px; white-space: nowrap; }
+    .tkb-poomcnt { flex: 1 1 auto; min-width: 0; font-size: 10px; font-weight: 800; color: #5b6b82; letter-spacing: -0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tkb-dsep { display: inline-block; margin: 0 2px; color: #94a3b8; }
+    .tkb-mini { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 2px; height: 25px; padding: 0 6px; border-radius: 8px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #475569; font-family: inherit; font-size: 10px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; cursor: pointer; }
+    .tkb-mini.on { background: #dbeafe; border-color: #93c5fd; color: #1d4ed8; }
+    .tkb-chkgrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin-top: 7px; }
+    .tkb-chk { display: flex; align-items: center; justify-content: center; gap: 2px; height: 32px; padding: 0 1px; border-radius: 9px; background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1e3a8a; font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; cursor: pointer; }
+    .tkb-chk.off { background: #ffffff; border-color: #cbd5e1; color: #64748b; }
+    /* 공용 체크 표식 */
+    .tkb-cb { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 6px; border: 1.8px solid #cbd5e1; background: #ffffff; color: transparent; font-size: 12px; font-weight: 900; line-height: 1; box-sizing: border-box; }
+    .tkb-cb.on { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .tkb-cb.sm { width: 14px; height: 14px; border-radius: 4.5px; font-size: 9px; }
+    .tkb-chk .tkb-cb.sm { border-width: 0; background: #2563eb; color: #ffffff; }
+    .tkb-chk.off .tkb-cb.sm { background: #ffffff; border: 1.8px solid #cbd5e1; color: transparent; }
+    /* 줄넘기 프리셋 칩 */
+    .tkb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tkb-chip { display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border-radius: 999px; background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1d4ed8; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; cursor: pointer; }
+    .tkb-chip:active { transform: translateY(1px); background: #dbeafe; }
+    /* 하단 큰 파란 CTA */
+    .tkb-cta { width: 100%; height: 56px; border: none; border-radius: 16px; background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%); color: #ffffff; font-family: inherit; font-size: 16.5px; font-weight: 900; letter-spacing: -0.5px; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.30); white-space: nowrap; cursor: pointer; }
+    .tkb-cta:active { transform: translateY(1px); }
+    .tkb-cta:disabled { opacity: 0.42; box-shadow: none; cursor: default; }
+    .tkb-order-btn { display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 10px; background: #334155; color: #ffffff; border: none; border-radius: 11px; font-family: inherit; font-size: 12px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; cursor: pointer; }
+    .tkb-order-btn:active { transform: translateY(1px); }
+    /* 화면 ② 3분할 스위처 */
+    .tkb-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 5px; background: #e8eef7; border: 1.5px solid #d5e0ee; border-radius: 14px; }
+    .tkb-segtab { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding: 8px 4px; border: none; border-radius: 10px; background: transparent; color: #475569; font-family: inherit; font-size: 14.5px; font-weight: 900; letter-spacing: -0.45px; white-space: nowrap; cursor: pointer; }
+    .tkb-segtab.on { background: #2563eb; color: #ffffff; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28); }
+    /* 급수 가로 스크롤 필 */
+    .tkb-strip { position: relative; margin: 0 -14px; }
+    .tkb-strip-scroll { display: flex; gap: 6px; overflow-x: auto; padding: 2px 14px; align-items: center; white-space: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .tkb-strip-scroll::-webkit-scrollbar { display: none; }
+    .tkb-strip::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 42px; pointer-events: none; z-index: 1; background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, #ffffff 78%); }
+    .tkb-strip-arrow { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 50%; z-index: 2; background: #ffffff; border: 1.5px solid #cbd5e1; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14); display: flex; align-items: center; justify-content: center; color: #475569; font-family: inherit; font-size: 17px; font-weight: 900; line-height: 1; padding-bottom: 2px; cursor: pointer; }
+    .tkb-strip-arrow[hidden] { display: none; }
+    .tkb-bpill { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 11px; border-radius: 999px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #334155; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.35px; white-space: nowrap; cursor: pointer; }
+    .tkb-bpill.on { background: #2563eb; border-color: #2563eb; color: #ffffff; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28); }
+    .tkb-bpill .tkb-dot { width: 11px; height: 11px; }
+    .tkb-bpill .tkb-cnt { display: inline-flex; align-items: center; justify-content: center; height: 19px; min-width: 21px; padding: 0 5px; border-radius: 999px; background: #fee2e2; color: #b91c1c; font-size: 10.5px; font-weight: 900; margin-left: 1px; }
+    .tkb-bpill.on .tkb-cnt { background: #ffffff; color: #b91c1c; }
+    /* 검색줄 + 찾아 체크 */
+    .tkb-searchrow { display: flex; align-items: center; gap: 6px; }
+    .tkb-search { flex: 1 1 auto; min-width: 0; height: 42px; padding: 0 10px; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 12px; color: #0f172a; font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: -0.3px; outline: none; box-sizing: border-box; }
+    .tkb-search::placeholder { color: #94a3b8; }
+    .tkb-search:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .tkb-findbtn { flex: 0 0 auto; height: 42px; padding: 0 11px; border: none; border-radius: 12px; background: #2563eb; color: #ffffff; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.35px; white-space: nowrap; cursor: pointer; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.22); }
+    .tkb-findbtn:active { transform: translateY(1px); }
+    .tkb-findinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 7px 9px; border-radius: 11px; background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1e40af; font-size: 11.5px; font-weight: 800; line-height: 1.4; letter-spacing: -0.25px; }
+    .tkb-findinfo b { font-weight: 900; }
+    .tkb-findinfo .tkb-fi-miss { color: #b45309; }
+    .tkb-findinfo .tkb-fi-homo { color: #6d28d9; }
+    .tkb-findinfo .tkb-fi-x { margin-left: auto; width: 22px; height: 22px; border-radius: 7px; border: none; background: #ffffff; color: #475569; font-weight: 900; cursor: pointer; }
+    /* 학년 필터 필 */
+    .tkb-gradestrip { display: flex; gap: 5px; overflow-x: auto; margin: 0 -14px; padding: 2px 14px; white-space: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .tkb-gradestrip::-webkit-scrollbar { display: none; }
+    .tkb-gpill { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; height: 30px; padding: 0 10px; border-radius: 999px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #475569; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; cursor: pointer; }
+    .tkb-gpill.on { background: #2563eb; border-color: #2563eb; color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.24); }
+    .tkb-gpill .n { font-size: 10px; font-weight: 800; opacity: 0.75; }
+    /* 상태 줄 */
+    .tkb-status { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 30px; padding: 0 1px; }
+    .tkb-selcnt { font-size: 12.5px; font-weight: 900; color: #1d4ed8; letter-spacing: -0.35px; white-space: nowrap; }
+    .tkb-status-r { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .tkb-onlyunbtn { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 8px 0 6px; border-radius: 9px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #475569; font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; cursor: pointer; }
+    .tkb-onlyunbtn.on { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .tkb-selallbtn { height: 30px; padding: 0 8px; border-radius: 9px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #334155; font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; cursor: pointer; }
+    /* 학생 줄 */
+    .tkb-list { display: flex; flex-direction: column; gap: 7px; }
+    .tkb-srow { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 60px; padding: 7px 10px; background: #ffffff; border: 1.5px solid #e1e9f2; border-radius: 14px; font-family: inherit; text-align: left; cursor: pointer; box-sizing: border-box; }
+    .tkb-srow.on { background: #eff6ff; border-color: #93c5fd; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08); }
+    .tkb-srow.rev { border-style: dashed; border-color: #93c5fd; }
+    .tkb-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+    .tkb-nmline { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
+    .tkb-nm { font-size: 15.5px; font-weight: 900; color: #0f172a; letter-spacing: -0.45px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tkb-gd { font-size: 11.5px; font-weight: 700; color: #64748b; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tkb-badge { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px; border-radius: 999px; font-size: 11.5px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155; box-sizing: border-box; }
+    .tkb-badge .tkb-dot { width: 9px; height: 9px; }
+    .tkb-badge.none { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; border-style: dashed; }
+    .tkb-badge.muted { background: #ffffff; border-color: #e2e8f0; color: #94a3b8; }
+    .tkb-empty { padding: 26px 12px; text-align: center; font-size: 13px; font-weight: 800; color: #64748b; line-height: 1.65; letter-spacing: -0.3px; word-break: keep-all; }
+    .tkb-empty span { font-size: 12px; font-weight: 700; color: #94a3b8; }
+    /* 화면 ③ 승급 */
+    .tkb-ptoggle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; padding: 4px; background: #eef3f9; border: 1.5px solid #d5e0ee; border-radius: 12px; }
+    .tkb-ptab { display: flex; align-items: center; justify-content: center; min-height: 36px; padding: 6px 4px; border: none; border-radius: 9px; background: transparent; color: #475569; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.35px; white-space: nowrap; cursor: pointer; }
+    .tkb-ptab.on { background: #2563eb; color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28); }
+    .tkb-ctrl { padding: 12px 12px 11px; display: flex; flex-direction: column; gap: 10px; }
+    .tkb-ctrlrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 38px; }
+    .tkb-ctrllbl-col { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .tkb-ctrllbl { font-size: 13px; font-weight: 900; color: #334155; letter-spacing: -0.4px; white-space: nowrap; }
+    .tkb-range { font-size: 10px; font-weight: 800; color: #94a3b8; letter-spacing: -0.2px; white-space: nowrap; }
+    .tkb-pseg { display: flex; gap: 3px; padding: 3px; background: #eef3f9; border: 1.5px solid #d5e0ee; border-radius: 12px; }
+    .tkb-pseg .tkb-p { display: flex; align-items: center; justify-content: center; height: 33px; padding: 0 13px; border: none; border-radius: 9px; background: transparent; color: #475569; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; cursor: pointer; }
+    .tkb-pseg .tkb-p.on { background: #2563eb; color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28); }
+    .tkb-steppercol { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+    .tkb-stepper { display: flex; align-items: center; gap: 5px; }
+    .tkb-stbtn { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #ffffff; display: flex; align-items: center; justify-content: center; font-family: inherit; font-size: 19px; font-weight: 900; color: #1d4ed8; line-height: 1; cursor: pointer; padding: 0; }
+    .tkb-stval { width: 52px; height: 34px; padding: 0 2px; text-align: center; font-family: inherit; font-size: 17px; font-weight: 900; color: #0f172a; letter-spacing: -0.5px; border: 1.5px solid #cbd5e1; border-radius: 9px; background: #ffffff; box-sizing: border-box; outline: none; -moz-appearance: textfield; }
+    .tkb-stval:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .tkb-stval::-webkit-inner-spin-button, .tkb-stval::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .tkb-stunit { font-size: 12px; font-weight: 800; color: #475569; letter-spacing: -0.3px; white-space: nowrap; }
+    .tkb-tinynote { font-size: 10px; font-weight: 800; color: #94a3b8; letter-spacing: -0.2px; white-space: nowrap; padding-right: 22px; }
+    .tkb-split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tkb-sb { display: flex; align-items: center; justify-content: center; gap: 5px; height: 48px; padding: 0 4px; border-radius: 13px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #64748b; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.45px; white-space: nowrap; cursor: pointer; box-sizing: border-box; }
+    .tkb-sb.on { background: #dcfce7; border-color: #10b981; color: #065f46; box-shadow: 0 3px 8px rgba(16, 185, 129, 0.20); }
+    .tkb-ico-ok { width: 17px; height: 17px; border-radius: 6px; background: #10b981; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; font-size: 10px; font-weight: 900; }
+    .tkb-sb:not(.on) .tkb-ico-ok { background: #cbd5e1; }
+    .tkb-ico-pause { width: 17px; height: 17px; border-radius: 6px; background: #e2e8f0; color: #64748b; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; font-size: 9px; font-weight: 900; }
+    .tkb-prow { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 58px; padding: 7px 10px; background: #ffffff; border: 1.5px solid #dbe6f3; border-radius: 14px; font-family: inherit; text-align: left; cursor: pointer; box-sizing: border-box; }
+    .tkb-prow .tkb-nm { font-size: 15px; }
+    .tkb-prow .tkb-sub { font-size: 11.5px; font-weight: 700; color: #64748b; letter-spacing: -0.3px; white-space: nowrap; line-height: 1.25; }
+    .tkb-prow .tkb-info { gap: 1px; }
+    .tkb-nextpill { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; height: 30px; padding: 0 9px; border-radius: 999px; background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1d4ed8; font-size: 12px; font-weight: 900; letter-spacing: -0.35px; white-space: nowrap; }
+    .tkb-nextpill .tkb-dot { width: 9px; height: 9px; }
+    .tkb-nextpill .ar { color: #60a5fa; font-size: 11px; font-weight: 900; margin: 0 1px; }
+    .tkb-notestrip { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 32px; padding: 6px 10px; border-radius: 11px; background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1e40af; font-size: 11.5px; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; margin-top: 2px; }
+    .tkb-notestrip .d { width: 15px; height: 15px; border-radius: 50%; background: #2563eb; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; flex: 0 0 auto; }
+    .tkb-undo-btn { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 38px; margin-bottom: 7px; border-radius: 11px; background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.35px; white-space: nowrap; cursor: pointer; }
+    .tkb-undo-btn:active { transform: translateY(1px); background: #fef3c7; }
+    /* 허브 카드 — 2열 그리드 아래 가로 한 줄로 균형 */
+    .hub-card.belt { grid-column: 1 / -1; }
+    .hub-card.belt .hub-ico { background: #f1f5f9; }
+    /* 좁은 폰 보정 */
+    @media (max-width: 380px) {
+      .tkb-segtab { font-size: 13.5px; }
+      .tkb-cardt { font-size: 14px; }
+      .tkb-poomcnt { font-size: 9.5px; }
+      .tkb-mini { padding: 0 5px; font-size: 9.5px; }
+      .tkb-chk { font-size: 10.5px; }
+      .tkb-sb { font-size: 12px; letter-spacing: -0.5px; }
+      .tkb-pseg .tkb-p { padding: 0 10px; }
+      .tkb-cta { font-size: 15.5px; }
+    }
   </style>
 </head>
 <body>
@@ -4060,6 +4229,14 @@
                     <span class="hub-sub">수련비·도복·일할</span>
                   </span>
                 </button>
+                <!-- Patch 1.0.105 · 🥋 띠 · 줄넘기 급수 — 2열 그리드 아래 가로 한 줄 -->
+                <button class="hub-card belt" type="button" onclick="switchCategory('belt')" aria-label="🥋 띠 · 줄넘기 급수 열기">
+                  <span class="hub-ico" aria-hidden="true">🥋</span>
+                  <span class="hub-text">
+                    <span class="hub-title">띠 · 줄넘기 급수</span>
+                    <span class="hub-sub">배정 · 출석 기준 승급</span>
+                  </span>
+                </button>
               </div>
             </section>
             <section class="hub-section" aria-label="학부모 · 홍보">
@@ -4133,7 +4310,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.104 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.105 🔄</span>
           </div>
         </div>
       </div>
@@ -4143,6 +4320,7 @@
           <!-- Patch 1.0.104 · 판매용 1.0.40처럼 닫기 ✕는 메인 관리 메뉴(허브)에만 -->
           <button class="back-btn" type="button" onclick="goDrawerHub()">← 전체 메뉴</button>
           <strong class="level-title" id="drawerLevelTitle">📋 출석체크</strong>
+          <span class="level-right" id="drawerLevelRight"></span>
         </div>
         <!-- Patch 1.0.104 · 판매용 1.0.65 · 출석 4탭 (모바일 2×2 세그먼트 · 💬 문자 연동·💾 백업은 메인 메뉴 카드에서) -->
         <div class="drawer-tabs att-tabs" id="drawerTabs">
@@ -4154,6 +4332,7 @@
           </div>
         </div>
         <div class="drawer-body" id="drawerBody"></div>
+        <div id="drawerFoot" class="tkb-foot" hidden></div>
       </div>
     </div>
   </div>
@@ -4209,7 +4388,8 @@
       tuitionCfg: 'tkp_tuition_cfg_v1',
       gearFees: 'tkp_gear_v1',
       calcCfg: 'tkp_calc_cfg_v1',
-      gradePromoYear: 'tkp_grade_promo_year_v1'
+      gradePromoYear: 'tkp_grade_promo_year_v1',
+      beltConfig: 'tkp_belt_config'
     };
     const WD = ['일', '월', '화', '수', '목', '금', '토'];
     const BELTS = ['흰띠', '노랑띠', '주황띠', '초록띠', '파랑띠', '보라띠', '갈색띠', '빨강띠', '품띠', '검정띠'];
@@ -4387,6 +4567,7 @@
         name: String(s.name || '').trim() || ('수련생' + (i + 1)),
         belt: String(s.belt || '흰띠'),
         nextBelt: String(s.nextBelt || ''),
+        ropeLevel: String(s.ropeLevel || ''),
         grade: String(s.grade || ''),
         phone: String(s.phone || ''),
         phone2: String(s.phone2 || ''),
@@ -4761,6 +4942,1072 @@
     /* 일할 계산기: 1일 금액·일수·추가/할인 금액을 기억합니다. */
     let calcCfg = normalizeCalcCfg(readJSON(LS_KEYS.calcCfg, null));
 
+    /* =========================================================
+       🥋 띠 · 줄넘기 급수 (Patch 1.0.105)
+       · 저장: 명단의 s.belt(기존 그대로) · s.ropeLevel(새 선택 칸) + 순서 설정 tkp_belt_config
+       · ① 순서 설정 → ② 묶음 배정(급수 필 + 학년 필 + 여러 이름 찾아 체크) → ③ 출석 기준 원터치 승급
+       · 어떤 값도 기존 백업 형식을 깨지 않습니다(없는 필드는 빈 값).
+       ========================================================= */
+    const TKB_CFG_KEY = 'tkp_belt_config';
+    const TKB_UNDO_KEY = 'tkp_belt_undo';
+    const TKB_BELT_DEFAULT = ['흰', '노', '초', '파1', '파2', '주1', '주2', '밤1', '밤2', '보1', '보2', '빨'];
+    const TKB_ROPE_DEFAULT = ['주니어', '9급', '8급', '7급', '6급', '5급', '4급', '3급', '2급', '1급', '마스터'];
+    const TKB_ROPE_CHIPS = [
+      { label: '+ 9급~1급', items: ['9급', '8급', '7급', '6급', '5급', '4급', '3급', '2급', '1급'] },
+      { label: '+ 주니어', items: ['주니어'] },
+      { label: '+ 1~3단', items: ['1단', '2단', '3단'] },
+      { label: '+ 마스터', items: ['마스터'] }
+    ];
+    const TKB_POOM = [
+      { poom: 1, n: 12 },
+      { poom: 2, n: 24 },
+      { poom: 3, n: 36 },
+      { poom: 4, n: 48 }
+    ];
+    /* 색깔 단어 사전 — 흰·노·초·파·주·밤·보·빨·검 (한 글자) */
+    const TKB_COLORS = {
+      '흰': { dot: '#FFFFFF', bg: '#FFFFFF', bd: '#94a3b8', tx: '#334155', white: true },
+      '노': { dot: '#FACC15', bg: '#FEF08A', bd: '#EAB308', tx: '#713F12' },
+      '초': { dot: '#22C55E', bg: '#BBF7D0', bd: '#22C55E', tx: '#14532D' },
+      '파': { dot: '#2563EB', bg: '#DBEAFE', bd: '#60A5FA', tx: '#1E3A8A' },
+      '주': { dot: '#F97316', bg: '#FFEDD5', bd: '#FB923C', tx: '#7C2D12' },
+      '밤': { dot: '#78350F', bg: '#F6E7D5', bd: '#A16207', tx: '#451A03' },
+      '보': { dot: '#7C3AED', bg: '#F3E8FF', bd: '#A855F7', tx: '#581C87' },
+      '빨': { dot: '#EF4444', bg: '#FEE2E2', bd: '#DC2626', tx: '#7F1D1D' },
+      '검': { dot: '#111827', bg: '#E5E7EB', bd: '#111827', tx: '#111827' }
+    };
+    const TKB_COLOR_KEYS = ['흰', '노', '초', '파', '주', '밤', '보', '빨', '검'];
+
+    function tkbKey(v) {
+      let t = String(v == null ? '' : v).replace(/\s+/g, '').replace(/띠$/, '').toLowerCase();
+      t = t.replace(/^(하양|하얀|흰)/, '흰')
+        .replace(/^(노랑|노란)/, '노')
+        .replace(/^(초록|초록빛)/, '초')
+        .replace(/^(파랑|파란)/, '파')
+        .replace(/^(주황|주황빛)/, '주')
+        .replace(/^(밤색|갈색)/, '밤')
+        .replace(/^(보라)/, '보')
+        .replace(/^(빨강|빨간)/, '빨')
+        .replace(/^(검정|검은)/, '검');
+      return t;
+    }
+    /* 글자에서 색깔 단어를 만나는 순서대로(중복 없이) 찾습니다 */
+    function tkbColorsOf(label) {
+      const s = String(label == null ? '' : label);
+      const out = [];
+      for (let i = 0; i < s.length; i++) {
+        const c = s.charAt(i);
+        if (TKB_COLORS[c] && out.indexOf(c) < 0) out.push(c);
+      }
+      return out;
+    }
+    /* 스마트 색깔 점 — 한 색이면 ● · 두 색이면 반반 ◐(linear-gradient) · 색 단어가 없으면 점 없음('') */
+    function tkbBeltDotHtml(label) {
+      const cols = tkbColorsOf(label);
+      if (!cols.length) return '';
+      if (cols.length === 1) {
+        const c1 = TKB_COLORS[cols[0]];
+        if (c1.white) return '<span class="tkb-dot w"></span>';
+        return '<span class="tkb-dot" style="background:' + c1.dot + '"></span>';
+      }
+      const c1 = TKB_COLORS[cols[0]];
+      const c2 = TKB_COLORS[cols[1]];
+      const edge = (c1.white || c2.white) ? ' whitehalf' : '';
+      return '<span class="tkb-dot split' + edge + '" style="background:linear-gradient(90deg,' + c1.dot + ' 0 50%,' + c2.dot + ' 50% 100%)"></span>';
+    }
+    function tkbPreviewPill(label) {
+      const cols = tkbColorsOf(label);
+      let style = 'background:#ffffff;border-color:#cbd5e1;color:#334155';
+      if (cols.length === 1) {
+        const c1 = TKB_COLORS[cols[0]];
+        style = 'background:' + c1.bg + ';border-color:' + c1.bd + ';color:' + c1.tx;
+      }
+      const dot = tkbBeltDotHtml(label);
+      return '<span class="tkb-ppill' + (dot ? '' : ' nodot') + '" style="' + style + '">' + dot + esc(label) + '</span>';
+    }
+
+    /* ---------- 목록 · 품·단 순서 ---------- */
+    function tkbCleanList(arr, maxLen) {
+      const out = [], seen = {};
+      (Array.isArray(arr) ? arr : []).forEach(function (x) {
+        const t = String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, 20);
+        if (!t) return;
+        const k = tkbKey(t);
+        if (seen[k]) return;
+        seen[k] = true;
+        out.push(t);
+      });
+      return out.slice(0, maxLen || 80);
+    }
+    function tkbParseText(text, maxLen) {
+      return tkbCleanList(String(text == null ? '' : text).split(/[,，\n\r]+/), maxLen);
+    }
+    function tkbPoomLabel(p, g) { return p + '품' + g + '급'; }
+    function tkbPoomRankIndex(label) {
+      const m = String(label || '').match(/^([1-4])품(\d{1,2})급$/);
+      if (!m) return 9999;
+      const p = Number(m[1]), g = Number(m[2]);
+      if (g < 1 || g > 12 * p) return 9999;
+      return (p - 1) * 120 + (12 * p - g);   /* 1품12급=0 → 1품1급=11 → 2품24급=12 … 4품1급 마지막 */
+    }
+    function tkbNormalizeConfig(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const beltOrder = tkbCleanList(raw.beltOrder, 60);
+      const ropeOrder = tkbCleanList(raw.ropeOrder, 60);
+      const poomRanks = [];
+      const seen = {};
+      (Array.isArray(raw.poomRanks) ? raw.poomRanks : []).forEach(function (x) {
+        const m = String(x || '').match(/^([1-4])품(\d{1,2})급$/);
+        if (!m) return;
+        const p = Number(m[1]), g = Number(m[2]);
+        if (g < 1 || g > 12 * p) return;
+        const lab = tkbPoomLabel(p, g);
+        if (seen[lab]) return;
+        seen[lab] = true;
+        poomRanks.push(lab);
+      });
+      poomRanks.sort(function (a, b) { return tkbPoomRankIndex(a) - tkbPoomRankIndex(b); });
+      if (!beltOrder.length && !poomRanks.length) return null;
+      return {
+        v: 1,
+        configured: true,
+        beltOrder: beltOrder,
+        poomRanks: poomRanks,
+        ropeOrder: ropeOrder,
+        updatedAt: Number(raw.updatedAt) || 0
+      };
+    }
+
+    let beltConfig = tkbNormalizeConfig(readJSON(TKB_CFG_KEY, null));
+    let tkbLastUndo = readJSON(TKB_UNDO_KEY, null);
+    let tkbUi = {
+      screen: 'setup',          /* 'setup' | 'assign' */
+      setupMode: false,         /* ⚙️ 순서로 들어온 편집인지 */
+      setupReturnTab: 'belt',
+      draft: null,
+      assignTab: 'belt',        /* 'belt' | 'rope' | 'promote' */
+      assignLevelBelt: null,    /* null = 아직 안 고름(첫 급수) · '' = 미지정 */
+      assignLevelRope: null,
+      gradeFilter: 'ALL',
+      onlyUnassigned: true,
+      search: '',
+      selection: {},
+      matchReveal: {},
+      findInfo: null,
+      stripScroll: 0,
+      promoteMode: 'belt',
+      promotePeriod: 1,
+      promoteThreshold: 15,
+      promoteOverride: {},
+      promoteSplit: 'target'
+    };
+
+    function tkbStudentById(id) {
+      for (let i = 0; i < students.length; i++) if (String(students[i].id) === String(id)) return students[i];
+      return null;
+    }
+    function tkbLadder(tab) {
+      if (!beltConfig || !beltConfig.configured) return [];
+      if (tab === 'rope') return (beltConfig.ropeOrder || []).slice();
+      return (beltConfig.beltOrder || []).concat(beltConfig.poomRanks || []);
+    }
+    function tkbRawLevel(s, tab) {
+      return String((tab === 'rope' ? s.ropeLevel : s.belt) || '').trim();
+    }
+    /* 순서 설정에 있는 급수면 그 표준 이름, 없으면 '' (미지정) */
+    function tkbMatchedLevel(s, tab) {
+      const raw = tkbRawLevel(s, tab);
+      if (!raw) return '';
+      const ladder = tkbLadder(tab);
+      const k = tkbKey(raw);
+      for (let i = 0; i < ladder.length; i++) if (tkbKey(ladder[i]) === k) return ladder[i];
+      return '';
+    }
+    /* 동명이인 A/B/C 정렬용 — 설정한 띠 순서에서 높을수록 큰 값, 순서에 없거나 미지정은 -1 */
+    function tkpBeltRankScore(belt) {
+      if (!beltConfig || !beltConfig.configured) return -1;
+      const ladder = (beltConfig.beltOrder || []).concat(beltConfig.poomRanks || []);
+      const k = tkbKey(belt);
+      if (!k) return -1;
+      for (let i = 0; i < ladder.length; i++) if (tkbKey(ladder[i]) === k) return i;
+      return -1;
+    }
+    function tkbUnassignedCount(tab) {
+      let n = 0;
+      (Array.isArray(students) ? students : []).forEach(function (s) { if (!tkbMatchedLevel(s, tab)) n++; });
+      return n;
+    }
+    function tkbLevelCounts(tab) {
+      const by = {}, ladder = tkbLadder(tab);
+      ladder.forEach(function (lv) { by[lv] = 0; });
+      let un = 0;
+      (Array.isArray(students) ? students : []).forEach(function (s) {
+        const m = tkbMatchedLevel(s, tab);
+        if (m) by[m] = (by[m] || 0) + 1; else un++;
+      });
+      return { unassigned: un, byLevel: by };
+    }
+    function tkbRo(word) {
+      const s = String(word || '');
+      if (!s) return '로';
+      const code = s.charCodeAt(s.length - 1);
+      if (code < 0xAC00 || code > 0xD7A3) return '로';
+      const jong = (code - 0xAC00) % 28;
+      return (jong === 0 || jong === 8) ? '로' : '으로';
+    }
+
+    /* ---------- 화면 진입 · 머리말 ---------- */
+    function tkbOnEnter() {
+      tkbUi.setupMode = false;
+      tkbUi.setupReturnTab = 'belt';
+      tkbUi.selection = {};
+      tkbUi.matchReveal = {};
+      tkbUi.findInfo = null;
+      tkbUi.search = '';
+      tkbUi.gradeFilter = 'ALL';
+      tkbUi.stripScroll = 0;
+      tkbUi.promoteOverride = {};
+      tkbUi.promoteSplit = 'target';
+      tkbUi.assignLevelBelt = null;
+      tkbUi.assignLevelRope = null;
+      if (!beltConfig || !beltConfig.configured) {
+        tkbUi.screen = 'setup';
+        tkbUi.assignTab = 'belt';
+        tkbUi.draft = tkbDefaultDraft();
+      } else {
+        tkbUi.screen = 'assign';
+        tkbUi.assignTab = 'belt';
+        tkbUi.onlyUnassigned = tkbUnassignedCount('belt') > 0;
+      }
+    }
+    function tkbSyncHeader() {
+      const titleEl = document.getElementById('drawerLevelTitle');
+      const rightEl = document.getElementById('drawerLevelRight');
+      const isSetup = tkbUi.screen === 'setup';
+      if (titleEl) titleEl.textContent = isSetup ? '🥋 띠 · 줄넘기 급수 설정' : '🥋 띠 · 줄넘기 급수';
+      if (rightEl) rightEl.innerHTML = isSetup ? '' : '<button class="tkb-order-btn" type="button" id="tkbOrderBtn" onclick="tkbOpenSetup()">⚙️ 순서</button>';
+    }
+    function tkbOpenSetup() {
+      if (activeCategory !== 'belt') return;
+      tkbUi.setupReturnTab = (tkbUi.screen === 'assign') ? tkbUi.assignTab : 'belt';
+      tkbUi.setupMode = true;
+      tkbUi.draft = tkbDraftFromConfig(beltConfig);
+      tkbUi.screen = 'setup';
+      renderBeltSection();
+      const body = document.getElementById('drawerBody');
+      if (body) body.scrollTop = 0;
+    }
+    function renderBeltSection() {
+      const body = document.getElementById('drawerBody');
+      if (!body) return;
+      if (!tkbUi.draft && tkbUi.screen === 'setup') tkbUi.draft = tkbDraftFromConfig(beltConfig);
+      const foot = document.getElementById('drawerFoot');
+      if (tkbUi.screen === 'setup') {
+        body.innerHTML = tkbSetupHtml();
+        if (foot) { foot.hidden = false; foot.innerHTML = tkbSetupFootHtml(); }
+      } else {
+        body.innerHTML = tkbAssignHtml();
+        if (foot) { foot.hidden = false; foot.innerHTML = tkbAssignFootHtml(); }
+        const strip = document.getElementById('tkbStripScroll');
+        if (strip) {
+          try { strip.scrollLeft = tkbUi.stripScroll || 0; } catch (e) {}
+          requestAnimationFrame(function () {
+            try {
+              const el = document.getElementById('tkbStripScroll');
+              if (el) { el.scrollLeft = tkbUi.stripScroll || 0; tkbSyncStripArrow(); }
+            } catch (e) {}
+          });
+        }
+      }
+      tkbSyncHeader();
+    }
+
+    /* ---------- 화면 ① 순서 설정 ---------- */
+    function tkbDefaultDraft() {
+      const poomSel = {};
+      for (let g = 12; g >= 1; g--) poomSel[tkbPoomLabel(1, g)] = true;
+      return {
+        beltText: TKB_BELT_DEFAULT.join(', '),
+        ropeText: TKB_ROPE_DEFAULT.join(', '),
+        poomSel: poomSel,
+        poomOpen: { 1: true, 2: false, 3: false, 4: false }
+      };
+    }
+    function tkbDraftFromConfig(cfg) {
+      if (!cfg) return tkbDefaultDraft();
+      const poomSel = {};
+      (cfg.poomRanks || []).forEach(function (lab) { poomSel[lab] = true; });
+      return {
+        beltText: (cfg.beltOrder || []).join(', '),
+        ropeText: (cfg.ropeOrder || []).join(', '),
+        poomSel: poomSel,
+        poomOpen: { 1: true, 2: false, 3: false, 4: false }
+      };
+    }
+    function tkbBeltPreviewHtml(text) {
+      const list = tkbParseText(text, 60);
+      if (!list.length) return '<span class="tkb-prev-empty">띠 이름을 적으면 여기에 색깔 순서가 보여요</span>';
+      return list.map(function (lb, i) {
+        return (i ? '<span class="tkb-parrow">›</span>' : '') + tkbPreviewPill(lb);
+      }).join('');
+    }
+    function tkbRopePreviewHtml(text) {
+      const list = tkbParseText(text, 60);
+      if (!list.length) return '<span class="tkb-prev-empty">줄넘기 급수를 적으면 여기에 순서가 보여요</span>';
+      return list.map(function (lb, i) {
+        return (i ? '<span class="tkb-parrow">›</span>' : '') + '<span class="tkb-ppill nodot">' + esc(lb) + '</span>';
+      }).join('');
+    }
+    function tkbDraftPoomRanks(d) {
+      const out = [];
+      TKB_POOM.forEach(function (gr) {
+        for (let g = gr.n; g >= 1; g--) {
+          const lab = tkbPoomLabel(gr.poom, g);
+          if (d && d.poomSel && d.poomSel[lab]) out.push(lab);
+        }
+      });
+      return out;
+    }
+    function tkbSetupSummaryHtml(d) {
+      const beltN = tkbParseText(d.beltText, 60).length;
+      const poomN = tkbDraftPoomRanks(d).length;
+      if (!poomN) return '품·단을 체크하면 색깔띠 뒤에 이어져요 (지금 ' + beltN + '단계)';
+      return '+ 품·단 ' + poomN + '개가 색깔띠 뒤에 이어져요 (총 ' + (beltN + poomN) + '단계)';
+    }
+    function tkbPoomBoxHtml(d) {
+      return TKB_POOM.map(function (gr) {
+        const p = gr.poom, n = gr.n;
+        let selCount = 0;
+        for (let g = 1; g <= n; g++) if (d.poomSel && d.poomSel[tkbPoomLabel(p, g)]) selCount++;
+        const open = !!(d.poomOpen && d.poomOpen[p]);
+        const allOn = selCount === n;
+        let html = '<div class="tkb-poombox' + (open ? ' open' : '') + '" data-poom-box="' + p + '">'
+          + '<div class="tkb-poomrow">'
+          + '<span class="tkb-poomname">' + p + '품</span>'
+          + '<span class="tkb-poomcnt" data-poom-cnt="' + p + '">' + n + '급~1급<span class="tkb-dsep">·</span>' + selCount + '개 선택됨</span>'
+          + '<button type="button" class="tkb-mini' + (allOn ? ' on' : '') + '" data-poom-all="' + p + '" onclick="tkbPoomAll(' + p + ')">' + (allOn ? '✓ ' : '') + '전체 선택</button>'
+          + '<button type="button" class="tkb-mini" data-poom-fold="' + p + '" onclick="tkbPoomFold(' + p + ')" aria-expanded="' + (open ? 'true' : 'false') + '">' + (open ? '접기 ▴' : '펼치기 ▾') + '</button>'
+          + '</div>';
+        if (open) {
+          html += '<div class="tkb-chkgrid">';
+          for (let g = n; g >= 1; g--) {
+            const lab = tkbPoomLabel(p, g);
+            const on = !!(d.poomSel && d.poomSel[lab]);
+            html += '<button type="button" class="tkb-chk' + (on ? '' : ' off') + '" data-poom="' + lab + '" onclick="tkbPoomToggle(' + p + ',' + g + ')" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="tkb-cb sm' + (on ? ' on' : '') + '">✓</span><span>' + g + '급</span></button>';
+          }
+          html += '</div>';
+        }
+        html += '</div>';
+        return html;
+      }).join('');
+    }
+    function tkbSetupHtml() {
+      const d = tkbUi.draft || tkbDefaultDraft();
+      return '<div class="tkb-root tkb-setup-root">'
+        + '<section class="tkb-card">'
+        + '  <div class="tkb-cardh"><span class="tkb-step">1</span><span class="tkb-cardt">색깔띠 순서</span></div>'
+        + '  <div class="tkb-helper">쉼표(,)로 순서대로 적어 주세요 (5초면 끝!)</div>'
+        + '  <textarea id="tkbBeltInput" class="tkb-belt-input" rows="2" spellcheck="false" autocomplete="off" placeholder="예: 흰, 노, 초, 파1, 파2, 주1, 주2, 밤1, 밤2, 보1, 보2, 빨" oninput="tkbSetupBeltInput(this.value)">' + esc(d.beltText) + '</textarea>'
+        + '  <div class="tkb-prev-lbl">이렇게 순서가 잡혀요</div>'
+        + '  <div class="tkb-prev-wrap" id="tkbBeltPreview">' + tkbBeltPreviewHtml(d.beltText) + '</div>'
+        + '  <div class="tkb-prev-sum" id="tkbBeltSummary">' + tkbSetupSummaryHtml(d) + '</div>'
+        + '</section>'
+        + '<section class="tkb-card">'
+        + '  <div class="tkb-cardh"><span class="tkb-step">2</span><span class="tkb-cardt">품·단 급수</span><span class="tkb-cardhelp">(체크만 하세요!)</span></div>'
+        + '  <div id="tkbPoomWrap">' + tkbPoomBoxHtml(d) + '</div>'
+        + '</section>'
+        + '<section class="tkb-card">'
+        + '  <div class="tkb-cardh"><span class="tkb-step">3</span><span class="tkb-cardt">줄넘기 급수</span><span class="tkb-grow"></span><span class="tkb-cardcnt" id="tkbRopeCnt">' + tkbParseText(d.ropeText, 60).length + '단계</span></div>'
+        + '  <div class="tkb-chips">' + TKB_ROPE_CHIPS.map(function (c, i) {
+            return '<button type="button" class="tkb-chip" data-rope-chip="' + i + '" onclick="tkbRopeChip(' + i + ')">' + esc(c.label) + '</button>';
+          }).join('') + '</div>'
+        + '  <textarea id="tkbRopeInput" class="tkb-belt-input tkb-rope-input" rows="2" spellcheck="false" autocomplete="off" placeholder="예: 주니어, 9급, 8급, ..., 1급, 마스터" oninput="tkbSetupRopeInput(this.value)">' + esc(d.ropeText) + '</textarea>'
+        + '  <div class="tkb-prev-lbl">이렇게 순서가 잡혀요</div>'
+        + '  <div class="tkb-prev-wrap tkb-rope-prev" id="tkbRopePreview">' + tkbRopePreviewHtml(d.ropeText) + '</div>'
+        + '</section>'
+        + '</div>';
+    }
+    function tkbSetupFootHtml() {
+      return '<button type="button" class="tkb-cta" id="tkbStartBtn" onclick="tkbSaveSetup()">이 순서로 시작하기</button>';
+    }
+    function tkbRepaintSetupBits() {
+      const d = tkbUi.draft;
+      if (!d) return;
+      const wrap = document.getElementById('tkbPoomWrap');
+      if (wrap) wrap.innerHTML = tkbPoomBoxHtml(d);
+      const sum = document.getElementById('tkbBeltSummary');
+      if (sum) sum.innerHTML = tkbSetupSummaryHtml(d);
+      const prev = document.getElementById('tkbBeltPreview');
+      if (prev) prev.innerHTML = tkbBeltPreviewHtml(d.beltText);
+    }
+    function tkbSetupBeltInput(v) {
+      if (!tkbUi.draft) tkbUi.draft = tkbDefaultDraft();
+      tkbUi.draft.beltText = String(v == null ? '' : v);
+      const prev = document.getElementById('tkbBeltPreview');
+      if (prev) prev.innerHTML = tkbBeltPreviewHtml(tkbUi.draft.beltText);
+      const sum = document.getElementById('tkbBeltSummary');
+      if (sum) sum.innerHTML = tkbSetupSummaryHtml(tkbUi.draft);
+    }
+    function tkbSetupRopeInput(v) {
+      if (!tkbUi.draft) tkbUi.draft = tkbDefaultDraft();
+      tkbUi.draft.ropeText = String(v == null ? '' : v);
+      const prev = document.getElementById('tkbRopePreview');
+      if (prev) prev.innerHTML = tkbRopePreviewHtml(tkbUi.draft.ropeText);
+      const cnt = document.getElementById('tkbRopeCnt');
+      if (cnt) cnt.textContent = tkbParseText(tkbUi.draft.ropeText, 60).length + '단계';
+    }
+    function tkbRopeChip(idx) {
+      const chip = TKB_ROPE_CHIPS[Number(idx)];
+      if (!chip || !tkbUi.draft) return;
+      const list = tkbParseText(tkbUi.draft.ropeText, 60);
+      const seen = {};
+      list.forEach(function (x) { seen[tkbKey(x)] = true; });
+      let added = 0;
+      chip.items.forEach(function (it) {
+        if (seen[tkbKey(it)]) return;
+        seen[tkbKey(it)] = true;
+        list.push(it);
+        added++;
+      });
+      if (!added) { toast('이미 목록에 다 들어 있어요'); return; }
+      tkbUi.draft.ropeText = list.join(', ');
+      const inp = document.getElementById('tkbRopeInput');
+      if (inp) inp.value = tkbUi.draft.ropeText;
+      const prev = document.getElementById('tkbRopePreview');
+      if (prev) prev.innerHTML = tkbRopePreviewHtml(tkbUi.draft.ropeText);
+      const cnt = document.getElementById('tkbRopeCnt');
+      if (cnt) cnt.textContent = list.length + '단계';
+    }
+    function tkbPoomToggle(p, g) {
+      const d = tkbUi.draft;
+      if (!d) return;
+      const lab = tkbPoomLabel(Number(p), Number(g));
+      if (!d.poomSel) d.poomSel = {};
+      if (d.poomSel[lab]) delete d.poomSel[lab]; else d.poomSel[lab] = true;
+      tkbRepaintSetupBits();
+    }
+    function tkbPoomAll(p) {
+      const d = tkbUi.draft;
+      if (!d) return;
+      p = Number(p);
+      const gr = TKB_POOM.filter(function (x) { return x.poom === p; })[0];
+      if (!gr) return;
+      if (!d.poomSel) d.poomSel = {};
+      let selCount = 0;
+      for (let g = 1; g <= gr.n; g++) if (d.poomSel[tkbPoomLabel(p, g)]) selCount++;
+      const turnOn = selCount < gr.n;
+      for (let g = 1; g <= gr.n; g++) {
+        const lab = tkbPoomLabel(p, g);
+        if (turnOn) d.poomSel[lab] = true; else delete d.poomSel[lab];
+      }
+      tkbRepaintSetupBits();
+    }
+    function tkbPoomFold(p) {
+      const d = tkbUi.draft;
+      if (!d) return;
+      p = Number(p);
+      if (!d.poomOpen) d.poomOpen = {};
+      d.poomOpen[p] = !d.poomOpen[p];
+      tkbRepaintSetupBits();
+    }
+    function tkbSaveSetup() {
+      const d = tkbUi.draft;
+      if (!d) return;
+      const beltOrder = tkbParseText(d.beltText, 60);
+      const ropeOrder = tkbParseText(d.ropeText, 60);
+      const poomRanks = tkbDraftPoomRanks(d);
+      if (!beltOrder.length && !poomRanks.length) {
+        toast('색깔띠 순서를 한 개 이상 적어 주세요');
+        const inp = document.getElementById('tkbBeltInput');
+        if (inp) inp.focus();
+        return;
+      }
+      const cfg = { v: 1, configured: true, beltOrder: beltOrder, poomRanks: poomRanks, ropeOrder: ropeOrder, updatedAt: Date.now() };
+      beltConfig = cfg;
+      writeJSON(TKB_CFG_KEY, cfg);
+      try { tkpNameTagSig = ''; } catch (e) {}   /* 띠 순서가 바뀌면 동명이인 A/B/C 순서를 다시 계산 */
+      const backTab = (tkbUi.setupMode && (tkbUi.setupReturnTab === 'promote' || tkbUi.setupReturnTab === 'rope')) ? tkbUi.setupReturnTab : 'belt';
+      tkbUi.screen = 'assign';
+      tkbUi.setupMode = false;
+      tkbUi.assignTab = backTab;
+      tkbUi.assignLevelBelt = null;
+      tkbUi.assignLevelRope = null;
+      tkbUi.selection = {};
+      tkbUi.matchReveal = {};
+      tkbUi.findInfo = null;
+      tkbUi.search = '';
+      tkbUi.gradeFilter = 'ALL';
+      tkbUi.stripScroll = 0;
+      tkbUi.promoteOverride = {};
+      tkbUi.promoteSplit = 'target';
+      if (backTab !== 'promote') tkbUi.onlyUnassigned = tkbUnassignedCount(backTab) > 0;
+      renderBeltSection();
+      const body = document.getElementById('drawerBody');
+      if (body) body.scrollTop = 0;
+      toast('🥋 띠·줄넘기 순서를 저장했습니다');
+    }
+
+    /* ---------- 화면 ② 묶음 배정 ---------- */
+    function tkbAssignLevelFor(tab) {
+      const ladder = tkbLadder(tab);
+      let lv = (tab === 'rope') ? tkbUi.assignLevelRope : tkbUi.assignLevelBelt;
+      if (lv === null || lv === undefined) {
+        lv = ladder.length ? ladder[0] : '';
+        if (tab === 'rope') tkbUi.assignLevelRope = lv; else tkbUi.assignLevelBelt = lv;
+        return lv;
+      }
+      if (lv !== '' && ladder.indexOf(lv) < 0) {
+        lv = ladder.length ? ladder[0] : '';
+        if (tab === 'rope') tkbUi.assignLevelRope = lv; else tkbUi.assignLevelBelt = lv;
+      }
+      return lv;
+    }
+    function tkbSelectedIds() {
+      return Object.keys(tkbUi.selection).filter(function (id) {
+        return !!tkbUi.selection[id] && !!tkbStudentById(id);
+      });
+    }
+    function tkbAssignVisible(tab) {
+      const onlyUn = !!tkbUi.onlyUnassigned;
+      const gf = tkbUi.gradeFilter;
+      const tokens = String(tkbUi.search || '').toLowerCase().split(/[,\n\r]+|\s+/).map(function (t) { return t.replace(/\s+/g, ''); }).filter(Boolean);
+      return students.filter(function (s) {
+        if (tkbUi.matchReveal[s.id]) return true;
+        if (onlyUn && tkbMatchedLevel(s, tab)) return false;
+        if (gf !== 'ALL') {
+          if (tkgGradeBuckets(s).indexOf(gf) < 0) return false;
+        }
+        if (tokens.length) {
+          const hay = (String(s.name || '') + ' ' + tkpDisplayName(s) + ' ' + String(s.grade || '') + ' ' + tkgGradeText(s.grade) + ' ' + String(s.belt || '') + ' ' + String(s.ropeLevel || '')).replace(/\s+/g, '').toLowerCase();
+          let hit = false;
+          for (let i = 0; i < tokens.length; i++) if (hay.indexOf(tokens[i]) >= 0) { hit = true; break; }
+          if (!hit) return false;
+        }
+        return true;
+      });
+    }
+    function tkbLevelBadgeHtml(label, tab, muted) {
+      if (!label) return '<span class="tkb-badge none">미지정</span>';
+      const dot = tab === 'belt' ? tkbBeltDotHtml(label) : '';
+      return '<span class="tkb-badge' + (muted ? ' muted' : '') + '"' + (muted ? ' title="순서 설정에 없는 값"' : '') + '>' + dot + '<span>' + esc(label) + '</span></span>';
+    }
+    function tkbStripHtml(tab) {
+      const ladder = tkbLadder(tab);
+      const counts = tkbLevelCounts(tab);
+      const cur = tkbAssignLevelFor(tab);
+      const un = counts.unassigned;
+      let html = '<div class="tkb-strip">'
+        + '<div class="tkb-strip-scroll" id="tkbStripScroll" onscroll="tkbOnStripScroll(this)">'
+        + '<button type="button" class="tkb-bpill' + (cur === '' ? ' on' : '') + '" data-level="" aria-pressed="' + (cur === '' ? 'true' : 'false') + '" onclick="tkbAssignPickLevel(this.dataset.level)">'
+        + '<span class="tkb-dot" style="background:#cbd5e1"></span>미지정<span class="tkb-cnt">' + un + '</span></button>';
+      html += ladder.map(function (lv) {
+        const dot = tab === 'belt' ? tkbBeltDotHtml(lv) : '';
+        return '<button type="button" class="tkb-bpill' + (cur === lv ? ' on' : '') + '" data-level="' + esc(lv) + '" aria-pressed="' + (cur === lv ? 'true' : 'false') + '" onclick="tkbAssignPickLevel(this.dataset.level)">' + dot + esc(lv) + '</button>';
+      }).join('');
+      html += '</div>'
+        + '<button type="button" class="tkb-strip-arrow" id="tkbStripArrow" onclick="tkbScrollStrip()" aria-label="급수 더 보기">›</button>'
+        + '</div>';
+      return html;
+    }
+    function tkbGradePillsData() {
+      const counts = {};
+      (Array.isArray(students) ? students : []).forEach(function (s) {
+        tkgGradeBuckets(s).forEach(function (b) { counts[b] = (counts[b] || 0) + 1; });
+      });
+      const order = ['유치부', '초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3', '성인', '줄넘기'];
+      const out = [];
+      order.forEach(function (b) { if (counts[b]) out.push({ key: b, label: b, count: counts[b] }); });
+      if (counts[TKG_OTHER]) out.push({ key: TKG_OTHER, label: '기타', count: counts[TKG_OTHER] });
+      return { total: students.length, list: out };
+    }
+    function tkbGradeStripHtml() {
+      const data = tkbGradePillsData();
+      const gf = tkbUi.gradeFilter;
+      let html = '<div class="tkb-gradestrip" aria-label="학년 필터">';
+      html += '<button type="button" class="tkb-gpill' + (gf === 'ALL' ? ' on' : '') + '" data-grade="ALL" aria-pressed="' + (gf === 'ALL' ? 'true' : 'false') + '" onclick="tkbPickGrade(this.dataset.grade)">전체<span class="n">' + data.total + '</span></button>';
+      html += data.list.map(function (g) {
+        const on = gf === g.key;
+        return '<button type="button" class="tkb-gpill' + (on ? ' on' : '') + '" data-grade="' + esc(g.key) + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="tkbPickGrade(this.dataset.grade)">' + esc(g.label) + '<span class="n">' + g.count + '</span></button>';
+      }).join('');
+      html += '</div>';
+      return html;
+    }
+    function tkbFindInfoHtml() {
+      const fi = tkbUi.findInfo;
+      if (!fi) return '';
+      let parts = '';
+      if (fi.matched > 0) parts += '<b>✅ ' + fi.matched + '명 자동 체크 완료!</b>';
+      else parts += '<b>일치하는 이름이 없어요</b>';
+      if (fi.homonyms && fi.homonyms.length) parts += '<span class="tkb-fi-homo">동명이인: ' + esc(fi.homonyms.join(', ')) + ' 모두 체크</span>';
+      if (fi.missing && fi.missing.length) parts += '<span class="tkb-fi-miss">없는 이름: ' + esc(fi.missing.join(', ')) + '</span>';
+      return '<div class="tkb-findinfo" id="tkbFindInfo">' + parts + '<button type="button" class="tkb-fi-x" onclick="tkbClearFindInfo()" aria-label="찾은 결과 닫기">✕</button></div>';
+    }
+    function tkbListWrapHtml(tab) {
+      const vis = tkbAssignVisible(tab);
+      const selCnt = tkbSelectedIds().length;
+      const allOn = vis.length > 0 && vis.every(function (s) { return !!tkbUi.selection[s.id]; });
+      let html = '<div class="tkb-status">'
+        + '<span class="tkb-selcnt" id="tkbSelCount">' + selCnt + '명 선택됨</span>'
+        + '<span class="tkb-status-r">'
+        + '<button type="button" class="tkb-onlyunbtn' + (tkbUi.onlyUnassigned ? ' on' : '') + '" id="tkbOnlyUnBtn" onclick="tkbToggleOnlyUnassigned()" aria-pressed="' + (tkbUi.onlyUnassigned ? 'true' : 'false') + '"><span class="tkb-cb sm' + (tkbUi.onlyUnassigned ? ' on' : '') + '">✓</span>미지정만 보기</button>'
+        + '<button type="button" class="tkb-selallbtn" id="tkbSelAllBtn" onclick="tkbAssignSelectAllVisible()">' + (allOn ? '해제' : '전체 선택') + '</button>'
+        + '</span>'
+        + '</div>';
+      if (!vis.length) {
+        const un = tkbUnassignedCount(tab);
+        let msg;
+        if (tkbUi.onlyUnassigned && un === 0) msg = '🎉 미지정 학생이 없어요!<br><span>미지정만 보기를 끄면 전체 학생을 볼 수 있어요.</span>';
+        else if (String(tkbUi.search || '').trim()) msg = '검색 결과가 없어요.';
+        else msg = '조건에 맞는 학생이 없어요.';
+        html += '<div class="tkb-empty">' + msg + '</div>';
+        return html;
+      }
+      html += '<div class="tkb-list">' + vis.map(function (s) {
+        const on = !!tkbUi.selection[s.id];
+        const matched = tkbMatchedLevel(s, tab);
+        const raw = tkbRawLevel(s, tab);
+        const badge = matched ? tkbLevelBadgeHtml(matched, tab, false)
+          : (raw ? tkbLevelBadgeHtml(raw, tab, true) : '<span class="tkb-badge none">미지정</span>');
+        const gtxt = tkgGradeText(s.grade);
+        const rev = tkbUi.matchReveal[s.id] ? ' rev' : '';
+        return '<button type="button" class="tkb-srow' + (on ? ' on' : '') + rev + '" data-sid="' + esc(s.id) + '" onclick="tkbAssignToggle(this.dataset.sid)" aria-pressed="' + (on ? 'true' : 'false') + '">'
+          + '<span class="tkb-cb' + (on ? ' on' : '') + '">✓</span>'
+          + '<span class="tkb-info"><span class="tkb-nmline"><span class="tkb-nm">' + esc(tkpDisplayName(s)) + '</span><span class="tkb-gd">' + esc(gtxt) + (isPausedStudent(s) ? ' · 휴관' : '') + '</span></span></span>'
+          + badge
+          + '</button>';
+      }).join('') + '</div>';
+      return html;
+    }
+    function tkbAssignListHtml(tab) {
+      return '<div class="tkb-assign-list">'
+        + tkbStripHtml(tab)
+        + '<div class="tkb-searchrow">'
+        + '<input id="tkbSearchInput" class="tkb-search" type="text" placeholder="이름, 학년 검색..." value="' + esc(tkbUi.search || '') + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="tkbOnSearchInput(this.value)" title="여러 이름을 띄어쓰기·쉼표로 적고 [찾아 체크]를 누르면 한 번에 체크돼요" />'
+        + '<button type="button" class="tkb-findbtn" id="tkbFindCheckBtn" onclick="tkbFindCheck()">찾아 체크</button>'
+        + '</div>'
+        + '<div id="tkbFindInfoWrap">' + tkbFindInfoHtml() + '</div>'
+        + tkbGradeStripHtml()
+        + '<div id="tkbListWrap">' + tkbListWrapHtml(tab) + '</div>'
+        + '</div>';
+    }
+    function tkbAssignFootHtml() {
+      if (tkbUi.assignTab === 'promote') return tkbPromoteFootHtml();
+      const tab = tkbUi.assignTab;
+      const n = tkbSelectedIds().length;
+      const lv = tkbAssignLevelFor(tab);
+      const shown = lv || '미지정';
+      const josa = lv ? tkbRo(shown) : '으로';
+      return '<button type="button" class="tkb-cta" id="tkbAssignBtn" onclick="tkbAssignApply()"' + (n ? '' : ' disabled') + '>선택한 ' + n + '명 → \'' + esc(shown) + '\'' + josa + ' 배정하기</button>';
+    }
+    function tkbAssignHtml() {
+      const tab = tkbUi.assignTab;
+      let html = '<div class="tkb-root tkb-assign-root">'
+        + '<div class="tkb-seg" role="tablist" aria-label="띠·줄넘기 급수 메뉴">'
+        + '<button type="button" role="tab" aria-selected="' + (tab === 'belt' ? 'true' : 'false') + '" class="tkb-segtab' + (tab === 'belt' ? ' on' : '') + '" data-assign-tab="belt" onclick="tkbSwitchAssignTab(\'belt\')">띠 배정</button>'
+        + '<button type="button" role="tab" aria-selected="' + (tab === 'rope' ? 'true' : 'false') + '" class="tkb-segtab' + (tab === 'rope' ? ' on' : '') + '" data-assign-tab="rope" onclick="tkbSwitchAssignTab(\'rope\')">줄넘기</button>'
+        + '<button type="button" role="tab" aria-selected="' + (tab === 'promote' ? 'true' : 'false') + '" class="tkb-segtab' + (tab === 'promote' ? ' on' : '') + '" data-assign-tab="promote" onclick="tkbSwitchAssignTab(\'promote\')">↑ 승급</button>'
+        + '</div>';
+      if (tab === 'promote') html += tkbPromoteHtml();
+      else html += tkbAssignListHtml(tab);
+      html += '</div>';
+      return html;
+    }
+    function tkbRepaintListFoot() {
+      if (tkbUi.screen !== 'assign') return;
+      if (tkbUi.assignTab !== 'promote') {
+        const w = document.getElementById('tkbListWrap');
+        if (w) w.innerHTML = tkbListWrapHtml(tkbUi.assignTab);
+      }
+      tkbRepaintFootOnly();
+    }
+    function tkbRepaintFootOnly() {
+      const foot = document.getElementById('drawerFoot');
+      if (!foot) return;
+      if (tkbUi.screen === 'setup') foot.innerHTML = tkbSetupFootHtml();
+      else foot.innerHTML = tkbAssignFootHtml();
+    }
+    function tkbPaintFindInfo() {
+      const w = document.getElementById('tkbFindInfoWrap');
+      if (w) w.innerHTML = tkbFindInfoHtml();
+    }
+    function tkbSwitchAssignTab(tab) {
+      tkbUi.assignTab = (tab === 'rope' || tab === 'promote') ? tab : 'belt';
+      tkbUi.selection = {};
+      tkbUi.matchReveal = {};
+      tkbUi.findInfo = null;
+      tkbUi.search = '';
+      tkbUi.gradeFilter = 'ALL';
+      tkbUi.stripScroll = 0;
+      if (tkbUi.assignTab === 'promote') {
+        tkbUi.promoteOverride = {};
+        tkbUi.promoteSplit = 'target';
+      } else {
+        tkbUi.onlyUnassigned = tkbUnassignedCount(tkbUi.assignTab) > 0;
+        if (tkbUi.assignTab === 'rope') tkbUi.assignLevelRope = null;
+        else tkbUi.assignLevelBelt = null;
+      }
+      renderBeltSection();
+      const body = document.getElementById('drawerBody');
+      if (body) body.scrollTop = 0;
+    }
+    function tkbAssignPickLevel(lab) {
+      if (tkbUi.assignTab === 'promote') return;
+      const tab = tkbUi.assignTab;
+      const ladder = tkbLadder(tab);
+      let v = String(lab == null ? '' : lab);
+      if (v !== '' && ladder.indexOf(v) < 0) v = '';
+      if (tab === 'rope') tkbUi.assignLevelRope = v; else tkbUi.assignLevelBelt = v;
+      document.querySelectorAll('#drawerBody .tkb-bpill').forEach(function (b) {
+        const on = String(b.getAttribute('data-level') || '') === v;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      tkbRepaintFootOnly();
+    }
+    function tkbOnStripScroll(el) {
+      tkbUi.stripScroll = el ? el.scrollLeft : 0;
+      tkbSyncStripArrow();
+    }
+    function tkbSyncStripArrow() {
+      const el = document.getElementById('tkbStripScroll');
+      const arrow = document.getElementById('tkbStripArrow');
+      if (!el || !arrow) return;
+      arrow.hidden = !(el.scrollWidth > el.clientWidth + 2);
+    }
+    function tkbScrollStrip() {
+      const el = document.getElementById('tkbStripScroll');
+      if (!el) return;
+      if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 4) {
+        try { el.scrollTo({ left: 0, behavior: 'smooth' }); } catch (e) { el.scrollLeft = 0; }
+      } else {
+        const by = Math.max(140, Math.round(el.clientWidth * 0.55));
+        try { el.scrollBy({ left: by, behavior: 'smooth' }); } catch (e) { el.scrollLeft += by; }
+      }
+    }
+    function tkbOnSearchInput(v) {
+      const nv = String(v == null ? '' : v);
+      const changed = nv !== String(tkbUi.search || '');
+      tkbUi.search = nv;
+      if (changed && ((tkbUi.matchReveal && Object.keys(tkbUi.matchReveal).length) || tkbUi.findInfo)) {
+        tkbUi.matchReveal = {};
+        tkbUi.findInfo = null;
+        tkbPaintFindInfo();
+      }
+      tkbRepaintListFoot();
+    }
+    function tkbPickGrade(g) {
+      tkbUi.gradeFilter = String(g || 'ALL') || 'ALL';
+      document.querySelectorAll('#drawerBody .tkb-gpill').forEach(function (b) {
+        const on = String(b.getAttribute('data-grade') || 'ALL') === tkbUi.gradeFilter;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      tkbRepaintListFoot();
+    }
+    function tkbToggleOnlyUnassigned() {
+      tkbUi.onlyUnassigned = !tkbUi.onlyUnassigned;
+      tkbRepaintListFoot();
+    }
+    function tkbAssignToggle(sid) {
+      if (!sid) return;
+      if (tkbUi.selection[sid]) delete tkbUi.selection[sid]; else tkbUi.selection[sid] = true;
+      tkbRepaintListFoot();
+    }
+    function tkbAssignSelectAllVisible() {
+      if (tkbUi.assignTab === 'promote') return;
+      const vis = tkbAssignVisible(tkbUi.assignTab);
+      const allOn = vis.length > 0 && vis.every(function (s) { return !!tkbUi.selection[s.id]; });
+      vis.forEach(function (s) {
+        if (allOn) delete tkbUi.selection[s.id]; else tkbUi.selection[s.id] = true;
+      });
+      tkbRepaintListFoot();
+    }
+    function tkbClearFindInfo() {
+      tkbUi.findInfo = null;
+      tkbUi.matchReveal = {};
+      tkbPaintFindInfo();
+      tkbRepaintListFoot();
+    }
+    /* 여러 이름(띄어쓰기·쉼표·줄바꿈)을 한 번에 찾아 전부 체크 */
+    function tkbFindCheck() {
+      const input = document.getElementById('tkbSearchInput');
+      const raw = input ? input.value : tkbUi.search;
+      tkbUi.search = String(raw == null ? '' : raw);
+      const tokens = tkbUi.search.split(/[,\n\r]+|\s+/).map(function (t) { return t.trim(); }).filter(Boolean);
+      if (!tokens.length) { toast('체크할 이름을 먼저 적어 주세요'); return; }
+      const matchedIds = {};
+      const missing = [];
+      const homonyms = [];
+      tokens.forEach(function (tok) {
+        const key = tok.replace(/\s+/g, '');
+        const hits = students.filter(function (s) {
+          const disp = String(tkpDisplayName(s)).replace(/\s+/g, '');
+          const base = String(tkpBaseStudentName(s.name)).replace(/\s+/g, '');
+          const rawName = String(s.name || '').replace(/\s+/g, '');
+          return disp === key || base === key || rawName === key;
+        });
+        if (!hits.length) { if (missing.indexOf(tok) < 0) missing.push(tok); return; }
+        hits.forEach(function (s) { matchedIds[s.id] = true; });
+        if (hits.length > 1) {
+          const bn = tkpBaseStudentName(hits[0].name);
+          const txt = bn + ' ' + hits.length + '명';
+          if (homonyms.indexOf(txt) < 0) homonyms.push(txt);
+        }
+      });
+      const matchedList = students.filter(function (s) { return !!matchedIds[s.id]; });
+      matchedList.forEach(function (s) { tkbUi.selection[s.id] = true; tkbUi.matchReveal[s.id] = true; });
+      tkbUi.findInfo = { matched: matchedList.length, missing: missing, homonyms: homonyms };
+      if (matchedList.length) {
+        let msg = '✅ ' + matchedList.length + '명 자동 체크 완료!';
+        if (homonyms.length) msg += ' (동명이인 ' + homonyms.join(', ') + ' 모두 체크)';
+        if (missing.length) msg += ' · 없는 이름: ' + missing.join(', ');
+        toast(msg);
+      } else {
+        toast('일치하는 이름이 없어요: ' + missing.join(', '));
+      }
+      renderBeltSection();
+    }
+    function tkbAssignApply() {
+      if (tkbUi.assignTab === 'promote') return;
+      const tab = tkbUi.assignTab;
+      const ladder = tkbLadder(tab);
+      const target = tkbAssignLevelFor(tab);
+      if (target !== '' && ladder.indexOf(target) < 0) { toast('배정할 급수를 먼저 골라 주세요'); return; }
+      const ids = tkbSelectedIds();
+      if (!ids.length) { toast('배정할 학생을 먼저 체크해 주세요'); return; }
+      let changed = 0;
+      ids.forEach(function (id) {
+        const s = tkbStudentById(id);
+        if (!s) return;
+        if (tab === 'rope') {
+          if (String(s.ropeLevel || '') !== target) { s.ropeLevel = target; changed++; }
+        } else {
+          if (String(s.belt || '') !== target) { s.belt = target; changed++; }
+        }
+      });
+      writeJSON(LS_KEYS.students, students);
+      tkbUi.selection = {};
+      tkbUi.matchReveal = {};
+      tkbUi.findInfo = null;
+      tkbUi.search = '';
+      renderBeltSection();
+      const nm = target ? ("'" + target + "'") : "'미지정'";
+      const josa = target ? tkbRo(target) : '으로';
+      toast('✅ ' + ids.length + '명을 ' + nm + josa + ' 배정했습니다');
+    }
+
+    /* ---------- 화면 ③ 원터치 승급 ---------- */
+    function tkbMonthSpan(monthStr, months) {
+      const p = String(monthStr || '').split('-');
+      let y = Number(p[0]), m = Number(p[1]);
+      const now = new Date();
+      if (!y || !m || m < 1 || m > 12) { y = now.getFullYear(); m = now.getMonth() + 1; }
+      const n = Math.max(1, Math.min(3, Number(months) || 1));
+      const start = new Date(y, m - 1 - (n - 1), 1);
+      const end = new Date(y, m, 0);
+      function iso(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+      return {
+        months: n,
+        startKey: iso(start),
+        endKey: iso(end),
+        startMonth: start.getFullYear() + '-' + pad2(start.getMonth() + 1),
+        endMonth: y + '-' + pad2(m),
+        label: (start.getFullYear() + '-' + pad2(start.getMonth() + 1)) + '~' + (y + '-' + pad2(m))
+      };
+    }
+    /* 선택한 달(selectedMonth)에서 끝나는 최근 1/2/3달 출석 횟수를 attendanceLog에서 실제로 셉니다 */
+    function tkbAttCounts(monthStr, months) {
+      const span = tkbMonthSpan(monthStr, months);
+      const counts = {};
+      Object.keys(attendanceLog || {}).forEach(function (day) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+        if (day < span.startKey || day > span.endKey) return;
+        const rec = attendanceLog[day];
+        if (!rec || typeof rec !== 'object') return;
+        Object.keys(rec).forEach(function (id) {
+          if (rec[id]) counts[id] = (counts[id] || 0) + 1;
+        });
+      });
+      return counts;
+    }
+    function tkbPromoteData() {
+      const mode = tkbUi.promoteMode === 'rope' ? 'rope' : 'belt';
+      const ladder = tkbLadder(mode);
+      const counts = tkbAttCounts(selectedMonth, tkbUi.promotePeriod);
+      const th = Math.max(0, Math.min(99, Number(tkbUi.promoteThreshold) || 0));
+      const rows = [];
+      (Array.isArray(students) ? students : []).forEach(function (s) {
+        if (isPausedStudent(s)) return;                 /* 휴관 자동 제외 */
+        const cur = tkbMatchedLevel(s, mode);
+        if (!cur) return;
+        const idx = ladder.indexOf(cur);
+        if (idx < 0 || idx >= ladder.length - 1) return;  /* 다음 급수가 없으면 승급 불가 */
+        const next = ladder[idx + 1];
+        const cnt = counts[s.id] || 0;
+        const auto = cnt >= th;
+        const hasOv = Object.prototype.hasOwnProperty.call(tkbUi.promoteOverride, s.id);
+        const sel = hasOv ? !!tkbUi.promoteOverride[s.id] : auto;
+        rows.push({ s: s, cur: cur, next: next, cnt: cnt, auto: auto, sel: sel });
+      });
+      rows.sort(function (a, b) {
+        return String(tkpDisplayName(a.s)).localeCompare(String(tkpDisplayName(b.s)), 'ko');
+      });
+      const target = rows.filter(function (r) { return r.sel; });
+      const hold = rows.filter(function (r) { return !r.sel; });
+      return { mode: mode, ladder: ladder, counts: counts, threshold: th, rows: rows, target: target, hold: hold };
+    }
+    function tkbPromoteRankHtml(mode, label) {
+      const dot = (mode === 'belt') ? tkbBeltDotHtml(label) : '';
+      return dot + '<span>' + esc(label) + '</span>';
+    }
+    function tkbPromoteHtml() {
+      const data = tkbPromoteData();
+      const mode = data.mode;
+      const th = data.threshold;
+      const span = tkbMonthSpan(selectedMonth, tkbUi.promotePeriod);
+      const period = Math.max(1, Math.min(3, Number(tkbUi.promotePeriod) || 1));
+      const split = tkbUi.promoteSplit === 'hold' ? 'hold' : 'target';
+      const list = split === 'target' ? data.target : data.hold;
+      let html = '<div class="tkb-promote">'
+        + '<div class="tkb-ptoggle" role="group" aria-label="승급 종류">'
+        + '<button type="button" class="tkb-ptab' + (mode === 'belt' ? ' on' : '') + '" data-pmode="belt" onclick="tkbPromoteMode(this.dataset.pmode)">태권도 띠 승급</button>'
+        + '<button type="button" class="tkb-ptab' + (mode === 'rope' ? ' on' : '') + '" data-pmode="rope" onclick="tkbPromoteMode(this.dataset.pmode)">줄넘기 급수 승급</button>'
+        + '</div>'
+        + '<section class="tkb-card tkb-ctrl">'
+        + '<div class="tkb-ctrlrow">'
+        + '<span class="tkb-ctrllbl-col"><span class="tkb-ctrllbl">출석 합산 기간</span><span class="tkb-range" id="tkbRangeLbl">' + esc(span.label) + '</span></span>'
+        + '<div class="tkb-pseg" role="group" aria-label="출석 합산 기간">'
+        + [1, 2, 3].map(function (n) {
+            return '<button type="button" class="tkb-p' + (period === n ? ' on' : '') + '" data-period="' + n + '" aria-pressed="' + (period === n ? 'true' : 'false') + '" onclick="tkbSetPeriod(' + n + ')">' + n + '달</button>';
+          }).join('')
+        + '</div>'
+        + '</div>'
+        + '<div class="tkb-ctrlrow">'
+        + '<span class="tkb-ctrllbl">자동 체크 기준</span>'
+        + '<div class="tkb-steppercol">'
+        + '<div class="tkb-stepper">'
+        + '<button type="button" class="tkb-stbtn" id="tkbThMinus" aria-label="기준 줄이기" onclick="tkbStepThreshold(-1)">−</button>'
+        + '<input type="number" class="tkb-stval" id="tkbThresholdInput" min="0" max="99" inputmode="numeric" value="' + th + '" aria-label="자동 체크 기준 출석 횟수" onchange="tkbSetThreshold(this.value)" onkeydown="if(event.key===\'Enter\'){this.blur();}" />'
+        + '<span class="tkb-stunit">회</span>'
+        + '<button type="button" class="tkb-stbtn" id="tkbThPlus" aria-label="기준 늘리기" onclick="tkbStepThreshold(1)">+</button>'
+        + '<span class="tkb-stunit">이상</span>'
+        + '</div>'
+        + '<span class="tkb-tinynote" title="합산 기간: ' + esc(span.label) + ' · 휴관 학생은 자동으로 빠집니다">휴관 자동 제외</span>'
+        + '</div>'
+        + '</div>'
+        + '</section>'
+        + '<div class="tkb-split">'
+        + '<button type="button" class="tkb-sb' + (split === 'target' ? ' on' : '') + '" data-split="target" aria-pressed="' + (split === 'target' ? 'true' : 'false') + '" onclick="tkbSetSplit(this.dataset.split)"><span class="tkb-ico-ok">✓</span>승급 대상 (' + data.target.length + '명)</button>'
+        + '<button type="button" class="tkb-sb' + (split === 'hold' ? ' on' : '') + '" data-split="hold" aria-pressed="' + (split === 'hold' ? 'true' : 'false') + '" onclick="tkbSetSplit(this.dataset.split)"><span class="tkb-ico-pause">⏸</span>유지 · 미달 (' + data.hold.length + '명)</button>'
+        + '</div>';
+      if (!list.length) {
+        html += '<div class="tkb-empty">' + (split === 'target' ? '승급 대상 학생이 없어요.<br><span>기준 출석 횟수를 낮추거나, 유지 · 미달에서 직접 체크해 보세요.</span>' : '유지 · 미달 학생이 없어요.<br><span>모두 승급 대상이에요!</span>') + '</div>';
+      } else {
+        html += '<div class="tkb-list tkb-plist">' + list.map(function (r) {
+          const gtxt = tkgGradeText(r.s.grade);
+          const sub = (gtxt ? esc(gtxt) + '<span class="tkb-dsep">·</span>' : '') + '출석 ' + r.cnt + '회';
+          return '<button type="button" class="tkb-prow' + (r.sel ? ' on' : '') + '" data-sid="' + esc(r.s.id) + '" onclick="tkbPromoteToggle(this.dataset.sid)" aria-pressed="' + (r.sel ? 'true' : 'false') + '">'
+            + '<span class="tkb-cb' + (r.sel ? ' on' : '') + '">✓</span>'
+            + '<span class="tkb-info"><span class="tkb-nm">' + esc(tkpDisplayName(r.s)) + '</span><span class="tkb-sub">' + sub + '</span></span>'
+            + '<span class="tkb-nextpill">' + tkbPromoteRankHtml(mode, r.cur) + '<span class="ar">→</span>' + tkbPromoteRankHtml(mode, r.next) + '</span>'
+            + '</button>';
+        }).join('') + '</div>';
+      }
+      html += '<div class="tkb-notestrip"><span class="d">i</span>체크를 풀면 \'유지 · 미달\'로 바로 넘어가요!</div>';
+      html += '</div>';
+      return html;
+    }
+    function tkbPromoteFootHtml() {
+      const data = tkbPromoteData();
+      const n = data.target.length;
+      let html = '';
+      if (tkbLastUndo && Array.isArray(tkbLastUndo.items) && tkbLastUndo.items.length) {
+        html += '<button type="button" class="tkb-undo-btn" id="tkbUndoBtn" onclick="tkbUndoPromote()">↩️ 방금 승급 되돌리기 (' + tkbLastUndo.items.length + '명)</button>';
+      }
+      html += '<button type="button" class="tkb-cta" id="tkbPromoteBtn" onclick="tkbPromoteApply()"' + (n ? '' : ' disabled') + '>선택한 ' + n + '명 한 단계 승급하기</button>';
+      return html;
+    }
+    function tkbPromoteMode(mode) {
+      tkbUi.promoteMode = (mode === 'rope') ? 'rope' : 'belt';
+      tkbUi.promoteOverride = {};
+      tkbUi.promoteSplit = 'target';
+      renderBeltSection();
+    }
+    function tkbSetPeriod(n) {
+      const v = Number(n);
+      tkbUi.promotePeriod = (v === 2 || v === 3) ? v : 1;
+      renderBeltSection();
+    }
+    function tkbStepThreshold(d) {
+      tkbUi.promoteThreshold = Math.max(0, Math.min(99, (Number(tkbUi.promoteThreshold) || 0) + Number(d || 0)));
+      renderBeltSection();
+    }
+    function tkbSetThreshold(v) {
+      const n = Math.round(Number(v));
+      tkbUi.promoteThreshold = isFinite(n) ? Math.max(0, Math.min(99, n)) : 15;
+      renderBeltSection();
+    }
+    function tkbSetSplit(s) {
+      tkbUi.promoteSplit = (s === 'hold') ? 'hold' : 'target';
+      renderBeltSection();
+    }
+    function tkbPromoteToggle(sid) {
+      if (!sid) return;
+      const data = tkbPromoteData();
+      const row = data.rows.filter(function (r) { return String(r.s.id) === String(sid); })[0];
+      if (!row) return;
+      tkbUi.promoteOverride[sid] = !row.sel;
+      renderBeltSection();
+    }
+    function tkbPromoteApply() {
+      if (tkbUi.assignTab !== 'promote') return;
+      const data = tkbPromoteData();
+      const sel = data.target;
+      if (!sel.length) { toast('승급할 학생을 먼저 체크해 주세요'); return; }
+      const mode = data.mode;
+      const field = mode === 'rope' ? 'ropeLevel' : 'belt';
+      const items = [];
+      sel.forEach(function (r) {
+        const s = r.s;
+        const prev = String(s[field] == null ? '' : s[field]);
+        items.push({
+          id: s.id,
+          mode: mode,
+          prev: prev,
+          next: r.next,
+          hadOverride: Object.prototype.hasOwnProperty.call(tkbUi.promoteOverride, s.id),
+          prevOverride: tkbUi.promoteOverride[s.id]
+        });
+        s[field] = r.next;
+        tkbUi.promoteOverride[s.id] = false;
+      });
+      writeJSON(LS_KEYS.students, students);
+      tkbLastUndo = { v: 1, at: Date.now(), mode: mode, items: items };
+      writeLocalJSON(TKB_UNDO_KEY, tkbLastUndo);
+      renderBeltSection();
+      toast('✅ ' + sel.length + '명 한 단계 승급 완료! (아래 ↩️ 되돌리기 가능)');
+    }
+    function tkbUndoPromote() {
+      const undo = tkbLastUndo;
+      if (!undo || !Array.isArray(undo.items) || !undo.items.length) return;
+      let restored = 0;
+      undo.items.forEach(function (it) {
+        const s = tkbStudentById(it.id);
+        if (!s) return;
+        const field = it.mode === 'rope' ? 'ropeLevel' : 'belt';
+        if (String(s[field] == null ? '' : s[field]) !== String(it.next == null ? '' : it.next)) return;   /* 그 사이 바뀐 값은 건드리지 않음 */
+        s[field] = it.prev == null ? '' : it.prev;
+        if (it.hadOverride) tkbUi.promoteOverride[it.id] = !!it.prevOverride;
+        else delete tkbUi.promoteOverride[it.id];
+        restored++;
+      });
+      if (restored) writeJSON(LS_KEYS.students, students);
+      tkbLastUndo = null;
+      try { localStorage.removeItem(TKB_UNDO_KEY); } catch (e) {}
+      renderBeltSection();
+      toast('↩️ 방금 승급을 되돌렸습니다' + (restored ? ' (' + restored + '명)' : ''));
+    }
+
     let activeDate = todayKey();
     let lastKnownTodayKey = todayKey();
     let isManualDateOverride = false;
@@ -4881,6 +6128,10 @@
       if (level) level.hidden = true;
       const hubBody = document.getElementById('drawerHubBody');
       if (hubBody) hubBody.scrollTop = 0;
+      const rightElHub = document.getElementById('drawerLevelRight');
+      if (rightElHub) rightElHub.innerHTML = '';
+      const footElHub = document.getElementById('drawerFoot');
+      if (footElHub) { footElHub.hidden = true; footElHub.innerHTML = ''; }
       /* `=` 허브를 열 때마다 알림 배지를 갱신하고, 실시간 연동 중이면 새 인증·예약을 바로 받을 준비를 합니다. (v78) */
       try { tkpPaintHubBadges(); } catch (e) {}
       try { if (tkpSyncActive()) { htSubscribe(); trSubscribe(); } } catch (e) {}
@@ -4920,6 +6171,11 @@
       if (level) level.hidden = false;
       const titleEl = document.getElementById('drawerLevelTitle');
       if (titleEl) titleEl.textContent = DRAWER_CATEGORY_TITLES[activeCategory];
+      const rightEl = document.getElementById('drawerLevelRight');
+      if (rightEl && activeCategory !== 'belt') rightEl.innerHTML = '';
+      const footEl = document.getElementById('drawerFoot');
+      if (footEl && activeCategory !== 'belt') { footEl.hidden = true; footEl.innerHTML = ''; }
+      if (activeCategory === 'belt') tkbOnEnter();
       const tabs = document.getElementById('drawerTabs');
       if (tabs) tabs.classList.toggle('hidden', activeCategory !== 'attend');
       syncTabButtons();
@@ -5701,7 +6957,8 @@
       sync: '☁️ 실시간 연동',
       hometrain: '📸 홈트 인증·시범 영상',
       trial: '🎟️ 체험 예약 확인',
-      backup: '💾 백업·복원'
+      backup: '💾 백업·복원',
+      belt: '🥋 띠 · 줄넘기 급수'
     };
     let stuAddMode = 'manual';   /* Patch 1.0.104 · 수련생 등록 방법: 'manual' | 'contacts' */
     function openDrawer() {
@@ -5779,6 +7036,7 @@
       else if (activeCategory === 'hometrain') renderHomeTrainSection();
       else if (activeCategory === 'trial') renderTrialSection();
       else if (activeCategory === 'backup') renderBackupSection();
+      else if (activeCategory === 'belt') renderBeltSection();
       else renderAttendBody();
     }
 
@@ -6676,7 +7934,7 @@
         + '    <span class="png-pick-ico">📊</span>'
         + '    <span class="png-pick-txt">'
         + '      <span class="png-pick-t">엑셀(.xlsx) · 묶음마다 시트 1장</span>'
-        + '      <span class="png-pick-s">A4 가로 1장 · 연도(노랑)·월(파랑) 바꾸면 날짜·요일·주말 음영 자동 · ' + groups.map(function (g) { return esc(g.name) + ' ' + g.students.length + '명'; }).join(' · ') + '</span>'
+        + '      <span class="png-pick-s">A4 가로 1장 · 띠·줄넘기 포함 · 연도(노랑)·월(파랑) 바꾸면 날짜·요일·주말 음영 자동 · ' + groups.map(function (g) { return esc(g.name) + ' ' + g.students.length + '명'; }).join(' · ') + '</span>'
         + '    </span>'
         + '    <span class="png-pick-go">저장 ›</span>'
         + '  </button>'
@@ -6826,7 +8084,8 @@
         '<sz val="10"/><color rgb="FF1E293B"/>',                        /* 8 순번 */
         '<sz val="10.5"/><color rgb="FF1D4ED8"/>',                      /* 9 ○ 표시 */
         '<b/><sz val="10"/><color rgb="FF111827"/>',                    /* 10 출석계 */
-        '<sz val="8.5"/><color rgb="FF94A3B8"/>'                        /* 11 각주 */
+        '<sz val="8.5"/><color rgb="FF94A3B8"/>',                       /* 11 각주 */
+        '<b/><sz val="8.8"/><color rgb="FF334155"/>'                    /* 12 띠·줄넘기 (Patch 1.0.105) */
       ];
       const fillDefs = [
         '<fill><patternFill patternType="none"/></fill>',               /* 0 없음 */
@@ -6918,9 +8177,10 @@
       const used = {};
       const firstSerial = Math.floor((Date.UTC(year, month - 1, 1) - Date.UTC(1899, 11, 30)) / 86400000);
       const DAYS = 31;
-      const FIRST_COL = 2;                               /* C열 = 1일 */
-      const LAST_DAY_COL = FIRST_COL + DAYS - 1;         /* AG열 = 31일 */
-      const TOTAL_COL = LAST_DAY_COL + 1;                /* AH열 = 출석계 */
+      /* Patch 1.0.105 · 순번(A) · 성명(B) · 띠(C) · 줄넘기(D) · 1~31일(E~AI) · 출석계(AJ) */
+      const FIRST_COL = 4;                               /* E열 = 1일 */
+      const LAST_DAY_COL = FIRST_COL + DAYS - 1;         /* AI열 = 31일 */
+      const TOTAL_COL = LAST_DAY_COL + 1;                /* AJ열 = 출석계 */
       const DATE_ROW = 2, WD_ROW = 3, FIRST_STU_ROW = 4;
       const sTitle = bk.xf(1, 2, 0, 'left');
       const sYearLbl = bk.xf(2, 3, 0, 'center');
@@ -6937,6 +8197,8 @@
       const sBlank = bk.xf(0, 0, 1, 'center');
       const sTot = bk.xf(10, 0, 1, 'center');
       const sNote = bk.xf(11, 0, 0, 'left');
+      const sBelt = bk.xf(12, 0, 1, 'center');
+      const sRope = bk.xf(12, 0, 1, 'center');
 
       const sheets = groups.map(function (g) {
         const rows = [];
@@ -6958,6 +8220,8 @@
         const h1 = [];
         h1.push({ v: '순번', s: sHead });                            /* A2 (A2:A3) */
         h1.push({ v: '성명', s: sHead });                            /* B2 (B2:B3) */
+        h1.push({ v: '띠', s: sHead });                              /* C2 (C2:C3) — Patch 1.0.105 */
+        h1.push({ v: '줄넘기', s: sHead });                          /* D2 (D2:D3) — Patch 1.0.105 */
         for (let n = 1; n <= DAYS; n++) {
           h1.push({
             f: 'IF(' + n + '<=DAY(DATE($E$1,$G$1+1,0)),DATE($E$1,$G$1,' + n + '),"")',
@@ -6965,13 +8229,15 @@
             s: sDate
           });
         }
-        h1.push({ v: '출석계', s: sHead });                          /* AH2 (AH2:AH3) */
+        h1.push({ v: '출석계', s: sHead });                          /* AJ2 (AJ2:AJ3) */
         rows.push({ ht: 17, cells: h1 });
 
         /* 3행 — 한글 요일 수식 */
         const h2 = [];
         h2.push({ v: '', s: sHead });                                /* A3 (A2:A3) */
         h2.push({ v: '', s: sHead });                                /* B3 (B2:B3) */
+        h2.push({ v: '', s: sHead });                                /* C3 (C2:C3) */
+        h2.push({ v: '', s: sHead });                                /* D3 (D2:D3) */
         for (let n = 1; n <= DAYS; n++) {
           const col = xlsxCol(FIRST_COL + n - 1);
           const wd = n <= daysInMonth ? WD[new Date(year, month - 1, n).getDay()] : '';
@@ -6981,15 +8247,17 @@
             s: sWd
           });
         }
-        h2.push({ v: '', s: sHead });                                /* AH3 (AH2:AH3) */
+        h2.push({ v: '', s: sHead });                                /* AJ3 (AJ2:AJ3) */
         rows.push({ ht: 15, cells: h2 });
 
         /* 4행~ — 수련생별 ○ 표시 + 출석계 수식 */
         let r = FIRST_STU_ROW;
         g.students.forEach(function (s, si) {
           const cells = [];
-          cells.push({ v: si + 1, s: sNo });                         /* 순번 */
-          cells.push({ v: tkpDisplayName(s), s: sName });                     /* 성명 */
+          cells.push({ v: si + 1, s: sNo });                         /* 순번 A */
+          cells.push({ v: tkpDisplayName(s), s: sName });            /* 성명 B */
+          cells.push({ v: String(s.belt || ''), s: sBelt });         /* 띠 C (Patch 1.0.105) */
+          cells.push({ v: String(s.ropeLevel || ''), s: sRope });    /* 줄넘기 D (Patch 1.0.105) */
           let total = 0;
           for (let n = 1; n <= DAYS; n++) {
             let marked = false;
@@ -7014,22 +8282,25 @@
         rows.push({ ht: 18, cells: [{ v: '○ 표시 = 출석 체크 · 출석계는 ○ 개수 자동 합계 · 토·일요일은 음영 자동 표시', s: sNote }] });
         const noteRow = r;
 
-        const widths = [5.2, 13].concat(new Array(DAYS).fill(3.9)).concat([7]);
+        /* Patch 1.0.105 · 띠(C) · 줄넘기(D) 열이 생겨 31일 칸이 E~AI, 출석계는 AJ로 밀림 (A4 가로 1장 유지) */
+        const widths = [5.0, 11.5, 8.0, 8.0].concat(new Array(DAYS).fill(3.65)).concat([6.4]);
         widths[4] = 5.6;   /* E열 연도 입력칸 */
         widths[6] = 4.6;   /* G열 월 입력칸 */
+        const firstColL = xlsxCol(FIRST_COL);
+        const totalColL = xlsxCol(TOTAL_COL);
 
         return {
           name: tkgSheetName(g.name, used),
           rows: rows,
           cols: widths,
-          merges: ['A1:B1', 'C1:D1', 'H1:' + xlsxCol(TOTAL_COL) + '1', 'A2:A3', 'B2:B3', 'AH2:AH3', 'A' + noteRow + ':' + xlsxCol(TOTAL_COL) + noteRow],
+          merges: ['A1:B1', 'C1:D1', 'H1:' + totalColL + '1', 'A2:A3', 'B2:B3', 'C2:C3', 'D2:D3', totalColL + '2:' + totalColL + '3', 'A' + noteRow + ':' + totalColL + noteRow],
           freeze: 3,
           fitToHeight: 1,
           conditionalFormatting: [{
-            sqref: xlsxCol(FIRST_COL) + DATE_ROW + ':' + xlsxCol(LAST_DAY_COL) + lastStuRow,
+            sqref: firstColL + DATE_ROW + ':' + xlsxCol(LAST_DAY_COL) + lastStuRow,
             rules: [
-              { formula: 'AND(C$2<>"",WEEKDAY(C$2,2)=6)', dxfId: 0, priority: 1 },
-              { formula: 'AND(C$2<>"",WEEKDAY(C$2,2)=7)', dxfId: 1, priority: 2 }
+              { formula: 'AND(' + firstColL + '$2<>"",WEEKDAY(' + firstColL + '$2,2)=6)', dxfId: 0, priority: 1 },
+              { formula: 'AND(' + firstColL + '$2<>"",WEEKDAY(' + firstColL + '$2,2)=7)', dxfId: 1, priority: 2 }
             ]
           }]
         };
@@ -7095,6 +8366,7 @@
           }
           sum += total;
           return '<tr><td class="no">' + (si + 1) + '</td><td class="nm">' + esc(tkpDisplayName(s)) + '</td>'
+            + '<td class="belt">' + esc(s.belt || '') + '</td><td class="rope">' + esc(s.ropeLevel || '') + '</td>'
             + cells.join('') + '<td class="tot">' + (total > 0 ? total : '') + '</td></tr>';
         }).join('');
         return '<section class="ps-sheet' + dens + '">'
@@ -7104,8 +8376,8 @@
           + '<div class="ps-meta">' + nStu + '명 · 출석 ' + sum + '회</div>'
           + '</div>'
           + '<table class="ps-table">'
-          + '<colgroup><col class="c-no"><col class="c-name">' + new Array(32).join('<col class="c-day">') + '<col class="c-tot"></colgroup>'
-          + '<thead><tr class="ps-dates"><th rowspan="2" class="c-no">순번</th><th rowspan="2" class="c-name">성명</th>'
+          + '<colgroup><col class="c-no"><col class="c-name"><col class="c-belt"><col class="c-rope">' + new Array(32).join('<col class="c-day">') + '<col class="c-tot"></colgroup>'
+          + '<thead><tr class="ps-dates"><th rowspan="2" class="c-no">순번</th><th rowspan="2" class="c-name">성명</th><th rowspan="2" class="c-belt">띠</th><th rowspan="2" class="c-rope">줄넘기</th>'
           + dayHead.join('') + '<th rowspan="2" class="c-tot">출석계</th></tr>'
           + '<tr class="ps-wd">' + wdHead.join('') + '</tr></thead>'
           + '<tbody>' + body + '</tbody>'
@@ -7625,15 +8897,29 @@
       });
       return best;    /* '줄'처럼 학년이 아닌 표기만 있으면 미입력과 같이 맨 뒤 */
     }
-    let tkpNameTagById = {};    /* 수련생 id → 'A' */
+    const TKP_NAME_TAGS_KEY = 'tkp_name_tags_v1';
+    let tkpNameTagById = (function () {
+      try { const sv = readJSON(TKP_NAME_TAGS_KEY, null); return (sv && sv.tags && typeof sv.tags === 'object') ? sv.tags : {}; } catch (e) { return {}; }
+    })();
     let tkpNameTagByRaw = {};   /* 저장된 이름(유일할 때) → 'A' */
     let tkpNameTagSig = '';
+    let tkpKnownStudentIds = (function () {
+      try { const sv = readJSON(TKP_NAME_TAGS_KEY, null); return (sv && sv.known && typeof sv.known === 'object') ? sv.known : {}; } catch (e) { return {}; }
+    })();
+    /* Patch 1.0.105 · 동명이인 A/B/C 4단계 규칙
+       ① 학년/나이 높은 순(나이 많은 쪽 = A)  ② 설정한 띠 순서(tkp_belt_config)에서 높은 급수 순(미지정은 맨 뒤)
+       ③ 이름·학년·띠가 모두 같으면 이미 있던 학생(이미 A·B·C를 갖고 있던 학생)이 자기 글자를 그대로 유지
+       ④ 한꺼번에 들어온 똑같은 학생들은 번호·명단 순서로 A, B, C (결정적) */
     function tkpRebuildNameTags() {
+      const prevTagById = Object.assign({}, tkpNameTagById);
+      const knownIds = tkpKnownStudentIds || {};
       tkpNameTagById = {};
       tkpNameTagByRaw = {};
       const groups = {};
       const rawCount = {};
-      (Array.isArray(students) ? students : []).forEach(function (s) {
+      const rosterIdx = {};
+      (Array.isArray(students) ? students : []).forEach(function (s, idx) {
+        rosterIdx[String(s.id)] = idx;
         const base = tkpBaseStudentName(s.name);
         if (!base) return;
         (groups[base] = groups[base] || []).push(s);
@@ -7644,23 +8930,27 @@
         const arr = groups[base].slice();
         if (arr.length < 2) return;   /* 한 명뿐이면 알파벳 없이 원래 이름 */
         const n = arr.length;
-        /* 학년(나이) 높은 순 — 같거나 학년을 모르면 예전에 손으로 붙여 둔 A·B 순서, 그다음 번호 순 */
         const manualLetter = function (s) {
           const m = String(s.name == null ? '' : s.name).trim().match(/^[가-힣]{2,6}([A-Za-z])$/);
           return m ? m[1].toUpperCase() : '';
         };
         arr.sort(function (a, b) {
-          const sa = tkpGradeScore(a.grade);
-          const sb = tkpGradeScore(b.grade);
-          if (sa !== sb) return sb - sa;
-          const la = manualLetter(a);
-          const lb = manualLetter(b);
-          if (la && lb && la !== lb) return la < lb ? -1 : 1;
+          const sa = tkpGradeScore(a.grade), sb = tkpGradeScore(b.grade);
+          if (sa !== sb) return sb - sa;                          /* ① 학년·나이 높은 순 */
+          const ba = tkpBeltRankScore(a.belt), bb = tkpBeltRankScore(b.belt);
+          if (ba !== bb) return bb - ba;                          /* ② 띠 급수 높은 순 · 미지정은 맨 뒤 */
+          const la = manualLetter(a) || prevTagById[String(a.id)] || '';
+          const lb = manualLetter(b) || prevTagById[String(b.id)] || '';
+          if (la && lb && la !== lb) return la < lb ? -1 : 1;     /* ③ 기존 글자 유지 */
           if (la && !lb) return -1;
           if (!la && lb) return 1;
-          const na = Number(a.num) || 0;
-          const nb = Number(b.num) || 0;
+          const ka = knownIds[String(a.id)] ? 0 : 1;
+          const kb = knownIds[String(b.id)] ? 0 : 1;
+          if (ka !== kb) return ka - kb;                          /* ③ 이미 있던 학생이 새 학생보다 앞 */
+          const na = Number(a.num) || 0, nb = Number(b.num) || 0;
           if (na !== nb) return na - nb;
+          const oa = rosterIdx[String(a.id)] || 0, ob = rosterIdx[String(b.id)] || 0;
+          if (oa !== ob) return oa - ob;                          /* ④ 함께 들어온 학생은 명단 순서대로 */
           return String(a.id) < String(b.id) ? -1 : (String(a.id) > String(b.id) ? 1 : 0);
         });
         arr.forEach(function (s, i) {
@@ -7672,13 +8962,18 @@
           if (rawCount[rk] === 1) tkpNameTagByRaw[rk] = tag;
         });
       });
+      tkpKnownStudentIds = {};
+      (Array.isArray(students) ? students : []).forEach(function (s) { tkpKnownStudentIds[String(s.id)] = true; });
+      try { localStorage.setItem(TKP_NAME_TAGS_KEY, JSON.stringify({ tags: tkpNameTagById, known: tkpKnownStudentIds })); } catch (e) {}
     }
-    /* 명단(이름·학년·번호)이 바뀌었을 때만 다시 계산합니다. */
+    /* 명단(이름·학년·띠·번호)이나 띠 순서 설정이 바뀌었을 때만 다시 계산합니다. */
     function tkpEnsureNameTags() {
       const list = Array.isArray(students) ? students : [];
-      let sig = list.length + '|';
+      const ladderSig = (beltConfig && beltConfig.configured)
+        ? ((beltConfig.beltOrder || []).join(',') + '/' + (beltConfig.poomRanks || []).join(',')) : '';
+      let sig = list.length + '|' + ladderSig + '|';
       for (let i = 0; i < list.length; i++) {
-        sig += list[i].id + '\u0001' + list[i].name + '\u0001' + list[i].grade + '\u0001' + list[i].num + '\u0002';
+        sig += list[i].id + '\u0001' + list[i].name + '\u0001' + list[i].grade + '\u0001' + (list[i].belt || '') + '\u0001' + list[i].num + '\u0002';
       }
       if (sig !== tkpNameTagSig) { tkpNameTagSig = sig; tkpRebuildNameTags(); }
     }
@@ -15465,7 +16760,8 @@
           tuition: tuition,
           tuitionConfig: tuitionCfg,
           gearFees: gearFees,
-          calcCfg: calcCfg
+          calcCfg: calcCfg,
+          beltConfig: beltConfig
         }
       };
       try {
@@ -15607,6 +16903,7 @@
       if (data && data.tuition) lines.push('월 회비 ' + Object.keys(normalizeTuitionStore(data.tuition)).length + '개월');
       if (data && Array.isArray(data.gearFees)) lines.push('도복·용품비 ' + normalizeGearFees(data.gearFees).length + '건');
       if (data && data.calcCfg) lines.push('일할 계산 설정 (1일 ' + won(normalizeCalcCfg(data.calcCfg).dailyRate) + ')');
+      if (data && data.beltConfig) lines.push('띠·줄넘기 급수 순서');
       if (data && data.tuitionConfig && Array.isArray(data.tuitionConfig.siblingGroups)) {
         const sgCnt = normalizeSiblingGroups(data.tuitionConfig.siblingGroups).length;
         if (sgCnt) lines.push('형제 묶음 ' + sgCnt + '개');
@@ -15640,6 +16937,11 @@
       }
       if (data && data.calcCfg && typeof data.calcCfg === 'object' && !Array.isArray(data.calcCfg)) {
         calcCfg = normalizeCalcCfg(data.calcCfg);
+      }
+      /* 🥋 띠·줄넘기 순서 설정 (Patch 1.0.105) — 예전 백업(설정 없음)이면 지금 설정을 그대로 둡니다. */
+      if (data && data.beltConfig) {
+        const impBeltCfg = tkbNormalizeConfig(data.beltConfig);
+        if (impBeltCfg) { beltConfig = impBeltCfg; writeJSON(LS_KEYS.beltConfig, beltConfig); }
       }
       /* 명단에 없는 수련생의 형제 묶음은 가져온 명단 기준으로 정리합니다. */
       pruneSiblingGroups();
@@ -17521,6 +18823,7 @@
     const SYNC_KEY_SLICE = {
       'tkp_students_v1': 'students',
       'tkp_grade_promo_year_v1': 'students',
+      'tkp_belt_config': 'students',
       'tkp_attendance_v1': 'attendanceLog',
       'tkp_pickup_schedule_v2': 'shuttle',
       'tkp_pickup_log_v2': 'shuttle',
@@ -17965,6 +19268,15 @@
           }
           return SKIP;   /* 더 앞선 해를 이 폰이 이미 갖고 있으면 그대로 둠 */
         }
+        /* 🥋 띠·줄넘기 순서 설정 (Patch 1.0.105) — 명단 슬라이스 안에 함께 보관.
+           예전 앱은 이 노드(객체)를 배열이 아니라며 그냥 건너뛰므로 옛 데이터가 깨지지 않습니다. */
+        if (id === LS_KEYS.beltConfig) {
+          const bcfg = tkbNormalizeConfig(v);
+          if (!bcfg) return SKIP;
+          beltConfig = bcfg;
+          writeLocalJSON(LS_KEYS.beltConfig, beltConfig);
+          return HIT(beltConfig);
+        }
         if (!Array.isArray(v) || !v.length) return SKIP;
         /* 진급 직후 잠깐: 진급 전 명단이 뒤늦게 도착하면 되돌리지 않습니다. */
         if (Date.now() < gradePromoGuardUntil && gradePromoOldSig && gradePromoOldSig === tkpGradePromoSig(v)) return SKIP;
@@ -18034,6 +19346,7 @@
       SYNC_SLICES.forEach(function (s) { out[s] = {}; });
       out.students[LS_KEYS.students] = students;
       out.students[LS_KEYS.gradePromoYear] = gradePromoYear;
+      if (beltConfig) out.students[LS_KEYS.beltConfig] = beltConfig;
       Object.keys(attendanceLog || {}).forEach(function (day) { out.attendanceLog[day] = attendanceLog[day]; });
       out.shuttle[LS_KEYS.schedule] = pickupSchedule;
       out.shuttle[LS_KEYS.pickupV2] = pickupLogV2;
@@ -18061,6 +19374,7 @@
     }
     function tkpSyncLocalHasData() {
       if (students.length > 20) return true;
+      if (beltConfig && beltConfig.configured) return true;
       if (Object.keys(attendanceLog || {}).length > 0) return true;
       if (Array.isArray(gearFees) && gearFees.length > 0) return true;
       if (Array.isArray(events) && events.length > 1) return true;
@@ -18656,6 +19970,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=8" defer></script>
+  <script src="./tour.js?v=9" defer></script>
 </body>
 </html>
