@@ -4046,25 +4046,8 @@
     /* Patch 1.0.108 · ②③ 직관 UI — 질문 부제 · 줄넘기 버튼 / Patch 1.0.109 · 품·단 화살표 알약 탭 */
     .tkb-ques { margin-top: 3px; padding-left: 1px; font-size: 13.5px; font-weight: 900; color: #1d4ed8; letter-spacing: -0.35px; line-height: 1.35; word-break: keep-all; }
     .tkb-ques-sub { margin-top: 2px; padding-left: 1px; font-size: 11.5px; font-weight: 700; color: #64748b; letter-spacing: -0.25px; line-height: 1.45; word-break: keep-all; }
-    /* Patch 1.0.111 · ③ 줄넘기 급수 — 100% 편집형 화살표 알약 흐름 · ×로 빼기 · + 추가 · 빠른 채우기 */
-    .tkb-rflow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 1px; margin-top: 9px; }
-    .tkb-rpill-wrap { display: inline-flex; align-items: center; }
-    .tkb-rpill-wrap::after { content: '›'; display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 34px; font-size: 12px; font-weight: 900; color: #94a3b8; line-height: 1; }
-    .tkb-rpill { display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 4px 0 10px; border-radius: 999px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #334155; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.4px; white-space: nowrap; cursor: pointer; box-sizing: border-box; }
-    .tkb-rpill-tx { line-height: 1; }
-    .tkb-rpill-x { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: none; border-radius: 50%; background: #f1f5f9; color: #64748b; font-family: inherit; font-size: 14px; font-weight: 900; line-height: 1; cursor: pointer; box-sizing: border-box; }
-    .tkb-rpill-x:active { background: #fee2e2; color: #b91c1c; transform: translateY(1px); }
-    .tkb-rpill-add { display: inline-flex; align-items: center; justify-content: center; padding: 0 11px; border-style: dashed; border-color: #93c5fd; color: #1d4ed8; background: #eff6ff; cursor: pointer; }
-    .tkb-rpill-add.on { background: #1d4ed8; border-style: solid; border-color: #1d4ed8; color: #ffffff; }
-    .tkb-rpill-add:active { transform: translateY(1px); }
+    /* Patch 1.0.112 · ③ 줄넘기 급수 — ② 품·단과 같은 화살표 알약 탭(.tkb-ptabs) · 선택 탭 상세 패널(.tkb-poombox) · [+ 추가](.tkb-addbox) 클래스를 그대로 씁니다 */
     .tkb-rope-empty { margin-top: 9px; padding: 10px 10px; border-radius: 11px; background: #f8fafc; border: 1.5px dashed #cbd5e1; color: #64748b; font-size: 12px; font-weight: 800; letter-spacing: -0.25px; line-height: 1.4; text-align: center; word-break: keep-all; }
-    .tkb-rope-empty + .tkb-rflow { margin-top: 6px; }
-    .tkb-rope-addbox { margin-top: 8px; }
-    .tkb-rope-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 4px; margin-top: 9px; }
-    .tkb-rope-quick-lbl { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: #64748b; letter-spacing: -0.25px; white-space: nowrap; }
-    .tkb-rope-quick .tkb-chip { height: 27px; padding: 0 8px; font-size: 11px; }
-    .tkb-rope-clear { margin-left: auto; flex: 0 0 auto; height: 27px; padding: 0 4px; border: none; background: transparent; color: #94a3b8; font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: -0.2px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-    .tkb-rope-clear:active { color: #b91c1c; }
     /* 줄넘기 직접 적기 안의 빠른 추가 칩 */
     .tkb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .tkb-chip { display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border-radius: 999px; background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1d4ed8; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; cursor: pointer; }
@@ -4181,10 +4164,6 @@
       .tkb-ptab .tkb-ptab-n { min-width: 15px; height: 15px; padding: 0 3px; font-size: 9px; }
       .tkb-ptab-wrap::after { width: 9px; font-size: 11px; }
       .tkb-ptab-add { padding: 0 7px; }
-      .tkb-rpill { font-size: 11.5px; padding: 0 3px 0 8px; }
-      .tkb-rpill-x { width: 22px; height: 22px; font-size: 13px; }
-      .tkb-rpill-wrap::after { width: 9px; font-size: 11px; }
-      .tkb-rpill-add { padding: 0 9px; }
       .tkb-none-pill { padding: 6px 12px; font-size: 13px; }
       .tkb-sb { font-size: 12px; letter-spacing: -0.5px; }
       .tkb-pseg .tkb-p { padding: 0 10px; }
@@ -4428,7 +4407,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.111 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.112 🔄</span>
           </div>
         </div>
       </div>
@@ -5071,13 +5050,19 @@
     const TKB_CFG_KEY = 'tkp_belt_config';
     const TKB_UNDO_KEY = 'tkp_belt_undo';
     const TKB_BELT_DEFAULT = ['흰', '노', '초', '파1', '파2', '주1', '주2', '밤1', '밤2', '보1', '보2', '빨'];
-    const TKB_ROPE_DEFAULT = ['주니어', '9급', '8급', '7급', '6급', '5급', '4급', '3급', '2급', '1급', '마스터'];
-    /* Patch 1.0.111 · 줄넘기 급수 — 모드 버튼 없이 100% 편집형 화살표 알약 흐름 · 빠른 채우기 칩(스마트 위치) */
-    const TKB_ROPE_CHIPS = [
-      { id: 'nine', label: '+ 9급~1급', items: ['9급', '8급', '7급', '6급', '5급', '4급', '3급', '2급', '1급'] },
-      { id: 'junior', label: '+ 주니어', items: ['주니어'] },
-      { id: 'master', label: '+ 마스터', items: ['마스터'] },
-      { id: 'dan', label: '+ 1~3단', items: ['1단', '2단', '3단'] }
+    /* Patch 1.0.112 · 줄넘기 급수 — ② 품·단과 똑같은 화살표 알약 탭(주니어 › 마스터 › 어드벤처 › + 추가) + 시작 급수 드롭다운(없음(이름만)·15급~1급) */
+    const TKB_ROPE_MAX = 15;
+    const TKB_ROPE_STARTER = [
+      { id: 'r1', name: '주니어', start: 9 },
+      { id: 'r2', name: '마스터', start: 0 },
+      { id: 'r3', name: '어드벤처', start: 0 }
+    ];
+    /* Patch 1.0.112 · [+ 추가] 빠른 제안 — 탭 이름과 시작 급수 기본값(9급~1급) */
+    const TKB_ROPE_QUICK = [
+      { name: '시니어', start: 9 },
+      { name: '1단', start: 9 },
+      { name: '2단', start: 9 },
+      { name: '기본', start: 9 }
     ];
     const TKB_POOM = [
       { poom: 1, n: 12 },
@@ -5201,6 +5186,23 @@
       if (!raw || typeof raw !== 'object') return null;
       const beltOrder = tkbCleanList(raw.beltOrder, 60);
       const ropeOrder = tkbCleanList(raw.ropeOrder, 60);
+      const ropeStages = [];
+      const ropeStageKey = {};
+      (Array.isArray(raw.ropeStages) ? raw.ropeStages : []).forEach(function (s) {
+        if (!s || typeof s !== 'object') return;
+        const nm = String(s.name == null ? '' : s.name).replace(/\s+/g, ' ').trim().slice(0, 12);
+        if (!nm) return;
+        const k = tkbKey(nm);
+        if (!k || ropeStageKey[k]) return;
+        let st = Math.round(Number(s.start));
+        if (!isFinite(st) || st < 0) st = 0;
+        st = Math.min(TKB_ROPE_MAX, st);
+        let sid = String(s.id || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 16);
+        if (!sid) sid = 'r' + (ropeStages.length + 1);
+        while (ropeStages.some(function (x) { return x.id === sid; })) sid = sid + 'x';
+        const stg = { id: sid, name: nm, start: st };
+        ropeStages.push(stg); ropeStageKey[k] = stg;
+      });
       const stages = [];
       const stageKey = {};
       function addStage(name, start, id) {
@@ -5264,6 +5266,7 @@
         poomRanks: poomRanks,
         poomStages: stages.map(function (s) { return { id: s.id, name: s.name, start: s.start }; }),
         ropeOrder: ropeOrder,
+        ropeStages: ropeStages,
         updatedAt: Number(raw.updatedAt) || 0
       };
     }
@@ -5416,12 +5419,17 @@
     function tkbDefaultDraft() {
       const poomSel = {};
       for (let g = 12; g >= 1; g--) poomSel[tkbPoomLabel(1, g)] = true;
+      const ropeSel = {};
+      for (let g = 9; g >= 1; g--) ropeSel['주니어' + g + '급'] = true;
       return {
         beltText: TKB_BELT_DEFAULT.join(', '),
-        ropeList: TKB_ROPE_DEFAULT.slice(),
+        ropeStages: tkbRopeStarterStages(),
+        ropeSel: ropeSel,
+        ropeTab: 'r1',
         ropeNoneBackup: null,
         ropeAddOpen: false,
-        ropeAddText: '',
+        ropeAddName: '',
+        ropeAddStart: 9,
         poomSel: poomSel,
         poomStages: [],
         poomTab: 'p1',
@@ -5435,16 +5443,19 @@
       if (!cfg) return tkbDefaultDraft();
       const poomSel = {};
       (cfg.poomRanks || []).forEach(function (lab) { poomSel[lab] = true; });
-      const ropeList = tkbCleanList(cfg.ropeOrder, 60);
       const poomStages = (Array.isArray(cfg.poomStages) ? cfg.poomStages : []).map(function (s) {
         return { id: String(s.id || ''), name: String(s.name || ''), start: Number(s.start) || 0 };
       }).filter(function (s) { return !!s.id && !!s.name; });
+      const ropeRec = tkbDraftRopeFromConfig(cfg);
       return {
         beltText: (cfg.beltOrder || []).join(', '),
-        ropeList: ropeList,
+        ropeStages: ropeRec.stages,
+        ropeSel: ropeRec.sel,
+        ropeTab: ropeRec.stages.length ? ropeRec.stages[0].id : '',
         ropeNoneBackup: null,
         ropeAddOpen: false,
-        ropeAddText: '',
+        ropeAddName: '',
+        ropeAddStart: 9,
         poomSel: poomSel,
         poomStages: poomStages,
         poomTab: 'p1',
@@ -5454,6 +5465,7 @@
         poomNoneBackup: null
       };
     }
+
     function tkbBeltPreviewHtml(text) {
       const list = tkbParseText(text, 60);
       if (!list.length) return '<span class="tkb-prev-empty">띠 이름을 적으면 여기에 색깔 순서가 보여요</span>';
@@ -5607,176 +5619,425 @@
     function tkbPoomUiHtml(d) {
       return tkbPoomTabsHtml(d) + tkbPoomPanelHtml(d) + tkbPoomAddHtml(d);
     }
-    /* Patch 1.0.111 · 줄넘기 급수 — 100% 편집형 화살표 알약 흐름 · ×로 빼고 + 추가로 붙이기 */
-    function tkbRopeFlowHtml(d) {
-      const list = d.ropeList || [];
-      let html = '';
-      if (!list.length) {
-        html += '<div class="tkb-rope-empty" id="tkbRopeEmpty">안 쓰는 상태 · 아래 빠른 채우기나 + 추가로 넣으세요</div>';
+    /* ---------- Patch 1.0.112 · ③ 줄넘기 급수 — ② 품·단과 똑같은 화살표 알약 탭 + 선택 탭 상세 패널 + [+ 추가] ---------- */
+    function tkbRopeStarterStages() {
+      return TKB_ROPE_STARTER.map(function (s) { return { id: s.id, name: s.name, start: s.start }; });
+    }
+    function tkbRopeStageLabel(st, g) { return g >= 1 ? (st.name + g + '급') : st.name; }
+    function tkbRopeStage(d, id) {
+      const all = (d && d.ropeStages) || [];
+      for (let i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+      return all[0] || null;
+    }
+    function tkbRopeStageGrades(sel, st) {
+      /* 이 탭에서 체크된 급수 번호 (오름차순 · 이름만 체크는 0) */
+      const out = [];
+      if (!sel || !st) return out;
+      for (let g = 1; g <= TKB_ROPE_MAX; g++) if (sel[st.name + g + '급']) out.push(g);
+      if (sel[st.name]) out.push(0);
+      return out;
+    }
+    function tkbRopeStageClearSel(d, st) {
+      if (!d || !st) return;
+      if (!d.ropeSel) d.ropeSel = {};
+      for (let g = 1; g <= TKB_ROPE_MAX; g++) delete d.ropeSel[st.name + g + '급'];
+      delete d.ropeSel[st.name];
+    }
+    /* 저장된 ropeOrder(예전 방식 포함) → 줄넘기 탭·체크 상태 되살리기 */
+    function tkbRopeFromLegacyOrder(order) {
+      const list = tkbCleanList(order, 60);
+      const stages = [];
+      const sel = {};
+      const byKey = {};
+      function ensureStage(name, start) {
+        const k = tkbKey(name);
+        if (byKey[k]) {
+          if (start > byKey[k].start) byKey[k].start = start;
+          return byKey[k];
+        }
+        const st = { id: '', name: name, start: Math.max(0, Math.min(TKB_ROPE_MAX, start || 0)) };
+        byKey[k] = st; stages.push(st); return st;
       }
-      html += '<div class="tkb-rflow" id="tkbRopeFlow" role="group" aria-label="줄넘기 급수 순서">';
-      list.forEach(function (lb, i) {
-        html += '<span class="tkb-rpill-wrap">'
-          + '<span class="tkb-rpill" data-rope-pill="' + i + '" data-rope-label="' + esc(lb) + '">'
-          + '<span class="tkb-rpill-tx">' + esc(lb) + '</span>'
-          + '<button type="button" class="tkb-rpill-x" data-rope-del="' + i + '" aria-label="' + esc(lb) + ' 빼기" onclick="tkbRopeRemove(' + i + ')">×</button>'
-          + '</span></span>';
+      list.forEach(function (lb) {
+        const gm = String(lb).match(/^(\d{1,2})급$/);
+        if (gm) {
+          const g = Math.max(1, Math.min(TKB_ROPE_MAX, Number(gm[1])));
+          const st = ensureStage('주니어', g);
+          if (st.start < g) st.start = g;
+          sel[st.name + g + '급'] = true;
+          return;
+        }
+        const m = String(lb).match(/^(.+?)(\d{1,2})급$/);
+        if (m && !/^\d+$/.test(m[1])) {
+          const g = Math.max(1, Math.min(TKB_ROPE_MAX, Number(m[2])));
+          const st = ensureStage(m[1], g);
+          if (st.start < g) st.start = g;
+          sel[st.name + g + '급'] = true;
+          return;
+        }
+        const k = tkbKey(lb);
+        if (byKey[k]) return;   /* 이미 탭이 있으면 이름 표시는 건너뜀 */
+        const st = ensureStage(lb, 0);
+        sel[st.name] = true;
       });
-      html += '<button type="button" class="tkb-rpill tkb-rpill-add' + (d.ropeAddOpen ? ' on' : '') + '" id="tkbRopeAddBtn" aria-expanded="' + (d.ropeAddOpen ? 'true' : 'false') + '" onclick="tkbRopeToggleAdd()">+ 추가</button>';
+      /* 급수가 하나라도 있으면 이름만 체크는 빼고, 탭마다 id 부여 */
+      stages.forEach(function (st, i) {
+        let hasGrade = false;
+        for (let g = 1; g <= TKB_ROPE_MAX; g++) if (sel[st.name + g + '급']) { hasGrade = true; break; }
+        if (hasGrade) delete sel[st.name];
+        st.id = 'r' + (i + 1);
+      });
+      return { stages: stages, sel: sel };
+    }
+    function tkbDraftRopeFromConfig(cfg) {
+      const order = tkbCleanList(cfg && cfg.ropeOrder, 60);
+      const saved = [];
+      const savedKey = {};
+      ((cfg && Array.isArray(cfg.ropeStages)) ? cfg.ropeStages : []).forEach(function (s) {
+        if (!s || typeof s !== 'object') return;
+        const nm = String(s.name == null ? '' : s.name).replace(/\s+/g, ' ').trim().slice(0, 12);
+        if (!nm) return;
+        const k = tkbKey(nm);
+        if (!k || savedKey[k]) return;
+        let start = Math.round(Number(s.start));
+        if (!isFinite(start) || start < 0) start = 0;
+        start = Math.min(TKB_ROPE_MAX, start);
+        let sid = String(s.id || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 16);
+        if (!sid) sid = 'r' + (saved.length + 1);
+        while (saved.some(function (x) { return x.id === sid; })) sid = sid + 'x';
+        const stg = { id: sid, name: nm, start: start };
+        saved.push(stg); savedKey[k] = stg;
+      });
+      if (!saved.length) {
+        if (!order.length) return { stages: tkbRopeStarterStages(), sel: {} };
+        return tkbRopeFromLegacyOrder(order);
+      }
+      const sel = {};
+      const used = {};
+      /* 저장된 탭 순서대로 ropeOrder에서 체크 상태를 되살립니다 */
+      saved.forEach(function (st) {
+        let maxG = 0;
+        for (let g = 1; g <= TKB_ROPE_MAX; g++) {
+          const lab = st.name + g + '급';
+          if (order.indexOf(lab) >= 0) { sel[lab] = true; used[lab] = true; if (g > maxG) maxG = g; }
+        }
+        if (order.indexOf(st.name) >= 0) { sel[st.name] = true; used[st.name] = true; }
+        if (maxG > st.start) st.start = maxG;
+        if (maxG > 0) delete sel[st.name];
+      });
+      /* 탭에 속하지 않는 옛 라벨이 남아 있으면 버리지 않고 탭으로 되살립니다 */
+      order.forEach(function (lb) {
+        if (used[lb]) return;
+        const nm = String(lb).replace(/\s+/g, ' ').trim().slice(0, 12);
+        if (!nm) return;
+        let sid = 'r' + (saved.length + 1);
+        while (saved.some(function (x) { return x.id === sid; })) sid += 'x';
+        const m = nm.match(/^(.+?)(\d{1,2})급$/);
+        if (m && !/^\d+$/.test(m[1]) && saved.every(function (s) { return tkbKey(s.name) !== tkbKey(m[1]); })) {
+          const g = Math.max(1, Math.min(TKB_ROPE_MAX, Number(m[2]) || 0));
+          const stg = { id: sid, name: m[1].slice(0, 12), start: g };
+          saved.push(stg);
+          for (let gg = 1; gg <= g; gg++) if (order.indexOf(stg.name + gg + '급') >= 0) sel[stg.name + gg + '급'] = true;
+        } else if (saved.every(function (s) { return tkbKey(s.name) !== tkbKey(nm); })) {
+          saved.push({ id: sid, name: nm, start: 0 });
+          sel[nm] = true;
+        }
+        used[lb] = true;
+      });
+      return { stages: saved, sel: sel };
+    }
+    function tkbDraftRopeRanks(d) {
+      /* 탭 순서대로 펼친 줄넘기 급수 목록 — ② 배정 · ③ 승급 · 출석부 엑셀/인쇄가 그대로 쓰는 ropeOrder */
+      const out = [];
+      const sel = (d && d.ropeSel) || {};
+      ((d && d.ropeStages) || []).forEach(function (st) {
+        const max = Math.max(0, Math.min(TKB_ROPE_MAX, Number(st.start) || 0));
+        for (let g = max; g >= 1; g--) {
+          const lab = st.name + g + '급';
+          if (sel[lab]) out.push(lab);
+        }
+        if (max === 0 && sel[st.name]) out.push(st.name);
+      });
+      return tkbCleanList(out, 60);
+    }
+    function tkbRopeTabsHtml(d) {
+      const all = (d && d.ropeStages) || [];
+      const curSt = tkbRopeStage(d, d.ropeTab);
+      const cur = curSt ? curSt.id : '';
+      let html = '<div class="tkb-ptabs" role="tablist" aria-label="줄넘기 급수 탭">';
+      all.forEach(function (st) {
+        const n = tkbRopeStageGrades(d.ropeSel, st).length;
+        const on = st.id === cur;
+        html += '<span class="tkb-ptab-wrap">'
+          + '<button type="button" role="tab" class="tkb-ptab' + (on ? ' on' : '') + '" data-rope-tab="' + esc(st.id) + '" aria-selected="' + (on ? 'true' : 'false') + '" onclick="tkbRopeTab(this.dataset.ropeTab)">'
+          + esc(st.name) + '<span class="tkb-ptab-n' + (n > 0 ? '' : ' zero') + '" data-rope-tabcnt="' + esc(st.id) + '">' + n + '</span></button>'
+          + '</span>';
+      });
+      html += '<button type="button" class="tkb-ptab tkb-ptab-add' + (d.ropeAddOpen ? ' on' : '') + '" id="tkbRopeAddBtn" aria-expanded="' + (d.ropeAddOpen ? 'true' : 'false') + '" onclick="tkbRopeToggleAdd()">+ 추가</button>';
+      html += '</div>';
+      return html;
+    }
+    function tkbRopePanelHtml(d) {
+      const st = tkbRopeStage(d, d.ropeTab);
+      if (!st) return '';
+      const gs = tkbRopeStageGrades(d.ropeSel, st);
+      const gradeNums = gs.filter(function (g) { return g >= 1; });
+      const hasName = !!d.ropeSel[st.name];
+      const cnt = gradeNums.length + (hasName ? 1 : 0);
+      const gridMax = Math.max(0, Math.min(TKB_ROPE_MAX, Number(st.start) || 0));
+      let maxSel = '';
+      if (gradeNums.length) maxSel = Math.max.apply(null, gradeNums);
+      else if (gridMax === 0) maxSel = 0;
+      /* 머리말 — '9급~1급 · 9개 선택됨' (급수 없이 이름만 쓰는 탭은 '이름만 사용') */
+      let cntTxt;
+      if (gridMax === 0) cntTxt = '이름만 사용' + (cnt ? ' · ' + cnt + '개 선택됨' : '');
+      else {
+        let rangeTxt = '';
+        if (gradeNums.length && gradeNums.length === maxSel && Math.min.apply(null, gradeNums) === 1) rangeTxt = maxSel + '급~1급';
+        cntTxt = (rangeTxt ? rangeTxt + ' · ' : '') + cnt + '개 선택됨';
+      }
+      let html = '<div class="tkb-poombox tkb-poompanel" data-rope-box="' + esc(st.id) + '">'
+        + '<div class="tkb-poomrow">'
+        + '<span class="tkb-poomname">' + esc(st.name) + '</span>'
+        + '<span class="tkb-poomcnt" data-rope-cnt="' + esc(st.id) + '">' + esc(cntTxt) + '</span>'
+        + '<button type="button" class="tkb-mini tkb-del" data-rope-delstage="' + esc(st.id) + '" onclick="tkbRopeDeleteStage(this.dataset.ropeDelstage)">× 삭제</button>'
+        + '</div>'
+        + '<div class="tkb-startrow">'
+        + '<label class="tkb-startlbl" for="tkbRopeStart">시작 급수</label>'
+        + '<select id="tkbRopeStart" class="tkb-startsel" aria-label="' + esc(st.name) + ' 시작 급수" onchange="tkbRopeSetStart(this.value)">';
+      if (maxSel === '') html += '<option value="" disabled selected>고르기</option>';
+      html += '<option value="0"' + (maxSel === 0 ? ' selected' : '') + '>없음(이름만)</option>';
+      for (let g = TKB_ROPE_MAX; g >= 1; g--) html += '<option value="' + g + '"' + (maxSel === g ? ' selected' : '') + '>' + g + '급</option>';
+      html += '</select>';
+      if (maxSel !== 0) html += '<span class="tkb-startend">~ 1급</span>';
+      html += '<span class="tkb-grow"></span>'
+        + '<button type="button" class="tkb-mini" id="tkbRopeAllBtn" onclick="tkbRopeSelectAll()">전체 선택</button>'
+        + '<button type="button" class="tkb-mini" id="tkbRopeClearAllBtn" onclick="tkbRopeClearAll()">전체 해제</button>'
+        + '</div>';
+      if (gridMax === 0) {
+        const on = !!d.ropeSel[st.name];
+        html += '<div class="tkb-chkgrid tkb-chkgrid-one"><button type="button" class="tkb-nameonly' + (on ? '' : ' off') + '" data-rope="' + esc(st.name) + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="tkbRopeToggleLab(this.dataset.rope)"><span class="tkb-cb sm' + (on ? ' on' : '') + '">✓</span><span>' + esc(st.name) + '</span></button></div>';
+      } else {
+        html += '<div class="tkb-chkgrid">';
+        for (let g = gridMax; g >= 1; g--) {
+          const lab = tkbRopeStageLabel(st, g);
+          const on = !!d.ropeSel[lab];
+          html += '<button type="button" class="tkb-chk' + (on ? '' : ' off') + '" data-rope="' + esc(lab) + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="tkbRopeToggleLab(this.dataset.rope)"><span class="tkb-cb sm' + (on ? ' on' : '') + '">✓</span><span>' + g + '급</span></button>';
+        }
+        html += '</div>';
+      }
+      if (!cnt) {
+        if (gridMax === 0) html += '<div class="tkb-poomnote">아직 고른 단계가 없어요. \'' + esc(st.name) + '\'를 체크하거나 시작 급수를 골라 보세요!</div>';
+        else html += '<div class="tkb-poomnote">아직 고른 급수가 없어요. 시작 급수를 고르면 ' + gridMax + '급까지 자동으로 체크돼요!</div>';
+      }
       html += '</div>';
       return html;
     }
     function tkbRopeAddHtml(d) {
       if (!d.ropeAddOpen) return '';
-      return '<div class="tkb-addbox tkb-rope-addbox" id="tkbRopeAddBox">'
+      let html = '<div class="tkb-addbox" id="tkbRopeAddBox">'
         + '<div class="tkb-addrow">'
-        + '<input id="tkbRopeAddInput" class="tkb-addin" type="text" placeholder="예: 마스터 또는 1단, 2단" value="' + esc(d.ropeAddText || '') + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="tkbRopeAddInput(this.value)" onkeydown="if(event.key===\'Enter\'){tkbRopeAdd();}" />'
-        + '<button type="button" class="tkb-findbtn tkb-addbtn" id="tkbRopeAddOk" onclick="tkbRopeAdd()">추가</button>'
+        + '<input id="tkbRopeAddName" class="tkb-addin" type="text" placeholder="이름 (예: 시니어, 1단, 기본)" value="' + esc(d.ropeAddName || '') + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="tkbRopeAddNameInput(this.value)" onkeydown="if(event.key===\'Enter\'){tkbRopeAddStage();}" />'
+        + '<input id="tkbRopeAddStart" class="tkb-addnum" type="number" min="0" max="15" inputmode="numeric" value="' + esc(String(d.ropeAddStart == null ? 9 : d.ropeAddStart)) + '" aria-label="시작 급수" oninput="tkbRopeAddStartInput(this.value)" onkeydown="if(event.key===\'Enter\'){tkbRopeAddStage();}" />'
+        + '<span class="tkb-addunit">급~1급</span>'
+        + '<button type="button" class="tkb-findbtn tkb-addbtn" id="tkbRopeAddOk" onclick="tkbRopeAddStage()">추가</button>'
         + '</div>'
+        + '<div class="tkb-quick">' + TKB_ROPE_QUICK.map(function (q) {
+            return '<button type="button" class="tkb-chip" data-rope-quick="' + esc(q.name) + '" onclick="tkbRopeQuickAdd(this.dataset.ropeQuick)">+ ' + esc(q.name) + '</button>';
+          }).join('') + '</div>'
         + '</div>';
-    }
-    function tkbRopeQuickHtml(d) {
-      const has = (d.ropeList || []).length > 0;
-      let html = '<div class="tkb-rope-quick" id="tkbRopeQuickRow"><span class="tkb-rope-quick-lbl">빠른 채우기:</span>';
-      TKB_ROPE_CHIPS.forEach(function (c, i) {
-        html += '<button type="button" class="tkb-chip" data-rope-quick="' + esc(c.id) + '" onclick="tkbRopeQuick(' + i + ')">' + esc(c.label) + '</button>';
-      });
-      if (has) html += '<button type="button" class="tkb-rope-clear" id="tkbRopeClearBtn" onclick="tkbRopeClear()">비우기</button>';
-      html += '</div>';
       return html;
     }
-    function tkbRopeBodyHtml(d) {
-      return tkbRopeFlowHtml(d) + tkbRopeAddHtml(d) + tkbRopeQuickHtml(d);
-    }
-    function tkbRopeInsertPos(list, item) {
-      /* 스마트 위치 — 주니어는 맨 앞 · N급은 급수 무리 안 제 순서(9급→1급) · 마스터·N단·직접 이름은 끝 */
-      if (tkbKey(item) === tkbKey('주니어')) return 0;
-      const gm = String(item).match(/^(\d{1,2})급$/);
-      if (gm) {
-        const n = Number(gm[1]);
-        let pos = 0;
-        for (let i = 0; i < list.length; i++) {
-          const lb = String(list[i]);
-          if (tkbKey(lb) === tkbKey('주니어')) { pos = Math.max(pos, i + 1); continue; }
-          const m2 = lb.match(/^(\d{1,2})급$/);
-          if (m2 && Number(m2[1]) > n) pos = Math.max(pos, i + 1);
-        }
-        return pos;
+    function tkbRopeUiHtml(d) {
+      const all = (d && d.ropeStages) || [];
+      let html = tkbRopeTabsHtml(d);
+      if (!all.length) {
+        html += '<div class="tkb-rope-empty" id="tkbRopeEmpty">단계가 없어요 · [+ 추가]로 줄넘기 단계를 만드세요</div>';
+      } else {
+        html += tkbRopePanelHtml(d);
       }
-      return list.length;
+      html += tkbRopeAddHtml(d);
+      return html;
     }
-    function tkbRopeRemove(i) {
+    function tkbRopeTab(id) {
       const d = tkbUi.draft;
-      if (!d || !Array.isArray(d.ropeList)) return;
-      i = Number(i);
-      if (i < 0 || i >= d.ropeList.length) return;
-      d.ropeList.splice(i, 1);
-      d.ropeNoneBackup = null;
+      if (!d) return;
+      const all = d.ropeStages || [];
+      if (!all.some(function (s) { return s.id === id; })) return;
+      d.ropeTab = id;
+      d.ropeAddOpen = false;
       tkbRepaintRope();
     }
     function tkbRopeToggleAdd() {
       const d = tkbUi.draft;
       if (!d) return;
       d.ropeAddOpen = !d.ropeAddOpen;
-      if (!d.ropeAddOpen) d.ropeAddText = '';
       tkbRepaintRope();
       if (d.ropeAddOpen) {
-        const inp = document.getElementById('tkbRopeAddInput');
+        const inp = document.getElementById('tkbRopeAddName');
         if (inp) { try { inp.focus(); } catch (e) {} }
       }
     }
-    function tkbRopeAddInput(v) { if (tkbUi.draft) tkbUi.draft.ropeAddText = String(v == null ? '' : v); }
-    function tkbRopeAdd() {
+    function tkbRopeAddNameInput(v) { if (tkbUi.draft) tkbUi.draft.ropeAddName = String(v == null ? '' : v); }
+    function tkbRopeAddStartInput(v) { if (tkbUi.draft) tkbUi.draft.ropeAddStart = v; }
+    function tkbRopeToggleLab(lab) {
       const d = tkbUi.draft;
       if (!d) return;
-      const el = document.getElementById('tkbRopeAddInput');
-      const raw = el ? el.value : (d.ropeAddText || '');
-      const items = tkbParseText(raw, 60);
-      if (!items.length) {
-        toast('추가할 급수 이름을 적어 주세요');
-        if (el) { try { el.focus(); } catch (e) {} }
-        return;
+      lab = String(lab || '');
+      if (!lab) return;
+      if (!d.ropeSel) d.ropeSel = {};
+      if (d.ropeSel[lab]) delete d.ropeSel[lab]; else d.ropeSel[lab] = true;
+      d.ropeNoneBackup = null;
+      tkbRepaintRope();
+    }
+    /* 시작 급수를 고르면 'N급~1급'을 자동으로 체크하고, 그 위 급수는 해제합니다 (0 = 이름만) */
+    function tkbRopeSetStart(v) {
+      const d = tkbUi.draft;
+      if (!d) return;
+      const st = tkbRopeStage(d, d.ropeTab);
+      if (!st) return;
+      let k = Math.round(Number(v));
+      if (!isFinite(k) || k < 0) k = 0;
+      k = Math.min(TKB_ROPE_MAX, k);
+      tkbRopeStageClearSel(d, st);
+      st.start = k;
+      if (!d.ropeSel) d.ropeSel = {};
+      if (k >= 1) {
+        for (let g = k; g >= 1; g--) d.ropeSel[tkbRopeStageLabel(st, g)] = true;
+      } else {
+        d.ropeSel[st.name] = true;
       }
-      const list = d.ropeList || (d.ropeList = []);
-      if (list.length >= 60) { toast('줄넘기 급수는 60개까지 넣을 수 있어요'); return; }
-      const seen = {};
-      list.forEach(function (x) { seen[tkbKey(x)] = true; });
-      let added = 0, skipped = 0;
-      items.forEach(function (it) {
-        const k = tkbKey(it);
-        if (seen[k] || list.length >= 60) { skipped++; return; }
-        seen[k] = true;
-        list.push(it);
-        added++;
-      });
-      if (!added) { toast('이미 목록에 있는 급수예요'); return; }
-      d.ropeNoneBackup = null;
-      d.ropeAddOpen = false;
-      d.ropeAddText = '';
-      tkbRepaintRope();
-      toast(skipped ? ('✅ ' + added + '개 붙였어요 · 이미 있는 ' + skipped + '개는 건너뜀') : ('✅ ' + added + '개 붙였어요'));
-    }
-    function tkbRopeQuick(idx) {
-      const chip = TKB_ROPE_CHIPS[Number(idx)];
-      const d = tkbUi.draft;
-      if (!chip || !d) return;
-      const list = d.ropeList || (d.ropeList = []);
-      const seen = {};
-      list.forEach(function (x) { seen[tkbKey(x)] = true; });
-      let added = 0;
-      chip.items.forEach(function (it) {
-        const k = tkbKey(it);
-        if (seen[k] || list.length >= 60) return;
-        seen[k] = true;
-        list.splice(tkbRopeInsertPos(list, it), 0, it);
-        added++;
-      });
-      if (!added) { toast('이미 목록에 다 들어 있어요'); return; }
       d.ropeNoneBackup = null;
       tkbRepaintRope();
-      toast('✅ ' + added + '개 붙였어요');
     }
-    function tkbRopeClear() {
+    function tkbRopeSelectAll() {
       const d = tkbUi.draft;
-      if (!d || !(d.ropeList || []).length) return;
-      d.ropeNoneBackup = d.ropeList.slice();
-      d.ropeList = [];
-      d.ropeAddOpen = false;
-      d.ropeAddText = '';
+      if (!d) return;
+      const st = tkbRopeStage(d, d.ropeTab);
+      if (!st) return;
+      tkbRopeStageClearSel(d, st);
+      if (!d.ropeSel) d.ropeSel = {};
+      if (st.start === 0) {
+        d.ropeSel[st.name] = true;
+      } else {
+        for (let g = st.start; g >= 1; g--) d.ropeSel[tkbRopeStageLabel(st, g)] = true;
+      }
+      d.ropeNoneBackup = null;
       tkbRepaintRope();
-      toast('줄넘기 급수를 비웠어요');
     }
-    /* 카드 오른쪽 [안 써요] 알약 — 비우고, 다시 누르면 직전 목록 그대로 복원 */
+    function tkbRopeClearAll() {
+      const d = tkbUi.draft;
+      if (!d) return;
+      const st = tkbRopeStage(d, d.ropeTab);
+      if (!st) return;
+      tkbRopeStageClearSel(d, st);
+      d.ropeNoneBackup = null;
+      tkbRepaintRope();
+    }
+    function tkbRopeAddStage() {
+      const d = tkbUi.draft;
+      if (!d) return;
+      const nameEl = document.getElementById('tkbRopeAddName');
+      const startEl = document.getElementById('tkbRopeAddStart');
+      const name = nameEl ? nameEl.value : (d.ropeAddName || '');
+      const startRaw = startEl ? startEl.value : d.ropeAddStart;
+      tkbRopeAddStageBy(name, startRaw);
+    }
+    function tkbRopeQuickAdd(name) {
+      const q = TKB_ROPE_QUICK.filter(function (x) { return x.name === name; })[0];
+      if (!q) return;
+      tkbRopeAddStageBy(q.name, q.start);
+    }
+    function tkbRopeAddStageBy(name, startRaw) {
+      const d = tkbUi.draft;
+      if (!d) return false;
+      name = String(name == null ? '' : name).replace(/\s+/g, ' ').trim().slice(0, 12);
+      if (!name) {
+        toast('추가할 단계 이름을 적어 주세요');
+        const el = document.getElementById('tkbRopeAddName');
+        if (el) { try { el.focus(); } catch (e) {} }
+        return false;
+      }
+      if (!Array.isArray(d.ropeStages)) d.ropeStages = [];
+      const k = tkbKey(name);
+      for (let i = 0; i < d.ropeStages.length; i++) {
+        if (tkbKey(d.ropeStages[i].name) === k) { toast("'" + name + "' 탭은 이미 있어요"); return false; }
+      }
+      if (d.ropeStages.length >= 20) { toast('줄넘기 단계는 20개까지 만들 수 있어요'); return false; }
+      let start = Math.round(Number(startRaw));
+      if (!isFinite(start) || start < 0) start = 0;
+      start = Math.min(TKB_ROPE_MAX, start);
+      const used = {};
+      d.ropeStages.forEach(function (s) { used[s.id] = true; });
+      let n = d.ropeStages.length + 1, id = 'r' + n;
+      while (used[id]) { n++; id = 'r' + n; }
+      d.ropeStages.push({ id: id, name: name, start: start });
+      if (!d.ropeSel) d.ropeSel = {};
+      if (start >= 1) {
+        for (let g = start; g >= 1; g--) d.ropeSel[name + g + '급'] = true;
+      } else {
+        d.ropeSel[name] = true;
+      }
+      d.ropeTab = id;
+      d.ropeAddOpen = false;
+      d.ropeAddName = '';
+      d.ropeAddStart = 9;
+      d.ropeNoneBackup = null;
+      tkbRepaintRope();
+      toast("✅ '" + name + "' 탭 추가 (" + (start >= 1 ? start + '급~1급' : '이름만') + ')');
+      return true;
+    }
+    function tkbRopeDeleteStage(id) {
+      const d = tkbUi.draft;
+      if (!d) return;
+      const list = d.ropeStages || [];
+      const idx = list.findIndex(function (s) { return s.id === id; });
+      if (idx < 0) return;
+      const raw = list[idx];
+      tkbRopeStageClearSel(d, raw);
+      list.splice(idx, 1);
+      if (d.ropeTab === id) d.ropeTab = list.length ? list[Math.max(0, idx - 1)].id : '';
+      d.ropeAddOpen = false;
+      d.ropeNoneBackup = null;
+      tkbRepaintRope();
+      toast("🗑️ '" + raw.name + "' 단계를 뺐어요");
+    }
+    /* 카드 오른쪽 [안 써요] 알약 — 비우고, 다시 누르면 직전 선택 그대로 복원 */
     function tkbRopeToggleNone() {
       const d = tkbUi.draft;
       if (!d) return;
-      const list = d.ropeList || (d.ropeList = []);
-      if (list.length) {
-        d.ropeNoneBackup = list.slice();
-        d.ropeList = [];
+      const cur = tkbDraftRopeRanks(d);
+      if (cur.length) {
+        d.ropeNoneBackup = {
+          stages: (d.ropeStages || []).map(function (s) { return { id: s.id, name: s.name, start: Number(s.start) || 0 }; }),
+          sel: Object.assign({}, d.ropeSel || {})
+        };
+        d.ropeSel = {};
         d.ropeAddOpen = false;
-        d.ropeAddText = '';
         tkbRepaintRope();
         toast('줄넘기 급수를 안 쓰는 걸로 비워 두었어요');
-      } else if (d.ropeNoneBackup && d.ropeNoneBackup.length) {
-        d.ropeList = d.ropeNoneBackup.slice();
+      } else if (d.ropeNoneBackup && Object.keys(d.ropeNoneBackup.sel || {}).length) {
+        d.ropeStages = (d.ropeNoneBackup.stages || []).map(function (s) { return { id: s.id, name: s.name, start: Number(s.start) || 0 }; });
+        d.ropeSel = Object.assign({}, d.ropeNoneBackup.sel || {});
+        if (!(d.ropeStages || []).some(function (s) { return s.id === d.ropeTab; })) d.ropeTab = d.ropeStages.length ? d.ropeStages[0].id : '';
         d.ropeNoneBackup = null;
         tkbRepaintRope();
         toast('줄넘기 급수를 다시 채웠어요');
       } else {
-        toast('빠른 채우기나 + 추가로 급수를 넣어 주세요');
+        toast('탭을 눌러 급수를 고르거나 + 추가로 단계를 넣어 주세요');
       }
     }
     function tkbRepaintRope() {
       const d = tkbUi.draft;
       if (!d) return;
-      const body = document.getElementById('tkbRopeBody');
-      if (body) body.innerHTML = tkbRopeBodyHtml(d);
+      const wrap = document.getElementById('tkbRopeWrap');
+      if (wrap) wrap.innerHTML = tkbRopeUiHtml(d);
+      const total = tkbDraftRopeRanks(d).length;
       const cnt = document.getElementById('tkbRopeCnt');
-      if (cnt) cnt.textContent = (d.ropeList || []).length + '단계';
+      if (cnt) cnt.textContent = total + '단계';
       const pill = document.getElementById('tkbRopeNonePill');
       if (pill) {
-        const on = (d.ropeList || []).length === 0;
+        const on = total === 0;
         pill.classList.toggle('on', on);
         pill.setAttribute('aria-pressed', on ? 'true' : 'false');
       }
@@ -5800,11 +6061,11 @@
         + '  <div id="tkbPoomWrap">' + tkbPoomUiHtml(d) + '</div>'
         + '</section>'
         + '<section class="tkb-card" id="tkbRopeCard">'
-        + '  <div class="tkb-cardh"><span class="tkb-step">3</span><span class="tkb-cardt">줄넘기 급수</span><span class="tkb-grow"></span><span class="tkb-cardcnt" id="tkbRopeCnt">' + (d.ropeList || []).length + '단계</span>'
-        + '  <button type="button" class="tkb-none-pill' + ((d.ropeList || []).length ? '' : ' on') + '" id="tkbRopeNonePill" aria-pressed="' + ((d.ropeList || []).length ? 'false' : 'true') + '" onclick="tkbRopeToggleNone()">안 써요</button></div>'
-        + '  <div class="tkb-ques">우리 도장 줄넘기 급수 순서를 맞추세요</div>'
-        + '  <div class="tkb-ques-sub">×로 빼고, + 추가로 붙이세요!</div>'
-        + '  <div id="tkbRopeBody">' + tkbRopeBodyHtml(d) + '</div>'
+        + '  <div class="tkb-cardh"><span class="tkb-step">3</span><span class="tkb-cardt">줄넘기 급수</span><span class="tkb-grow"></span><span class="tkb-cardcnt" id="tkbRopeCnt">' + tkbDraftRopeRanks(d).length + '단계</span>'
+        + '  <button type="button" class="tkb-none-pill' + (tkbDraftRopeRanks(d).length ? '' : ' on') + '" id="tkbRopeNonePill" aria-pressed="' + (tkbDraftRopeRanks(d).length ? 'false' : 'true') + '" onclick="tkbRopeToggleNone()">안 써요</button></div>'
+        + '  <div class="tkb-ques">우리 도장 줄넘기 단계는 어떻게 되나요?</div>'
+        + '  <div class="tkb-ques-sub">탭을 눌러 9급~1급을 고르세요!</div>'
+        + '  <div id="tkbRopeWrap">' + tkbRopeUiHtml(d) + '</div>'
         + '</section>'
         + '</div>';
     }
@@ -6005,7 +6266,8 @@
       const d = tkbUi.draft;
       if (!d) return;
       const beltOrder = tkbParseText(d.beltText, 60);
-      const ropeOrder = tkbCleanList(d.ropeList, 60);
+      const ropeOrder = tkbDraftRopeRanks(d);
+      const ropeStages = (d.ropeStages || []).map(function (s) { return { id: s.id, name: s.name, start: Number(s.start) || 0 }; });
       const poomRanks = tkbDraftPoomRanks(d);
       if (!beltOrder.length && !poomRanks.length) {
         toast('색깔띠 순서를 한 개 이상 적어 주세요');
@@ -6014,7 +6276,7 @@
         return;
       }
       const poomStages = (d.poomStages || []).map(function (s) { return { id: s.id, name: s.name, start: Number(s.start) || 0 }; });
-      const cfg = { v: 1, configured: true, beltOrder: beltOrder, poomRanks: poomRanks, poomStages: poomStages, ropeOrder: ropeOrder, updatedAt: Date.now() };
+      const cfg = { v: 1, configured: true, beltOrder: beltOrder, poomRanks: poomRanks, poomStages: poomStages, ropeOrder: ropeOrder, ropeStages: ropeStages, updatedAt: Date.now() };
       beltConfig = cfg;
       writeJSON(TKB_CFG_KEY, cfg);
       try { tkpNameTagSig = ''; } catch (e) {}   /* 띠 순서가 바뀌면 동명이인 A/B/C 순서를 다시 계산 */
@@ -20873,6 +21135,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=13" defer></script>
+  <script src="./tour.js?v=14" defer></script>
 </body>
 </html>
