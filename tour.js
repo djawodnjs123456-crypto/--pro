@@ -460,8 +460,16 @@
         html: S
           ? '여기를 열면 <b>반별 회비 설정</b>·<b>👨‍👧‍👦 형제 묶기</b>·<b>✅ 이름 일괄 납부</b>·엑셀 저장이 다 들어 있어요! 형제는 묶어 두면 한 명만 처리해도 함께 납부돼요.'
           : '<b>⚙ 반별 회비 설정</b>으로 반 이름·금액을 바꾸고, <b>👨‍👧‍👦 형제 묶기</b>로 형제·자매를 묶어 두면 한 명만 처리해도 함께 납부돼요. <b>✅ 이름 일괄 납부</b>는 여러 명을 한 번에 처리해요!',
-        hint: '화면을 터치하면 튜토리얼이 끝나요',
+        hint: '화면을 터치하면 다음으로 넘어가요',
         onEnter: function () {},
+        onTap: function () { next(); }
+      },
+      {
+        id: 'f-prepay', num: 4,
+        target: function () { return document.querySelector('#tuitionList .prepay-chip'); },
+        html: '이름 옆 <b>[1월 선납]</b>을 누르면 <b>1 · 2 · 3 · 6 · 12개월</b>을 한 번에 미리 선납할 수 있어요. 이미 낸 달은 건너뛰고 <b>다음 안 낸 달</b>부터 계산해요!',
+        hint: '화면을 터치하면 튜토리얼이 끝나요',
+        onEnter: function () { if (!document.querySelector('#tuitionList .prepay-chip')) { call('switchFeeTab', ['tuition']); } },
         onTap: function () { finishTour(); }
       }
     ];

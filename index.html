@@ -2611,6 +2611,59 @@
     }
     .prepay-summary[hidden] { display: none; }
 
+    /* ---------- 📅 여러 달 미리 선납 모달 (Patch 1.0.106 · 판매용 1.0.69) ---------- */
+    .prepay-modal .modal-body { gap: 8px; }
+    .prepay-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 14px; font-weight: 900; color: #0f172a; }
+    .prepay-who-sib { font-size: 11.5px; font-weight: 800; color: #0e7490; }
+    .prepay-quick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    .prepay-pill {
+      border: 1.5px solid #cbd5e1; border-radius: 10px; background: #f8fafc; color: #334155;
+      padding: 9px 0; font-family: inherit; font-size: 12.5px; font-weight: 900; line-height: 1.2;
+      letter-spacing: -0.3px; cursor: pointer; white-space: nowrap;
+    }
+    .prepay-pill.on { border-color: #2563eb; background: #2563eb; color: #ffffff; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28); }
+    .prepay-pill:active { transform: translateY(1px); }
+    .prepay-custom { display: flex; align-items: center; gap: 6px; }
+    .prepay-custom-lbl { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #334155; }
+    .prepay-custom-input { flex: 0 1 70px; width: 70px; min-width: 0; text-align: center; font-size: 15px; font-weight: 900; padding: 7px 6px; }
+    .prepay-custom-unit { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #475569; white-space: nowrap; }
+    .prepay-range-box { border: 1.5px solid #bfdbfe; border-radius: 12px; background: #eff6ff; padding: 9px 10px; text-align: center; }
+    .prepay-range { font-size: 15px; font-weight: 900; color: #1e3a8a; letter-spacing: -0.4px; line-height: 1.3; word-break: keep-all; }
+    .prepay-range-n { font-size: 12px; font-weight: 800; color: #1d4ed8; }
+    .prepay-skip { margin-top: 3px; font-size: 11px; font-weight: 800; color: #b45309; line-height: 1.35; word-break: keep-all; }
+    .prepay-skip[hidden] { display: none; }
+    .prepay-total { font-size: 12.5px; font-weight: 800; color: #334155; text-align: center; line-height: 1.45; letter-spacing: -0.3px; word-break: keep-all; }
+    .prepay-total b { font-size: 16px; font-weight: 900; color: #1d4ed8; letter-spacing: -0.5px; }
+    .prepay-total-sub { font-size: 11px; font-weight: 800; color: #0e7490; }
+    .prepay-total-note { margin-top: 2px; font-size: 11px; font-weight: 800; color: #b45309; }
+    .prepay-fields { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 6px; }
+    .prepay-field { min-width: 0; }
+    .prepay-field .pk-input { min-width: 0; padding: 8px 9px; font-size: 12.5px; font-weight: 700; }
+    .prepay-existing { border: 1.5px solid #a5f3fc; border-radius: 12px; background: #ecfeff; padding: 8px 9px; }
+    .prepay-existing[hidden] { display: none; }
+    .prepay-existing-title { font-size: 11.5px; font-weight: 900; color: #0b5f75; margin-bottom: 5px; }
+    .prepay-existing-title .hint { font-weight: 700; font-size: 10.5px; }
+    .prepay-existing-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .prepay-existing-chip {
+      border: 1.5px solid #67e8f9; border-radius: 999px; background: #ffffff; color: #0b5f75;
+      padding: 5px 9px; font-family: inherit; font-size: 11.5px; font-weight: 900; line-height: 1.2; cursor: pointer; white-space: nowrap;
+    }
+    .prepay-existing-chip b { color: #dc2626; font-weight: 900; }
+    .prepay-existing-chip:active { transform: translateY(1px); }
+    .prepay-cta {
+      width: 100%; border: 0; border-radius: 13px; padding: 13px 8px; margin-top: 2px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #ffffff;
+      font-family: inherit; font-size: 15.5px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.25;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.32); cursor: pointer;
+    }
+    .prepay-cta:active { transform: translateY(1px); }
+    .prepay-cta-amt { font-size: 13px; font-weight: 800; opacity: 0.95; }
+    .prepaid-badge {
+      display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px;
+      background: #cffafe; border: 1px solid #67e8f9; color: #0b5f75;
+      font-size: 10px; font-weight: 900; letter-spacing: -0.2px; vertical-align: 1px; white-space: nowrap;
+    }
+
     .plan-sel {
       flex: 0 0 auto;
       max-width: 92px;
@@ -4310,7 +4363,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.105 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.106 🔄</span>
           </div>
         </div>
       </div>
@@ -4646,11 +4699,13 @@
         Object.keys(bucket).forEach(function (sid) {
           const r = bucket[sid];
           if (!r || typeof r !== 'object' || Array.isArray(r)) return;
+          const preFlag = (r.prepaid === true) || (r.prepaid === undefined && !!r.paid && String(r.memo || '').indexOf('선납') >= 0);
           clean[String(sid)] = {
             paid: !!r.paid,
             amount: Math.max(0, Math.round(Number(r.amount) || 0)),
             paidAt: r.paidAt ? String(r.paidAt) : null,
-            memo: String(r.memo || '')
+            memo: String(r.memo || ''),
+            prepaid: preFlag
           };
         });
         out[month] = clean;
@@ -14993,12 +15048,39 @@
       const p = String(nextMonthOf(month) || '').split('-');
       return (Number(p[1]) || 0) + '월';
     }
+    function monthShortLabel(month) {
+      const p = String(month || '').split('-');
+      return (Number(p[1]) || 0) + '월';
+    }
+    function addMonthsToMonth(month, delta) {
+      const p = String(month || tuitionMonth || '').split('-');
+      let year = Number(p[0]);
+      let mon = Number(p[1]);
+      if (!year || !mon) { const d = new Date(); year = d.getFullYear(); mon = d.getMonth() + 1; }
+      mon += Math.round(Number(delta) || 0);
+      while (mon > 12) { mon -= 12; year += 1; }
+      while (mon < 1) { mon += 12; year -= 1; }
+      return year + '-' + pad2(mon);
+    }
     function tuitionPrepayRecord(sid) {
       return tuitionRecord(sid, nextMonthOf(tuitionMonth));
     }
+    /* 선납으로 기록된 달인지 — 예전(v67~v105) 선납은 memo '선납'만 있어서 normalize 단계에서 prepaid:true 로 바꿔 둡니다. */
+    function isTuitionPrepaidRecord(rec) {
+      return !!(rec && rec.paid && rec.prepaid === true);
+    }
     function isTuitionPrepaid(sid) {
       const rec = tuitionPrepayRecord(sid);
-      return !!(rec && rec.paid);
+      if (rec && rec.paid) return true;
+      /* 다음 달뿐 아니라 이번 달 이후에 미리 선납해 둔 달이 하나라도 있으면 '선납'으로 셉니다. */
+      const months = Object.keys(tuition);
+      for (let i = 0; i < months.length; i++) {
+        const m = months[i];
+        if (m < tuitionMonth) continue;
+        const r = (tuition[m] || {})[sid];
+        if (isTuitionPrepaidRecord(r)) return true;
+      }
+      return false;
     }
     /* 다음 달 회비를 미리 낸 인원·금액 (이번 달 통계와 섞지 않습니다) */
     function tuitionPrepayStats(month) {
@@ -15013,7 +15095,90 @@
       });
       return { cnt: cnt, amt: amt };
     }
-    /* 선납 켜기/끄기 — 형제 묶음이면 다음 달도 형제 전원이 함께 바뀝니다. */
+    /* 여러 달 선납: 다음 달 말고 더 뒤까지 미리 낸 달이 있으면 가장 먼 달 (요약 줄 '· 3월까지'용) */
+    function tuitionPrepayFurthest(month) {
+      const start = nextMonthOf(month || tuitionMonth);
+      let far = '';
+      for (let i = 0; i < 36; i++) {
+        const m = addMonthsToMonth(start, i + 1);
+        const bucket = tuition[m] || {};
+        for (let j = 0; j < students.length; j++) {
+          const s = students[j];
+          if (isPausedStudent(s)) continue;
+          if (isTuitionPrepaidRecord(bucket[s.id])) { far = m; break; }
+        }
+      }
+      return far;
+    }
+    /* 선납 대상 = 형제 묶음이면 재원 형제 전원, 아니면 본인 한 명 */
+    function prepayTargetIds(sid) {
+      const group = siblingGroupOf(sid);
+      const groupIds = siblingActiveIds(group);
+      return groupIds.length >= 2 ? groupIds : [sid];
+    }
+    /* 그 달이 대상 전원 납부완료인가 */
+    function tuitionMonthPaidAll(month, ids) {
+      const bucket = tuition[month] || {};
+      for (let i = 0; i < ids.length; i++) {
+        const r = bucket[ids[i]];
+        if (!(r && r.paid)) return false;
+      }
+      return true;
+    }
+    /* 시작 달 = 보고 있는 달의 다음 달부터 세어 '이미 납부한 달은 모두 건너뛴' 첫 미납 달.
+       예: 10월에서 11월을 선납해 둔 상태에서 또 열면 → 11월을 건너뛰고 12월부터. */
+    function prepayStartInfo(ids) {
+      const base = nextMonthOf(tuitionMonth);
+      const skipped = [];
+      let start = base;
+      for (let i = 0; i < 60; i++) {
+        if (!tuitionMonthPaidAll(start, ids)) break;
+        skipped.push(start);
+        start = addMonthsToMonth(start, 1);
+      }
+      return { base: base, start: start, skipped: skipped };
+    }
+    /* 이번에 선납할 개월 수·범위·금액 계산 */
+    function prepayCalc(sid, months) {
+      const ids = prepayTargetIds(sid);
+      const info = prepayStartInfo(ids);
+      let n = Math.round(Number(months) || 1);
+      if (!isFinite(n) || n < 1) n = 1;
+      if (n > 24) n = 24;
+      const list = [];
+      for (let i = 0; i < n; i++) list.push(addMonthsToMonth(info.start, i));
+      const monthly = ids.reduce(function (sum, id) { return sum + tuitionEffectiveFee(id); }, 0);
+      let due = 0, dueMonths = 0;
+      list.forEach(function (m) {
+        const bucket = tuition[m] || {};
+        let anyDue = false;
+        ids.forEach(function (id) {
+          const r = bucket[id];
+          if (!(r && r.paid)) { due += tuitionEffectiveFee(id); anyDue = true; }
+        });
+        if (anyDue) dueMonths += 1;
+      });
+      return {
+        ids: ids, n: n, start: info.start, base: info.base, skipped: info.skipped,
+        list: list, end: list[list.length - 1], monthly: monthly, due: due, dueMonths: dueMonths
+      };
+    }
+    /* 이미 선납해 둔 달 목록 (보고 있는 달부터 앞으로 36개월) */
+    function prepaidMonthsFor(ids) {
+      const out = [];
+      for (let i = 0; i < 36; i++) {
+        const m = addMonthsToMonth(tuitionMonth, i);
+        const bucket = tuition[m] || {};
+        for (let j = 0; j < ids.length; j++) {
+          if (isTuitionPrepaidRecord(bucket[ids[j]])) { out.push(m); break; }
+        }
+      }
+      return out;
+    }
+    function prepayMemoAuto(months, start, end) {
+      return months + '개월 선납 (' + (months > 1 ? (start + '~' + end) : start) + ')';
+    }
+    /* 선납 켜기/끄기 — 예전 한 달 선납 도우미(호환용). 화면 버튼은 [여러 달 미리 선납] 창을 엽니다. */
     function toggleTuitionPrepay(sid) {
       const s = studentById(sid);
       if (!s) return;
@@ -15032,13 +15197,207 @@
         if (!toPaid) { delete tuition[month][id]; return; }
         const amt = tuitionEffectiveFee(id);
         sum += amt;
-        tuition[month][id] = { paid: true, amount: amt, paidAt: todayKey(), memo: String((cur && cur.memo) || '선납') };
+        tuition[month][id] = { paid: true, amount: amt, paidAt: todayKey(), memo: String((cur && cur.memo) || '선납'), prepaid: true };
       });
       writeJSON(LS_KEYS.tuition, tuition);
       paintTuitionView();
       const who = ids.length >= 2 ? (s.name + ' 외 ' + (ids.length - 1) + '명') : s.name;
       toast(who + ' · ' + monthText(month) + ' 회비 선납 '
         + (toPaid ? '완료 (' + won(sum) + ')' : '해제'));
+    }
+    /* ---------- 📅 여러 달 미리 선납 모달 (Patch 1.0.106 · 판매용 1.0.69) ---------- */
+    let prepayDraft = null;
+    function openTuitionPrepayModal(sid) {
+      const s = studentById(sid);
+      if (!s) return;
+      prepayDraft = { sid: sid, months: 1, date: todayKey(), memo: '', memoTouched: false };
+      const calc0 = prepayCalc(sid, prepayDraft.months);
+      prepayDraft.memo = prepayMemoAuto(calc0.n, calc0.start, calc0.end);
+      const group = siblingGroupOf(sid);
+      const groupIds = siblingActiveIds(group);
+      const isSib = groupIds.length >= 2;
+      const who = esc(tkpDisplayName(s));
+      const whoSub = '<span class="prepay-who-sib">'
+        + (isSib ? '👨‍👧‍👦 형제 ' + esc(siblingNamesText(group, sid)) + ' 함께 · ' : '')
+        + '월 회비 ' + won(calc0.monthly) + '</span>';
+      const pills = [1, 2, 3, 6, 12].map(function (n) {
+        return '<button type="button" class="prepay-pill" data-prepay-pill="' + n + '" aria-pressed="false" onclick="setPrepayMonths(' + n + ')">' + n + '개월</button>';
+      }).join('');
+      openModal('<div class="prepay-modal">'
+        + '<div class="modal-head"><strong>📅 여러 달 미리 선납</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '<div class="prepay-who"><b>' + who + '</b>' + whoSub + '</div>'
+        + '<div class="prepay-quick" role="group" aria-label="선납 개월 수 빠른 선택">' + pills + '</div>'
+        + '<div class="prepay-custom"><label class="prepay-custom-lbl" for="prepayCustomInput">직접 입력</label>'
+        + '<input id="prepayCustomInput" class="pk-input prepay-custom-input" type="number" min="1" max="24" step="1" inputmode="numeric" value="' + prepayDraft.months + '" oninput="onPrepayCustomInput(this)" onchange="onPrepayCustomCommit(this)" aria-label="선납 개월 수 직접 입력 1~24개월" />'
+        + '<span class="prepay-custom-unit">개월 <span class="hint">(1~24)</span></span></div>'
+        + '<div class="prepay-range-box"><div class="prepay-range" id="prepayRange"></div>'
+        + '<div class="prepay-skip" id="prepaySkip" hidden></div></div>'
+        + '<div class="prepay-total" id="prepayTotal"></div>'
+        + '<div class="prepay-fields">'
+        + '<label class="prepay-field"><span class="field-label">납부일</span>'
+        + '<input id="prepayDate" class="pk-input" type="date" value="' + esc(prepayDraft.date) + '" onchange="onPrepayDateChange(this.value)" /></label>'
+        + '<label class="prepay-field"><span class="field-label">메모 (자동 입력)</span>'
+        + '<input id="prepayMemo" class="pk-input" type="text" maxlength="60" value="' + esc(prepayDraft.memo) + '" oninput="onPrepayMemoInput(this.value)" /></label>'
+        + '</div>'
+        + '<div class="prepay-existing" id="prepayExisting" hidden></div>'
+        + '<button class="prepay-cta" id="prepayCta" type="button" onclick="confirmTuitionPrepay()">'
+        + '<span id="prepayCtaTxt"></span><span class="prepay-cta-amt" id="prepayCtaAmt"></span></button>'
+        + '</div></div>');
+      paintPrepayModal();
+    }
+    function paintPrepayModal() {
+      if (!prepayDraft) return;
+      const sid = prepayDraft.sid;
+      if (!studentById(sid)) return;
+      const calc = prepayCalc(sid, prepayDraft.months);
+      const rangeEl = document.getElementById('prepayRange');
+      if (rangeEl) {
+        rangeEl.innerHTML = calc.n > 1
+          ? '<b>' + esc(calc.start) + ' ~ ' + esc(calc.end) + '</b> <span class="prepay-range-n">(' + calc.n + '개월)</span>'
+          : '<b>' + esc(calc.start) + '</b> <span class="prepay-range-n">(1개월)</span>';
+      }
+      const skipEl = document.getElementById('prepaySkip');
+      if (skipEl) {
+        if (calc.skipped.length) {
+          skipEl.hidden = false;
+          skipEl.textContent = '이미 낸 ' + calc.skipped.map(monthShortLabel).join('·') + ' 자동 건너뜀';
+        } else {
+          skipEl.hidden = true;
+          skipEl.textContent = '';
+        }
+      }
+      const totalEl = document.getElementById('prepayTotal');
+      if (totalEl) {
+        const feeTxt = calc.ids.length > 1
+          ? '월 회비 ' + won(calc.monthly) + ' <span class="prepay-total-sub">(형제 ' + calc.ids.length + '명)</span>'
+          : '월 회비 ' + won(calc.monthly);
+        let tHtml = feeTxt + ' × ' + calc.n + '개월 = <b>총 ' + won(calc.monthly * calc.n) + '</b>';
+        if (calc.due !== calc.monthly * calc.n) {
+          tHtml += '<div class="prepay-total-note">이미 납부된 달 제외 · 실제 결제 <b>' + won(calc.due) + '</b></div>';
+        }
+        totalEl.innerHTML = tHtml;
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('#modalBox .prepay-pill'), function (b) {
+        const on = Number(b.getAttribute('data-prepay-pill')) === calc.n;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      const ci = document.getElementById('prepayCustomInput');
+      if (ci && document.activeElement !== ci) ci.value = String(calc.n);
+      const mi = document.getElementById('prepayMemo');
+      if (mi && !prepayDraft.memoTouched) {
+        prepayDraft.memo = prepayMemoAuto(calc.n, calc.start, calc.end);
+        mi.value = prepayDraft.memo;
+      }
+      const ctaTxt = document.getElementById('prepayCtaTxt');
+      if (ctaTxt) ctaTxt.textContent = calc.n + '개월 선납 완료 처리';
+      const ctaAmt = document.getElementById('prepayCtaAmt');
+      if (ctaAmt) ctaAmt.textContent = ' · ' + won(calc.due);
+      const exEl = document.getElementById('prepayExisting');
+      if (exEl) {
+        const list = prepaidMonthsFor(calc.ids);
+        if (list.length) {
+          exEl.hidden = false;
+          exEl.innerHTML = '<div class="prepay-existing-title">이미 선납한 달 <span class="hint">✕ 누르면 그 달 선납 취소</span></div>'
+            + '<div class="prepay-existing-list">' + list.map(function (m) {
+              return '<button type="button" class="prepay-existing-chip" data-prepay-cancel="' + esc(m) + '"'
+                + ' onclick="cancelTuitionPrepayMonth(\'' + esc(m) + '\')"'
+                + ' aria-label="' + esc(monthText(m)) + ' 선납 취소">' + esc(monthShortLabel(m)) + ' <b>✕</b></button>';
+            }).join('') + '</div>';
+        } else {
+          exEl.hidden = true;
+          exEl.innerHTML = '';
+        }
+      }
+    }
+    function setPrepayMonths(n) {
+      if (!prepayDraft) return;
+      let v = Math.round(Number(n));
+      if (!isFinite(v) || v < 1) v = 1;
+      if (v > 24) v = 24;
+      prepayDraft.months = v;
+      const ci = document.getElementById('prepayCustomInput');
+      if (ci) ci.value = String(v);
+      paintPrepayModal();
+    }
+    function onPrepayCustomInput(el) {
+      if (!prepayDraft || !el) return;
+      const digits = String(el.value || '').replace(/[^\d]/g, '');
+      if (!digits) return;
+      const raw = parseInt(digits, 10);
+      if (!isFinite(raw) || raw < 1) return;
+      const v = Math.min(24, raw);
+      if (raw > 24) el.value = '24';
+      prepayDraft.months = v;
+      paintPrepayModal();
+    }
+    function onPrepayCustomCommit(el) {
+      if (!prepayDraft || !el) return;
+      let v = parseInt(String(el.value || '').replace(/[^\d]/g, ''), 10);
+      if (!isFinite(v) || v < 1) v = 1;
+      if (v > 24) v = 24;
+      prepayDraft.months = v;
+      el.value = String(v);
+      paintPrepayModal();
+    }
+    function onPrepayDateChange(v) {
+      if (prepayDraft) prepayDraft.date = String(v || '');
+    }
+    function onPrepayMemoInput(v) {
+      if (!prepayDraft) return;
+      prepayDraft.memoTouched = true;
+      prepayDraft.memo = String(v || '');
+    }
+    function confirmTuitionPrepay() {
+      if (!prepayDraft) return;
+      const s = studentById(prepayDraft.sid);
+      if (!s) return;
+      const calc = prepayCalc(prepayDraft.sid, prepayDraft.months);
+      if (calc.dueMonths === 0) {
+        toast('이미 이 범위는 모두 납부되어 있습니다 · 다른 개월 수를 골라 주세요');
+        return;
+      }
+      const payDate = /^\d{4}-\d{2}-\d{2}$/.test(String(prepayDraft.date || '')) ? prepayDraft.date : todayKey();
+      const memoInput = document.getElementById('prepayMemo');
+      const memo = String((memoInput ? memoInput.value : prepayDraft.memo) || '').trim()
+        || prepayMemoAuto(calc.n, calc.start, calc.end);
+      calc.list.forEach(function (m) {
+        if (!tuition[m] || typeof tuition[m] !== 'object') tuition[m] = {};
+        calc.ids.forEach(function (id) {
+          const cur = tuition[m][id];
+          if (cur && cur.paid) return;
+          const amt = tuitionEffectiveFee(id);
+          tuition[m][id] = { paid: true, amount: amt, paidAt: payDate, memo: memo, prepaid: true };
+        });
+      });
+      writeJSON(LS_KEYS.tuition, tuition);
+      closeModal();
+      paintTuitionView();
+      const who = calc.ids.length >= 2 ? (s.name + ' 외 ' + (calc.ids.length - 1) + '명') : s.name;
+      const rangeTxt = calc.n > 1 ? (calc.start + '~' + calc.end) : calc.start;
+      toast(who + ' · ' + rangeTxt + ' ' + calc.n + '개월 선납 완료 (' + won(calc.due) + ')');
+    }
+    function cancelTuitionPrepayMonth(month) {
+      if (!prepayDraft) return;
+      const s = studentById(prepayDraft.sid);
+      if (!s) return;
+      const ids = prepayTargetIds(prepayDraft.sid);
+      const bucket = tuition[month];
+      if (!bucket) return;
+      let removed = 0;
+      ids.forEach(function (id) {
+        const r = bucket[id];
+        if (r && isTuitionPrepaidRecord(r)) { delete bucket[id]; removed += 1; }
+      });
+      if (!removed) { toast(monthText(month) + '에 취소할 선납 기록이 없습니다'); return; }
+      if (!Object.keys(bucket).length) delete tuition[month];
+      writeJSON(LS_KEYS.tuition, tuition);
+      paintTuitionView();
+      paintPrepayModal();
+      const who = ids.length >= 2 ? (s.name + ' 외 ' + (ids.length - 1) + '명') : s.name;
+      toast(who + ' · ' + monthText(month) + ' 선납 취소 (미납으로 되돌림)');
     }
     function tuitionPlanById(id) {
       let found = null;
@@ -15161,7 +15520,7 @@
           const hay = (String(s.name || '') + String(s.grade || '') + String(s.belt || '') + String(s.d4 || '')).toLowerCase().replace(/\s+/g, '');
           if (hay.indexOf(q) < 0) return;
         }
-        rows.push({ s: s, rec: rec, paid: paid, prepaid: prepaid, amount: tuitionRowAmount(s.id) });
+        rows.push({ s: s, rec: rec, paid: paid, prepaid: prepaid, prepaidHere: isTuitionPrepaidRecord(rec), amount: tuitionRowAmount(s.id) });
       });
       return rows;
     }
@@ -15204,6 +15563,7 @@
       const gText = tkgGradeText(s.grade);
       if (gText) meta.push('<b class="fee-grade-t">' + esc(gText) + '</b>');
       if (row.paid && row.rec && row.rec.paidAt) meta.push(esc(row.rec.paidAt) + ' 입금');
+      if (row.prepaidHere && row.rec && row.rec.memo) meta.push(esc(row.rec.memo));
       if (hasTuitionOverride(s.id)) meta.push('개별 금액');
       const group = siblingGroupOf(s.id);
       const groupIds = siblingActiveIds(group);
@@ -15225,15 +15585,18 @@
           : '<button class="pro-btn sm gear-combined" type="button" onclick="payTuitionWithGear(\'' + esc(s.id) + '\')">도복 포함 납부 ('
             + (isSib ? '형제 포함 ' : '') + won((isSib ? siblingUnpaidTuitionSum(group) : row.amount) + gearAmt) + ')</button>')
         : '';
-      /* 💳 다음 달 선납 — 이번 달 화면에서 바로 켜고 끕니다. */
+      /* 💳 다음 달 선납 — 누르면 [📅 여러 달 미리 선납] 창(1·2·3·6·12개월 · 직접 입력)이 열립니다. (Patch 1.0.106) */
       const prepaid = !!row.prepaid;
       const prepayBtn = '<button class="prepay-chip' + (prepaid ? ' on' : '') + '" type="button"'
         + ' aria-pressed="' + (prepaid ? 'true' : 'false') + '"'
-        + ' title="' + esc(monthText(nextMonthOf(tuitionMonth))) + ' 회비 선납"'
-        + ' onclick="toggleTuitionPrepay(\'' + esc(s.id) + '\')">'
+        + ' title="' + esc(monthText(nextMonthOf(tuitionMonth))) + '부터 여러 달 미리 선납"'
+        + ' onclick="openTuitionPrepayModal(\'' + esc(s.id) + '\')">'
         + esc(prepayMonthShort()) + ' 선납' + (prepaid ? ' ✓' : '') + '</button>';
+      const prepaidBadge = row.prepaidHere
+        ? '<span class="prepaid-badge" title="' + esc((row.rec && row.rec.memo) || '미리 선납한 달') + '">📅 선납</span>'
+        : '';
       return '<div class="fee-row' + (row.paid ? ' paid' : '') + (isSib ? ' sib' : '') + '">'
-        + '<div class="fee-who"><span class="fee-name">' + esc(tkpDisplayName(s)) + '</span>'
+        + '<div class="fee-who"><span class="fee-name">' + esc(tkpDisplayName(s)) + '</span>' + prepaidBadge
         + '<span class="hint">' + meta.join(' · ') + '</span>'
         + sibBadge + gearBadge + '</div>'
         + '<div class="fee-acts">'
@@ -15311,9 +15674,12 @@
       const preEl = document.getElementById('tuitionPrepaySummary');
       if (preEl) {
         preEl.hidden = !pre.cnt;
-        preEl.textContent = pre.cnt
+        let preTxt = pre.cnt
           ? '💳 ' + prepayMonthShort() + ' 회비 선납 ' + pre.cnt + '명 · ' + won(pre.amt)
           : '';
+        const farPre = pre.cnt ? tuitionPrepayFurthest(tuitionMonth) : '';
+        if (preTxt && farPre) preTxt += ' · ' + monthShortLabel(farPre) + '까지';
+        preEl.textContent = preTxt;
       }
       paintTuitionFilterPills(st);
       paintFeeHeadHint();
@@ -15470,10 +15836,10 @@
           if (toPaid) {
             const amt = tuitionEffectiveFee(id);
             sum += amt;
-            tuition[month][id] = { paid: true, amount: amt, paidAt: todayKey(), memo: String((cur && cur.memo) || '') };
+            tuition[month][id] = { paid: true, amount: amt, paidAt: todayKey(), memo: String((cur && cur.memo) || ''), prepaid: false };
           } else {
             const amt = Math.round(Number(cur && cur.amount) || tuitionEffectiveFee(id));
-            tuition[month][id] = { paid: false, amount: amt, paidAt: null, memo: String((cur && cur.memo) || '') };
+            tuition[month][id] = { paid: false, amount: amt, paidAt: null, memo: String((cur && cur.memo) || ''), prepaid: false };
           }
         });
         writeJSON(LS_KEYS.tuition, tuition);
@@ -15485,10 +15851,10 @@
       }
       const cur = tuition[month][sid] || null;
       if (cur && cur.paid) {
-        tuition[month][sid] = { paid: false, amount: Math.round(Number(cur.amount) || tuitionEffectiveFee(sid)), paidAt: null, memo: String(cur.memo || '') };
+        tuition[month][sid] = { paid: false, amount: Math.round(Number(cur.amount) || tuitionEffectiveFee(sid)), paidAt: null, memo: String(cur.memo || ''), prepaid: false };
         toast(s.name + ' · ' + monthText(month) + ' 미납으로 되돌렸습니다');
       } else {
-        tuition[month][sid] = { paid: true, amount: tuitionEffectiveFee(sid), paidAt: todayKey(), memo: String((cur && cur.memo) || '') };
+        tuition[month][sid] = { paid: true, amount: tuitionEffectiveFee(sid), paidAt: todayKey(), memo: String((cur && cur.memo) || ''), prepaid: false };
         toast(s.name + ' · ' + monthText(month) + ' 회비 납부완료 (' + won(tuitionEffectiveFee(sid)) + ')');
       }
       writeJSON(LS_KEYS.tuition, tuition);
@@ -19970,6 +20336,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=9" defer></script>
+  <script src="./tour.js?v=10" defer></script>
 </body>
 </html>
