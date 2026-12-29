@@ -825,4 +825,5 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - **`sw.js`** `CACHE_NAME = 'tkpro-v126'` · **`index.html`** `Patch 1.0.124 🔄` · `tour.js?v=24` 그대로 · `entry.html`·`install.html` 변경 없음.
 
 ### 검증
-- `verify_v1124_belt.py` (mocked Firebase · `local` / `live`) **local 37/37** — 콘솔 오류 0 · 390/360/1280 가로 넘침 0 · 안내·구분선·목록 찾기 배치/문구/동작(지후→2명 · 학년 필 교집합 · 미지정만 보기 · ✕ 초기화 · 위 이름 쭉 입력 → 바로 적용 그대로) · 체크리스트 즉시 열림 5명.
+- `verify_v1124_belt.py` (mocked Firebase · `local` / `live`) **local 37/37** · **live 41/41** — 콘솔 오류 0 · 390/360/1280 가로 넘침 0 · 안내·구분선·목록 찾기 배치/문구/동작(지후→2명 · 학년 필 교집합 · 미지정만 보기 · ✕ 초기화 · 위 이름 쭉 입력 → 바로 적용 그대로) · 체크리스트 즉시 열림 5명.
+- 라이브 MD5 일치(CF·GH·로컬: `index.html` `c7814c9bde9776a681550397617a0d3f` · `sw.js` `086074ff7d46d29ad509bbe477aed0e4`).
