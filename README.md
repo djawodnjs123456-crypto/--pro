@@ -729,3 +729,38 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - **📖 튜토리얼 (`tour.js?v=22`)**: 띠·줄넘기 과정 2단계에 `이름을 쭉 적고 [바로 적용]을 누르면 한 번에 배정!` 한 줄 추가.
 - **`sw.js`** `CACHE_NAME = 'tkpro-v122'` · **`index.html`** `Patch 1.0.120 🔄` · **`tour.js?v=22`** (새 자산 없음 · `entry.html`·`install.html` 변경 없음 · 판매용 `taekwoncheck-pro-sales`·`taekwoncheck-sms-apk`는 건드리지 않음).
 - 검증: `verify_v120_quick_apply.py local` **46/46** · `live` **52/52** (CF·GH MD5 일치 · 390×844·360×800·1280×800 가로 넘침 0·콘솔 오류 0 · 390px placeholder 다 보임 · 필터 무시 3명 파1 적용 · 동명이인 김유민 건너뜀/김유민B 적용/소문자 김유민a 적용 · 없는 이름·일부만 맞음·휴관생 제외 · 줄넘기 주니어10급·주니어9급 적용 · 결과 안내 여러 줄 겹침 0 · 수동 체크 목록·배정 버튼 · 튜토리얼 2단계). 미리보기 `downloads/tkdev_v120_quick_apply_390.png`.
+
+## 🏠 첫 화면 = 관리 메뉴(허브) · 🔄 자동 업데이트 개편 (Patch 1.0.121 · v123 · tour.js?v=22 그대로)
+
+사용자 보고(`"그리고 개발자용 태권체크에 처음 들어오면 메뉴부터 안보이는거 수정해주고 자동업데이트 기능도 손봐줘"`)로 두 가지를 고쳤습니다. `taekwoncheck-pro-sales`·`taekwoncheck-sms-apk` 등 다른 저장소는 건드리지 않았습니다.
+
+### Issue 1 — ① 처음 열면 **관리 메뉴(허브)** 가 첫 화면
+- **원인**: 도장용 앱은 부팅 뒤 아무것도 열지 않고 `root`(출석 키패드)에 머물렀습니다. 관리 메뉴(허브)는 상단 `=` 버튼을 눌러야만 열렸고(화면 상태 저장·복원 없음 · 새로 열면 항상 키패드), 판매용 앱의 `관리 메뉴 = 첫 화면` 흐름(1.0.39)과 달랐습니다.
+- **수정**: 판매용 본앱과 같은 허브 우선 부트 `tkpTryOpenHomeHub()` · `tkpScheduleHomeHub()` 를 추가하고, `load` 핸들러에서 `#sync=` 딥링크가 아닐 때만 `tkpScheduleHomeHub(60)` 으로 관리 메뉴(허브)를 먼저 엽니다.
+  - 폰(≤700px)에서는 허브가 화면 가득(390·360px 폭 그대로) · 1280px은 오른쪽 880px 패널 그대로.
+  - **허브 [닫기 ✕] → 예전처럼 출석 키패드(root)** · 허브 → 상세(section) → 뒤로가기 → 허브 → 뒤로가기 → 키패드 순서 그대로(`history.state.tkpLevel` hub depth 1).
+  - **`#sync=` 연결 링크**로 들어온 경우는 링크의 [실시간 도장 연동] 확인 창을 먼저 존중합니다(허브 자동으로 안 열림).
+  - **새 도장 첫 실행 core 튜토리얼**(`tour.js?v=22`, 변경 없음)은 허브 위에서 1단계(`hub-attend`)부터 그대로 자동 시작합니다.
+  - `entry.html`·`hometrain.html`·`install.html`·`pickup-survey.html` 링크·파일은 변경 없음.
+
+### Issue 2 — ② 자동 업데이트가 휴대폰에 안 내려오던 문제
+- **원인**:
+  1. `index.html` 은 `sw.js` 를 `updateViaCache` 없이 등록만 하고, `reg.update()`·`updatefound`·`controllerchange`·라이브 패치 확인이 전혀 없었습니다. 앱(PWA)을 백그라운드에 둔 채 다시 보면 새 서비스워커가 설치돼도 화면이 새로고침되지 않아 옛 JS(예: Patch 1.0.118)가 그대로 남았습니다.
+  2. `sw.js` 의 `fetch` 핸들러는 HTML 내비게이션도 `fetch(e.request)` 로 처리해 브라우저 HTTP 캐시(GitHub Pages `Cache-Control: max-age=600` 등)를 거쳤고, `install` 의 `caches.addAll()` 이 한 파일만 실패해도 설치 전체가 막혔습니다(`skipWaiting()` 도 `waitUntil` 밖).
+  3. `activate` 는 `tkpro-*` 가 아닌 같은 origin 의 다른 캐시까지 지울 수 있었고, `SKIP_WAITING` 메시지 처리도 없었습니다.
+  4. 수동 Patch 배지는 모든 캐시를 지우고 `_r=` 를 붙였지만, 주소에 남은 `_r=` 를 정리하지 않았습니다.
+- **수정 — `sw.js` (`CACHE_NAME = 'tkpro-v123'`)**:
+  - `install`: `addAll(ASSETS).catch(()=>{})` + `self.skipWaiting()` 을 `waitUntil` 안에서 함께 실행, `message` 로 `SKIP_WAITING` 받으면 즉시 교체.
+  - `activate`: **모든 예전 `tkpro-*` 캐시 삭제** + `self.clients.claim()` (`tkpro-` 가 아닌 남의 캐시는 유지).
+  - **HTML 내비게이션(index.html·entry.html·install.html 등)은 네트워크 우선(`cache: 'no-store'`, redirect follow)** — 오프라인·서버 오류일 때만 캐시로 대체. hometrain 전용 네트워크 우선 처리(v86)는 그대로.
+  - `cache: 'no-store'` 요청(패치 확인용 fetch)은 캐시에 남기지 않음 · 오프라인 대체는 `ignoreSearch`.
+- **수정 — `index.html` 자동 업데이트 모듈**:
+  - 서비스워커 등록 `{ updateViaCache: 'none' }` · 시작 시 1회 `reg.update()` · `visibilitychange`(화면으로 돌아올 때) · `online` · 5분마다 확인.
+  - `updatefound → installing → installed`(기존 controller 있음) → `SKIP_WAITING` 전송 · `controllerchange` → 조용해지면 자동 새로고침(첫 설치는 새로고침 안 함).
+  - **라이브 패치 확인**: `fetch('./index.html?patch=' + now, { cache: 'no-store' })` 후 배지(`#patchRefresh`)의 `Patch X.Y.Z` 와 현재 DOM `Patch` 버전을 숫자로 비교해 더 새로우면 `tkpro-*` 캐시를 비우고 한 번 새로고침.
+  - **방해 금지**: 번호 입력 중(`currentPin`) · 초성 입력 중 · 모달/상세 메뉴 열림 · 입력칸 포커스 · 튜토리얼 중에는 2초마다 미뤄 두고 조용해지면 반영.
+  - **무한 루프 가드 (`sessionStorage 'tkpro_auto_reload_v1'`)**: 1분에 3번을 넘기면 멈추고(경고 로그 · Patch 버튼 안내), 같은 버전으로 방금 새로고침했으면 8초 쿨다운. 오프라인·서버 오류는 아무것도 하지 않음.
+  - **수동 Patch 배지**: 모든 `tkpro-*` 캐시 삭제 + `getRegistrations().update()` + `_r=` hard reload(부팅 시 `_r`·`_patch` 주소 정리).
+  - **데이터 보존**: `localStorage`(`tkp_*`) · IndexedDB · Firebase `0000` 데이터는 어떤 경로도 건드리지 않음(`localStorage.clear/removeItem`·`indexedDB.deleteDatabase` 없음).
+- **`sw.js`** `CACHE_NAME = 'tkpro-v123'` · **`index.html`** `Patch 1.0.121 🔄` · **`tour.js?v=22` 변경 없음** · `entry.html`·`install.html` 변경 없음 · 판매용 `taekwoncheck-pro-sales`·`taekwoncheck-sms-apk`는 건드리지 않음.
+- 검증: `verify_v121.py local` **47/47** · `live` **31/31** (CF·GH MD5 일치 · 390×844·360×800·1280×800 첫 화면 허브·가로 넘침 0·콘솔 오류 0 · 허브 닫기→키패드→뒤로가기 단계 · `#sync=` 딥링크 확인 창 · 첫 실행 core 튜토리얼 1단계 · 옛 1.0.118 → 라이브 1.0.121 자동 감지·캐시 정리·**딱 1번** 새로고침(navs 1→2, 5초 뒤에도 2) · `tkp_*` localStorage·IndexedDB 그대로 · `tkpro-stale-v118` 삭제·남의 캐시 유지 · 서비스워커 renewed → `controllerchange` 1회 새로고침 · 계속 옛 HTML 만 줘도 1분 3회에서 멈춤(무한 루프 0) · Patch 배지 hard reload·`_r` 정리 · 오프라인 캐시 대체 · 라이브 SW 등록·자동 재시작 없음). 미리보기 `downloads/tkdev_v121_hub_first_390.png`.
