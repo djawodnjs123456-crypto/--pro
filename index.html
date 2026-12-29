@@ -4543,7 +4543,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.122 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.123 🔄</span>
           </div>
         </div>
       </div>
@@ -7545,7 +7545,7 @@
       if (/\.xlsx$/.test(name)) {
         return file.arrayBuffer().then(function (buf) { return xlParseXlsx(buf); });
       }
-      return Promise.reject(new Error('.xlsx 또는 .csv 파일만 불러올 수 있어요'));
+      return Promise.reject(new Error('엑셀 파일 또는 CSV 파일만 불러올 수 있어요'));
     }
 
     /* ---------- 텍스트(CSV) 인코딩 판별 ---------- */
@@ -7613,7 +7613,7 @@
       for (let i = bytes.length - 22; i >= minPos; i--) {
         if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
       }
-      if (eocd < 0) return Promise.reject(new Error('엑셀(.xlsx) 파일이 아니거나 파일이 손상되었습니다'));
+      if (eocd < 0) return Promise.reject(new Error('엑셀 파일이 아니거나 파일이 손상되었습니다'));
       const count = dv.getUint16(eocd + 10, true);
       let p = dv.getUint32(eocd + 16, true);
       const out = {};
@@ -8993,7 +8993,7 @@
           '맨 위 <b>[📄 현재 추가된 시트]</b>에서 줄마다 <b>[수정]</b>으로 이름을 바꾸고(예: 초1 → 1학년), <b>[삭제]</b>로 묶음을 풀거나 그 시트를 숨겨요. 숨긴 시트는 <b>[되살리기]</b>로 돌아와요.',
           '학년 칸은 <b>여러 개를 함께</b> 고를 수 있어요 — 예) <b>초1</b> + <b>줄넘기</b>를 고르면 <b>초1,줄넘기</b>가 되고, 그 아이는 <b>초1 출결표</b>와 <b>줄넘기 출결표</b>에 <b>모두</b> 나와요. (회비는 <b>한 줄</b>로만 나옵니다)',
           '<b>따로 보기</b>는 유치부·초1~초6·중1~중3·고1~고3·성인·줄넘기를 각각 따로, <b>중등·고등 묶기</b>는 중1~중3을 <b>중등부</b>, 고1~고3을 <b>고등부</b>로, <b>중고등 한 번에</b>는 중고등부 하나로 묶어요. <b>[⚙️ 직접 묶기]</b>에서는 원하는 학년을 체크하고 <b>시트 이름</b>(예: 고학년부)을 적어 새 시트로 묶고, <b>[+ 묶음 추가]</b>로 여러 개도 됩니다.',
-          '바꾼 그대로 <b>[📥 이 달 출석부 저장]</b>에서 <b>엑셀(.xlsx)</b>을 받으면 <b>시트가 한 장씩</b> 생겨요. 이름을 바꾼 시트는 화면 제목과 엑셀 시트 이름에 똑같이 들어가요. (수련생이 없는 시트는 만들지 않아요)'
+          '바꾼 그대로 <b>[📥 이 달 출석부 저장]</b>에서 <b>엑셀</b>을 받으면 <b>시트가 한 장씩</b> 생겨요. 이름을 바꾼 시트는 화면 제목과 엑셀 시트 이름에 똑같이 들어가요. (수련생이 없는 시트는 만들지 않아요)'
         ],
         steps: [
           { text: '<b>[📊 학년 묶기]</b> 버튼에 지금 묶기와 묶음 수가 보여요. 누르면 설정 창에 <b>현재 추가된 시트</b>가 한 줄씩 보입니다.', img: './manual/grades-1.webp?v=72', alt: '월별 출석현황의 학년 묶기 버튼과 묶음별 섹션' },
@@ -9670,7 +9670,7 @@
       const custom = d.mode === 'custom';
       let html = '<div class="modal-head"><strong>📊 학년 묶기</strong>'
         + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="학년 묶기 닫기">✕</button></div>'
-        + '<div class="hint">월별 출석현황의 <b>묶음</b>과 엑셀(.xlsx) <b>시트</b>가 이 설정을 그대로 따라가요. 이름을 바꾸거나 묶으면 화면 제목과 시트 이름이 똑같이 바뀌어요.</div>'
+        + '<div class="hint">월별 출석현황의 <b>묶음</b>과 엑셀 <b>시트</b>가 이 설정을 그대로 따라가요. 이름을 바꾸거나 묶으면 화면 제목과 시트 이름이 똑같이 바뀌어요.</div>'
         + tkgSheetListHtml()
         + '<div class="tkg-quick"><span class="tkg-quick-lbl">빠른 설정</span><div class="tkg-quick-chips">';
       TKG_PRESETS.forEach(function (p) {
@@ -9793,7 +9793,7 @@
         + '  <button class="png-pick-btn xlsx" type="button" id="tkgSaveXlsx" onclick="saveMonthlyAttendanceXlsx()">'
         + '    <span class="png-pick-ico">📊</span>'
         + '    <span class="png-pick-txt">'
-        + '      <span class="png-pick-t">엑셀(.xlsx) · 묶음마다 시트 1장</span>'
+        + '      <span class="png-pick-t">엑셀 · 묶음마다 시트 1장</span>'
         + '      <span class="png-pick-s">A4 가로 1장 · 띠·줄넘기 포함 · 연도(노랑)·월(파랑) 바꾸면 날짜·요일·주말 음영 자동 · ' + groups.map(function (g) { return esc(g.name) + ' ' + g.students.length + '명'; }).join(' · ') + '</span>'
         + '    </span>'
         + '    <span class="png-pick-go">저장 ›</span>'
@@ -10317,7 +10317,7 @@
           + '    <div class="xl-head">'
           + '      <span class="xl-ico" aria-hidden="true">📊</span>'
           + '      <div><b>엑셀 명단 한 번에 불러오기</b>'
-          + '        <span class="xl-sub">이름 · 보호자 연락처만 있으면 됩니다 (.xlsx / .csv) · 띠 · 줄넘기 급수도 함께 읽어요</span></div>'
+          + '        <span class="xl-sub">이름 · 보호자 연락처만 있으면 됩니다 (엑셀 · CSV 파일) · 띠 · 줄넘기 급수도 함께 읽어요</span></div>'
           + '    </div>'
           + '    <ol class="xl-steps">'
           + '      <li><b>[📥 예시 양식 받기]</b>를 눌러 양식을 받습니다.</li>'
@@ -10325,7 +10325,7 @@
           + '      <li><b>[📊 엑셀 파일 고르기]</b>로 그 파일을 고르면 끝!</li>'
           + '    </ol>'
           + '    <div class="xl-btn-row">'
-          + '      <button class="small-btn gray" type="button" onclick="xlDownloadTemplate()">📥 예시 양식 받기 (.xlsx)</button>'
+          + '      <button class="small-btn gray" type="button" onclick="xlDownloadTemplate()">📥 예시 양식 받기 (엑셀)</button>'
           + '      <button class="small-btn" type="button" onclick="xlPickFile()">📊 엑셀 파일 고르기</button>'
           + '    </div>'
           + '    <p class="xl-note">이름이 같은 기존 친구가 있으면 전화번호가 <b>같을 때</b>는 같은 사람(급수 합치기), <b>다를 때</b>는 다른 사람(A/B)으로 추가해요. 전화번호가 <b>비어 있으면</b> 같은 친구인지 물어봐요.</p>'
@@ -12647,7 +12647,7 @@
         + '    <button class="pro-btn ghost" type="button" onclick="pickupQuickTemplates()">✨ 기본 틀(3시·4시·5시부) 만들기</button>'
         + '    <button class="pro-btn ghost" type="button" onclick="openCopyDayModal()">다른 요일에서 복사</button>'
         + '    <button class="pro-btn ghost pkc-import" type="button" onclick="pickShuttleFile()" title="차량 시간표 .json 파일만 골라 시간표만 바꿉니다 (명단·출석·회비는 그대로)">📥 시간표 불러오기</button>'
-        + '    <button class="pro-btn ghost" type="button" id="pickupExpCsv" onclick="openPickupExcelChooser()" title="일주일 차량시간표(.xlsx) 또는 ' + esc(pickupDay) + '요일 전체 명단(.csv)으로 저장합니다">📊 엑셀 저장</button>'
+        + '    <button class="pro-btn ghost" type="button" id="pickupExpCsv" onclick="openPickupExcelChooser()" title="일주일 차량시간표 엑셀 또는 ' + esc(pickupDay) + '요일 전체 명단(.csv)으로 저장합니다">📊 엑셀 저장</button>'
         + '    <button class="pro-btn ghost" type="button" id="pickupExpPng" onclick="openPickupPngChooser()" title="' + esc(pickupDay) + '요일 또는 일주일 차량표를 이미지(PNG)로 저장합니다">🖼️ 이미지 저장</button>'
         + '  </div>'
         + '  <input id="shuttleFileInput" type="file" accept=".json,application/json" style="display:none;" onchange="handleShuttleFile(this.files && this.files[0]); this.value=\'\';" />'
@@ -13604,7 +13604,7 @@
         + '  <button class="png-pick-btn xlsx" type="button" id="pickupXlsxWeek" onclick="exportPickupWeekXlsx()">'
         + '    <span class="png-pick-ico">🗓️</span>'
         + '    <span class="png-pick-txt">'
-        + '      <span class="png-pick-t">일주일 차량시간표 (.xlsx)</span>'
+        + '      <span class="png-pick-t">일주일 차량시간표 (엑셀)</span>'
         + '      <span class="png-pick-s">' + weekSub + '</span>'
         + '    </span>'
         + '    <span class="png-pick-go">저장</span>'
@@ -13618,7 +13618,7 @@
         + '    <span class="png-pick-go">저장</span>'
         + '  </button>'
         + '</div>'
-        + '<div class="hint">.xlsx는 엑셀에서 바로 열어 인쇄·수정할 수 있고, .csv는 연락처까지 담은 명단 자료입니다.</div>');
+        + '<div class="hint">엑셀 파일은 엑셀에서 바로 열어 인쇄·수정할 수 있고, .csv는 연락처까지 담은 명단 자료입니다.</div>');
     }
     function exportPickupCsvFromChooser() {
       closeModal();
@@ -13629,7 +13629,7 @@
       if (!out) { toast('일주일 차량표에 배정된 수련생이 없습니다'); return; }
       closeModal();
       triggerDownload(out.blob, out.filename);
-      toast('엑셀(.xlsx)로 저장했습니다 · ' + out.days.join('·') + ' · 총 ' + out.total + '명');
+      toast('엑셀로 저장했습니다 · ' + out.days.join('·') + ' · 총 ' + out.total + '명');
     }
     /* ---------- v57: 🖼️ 이미지 저장 선택 팝업 (이 요일 / 일주일) ----------
        버튼을 누르면 바로 저장하지 않고, 지금 보고 있는 요일과 일주일 중
@@ -22828,6 +22828,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=23" defer></script>
+  <script src="./tour.js?v=24" defer></script>
 </body>
 </html>
