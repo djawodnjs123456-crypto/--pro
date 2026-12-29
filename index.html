@@ -1130,7 +1130,7 @@
     .att-sum-num { font-size: 18px; font-weight: 900; color: #1d4ed8; line-height: 1.15; letter-spacing: -0.5px; white-space: nowrap; }
     .att-sum-cell.warn .att-sum-num { color: #dc2626; }
     /* ---------- 수련생 등록 화면: 등록 방법 버튼 + 카드형 폼 ---------- */
-    .stu-add-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; }
+    .stu-add-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; }
     .stu-mode-btn {
       padding: 11px 4px; border-radius: 12px; border: 1.5px solid #cbd5e1;
       background: #f8fafc; color: #334155; font-family: inherit;
@@ -1138,6 +1138,7 @@
       cursor: pointer; text-align: center; word-break: keep-all;
     }
     .stu-mode-btn.on { background: #2563eb; border-color: #2563eb; color: #ffffff; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25); }
+    @media (max-width: 380px) { .stu-add-modes .stu-mode-btn { font-size: 11.5px; padding: 10px 2px; letter-spacing: -0.5px; } }
     .stu-add-panel { margin-bottom: 10px; }
     .stu-form-card {
       background: #ffffff; border: 1.5px solid #cfe0f5; border-radius: 16px;
@@ -3566,6 +3567,63 @@
     .ct-upd .ct-tels span + span::before { content: none; }
     .ct-arrow { color: #94a3b8; font-weight: 900; }
     .ct-fill { color: #047857; font-weight: 900; }
+    /* ---------- Patch 1.0.122 · 📊 엑셀 명단 불러오기 + 🤔 같은 친구인가요? ---------- */
+    .xl-card { border: 1.5px dashed #93c5fd; border-radius: 12px; background: #f8fafc; padding: 11px 12px; margin-bottom: 10px; }
+    .xl-head { display: flex; gap: 8px; align-items: flex-start; }
+    .xl-head .xl-ico { font-size: 17px; line-height: 1.3; flex: 0 0 auto; }
+    .xl-head b { display: block; font-size: 13.5px; font-weight: 900; color: #1e293b; }
+    .xl-head .xl-sub { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.5; word-break: keep-all; }
+    .xl-btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+    .xl-steps { margin: 9px 0 2px; padding-left: 19px; font-size: 12.5px; line-height: 1.7; color: #334155; font-weight: 700; word-break: keep-all; }
+    .xl-steps li { margin-bottom: 3px; }
+    .xl-steps li::marker { color: #1d4ed8; font-weight: 900; }
+    .xl-note { margin: 10px 0 0; padding: 8px 10px; border-radius: 9px; background: #fff7ed; border: 1px dashed #fdba74; font-size: 11.8px; line-height: 1.65; color: #7c2d12; font-weight: 700; word-break: keep-all; }
+    .xl-btn-row .small-btn { flex: 1 1 auto; padding: 8px 10px; font-size: 12.5px; }
+    .xl-preview { margin-top: 10px; border-top: 1px solid #cbd5e1; padding-top: 9px; }
+    .xl-preview[hidden] { display: none; }
+    .xl-pv-head { font-size: 12.5px; font-weight: 800; color: #0f172a; line-height: 1.55; word-break: keep-all; }
+    .xl-pv-head span { font-weight: 700; color: #475569; }
+    .xl-pv-head .xl-pv-ask { color: #b45309; }
+    .xl-pv-src { margin-top: 2px; font-size: 11px; font-weight: 700; color: #64748b; word-break: break-all; }
+    .xl-pv-wrap { margin-top: 7px; overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; }
+    .xl-pv-table { border-collapse: collapse; width: 100%; font-size: 11.5px; }
+    .xl-pv-table th, .xl-pv-table td { padding: 5px 7px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
+    .xl-pv-table th { background: #eff6ff; color: #1e3a8a; font-weight: 900; }
+    .xl-pv-table th:last-child, .xl-pv-table td:last-child { white-space: normal; line-height: 1.3; min-width: 46px; }
+    .xl-pv-table tr:last-child td { border-bottom: 0; }
+    .xl-pv-table tr.xl-pv-ask td:last-child { color: #b45309; font-weight: 900; }
+    .xl-pv-table tr.xl-pv-dup td { color: #94a3b8; }
+    .xl-pv-more { padding: 5px 8px; font-size: 11px; font-weight: 700; color: #64748b; }
+    .xl-pv-actions { display: flex; gap: 6px; margin-top: 9px; }
+    .xl-pv-actions .small-btn { flex: 1 1 0; padding: 9px 8px; font-size: 13px; }
+    .xl-pv-actions .small-btn:disabled { opacity: 0.5; }
+    .xl-err { font-size: 12.5px; font-weight: 800; color: #b91c1c; line-height: 1.55; }
+    .xl-err .small-btn { display: inline-block; margin-top: 7px; }
+    /* 🤔 같은 친구인가요? 확인 창 (390px 한 손 조작) */
+    .xl-hm-intro { font-size: 12.5px; font-weight: 700; color: #475569; line-height: 1.55; margin: 0 0 9px; word-break: keep-all; }
+    .xl-hm-intro b { color: #0f172a; }
+    .xl-hm-helpers { display: flex; gap: 6px; margin: 0 0 9px; }
+    .xl-hm-all { flex: 1 1 0; padding: 9px 6px; border-radius: 10px; border: 1.5px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer; }
+    .xl-hm-all:active { background: #dbeafe; }
+    .xl-hm-body { max-height: 48vh; overflow-y: auto; margin: 0 0 8px; -webkit-overflow-scrolling: touch; }
+    .xl-hm-card { border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 9px 10px 10px; margin: 0 0 8px; background: #ffffff; }
+    .xl-hm-card.is-same { border-color: #86efac; background: #f0fdf4; }
+    .xl-hm-card.is-diff { border-color: #fcd34d; background: #fffbeb; }
+    .xl-hm-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 6px; font-size: 12px; line-height: 1.5; color: #475569; font-weight: 700; word-break: keep-all; }
+    .xl-hm-line b { font-size: 14.5px; font-weight: 900; color: #0f172a; }
+    .xl-hm-tag { flex: 0 0 auto; display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 900; background: #e2e8f0; color: #334155; }
+    .xl-hm-old .xl-hm-tag { background: #dbeafe; color: #1e40af; }
+    .xl-hm-new .xl-hm-tag { background: #dcfce7; color: #166534; }
+    .xl-hm-more { margin-top: 4px; font-size: 11px; font-weight: 800; color: #b45309; line-height: 1.45; word-break: keep-all; }
+    .xl-hm-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .xl-hm-btn { padding: 10px 4px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155; font-family: inherit; font-size: 12px; font-weight: 900; line-height: 1.25; letter-spacing: -0.2px; cursor: pointer; word-break: keep-all; }
+    .xl-hm-btn.same.on { background: #059669; border-color: #059669; color: #ffffff; }
+    .xl-hm-btn.diff.on { background: #d97706; border-color: #d97706; color: #ffffff; }
+    .xl-hm-left { margin: 0 0 6px; font-size: 12px; font-weight: 800; color: #b45309; line-height: 1.45; word-break: keep-all; text-align: center; }
+    .xl-hm-left.ok { color: #047857; }
+    .xl-hm-foot { display: flex; gap: 6px; }
+    .xl-hm-foot .small-btn { flex: 1 1 auto; padding: 12px 8px; font-size: 14px; border-radius: 11px; }
+    .xl-hm-foot .small-btn:disabled { opacity: 0.45; }
 
     /* ===== 📊 총출결 · 학년 묶기 (v72) ===== */
     .tkg-badge-btn {
@@ -4485,7 +4543,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.121 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.122 🔄</span>
           </div>
         </div>
       </div>
@@ -7426,6 +7484,726 @@
       el.textContent = msg;
       el.classList.add('show');
     }
+    /* =========================================================
+       📊 엑셀 명단 한 번에 불러오기 (Patch 1.0.122 · 판매용 1.0.10 xl* 이식)
+       · .xlsx : 외부 라이브러리 없이 ZIP 해제(DecompressionStream) +
+                 DOMParser 로 sharedStrings/sheet1 을 읽습니다.
+       · .csv  : UTF-8 / EUC-KR 자동 판별
+       · 머리글(1~12행 안)을 보고 열을 알아서 찾습니다 —
+           이름 · 보호자 연락처 · 학년/부 · 띠 · 줄넘기 급수 · 출석번호
+           · 줄넘기 급수(줄넘기 · 줄넘기 급수 · 현재 줄넘기 급수 · rope · ropeLevel) → s.ropeLevel
+           · 띠(띠 · 현급 · 급수 · 품/단 · 품 · 단 · belt) → s.belt   (줄넘기를 띠로 읽지 않습니다)
+       · 이름이 같은 기존 수련생이 있으면 —
+           ① 전화번호 둘 다 있고 같음 → 같은 사람 · 빈칸 아닌 급수만 합치기 (빈 칸으로 덮지 않음)
+           ② 전화번호 둘 다 있고 다름 → 다른 사람 · 새로 추가 (동명이인 A/B/C 자동)
+           ③ 한쪽이라도 전화번호가 없음 → 🤔 같은 친구인가요? 확인 창에서 [같은 사람]/[다른 사람]
+       ========================================================= */
+    let xlImportState = null;
+
+    function xlPickFile() {
+      const inp = document.getElementById('xlFileInput');
+      if (!inp) return;
+      inp.value = '';
+      inp.click();
+    }
+    function xlResetImportState() {
+      xlImportState = null;
+      const pv = document.getElementById('xlPreview');
+      if (pv) { pv.hidden = true; pv.innerHTML = ''; }
+      const inp = document.getElementById('xlFileInput');
+      if (inp) inp.value = '';
+    }
+    function xlCancelImport() { xlResetImportState(); }
+    function xlOnFileChange(input) {
+      const file = (input.files && input.files[0]) ? input.files[0] : null;
+      if (!file) return;
+      xlReadFile(file).then(function (grid) {
+        xlBuildPreview(grid, file.name);
+      }).catch(function (err) {
+        console.warn('[엑셀 불러오기]', err);
+        xlShowPreviewError((err && err.message) ? err.message : '파일을 읽지 못했습니다');
+      });
+    }
+    function xlShowPreviewError(msg) {
+      xlImportState = null;
+      const pv = document.getElementById('xlPreview');
+      if (!pv) return;
+      pv.innerHTML = '<div class="xl-err">⚠️ ' + esc(msg)
+        + '<br/><button class="small-btn gray" type="button" onclick="xlCancelImport()">닫기</button></div>';
+      pv.hidden = false;
+      const inp = document.getElementById('xlFileInput');
+      if (inp) inp.value = '';
+    }
+    function xlReadFile(file) {
+      const name = String(file.name || '').toLowerCase();
+      if (file.size > 12 * 1024 * 1024) return Promise.reject(new Error('파일이 너무 큽니다 (12MB 이하만 불러올 수 있어요)'));
+      if (/\.csv$/.test(name)) {
+        return file.arrayBuffer().then(function (buf) {
+          return xlParseCsv(xlDecodeText(new Uint8Array(buf)));
+        });
+      }
+      if (/\.xlsx$/.test(name)) {
+        return file.arrayBuffer().then(function (buf) { return xlParseXlsx(buf); });
+      }
+      return Promise.reject(new Error('.xlsx 또는 .csv 파일만 불러올 수 있어요'));
+    }
+
+    /* ---------- 텍스트(CSV) 인코딩 판별 ---------- */
+    function xlDecodeText(bytes) {
+      let b = bytes;
+      if (b.length >= 3 && b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF) b = b.subarray(3);
+      try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(b);
+      } catch (e) {
+        try { return new TextDecoder('euc-kr').decode(b); }
+        catch (e2) { return new TextDecoder('utf-8').decode(b); }
+      }
+    }
+    function xlParseCsv(text) {
+      const s = String(text == null ? '' : text);
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQ = false;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s.charAt(i);
+        if (inQ) {
+          if (ch === '"') {
+            if (s.charAt(i + 1) === '"') { cell += '"'; i++; }
+            else inQ = false;
+          } else cell += ch;
+        } else if (ch === '"') {
+          inQ = true;
+        } else if (ch === ',') {
+          row.push(cell); cell = '';
+        } else if (ch === '\n') {
+          row.push(cell); rows.push(row); row = []; cell = '';
+        } else if (ch !== '\r') {
+          cell += ch;
+        }
+      }
+      if (cell.length || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+
+    /* ---------- XLSX (ZIP + XML) ---------- */
+    function xlParseXlsx(buf) {
+      if (typeof DecompressionStream === 'undefined') {
+        return Promise.reject(new Error('이 브라우저에서는 엑셀 파일을 열 수 없어요. 엑셀에서 CSV로 저장해 불러와 주세요'));
+      }
+      return xlUnzip(new Uint8Array(buf)).then(function (files) {
+        const shared = files['xl/sharedStrings.xml'] ? xlSharedStrings(files['xl/sharedStrings.xml']) : [];
+        let sheet = 'xl/worksheets/sheet1.xml';
+        if (!files[sheet]) {
+          const cands = Object.keys(files).filter(function (n) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(n); }).sort();
+          if (!cands.length) throw new Error('엑셀 안에서 시트를 찾지 못했습니다');
+          sheet = cands[0];
+        }
+        return xlSheetGrid(files[sheet], shared);
+      });
+    }
+    function xlInflateRaw(bytes) {
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return new Response(stream).arrayBuffer().then(function (ab) { return new Uint8Array(ab); });
+    }
+    function xlUnzip(bytes) {
+      const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      let eocd = -1;
+      const minPos = Math.max(0, bytes.length - 65558);
+      for (let i = bytes.length - 22; i >= minPos; i--) {
+        if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd < 0) return Promise.reject(new Error('엑셀(.xlsx) 파일이 아니거나 파일이 손상되었습니다'));
+      const count = dv.getUint16(eocd + 10, true);
+      let p = dv.getUint32(eocd + 16, true);
+      const out = {};
+      const td = new TextDecoder('utf-8');
+      const jobs = [];
+      for (let n = 0; n < count; n++) {
+        if (p + 46 > bytes.length || dv.getUint32(p, true) !== 0x02014b50) break;
+        const method = dv.getUint16(p + 10, true);
+        const csize = dv.getUint32(p + 20, true);
+        const nameLen = dv.getUint16(p + 28, true);
+        const extraLen = dv.getUint16(p + 30, true);
+        const cmtLen = dv.getUint16(p + 32, true);
+        const lho = dv.getUint32(p + 42, true);
+        const name = td.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+        p += 46 + nameLen + extraLen + cmtLen;
+        if (lho + 30 > bytes.length || dv.getUint32(lho, true) !== 0x04034b50) continue;
+        const dataStart = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+        const comp = bytes.subarray(dataStart, dataStart + csize);
+        if (method === 0) out[name] = comp;
+        else if (method === 8) jobs.push({ name: name, comp: comp });
+      }
+      return Promise.all(jobs.map(function (j) {
+        return xlInflateRaw(j.comp).then(function (raw) { out[j.name] = raw; });
+      })).then(function () { return out; });
+    }
+    function xlXmlDoc(bytes) {
+      const text = new TextDecoder('utf-8').decode(bytes);
+      return new DOMParser().parseFromString(text, 'application/xml');
+    }
+    function xlXmlText(el) {
+      const ts = el.getElementsByTagName('t');
+      let s = '';
+      for (let i = 0; i < ts.length; i++) s += (ts[i].textContent || '');
+      return s;
+    }
+    function xlSharedStrings(bytes) {
+      const doc = xlXmlDoc(bytes);
+      const items = doc.getElementsByTagName('si');
+      const out = [];
+      for (let i = 0; i < items.length; i++) out.push(xlXmlText(items[i]));
+      return out;
+    }
+    function xlColIndex(ref) {
+      const m = /^([A-Z]+)/.exec(String(ref || ''));
+      if (!m) return -1;
+      let n = 0;
+      for (let i = 0; i < m[1].length; i++) n = n * 26 + (m[1].charCodeAt(i) - 64);
+      return n - 1;
+    }
+    function xlSheetGrid(bytes, shared) {
+      const doc = xlXmlDoc(bytes);
+      const rowEls = doc.getElementsByTagName('row');
+      const grid = [];
+      for (let r = 0; r < rowEls.length; r++) {
+        const cells = rowEls[r].getElementsByTagName('c');
+        const row = [];
+        for (let c = 0; c < cells.length; c++) {
+          const cell = cells[c];
+          const t = cell.getAttribute('t') || '';
+          let v = '';
+          if (t === 'inlineStr') {
+            v = xlXmlText(cell);
+          } else {
+            const vEl = cell.getElementsByTagName('v')[0];
+            const raw = vEl ? (vEl.textContent || '') : '';
+            if (t === 's') {
+              const idx = parseInt(raw, 10);
+              v = (isFinite(idx) && shared[idx] != null) ? shared[idx] : '';
+            } else v = raw;
+          }
+          const col = xlColIndex(cell.getAttribute('r'));
+          if (col >= 0) row[col] = v;
+          else row.push(v);
+        }
+        grid.push(row);
+      }
+      return grid;
+    }
+
+    /* ---------- 열 이름 자동 매칭 ----------
+       줄넘기 급수 열을 띠(belt)보다 먼저 알아봐서 '줄넘기 급수'가 띠로 읽히지 않게 합니다. */
+    function xlNorm(s) {
+      return String(s == null ? '' : s).replace(/[\s\u00a0]+/g, '').replace(/[()\[\]{}<>·:：,.]/g, '').toLowerCase();
+    }
+    function xlClassifyHeader(text) {
+      const n = xlNorm(text);
+      if (!n) return '';
+      if (/줄넘기|rope/.test(n) && !/반$/.test(n)) return 'rope';
+      if (!/전화|휴대|핸드|보호자|학부모|연락/.test(n) &&
+          (/출석번호/.test(n) || n === '번호' || n === '핀' || /^pin$/.test(n) || /4자리/.test(n))) return 'pin';
+      if (/이름|성명|성함|수련생|학생명|^name$/.test(n)) return 'name';
+      if (/연락처|전화|휴대|핸드폰|보호자|학부모|phone|mobile|tel/.test(n)) return 'phone';
+      if (/학년|반$|부$|^반$|grade|class/.test(n)) return 'grade';
+      if (/띠|현급|급수|품|단|belt|rank/.test(n)) return 'belt';
+      return '';
+    }
+    function xlFindHeader(grid) {
+      let best = null;
+      const maxRow = Math.min(grid.length, 12);
+      for (let r = 0; r < maxRow; r++) {
+        const row = grid[r] || [];
+        const cols = {};
+        let score = 0;
+        for (let c = 0; c < row.length; c++) {
+          const key = xlClassifyHeader(row[c]);
+          if (!key || cols[key] != null) continue;
+          cols[key] = c;
+          score++;
+        }
+        if (cols.name == null) continue;
+        if (!best || score > best.score) best = { row: r, cols: cols, score: score };
+      }
+      return best;
+    }
+    /* 엑셀에 적힌 급수 글자를 도장 설정(띠·줄넘기 순서)의 표준 이름에 맞춥니다.
+       맞는 급수가 없으면 적힌 글자 그대로 저장합니다 (빈 칸이면 ''). */
+    function xlMatchLevel(raw, tab) {
+      const v = String(raw == null ? '' : raw).replace(/\u00a0/g, ' ').trim();
+      if (!v) return '';
+      let ladder = [];
+      try { ladder = (typeof tkbLadder === 'function') ? tkbLadder(tab) : []; } catch (e) { ladder = []; }
+      if (!ladder || !ladder.length) return v;
+      const k = tkbKey(v);
+      for (let i = 0; i < ladder.length; i++) if (tkbKey(ladder[i]) === k) return ladder[i];
+      /* '8급'처럼 단계 이름을 빼고 적었으면 같은 번호로 끝나는 급수가 딱 1개일 때만 찾아 줍니다 (예: 8급 → 주니어8급) */
+      const num = v.replace(/\s+/g, '');
+      if (/^\d+급$/.test(num)) {
+        const hits = ladder.filter(function (lv) { const lk = tkbKey(lv); return lk.length > num.length && lk.slice(-num.length) === num; });
+        if (hits.length === 1) return hits[0];
+      }
+      return v;
+    }
+    function xlRowsFromGrid(grid) {
+      const hdr = xlFindHeader(grid);
+      if (!hdr) throw new Error("'이름' 열을 찾지 못했어요. 첫 줄에 이름·보호자 연락처처럼 제목을 적어 주세요");
+      const rows = [];
+      for (let r = hdr.row + 1; r < grid.length; r++) {
+        const row = grid[r] || [];
+        const get = function (key) {
+          const c = hdr.cols[key];
+          if (c == null) return '';
+          const v = row[c];
+          return String(v == null ? '' : v).replace(/\u00a0/g, ' ').trim();
+        };
+        const name = get('name').replace(/\s+/g, ' ').trim();
+        if (!name) continue;
+        const nm = xlNorm(name);
+        if (nm === '이름' || nm === '성명' || /^(합계|총계|계|소계)$/.test(nm)) continue;
+        const phone = get('phone');
+        const grade = tkgGradeText(get('grade'));
+        const belt = xlMatchLevel(get('belt'), 'belt');
+        const rope = xlMatchLevel(get('rope'), 'rope');
+        let pin = get('pin').replace(/\D/g, '');
+        if (pin.length > 4) pin = pin.slice(-4);
+        if (pin.length && pin.length < 4) pin = pin.padStart(4, '0');
+        rows.push({ name: name, phone: phone, grade: grade, belt: belt, ropeLevel: rope, pin: pin });
+      }
+      return rows;
+    }
+
+    /* ---------- 이름 매칭 · 세 갈래 판정 ---------- */
+    function xlNameKey(n) { return xlNorm(tkpBaseStudentName(n)); }
+    function xlPhoneDigits(p) {
+      let d = String(p == null ? '' : p).replace(/\D/g, '');
+      if (d.length === 10 && d.indexOf('10') === 0) d = '0' + d;   /* 엑셀 숫자 칸은 맨 앞 0 이 사라져요 */
+      return d;
+    }
+    function xlEvaluateRows(rows) {
+      const byName = {};
+      (Array.isArray(students) ? students : []).forEach(function (s) {
+        const k = xlNameKey(s.name);
+        if (!k) return;
+        (byName[k] = byName[k] || []).push(s);
+      });
+      const seenFile = {};
+      const ask = [];
+      rows.forEach(function (r) {
+        r.nameKey = xlNameKey(r.name);
+        r.pdigits = xlPhoneDigits(r.phone);
+        r.pin = r.pin || makeFourDigitFromPhone(r.pdigits);
+        r.ans = null;
+        const cands = byName[r.nameKey] || [];
+        const fk = r.nameKey + '|' + (r.pdigits || '');
+        if (r.pdigits && seenFile[fk]) { r.state = 'dup'; return; }      /* 같은 파일 안 이름+전화번호가 똑같은 줄 */
+        if (!cands.length) {                                              /* 명단에 없는 이름 → 새로 추가 */
+          r.state = 'new';
+          if (r.pdigits) seenFile[fk] = true;
+          return;
+        }
+        let same = [];
+        if (r.pdigits) same = cands.filter(function (s) { return xlPhoneDigits(s.phone) === r.pdigits; });
+        if (same.length === 1) {                                          /* ① 전화번호가 같음 → 같은 사람 */
+          r.state = 'merge'; r.targetId = same[0].id; seenFile[fk] = true; return;
+        }
+        if (r.pdigits && !same.length && cands.every(function (s) { return xlPhoneDigits(s.phone) !== ''; })) {
+          r.state = 'new';                                                /* ② 전화번호가 다름 → 다른 사람 (A/B/C) */
+          seenFile[fk] = true; return;
+        }
+        /* ③ 한쪽이라도 전화번호가 없음(또는 같은 전화번호가 기존에 여럿) → 물어보기 */
+        const ex = (same.length ? same : cands).filter(function (s) { return xlPhoneDigits(s.phone) === ''; })[0]
+          || (same.length ? same[0] : cands[0]);
+        r.state = 'ask';
+        r.existingId = ex.id;
+        r.candCount = cands.length;
+        ask.push(r);
+        if (r.pdigits) seenFile[fk] = true;
+      });
+      return ask;
+    }
+
+    /* ---------- 미리보기 · 확인 ---------- */
+    function xlRowStateLabel(r) {
+      if (r.state === 'merge') return '같은 사람 합치기';
+      if (r.state === 'ask') return '확인 필요';
+      if (r.state === 'dup') return '건너뜀';
+      return '새로 추가';
+    }
+    function xlBuildPreview(grid, fileName) {
+      let rows;
+      try { rows = xlRowsFromGrid(grid); } catch (e) { return xlShowPreviewError(e.message); }
+      if (!rows.length) return xlShowPreviewError('불러올 수련생을 찾지 못했어요. 이름이 적힌 줄이 있는지 확인해 주세요');
+      const ask = xlEvaluateRows(rows);
+      xlImportState = { rows: rows, file: String(fileName || ''), ask: ask };
+      xlRenderPreview();
+    }
+    function xlRenderPreview() {
+      const st = xlImportState;
+      const pv = document.getElementById('xlPreview');
+      if (!st || !pv) return;
+      const rows = st.rows || [], ask = st.ask || [];
+      const newN = rows.filter(function (r) { return r.state === 'new'; }).length;
+      const mergeN = rows.filter(function (r) { return r.state === 'merge'; }).length;
+      const dupN = rows.filter(function (r) { return r.state === 'dup'; }).length;
+      const askN = ask.length;
+      const canGo = (newN + mergeN + askN) > 0;
+      let html = '<div class="xl-pv-head">총 <b>' + rows.length + '명</b> 읽음 <span>(새로 추가 <b>' + newN + '명</b>'
+        + (mergeN ? ' / 같은 사람 합치기 ' + mergeN + '명' : '')
+        + (askN ? ' / <b class="xl-pv-ask">확인 필요 ' + askN + '명</b>' : '')
+        + (dupN ? ' / 건너뜀 ' + dupN + '명' : '')
+        + ')</span></div>'
+        + '<div class="xl-pv-src">📄 ' + esc(st.file || '파일') + '</div>';
+      html += '<div class="xl-pv-wrap"><table class="xl-pv-table"><thead><tr>'
+        + '<th>이름</th><th>학년</th><th>띠</th><th>줄넘기 급수</th><th>보호자 연락처</th><th>처리</th></tr></thead><tbody>'
+        + rows.slice(0, 6).map(function (r) {
+            return '<tr class="xl-pv-' + r.state + '"><td>' + esc(r.name) + '</td><td>' + esc(r.grade || '-') + '</td><td>' + esc(r.belt || '-')
+              + '</td><td>' + esc(r.ropeLevel || '-') + '</td><td>' + esc(r.pdigits ? ctFmtPhone(r.pdigits) : (r.phone || '-')) + '</td><td>' + xlRowStateLabel(r) + '</td></tr>';
+          }).join('')
+        + '</tbody></table>'
+        + (rows.length > 6 ? '<div class="xl-pv-more">외 ' + (rows.length - 6) + '명 더 있습니다</div>' : '')
+        + '</div>';
+      html += '<div class="xl-pv-actions">'
+        + (askN
+            ? '<button class="small-btn green" type="button" id="xlGoBtn" onclick="xlOpenHomonymModal()">🤔 같은 친구 확인하고 불러오기 (' + askN + '명)</button>'
+            : '<button class="small-btn green" type="button" id="xlGoBtn" onclick="xlConfirmImport()"' + (canGo ? '' : ' disabled') + '>확인하고 불러오기'
+              + (newN + mergeN ? ' (' + (newN + mergeN) + '명)' : '') + '</button>')
+        + '<button class="small-btn gray" type="button" onclick="xlCancelImport()">취소</button>'
+        + '</div>';
+      pv.innerHTML = html;
+      pv.hidden = false;
+    }
+
+    /* ---------- 🤔 같은 친구인가요? (이름은 같은데 전화번호가 없을 때) ---------- */
+    function xlProfileBits(grade, belt, rope, phone, pdigits) {
+      const bits = [];
+      if (grade) bits.push(esc(grade));
+      if (belt) bits.push('띠 ' + esc(belt));
+      if (rope) bits.push('줄넘기 ' + esc(rope));
+      bits.push(pdigits ? ('연락처 ' + esc(ctFmtPhone(pdigits) || phone)) : '연락처 없음');
+      return bits.join(' · ');
+    }
+    function xlOpenHomonymModal() {
+      const st = xlImportState;
+      if (!st || !st.ask || !st.ask.length) return;
+      const n = st.ask.length;
+      let html = '<div class="modal-head"><strong>🤔 같은 친구인가요? (' + n + '명 확인 필요)</strong>'
+        + '  <button class="modal-x" type="button" onclick="xlCloseHomonymModal()">✕</button></div>'
+        + '<div class="xl-hm-intro">이름은 같은데 <b>전화번호가 없어서</b> 같은 친구인지 알 수 없어요. '
+        + '같은 친구면 <b>급수를 합치고</b>, 다른 친구면 <b>A/B</b>로 따로 추가해요.</div>';
+      if (n >= 3) {
+        html += '<div class="xl-hm-helpers">'
+          + '<button class="xl-hm-all" type="button" onclick="xlHmAll(\'same\')">전부 같은 사람</button>'
+          + '<button class="xl-hm-all" type="button" onclick="xlHmAll(\'diff\')">전부 다른 사람</button>'
+          + '</div>';
+      }
+      html += '<div class="xl-hm-body">';
+      st.ask.forEach(function (r, i) {
+        const ex = students.filter(function (s) { return s.id === r.existingId; })[0] || {};
+        const exName = ex.id ? tkpDisplayName(ex) : String(ex.name || '');
+        html += '<div class="xl-hm-card" id="xlHmCard' + i + '">'
+          + '<div class="xl-hm-line xl-hm-old"><span class="xl-hm-tag">기존</span><b>' + esc(exName) + '</b> <span>' + xlProfileBits(ex.grade, ex.belt, ex.ropeLevel, ex.phone, xlPhoneDigits(ex.phone)) + '</span></div>'
+          + '<div class="xl-hm-line xl-hm-new"><span class="xl-hm-tag">엑셀</span><b>' + esc(r.name) + '</b> <span>' + xlProfileBits(r.grade, r.belt, r.ropeLevel, r.phone, r.pdigits) + '</span></div>'
+          + (r.candCount > 1 ? '<div class="xl-hm-more">같은 이름이 기존에 ' + r.candCount + '명 있어요 · [같은 사람]을 고르면 위 ' + esc(exName) + '에게 합쳐요</div>' : '')
+          + '<div class="xl-hm-pick">'
+          + '  <button class="xl-hm-btn same' + (r.ans === 'same' ? ' on' : '') + '" type="button" id="xlHmSame' + i + '" onclick="xlHmPick(' + i + ', \'same\')">같은 사람 (급수 합치기)</button>'
+          + '  <button class="xl-hm-btn diff' + (r.ans === 'diff' ? ' on' : '') + '" type="button" id="xlHmDiff' + i + '" onclick="xlHmPick(' + i + ', \'diff\')">다른 사람 (A/B 추가)</button>'
+          + '</div></div>';
+      });
+      html += '</div>'
+        + '<div class="xl-hm-left" id="xlHmLeft"></div>'
+        + '<div class="xl-hm-foot">'
+        + '  <button class="small-btn green" type="button" id="xlHmGo" onclick="xlConfirmImport()" disabled>확인하고 불러오기</button>'
+        + '  <button class="small-btn gray" type="button" onclick="xlCloseHomonymModal()">취소</button>'
+        + '</div>';
+      openModal(html);
+      st.ask.forEach(function (r, i) {
+        const card = document.getElementById('xlHmCard' + i);
+        if (card && r.ans) card.classList.add(r.ans === 'same' ? 'is-same' : 'is-diff');
+      });
+      xlHmSyncFoot();
+    }
+    function xlHmSyncFoot() {
+      const st = xlImportState;
+      if (!st || !st.ask) return;
+      const left = st.ask.filter(function (r) { return !r.ans; }).length;
+      const btn = document.getElementById('xlHmGo');
+      if (btn) btn.disabled = left > 0;
+      const leftEl = document.getElementById('xlHmLeft');
+      if (leftEl) {
+        leftEl.textContent = left > 0
+          ? ('아직 ' + left + '명 남았어요 — [같은 사람] / [다른 사람]을 눌러 주세요')
+          : '모두 골랐어요! [확인하고 불러오기]를 누르면 반영돼요';
+        leftEl.className = 'xl-hm-left' + (left > 0 ? '' : ' ok');
+      }
+    }
+    function xlHmPick(i, ans) {
+      const st = xlImportState;
+      if (!st || !st.ask[i]) return;
+      st.ask[i].ans = (ans === 'same' || ans === 'diff') ? ans : null;
+      const same = document.getElementById('xlHmSame' + i);
+      const diff = document.getElementById('xlHmDiff' + i);
+      if (same) same.classList.toggle('on', st.ask[i].ans === 'same');
+      if (diff) diff.classList.toggle('on', st.ask[i].ans === 'diff');
+      const card = document.getElementById('xlHmCard' + i);
+      if (card) {
+        card.classList.toggle('is-same', st.ask[i].ans === 'same');
+        card.classList.toggle('is-diff', st.ask[i].ans === 'diff');
+      }
+      xlHmSyncFoot();
+    }
+    function xlHmAll(ans) {
+      const st = xlImportState;
+      if (!st || !st.ask) return;
+      st.ask.forEach(function (r, i) { xlHmPick(i, ans); });
+    }
+    function xlCloseHomonymModal() {
+      const st = xlImportState;
+      if (st && st.ask) st.ask.forEach(function (r, i) {
+        r.ans = null;
+        const same = document.getElementById('xlHmSame' + i), diff = document.getElementById('xlHmDiff' + i);
+        if (same) same.classList.remove('on');
+        if (diff) diff.classList.remove('on');
+        const card = document.getElementById('xlHmCard' + i);
+        if (card) { card.classList.remove('is-same'); card.classList.remove('is-diff'); }
+      });
+      closeModal();
+    }
+
+    /* ---------- 합치기 · 새로 추가 ---------- */
+    /* 기존 수련생에게 엑셀 줄의 '빈칸 아닌' 값만 합칩니다 — 빈 칸으로 기존 값을 지우지 않습니다. */
+    function xlMergeInto(s, r) {
+      let changed = 0;
+      if (r.grade && r.grade !== String(s.grade || '')) { s.grade = r.grade; changed++; }
+      if (r.belt && r.belt !== String(s.belt || '')) { s.belt = r.belt; changed++; }
+      if (r.ropeLevel && r.ropeLevel !== String(s.ropeLevel || '')) { s.ropeLevel = r.ropeLevel; changed++; }
+      if (r.pdigits && !String(s.phone || '').trim()) { s.phone = ctFmtPhone(r.pdigits); changed++; }
+      if (r.pin && !String(s.d4 || '').trim()) { s.d4 = r.pin; changed++; }
+      return changed;
+    }
+    function xlAddRow(r, stamp, seq) {
+      students.push({
+        id: 'S' + stamp + String(seq).padStart(2, '0'),
+        num: students.length + 1,
+        name: r.name,
+        grade: r.grade || '',
+        belt: r.belt || '',
+        nextBelt: '',
+        ropeLevel: r.ropeLevel || '',
+        phone: r.pdigits ? ctFmtPhone(r.pdigits) : String(r.phone || '').trim(),
+        d4: r.pin || '',
+        status: '유지',
+        lastDate: ''
+      });
+    }
+    function xlConfirmImport() {
+      const st = xlImportState;
+      if (!st) return;
+      const asks = st.ask || [];
+      if (asks.filter(function (r) { return !r.ans; }).length) { xlHmSyncFoot(); return; }
+      const stamp = Date.now();
+      let seq = 0, added = 0, merged = 0, unchanged = 0, skipped = 0;
+      st.rows.forEach(function (r) {
+        let action = '';
+        let target = null;
+        if (r.state === 'new') action = 'add';
+        else if (r.state === 'dup') action = 'skip';
+        else if (r.state === 'merge') { action = 'merge'; target = students.filter(function (s) { return s.id === r.targetId; })[0] || null; }
+        else if (r.state === 'ask') {
+          if (r.ans === 'same') { action = 'merge'; target = students.filter(function (s) { return s.id === r.existingId; })[0] || null; }
+          else action = 'add';
+        }
+        if (action === 'add') { seq += 1; xlAddRow(r, stamp, seq); added++; }
+        else if (action === 'merge' && target) { if (xlMergeInto(target, r)) merged++; else unchanged++; }
+        else skipped++;
+      });
+      saveAll();
+      const done = [];
+      if (added) done.push('새로 추가 ' + added + '명');
+      if (merged) done.push('급수 합치기 ' + merged + '명');
+      if (unchanged) done.push('이미 같음 ' + unchanged + '명');
+      if (skipped) done.push('건너뜀 ' + skipped + '명');
+      xlResetImportState();
+      if (typeof tkpIsModalOpen === 'function' && tkpIsModalOpen()) closeModal();
+      searchKeyword = '';
+      const sb = document.getElementById('searchBox');
+      if (sb) sb.value = '';
+      renderStudentRowsOnly();
+      showStudentToast(done.join(' · ') + ' · 총 ' + students.length + '명');
+      if (typeof toast === 'function') toast(done.join(' · '));
+    }
+
+    /* ---------- 📥 예시 양식(.xlsx) 만들기 ---------- */
+    function xlXmlEsc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+    }
+    function xlColName(i) {
+      let s = '';
+      let n = i;
+      do { s = String.fromCharCode(65 + (n % 26)) + s; n = Math.floor(n / 26) - 1; } while (n >= 0);
+      return s;
+    }
+    function xlSheetXml(rows) {
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+        + rows.map(function (row, ri) {
+            return '<row r="' + (ri + 1) + '">' + row.map(function (v, ci) {
+              if (v == null || v === '') return '';
+              return '<c r="' + xlColName(ci) + (ri + 1) + '" t="inlineStr"><is><t xml:space="preserve">' + xlXmlEsc(v) + '</t></is></c>';
+            }).join('') + '</row>';
+          }).join('')
+        + '</sheetData></worksheet>';
+    }
+    let XL_CRC_TABLE = null;
+    function xlCrc32(bytes) {
+      if (!XL_CRC_TABLE) {
+        XL_CRC_TABLE = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          XL_CRC_TABLE[n] = c >>> 0;
+        }
+      }
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) crc = (XL_CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8)) >>> 0;
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+    /* 압축 없이(store) ZIP 을 만듭니다 — 예시 양식은 작아서 충분합니다. */
+    function xlZipStore(entries) {
+      const parts = [];
+      const central = [];
+      const enc = new TextEncoder();
+      const dosTime = 0;
+      const dosDate = ((2026 - 1980) << 9) | (1 << 5) | 1;
+      let offset = 0;
+      entries.forEach(function (en) {
+        const nameBytes = enc.encode(en.name);
+        const data = en.data;
+        const crc = xlCrc32(data);
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const ld = new DataView(lh.buffer);
+        ld.setUint32(0, 0x04034b50, true);
+        ld.setUint16(4, 20, true);
+        ld.setUint16(6, 0, true);
+        ld.setUint16(8, 0, true);
+        ld.setUint16(10, dosTime, true);
+        ld.setUint16(12, dosDate, true);
+        ld.setUint32(14, crc, true);
+        ld.setUint32(18, data.length, true);
+        ld.setUint32(22, data.length, true);
+        ld.setUint16(26, nameBytes.length, true);
+        ld.setUint16(28, 0, true);
+        lh.set(nameBytes, 30);
+        parts.push(lh, data);
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cd = new DataView(ch.buffer);
+        cd.setUint32(0, 0x02014b50, true);
+        cd.setUint16(4, 20, true);
+        cd.setUint16(6, 20, true);
+        cd.setUint16(8, 0, true);
+        cd.setUint16(10, 0, true);
+        cd.setUint16(12, dosTime, true);
+        cd.setUint16(14, dosDate, true);
+        cd.setUint32(16, crc, true);
+        cd.setUint32(20, data.length, true);
+        cd.setUint32(24, data.length, true);
+        cd.setUint16(28, nameBytes.length, true);
+        cd.setUint16(30, 0, true);
+        cd.setUint16(32, 0, true);
+        cd.setUint16(34, 0, true);
+        cd.setUint16(36, 0, true);
+        cd.setUint32(38, 0, true);
+        cd.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+        central.push(ch);
+        offset += lh.length + data.length;
+      });
+      let cdSize = 0;
+      central.forEach(function (c) { cdSize += c.length; });
+      const eocd = new Uint8Array(22);
+      const ed = new DataView(eocd.buffer);
+      ed.setUint32(0, 0x06054b50, true);
+      ed.setUint16(4, 0, true);
+      ed.setUint16(6, 0, true);
+      ed.setUint16(8, central.length, true);
+      ed.setUint16(10, central.length, true);
+      ed.setUint32(12, cdSize, true);
+      ed.setUint32(16, offset, true);
+      ed.setUint16(20, 0, true);
+      const all = parts.concat(central, [eocd]);
+      let total = 0;
+      all.forEach(function (p) { total += p.length; });
+      const out = new Uint8Array(total);
+      let at = 0;
+      all.forEach(function (p) { out.set(p, at); at += p.length; });
+      return out;
+    }
+    function xlBuildTemplateXlsx() {
+      const enc = new TextEncoder();
+      const e = function (s) { return enc.encode(s); };
+      const types = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        + '<Default Extension="xml" ContentType="application/xml"/>'
+        + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+        + '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+        + '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+        + '</Types>';
+      const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+        + '</Relationships>';
+      const wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+        + 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'
+        + '<sheet name="명단" sheetId="1" r:id="rId1"/>'
+        + '<sheet name="사용법" sheetId="2" r:id="rId2"/>'
+        + '</sheets></workbook>';
+      const wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+        + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>'
+        + '</Relationships>';
+      const listRows = [['이름', '보호자 연락처', '학년/부', '띠', '줄넘기 급수', '출석번호']];
+      const guideRows = [
+        ['태권체크 PRO · 엑셀 명단 예시 양식 사용법'],
+        ['1. [명단] 시트에 수련생을 적어 주세요. 이름은 꼭 채워야 합니다.'],
+        ['2. 보호자 연락처를 적으면 끝 4자리가 출석번호로 자동으로 들어갑니다. (예: 010-1234-5678 → 5678)'],
+        ['3. 출석번호 4자리를 직접 적으면 연락처 끝 4자리보다 우선합니다. 비워도 됩니다.'],
+        ['4. 학년/부는 초3 · 중1 · 유치부 · 줄넘기 처럼 적으세요. 비워도 됩니다.'],
+        ['5. 띠와 줄넘기 급수는 [🥋 띠 · 줄넘기 급수]에서 정한 이름 그대로 적으세요. (예: 띠 파1 · 줄넘기 주니어8급) 비워도 됩니다.'],
+        ['6. 이름이 같은 기존 친구가 있으면 — 전화번호가 같으면 같은 사람(급수 합치기), 다르면 다른 사람(A/B)으로 추가해요.'],
+        ['   전화번호가 비어 있으면 앱이 [🤔 같은 친구인가요?] 창에서 같은 사람인지 물어봐요.'],
+        ['7. 저장한 뒤 앱의 [수련생 등록·관리 → 📊 엑셀로 올리기 → 📊 엑셀 파일 고르기]에서 이 파일을 고르세요.'],
+        ['8. 이 [사용법] 시트는 지우거나 그대로 두어도 됩니다.']
+      ];
+      return xlZipStore([
+        { name: '[Content_Types].xml', data: e(types) },
+        { name: '_rels/.rels', data: e(rels) },
+        { name: 'xl/workbook.xml', data: e(wb) },
+        { name: 'xl/_rels/workbook.xml.rels', data: e(wbRels) },
+        { name: 'xl/worksheets/sheet1.xml', data: e(xlSheetXml(listRows)) },
+        { name: 'xl/worksheets/sheet2.xml', data: e(xlSheetXml(guideRows)) }
+      ]);
+    }
+    function xlDownloadTemplate() {
+      try {
+        const blob = new Blob([xlBuildTemplateXlsx()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = '태권체크PRO_명단_예시양식.xlsx';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 2000);
+        showStudentToast('예시 양식을 받았습니다 · 엑셀에서 명단을 적어 저장한 뒤 불러오세요');
+      } catch (e) {
+        showStudentToast('예시 양식을 만들지 못했습니다');
+      }
+    }
 
       /* =========================================================
          ⌨️ 한글↔숫자 키패드 + 꾹 눌러 전체 삭제 + 이름·초성 출석
@@ -8005,7 +8783,7 @@
       backup: '💾 백업·복원',
       belt: '🥋 띠 · 줄넘기 급수'
     };
-    let stuAddMode = 'manual';   /* Patch 1.0.104 · 수련생 등록 방법: 'manual' | 'contacts' */
+    let stuAddMode = 'manual';   /* Patch 1.0.104 · 수련생 등록 방법: 'manual' | 'contacts' · Patch 1.0.122 'excel' 추가 */
     /* Patch 1.0.114 · 메뉴별 튜토리얼 — 그 메뉴에 처음 들어갈 때 tour.js 가 딱 1번 자동으로 안내합니다.
        한 번 닫거나 끝까지 보면 tour.js 가 본 것으로 기억해 두 번 다시 뜨지 않고, 📖 튜토리얼 버튼으로는 언제든 다시 볼 수 있어요. */
     const TKP_TOUR_KEY_BY_CAT = { belt: 'belt', pickup: 'vehicle', events: 'events', fees: 'fees', sync: 'sync', hometrain: 'home', trial: 'trial', backup: 'backup' };
@@ -8072,7 +8850,9 @@
       tkpAutoTour('sms');
     }
     function setStuAddMode(mode) {
-      stuAddMode = (mode === 'contacts') ? 'contacts' : 'manual';
+      const nextMode = (mode === 'contacts' || mode === 'excel') ? mode : 'manual';
+      if (nextMode !== 'excel' && stuAddMode === 'excel') { try { xlCancelImport(); } catch (e) {} }
+      stuAddMode = nextMode;
       renderDrawer();
       const body = document.getElementById('drawerBody');
       if (body) body.scrollTop = 0;
@@ -9531,13 +10311,36 @@
           + '    <button class="small-btn green" type="button" onclick="ctOpenImport()">📱 연락처에서 가져오기</button>'
           + '  </div>'
           + '</div>';
+        const excelPanel = ''
+          + '<div class="stu-add-panel" id="stuPanelExcel">'
+          + '  <div class="xl-card">'
+          + '    <div class="xl-head">'
+          + '      <span class="xl-ico" aria-hidden="true">📊</span>'
+          + '      <div><b>엑셀 명단 한 번에 불러오기</b>'
+          + '        <span class="xl-sub">이름 · 보호자 연락처만 있으면 됩니다 (.xlsx / .csv) · 띠 · 줄넘기 급수도 함께 읽어요</span></div>'
+          + '    </div>'
+          + '    <ol class="xl-steps">'
+          + '      <li><b>[📥 예시 양식 받기]</b>를 눌러 양식을 받습니다.</li>'
+          + '      <li>엑셀에서 <b>이름 · 보호자 연락처</b>를 채우고 <b>띠 · 줄넘기 급수</b>도 적습니다. (비워도 돼요)</li>'
+          + '      <li><b>[📊 엑셀 파일 고르기]</b>로 그 파일을 고르면 끝!</li>'
+          + '    </ol>'
+          + '    <div class="xl-btn-row">'
+          + '      <button class="small-btn gray" type="button" onclick="xlDownloadTemplate()">📥 예시 양식 받기 (.xlsx)</button>'
+          + '      <button class="small-btn" type="button" onclick="xlPickFile()">📊 엑셀 파일 고르기</button>'
+          + '    </div>'
+          + '    <p class="xl-note">이름이 같은 기존 친구가 있으면 전화번호가 <b>같을 때</b>는 같은 사람(급수 합치기), <b>다를 때</b>는 다른 사람(A/B)으로 추가해요. 전화번호가 <b>비어 있으면</b> 같은 친구인지 물어봐요.</p>'
+          + '    <input type="file" id="xlFileInput" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden onchange="xlOnFileChange(this)" />'
+          + '    <div class="xl-preview" id="xlPreview" hidden></div>'
+          + '  </div>'
+          + '</div>';
         body.innerHTML = ''
           + '<div id="studentToast" class="toast-msg"></div>'
           + '<div class="stu-add-modes" role="tablist" aria-label="수련생 등록 방법">'
           + '  <button class="stu-mode-btn' + (stuAddMode === 'manual' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (stuAddMode === 'manual' ? 'true' : 'false') + '" onclick="setStuAddMode(\'manual\')">✍️ 직접 추가</button>'
           + '  <button class="stu-mode-btn' + (stuAddMode === 'contacts' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (stuAddMode === 'contacts' ? 'true' : 'false') + '" onclick="setStuAddMode(\'contacts\')">📱 연락처 불러오기</button>'
+          + '  <button class="stu-mode-btn' + (stuAddMode === 'excel' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (stuAddMode === 'excel' ? 'true' : 'false') + '" onclick="setStuAddMode(\'excel\')">📊 엑셀로 올리기</button>'
           + '</div>'
-          + (stuAddMode === 'contacts' ? contactsPanel : manualPanel)
+          + (stuAddMode === 'contacts' ? contactsPanel : (stuAddMode === 'excel' ? excelPanel : manualPanel))
           + '<div class="form-row" id="stuSearchRow">'
           + '  <input id="searchBox" type="text" placeholder="이름·학년·번호 검색" />'
           + '  <button class="small-btn amber" type="button" id="filterPauseBtn">휴관만 보기</button>'
@@ -22025,6 +22828,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=22" defer></script>
+  <script src="./tour.js?v=23" defer></script>
 </body>
 </html>
