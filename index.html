@@ -1159,7 +1159,7 @@
     .stu-form-row .grade-field { min-width: 0; width: 100%; flex: 0 0 auto; display: block; }
     .stu-form-row .grade-field .grade-input { padding-right: 28px; cursor: pointer; background: #f8fbff; }
     .stu-form-row.single { grid-template-columns: minmax(0, 1fr); }
-    .stu-form-row select { width: 100%; min-width: 0; height: 47px; padding: 0 10px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #f8fbff; font-family: inherit; font-size: 13.5px; font-weight: 800; color: #0f172a; }
+    .stu-form-row select { width: 100%; min-width: 0; height: 47px; padding: 0 8px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #f8fbff; font-family: inherit; font-size: 12.5px; font-weight: 800; color: #0f172a; }
     .stu-form-row select:focus { outline: none; border-color: #2563eb; background: #ffffff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13); }
     .stu-opt { font-weight: 700; color: #64748b; font-size: 10.5px; letter-spacing: -0.2px; }
     .stu-plan-hint { margin: -6px 2px 10px; font-size: 11px; font-weight: 700; color: #64748b; line-height: 1.4; word-break: keep-all; letter-spacing: -0.2px; }
@@ -4482,7 +4482,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.116 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.117 🔄</span>
           </div>
         </div>
       </div>
@@ -6362,6 +6362,7 @@
       const cfg = { v: 1, configured: true, beltOrder: beltOrder, poomRanks: poomRanks, poomStages: poomStages, ropeOrder: ropeOrder, ropeStages: ropeStages, updatedAt: Date.now() };
       beltConfig = cfg;
       writeJSON(TKB_CFG_KEY, cfg);
+      try { refreshNewStudentBeltRope(); } catch (e) {}
       try { tkpNameTagSig = ''; } catch (e) {}   /* 띠 순서가 바뀌면 동명이인 A/B/C 순서를 다시 계산 */
       const backTab = (tkbUi.setupMode && (tkbUi.setupReturnTab === 'promote' || tkbUi.setupReturnTab === 'rope')) ? tkbUi.setupReturnTab : 'belt';
       tkbUi.screen = 'assign';
@@ -9443,21 +9444,28 @@
           + '        </div>'
           + '      </div>'
           + '    </div>'
-          + '    <input id="newBelt" type="hidden" value="" />'
-          + '    <div class="stu-form-row single">'
-          + '      <label class="stu-field"><span class="stu-lbl">회비 반 <span class="stu-opt">(선택 · 안 고르면 기본 반)</span></span>'
-          + '        <select id="newPlan" aria-label="회비 반 선택 (선택 안 해도 됩니다)">' + newStudentPlanOptionsHtml() + '</select>'
-          + '      </label>'
-          + '    </div>'
-          + '    <div class="stu-plan-hint">반이 없거나 바꾸려면 → <b>월 회비·도복비 → ⚙ 반별 회비 설정</b></div>'
-          + '    <div class="stu-form-row wide-phone">'
-          + '      <label class="stu-field"><span class="stu-lbl">보호자 연락처</span>'
-          + '        <input id="newPhone" type="text" inputmode="tel" placeholder="010-0000-0000" oninput="onNewPhoneInput(this.value)" />'
+          + '    <div class="stu-form-row">'
+          + '      <label class="stu-field"><span class="stu-lbl">반 선택</span>'
+          + '        <select id="newPlan" aria-label="반 선택 (선택 안 해도 됩니다)">' + newStudentPlanOptionsHtml() + '</select>'
           + '      </label>'
           + '      <label class="stu-field"><span class="stu-lbl">출석번호 4자리</span>'
           + '        <input id="newPin" type="text" maxlength="4" inputmode="numeric" placeholder="4자리 숫자" />'
           + '      </label>'
           + '    </div>'
+          + '    <div class="stu-form-row">'
+          + '      <label class="stu-field"><span class="stu-lbl">띠 선택</span>'
+          + '        <select id="newBelt" aria-label="띠 선택 (선택 안 해도 됩니다)">' + newStudentBeltOptionsHtml() + '</select>'
+          + '      </label>'
+          + '      <label class="stu-field"><span class="stu-lbl">줄넘기 급수</span>'
+          + '        <select id="newRope" aria-label="줄넘기 급수 선택 (선택 안 해도 됩니다)">' + newStudentRopeOptionsHtml() + '</select>'
+          + '      </label>'
+          + '    </div>'
+          + '    <div class="stu-form-row single">'
+          + '      <label class="stu-field"><span class="stu-lbl">보호자 연락처</span>'
+          + '        <input id="newPhone" type="text" inputmode="tel" placeholder="010-0000-0000" oninput="onNewPhoneInput(this.value)" />'
+          + '      </label>'
+          + '    </div>'
+          + '    <div class="stu-plan-hint stu-reg-hint">반·띠·급수 추가·수정은 <b>월 회비·도복비</b> / <b>띠·줄넘기 급수</b>에서 할 수 있어요</div>'
           + '    <button class="stu-add-btn" type="button" onclick="addStudent()">+ 수련생 추가</button>'
           + '  </div>'
           + '</div>';
@@ -10248,25 +10256,57 @@
       const s = students.find(function (x) { return x.id === id; });
       if (s) { s.d4 = digits; saveAll(); }
     }
-    /* 회비 반 선택 칸 — 반 이름 + 주 N회 + 월 회비를 짧게 */
+    /* 회비 반 선택 칸 — A안 2열 반폭에 맞춰 반 이름만 짧게 (기본/선택 안 함 · 금액·주 N회는 월 회비에서) */
     function newStudentPlanOptionsHtml() {
-      const dp = tuitionDefaultPlan();
-      let html = '<option value="">선택 안 함 · 기본 반(' + esc(dp ? dp.name : '기본') + ') 그대로</option>';
+      let html = '<option value="">기본 반 (선택 안 함)</option>';
       (tuitionCfg.plans || []).forEach(function (p) {
-        const days = (typeof p.daysPerWeek === 'number' && p.daysPerWeek >= 1) ? ' · 주' + p.daysPerWeek + '회' : '';
-        html += '<option value="' + esc(p.id) + '">' + esc(p.name + days) + ' · ' + won(p.price) + '</option>';
+        html += '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>';
       });
       return html;
+    }
+    /* Patch 1.0.117 · A안 2열 등록 폼 — 띠·줄넘기 급수 선택 칸 (🥋 띠·줄넘기 급수와 같은 값 그대로) */
+    function newStudentBeltOptionsHtml() {
+      const ladder = (typeof tkbLadder === 'function') ? tkbLadder('belt') : [];
+      if (!ladder.length) return '<option value="">띠 없음 · 설정 필요</option>';
+      let html = '<option value="">선택 안 함</option>';
+      ladder.forEach(function (lv) { html += '<option value="' + esc(lv) + '">' + esc(lv) + '</option>'; });
+      return html;
+    }
+    function newStudentRopeOptionsHtml() {
+      const ladder = (typeof tkbLadder === 'function') ? tkbLadder('rope') : [];
+      if (!ladder.length) return '<option value="">급수 없음 · 설정 필요</option>';
+      let html = '<option value="">선택 안 함</option>';
+      ladder.forEach(function (lv) { html += '<option value="' + esc(lv) + '">' + esc(lv) + '</option>'; });
+      return html;
+    }
+    /* 🥋 띠·줄넘기 순서 설정·백업 복원·실시간 연동으로 beltConfig 가 바뀌면 등록 폼 셀렉트도 바로 새로 고쳐요. */
+    function refreshNewStudentBeltRope() {
+      const bs = document.getElementById('newBelt');
+      if (bs && bs.tagName === 'SELECT') {
+        const cur = String(bs.value || '');
+        bs.innerHTML = newStudentBeltOptionsHtml();
+        bs.value = cur;
+        if (bs.selectedIndex < 0 || bs.value !== cur) bs.value = '';
+      }
+      const rs = document.getElementById('newRope');
+      if (rs && rs.tagName === 'SELECT') {
+        const cur = String(rs.value || '');
+        rs.innerHTML = newStudentRopeOptionsHtml();
+        rs.value = cur;
+        if (rs.selectedIndex < 0 || rs.value !== cur) rs.value = '';
+      }
     }
     function addStudent() {
       const nameEl = document.getElementById('newName');
       const gradeEl = document.getElementById('newGrade');
       const beltEl = document.getElementById('newBelt');
+      const ropeEl = document.getElementById('newRope');
       const phoneEl = document.getElementById('newPhone');
       const pinEl = document.getElementById('newPin');
       const name = nameEl.value.trim();
       const grade = tkgGradeText(gradeEl.value);
-      const belt = beltEl.value.trim();
+      const belt = beltEl ? beltEl.value.trim() : '';
+      const rope = ropeEl ? ropeEl.value.trim() : '';
       const phone = phoneEl.value.trim();
       let digits = pinEl.value.replace(/\D/g, '');
       if (!digits && phone) digits = makeFourDigitFromPhone(phone);
@@ -10280,6 +10320,7 @@
         grade: grade,
         belt: belt,
         nextBelt: '',
+        ropeLevel: rope,
         phone: phone,
         d4: digits,
         status: '유지',
@@ -10296,11 +10337,14 @@
         writeJSON(LS_KEYS.tuitionCfg, tuitionCfg);
         planMsg = ' · 회비 반 ' + pickedPlan.name + ' (' + won(pickedPlan.price) + ')';
       }
+      let extraMsg = '';
+      if (belt) extraMsg += ' · 띠 ' + belt;
+      if (rope) extraMsg += ' · 줄넘기 ' + rope;
       saveAll();
-      nameEl.value = ''; gradeEl.value = ''; beltEl.value = ''; phoneEl.value = ''; pinEl.value = '';
+      nameEl.value = ''; gradeEl.value = ''; if (beltEl) beltEl.value = ''; if (ropeEl) ropeEl.value = ''; phoneEl.value = ''; pinEl.value = '';
       if (planSel) planSel.value = '';
       renderStudentRowsOnly();
-      showStudentToast('추가되었습니다' + planMsg);
+      showStudentToast('추가되었습니다' + planMsg + extraMsg);
     }
     /* =========================================================
        📇 연락처에서 가져오기 (v68)
@@ -18654,7 +18698,7 @@
       /* 🥋 띠·줄넘기 순서 설정 (Patch 1.0.105) — 예전 백업(설정 없음)이면 지금 설정을 그대로 둡니다. */
       if (data && data.beltConfig) {
         const impBeltCfg = tkbNormalizeConfig(data.beltConfig);
-        if (impBeltCfg) { beltConfig = impBeltCfg; writeJSON(LS_KEYS.beltConfig, beltConfig); }
+        if (impBeltCfg) { beltConfig = impBeltCfg; writeJSON(LS_KEYS.beltConfig, beltConfig); try { refreshNewStudentBeltRope(); } catch (e) {} }
       }
       /* 명단에 없는 수련생의 형제 묶음은 가져온 명단 기준으로 정리합니다. */
       pruneSiblingGroups();
@@ -20988,6 +21032,7 @@
           if (!bcfg) return SKIP;
           beltConfig = bcfg;
           writeLocalJSON(LS_KEYS.beltConfig, beltConfig);
+          try { refreshNewStudentBeltRope(); } catch (e) {}
           return HIT(beltConfig);
         }
         if (!Array.isArray(v) || !v.length) return SKIP;
@@ -21690,6 +21735,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=18" defer></script>
+  <script src="./tour.js?v=19" defer></script>
 </body>
 </html>
