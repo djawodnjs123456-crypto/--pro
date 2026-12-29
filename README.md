@@ -687,3 +687,15 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - **📖 튜토리얼 (`tour.js?v=19`)**: 첫 입장 `출석체크(core)` 2단계 한 줄 — `등록할 때 반·띠·줄넘기 급수도 고를 수 있어요(선택)! 바꾸는 곳은 월 회비·도복비 / 띠·줄넘기 급수예요.`
 - **`sw.js`** `CACHE_NAME = 'tkpro-v119'` · **`index.html`** `Patch 1.0.117 🔄` · **`tour.js?v=19`** (새 자산 없음 · `entry.html`·`install.html` 변경 없음). 판매용 `taekwoncheck-pro-sales`는 Patch 1.0.72(앱 v81)에 같은 A안 정렬을 이식했습니다.
 - 검증: `verify_v117_reg.py pro local` **46/46** · `live` **52/52** (CF·GH MD5 일치 · 390×844·360×800·1280×800 가로 넘침 0·콘솔 오류 0 · 4행 2열·보호자 연락처 전체폭·셀렉트 글자 잘림 0 · 반·띠·줄넘기 고른 등록 → `students.belt='초'`·`ropeLevel='주니어8급'`·`studentPlans=p3` → `월 회비` 170,000원·`주3회`·`🥋` 배정 `초`/`주니어8급` 즉시 반영 · 안 고르면 기본 반·미지정 · ⚙️ 순서 저장 `주황`/`주니어7급` → 등록 셀렉트 즉시 반영 · 폼 열린 채 `beltConfig` 변경 시 자동 갱신·선택 유지·빠진 값 초기화 · 빈 급수 `급수 없음 · 설정 필요`·설정 없음 안내 · 새로고침 유지). 미리보기 `downloads/tk_dev_reg_a_390.png` · `downloads/tk_sales_reg_a_390.png`.
+
+## 🧹 수련생 1명 직접 등록 정리 — '출석번호 4자리' 입력칸 제거 · 3행 2열 (Patch 1.0.118 · v120 · tour.js?v=20)
+
+사용자 승인(`ㅇㅇ`)으로 `✍️ 수련생 1명 직접 등록` 폼에서 화면의 **`출석번호 4자리` 입력칸을 뺐습니다** — 보호자 연락처 뒷 4자리가 이미 출석번호(`d4`)로 자동 지정되고, 필요하면 명단의 각 수련생 행에서 4자리를 바꿀 수 있습니다.
+
+- **3행 2열**: ① `이름` | `학년/부` ② **`보호자 연락처`** | **`반 선택`** ③ **`띠 선택`** | **`줄넘기 급수`**
+- **숨김 `newPin`**: 입력칸은 `type="hidden"` 으로 유지해 `onNewPhoneInput()`·`addStudent()` 가 그대로 동작하고, 제출 때도 보호자 연락처 뒷 4자리로 `d4` 를 자동 지정합니다(연락처가 없으면 alert 안내 · 추가 안 됨).
+- **도우미 1줄**: `출석번호는 연락처 뒷 4자리로 자동 지정돼요 · 반·띠·급수는 월 회비 / 띠·줄넘기 급수`
+- **반·띠·줄넘기 저장은 그대로**: `studentPlans[id]` · `students.belt` · `students.ropeLevel` (빈 급수 안내·`refreshNewStudentBeltRope` 포함).
+- **📖 튜토리얼 (`tour.js?v=20`)**: core 2단계 문구에 `출석번호는 보호자 연락처 뒷 4자리로 자동!` 추가 · 바꾸는 곳은 `월 회비` / `띠·줄넘기 급수`.
+- **`sw.js`** `CACHE_NAME = 'tkpro-v120'` · **`index.html`** `Patch 1.0.118 🔄` · **`tour.js?v=20`** (새 자산 없음 · `entry.html`·`install.html` 변경 없음). 판매용 `taekwoncheck-pro-sales` Patch 1.0.73 에도 같은 정리를 함께 넣었습니다.
+- 검증: `verify_v118_dev_reg_clean.py local` **26/26** · `live` **30/30** (CF·GH MD5 일치 · 390×844·360×800·1280×800 가로 넘침 0·콘솔 오류 0 · 3행 2열 · 숨김 newPin · 연락처 뒷 4자리 자동 d4 · 반·띠·줄넘기 저장 · 연락처 없이 등록 차단 · 튜토리얼 core 2단계). 미리보기 `downloads/tk_dev_reg_clean_390.png`.

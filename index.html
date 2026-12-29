@@ -4482,7 +4482,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.117 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.118 🔄</span>
           </div>
         </div>
       </div>
@@ -9433,6 +9433,7 @@
           + '<div class="stu-add-panel" id="stuPanelManual">'
           + '  <div class="stu-form-card">'
           + '    <div class="stu-form-title">✍️ 수련생 1명 직접 등록</div>'
+          + '    <input id="newPin" type="hidden" value="" />'
           + '    <div class="stu-form-row">'
           + '      <label class="stu-field"><span class="stu-lbl">이름</span>'
           + '        <input id="newName" type="text" placeholder="예: 홍길동" />'
@@ -9445,11 +9446,11 @@
           + '      </div>'
           + '    </div>'
           + '    <div class="stu-form-row">'
+          + '      <label class="stu-field"><span class="stu-lbl">보호자 연락처</span>'
+          + '        <input id="newPhone" type="text" inputmode="tel" placeholder="010-0000-0000" oninput="onNewPhoneInput(this.value)" />'
+          + '      </label>'
           + '      <label class="stu-field"><span class="stu-lbl">반 선택</span>'
           + '        <select id="newPlan" aria-label="반 선택 (선택 안 해도 됩니다)">' + newStudentPlanOptionsHtml() + '</select>'
-          + '      </label>'
-          + '      <label class="stu-field"><span class="stu-lbl">출석번호 4자리</span>'
-          + '        <input id="newPin" type="text" maxlength="4" inputmode="numeric" placeholder="4자리 숫자" />'
           + '      </label>'
           + '    </div>'
           + '    <div class="stu-form-row">'
@@ -9460,12 +9461,7 @@
           + '        <select id="newRope" aria-label="줄넘기 급수 선택 (선택 안 해도 됩니다)">' + newStudentRopeOptionsHtml() + '</select>'
           + '      </label>'
           + '    </div>'
-          + '    <div class="stu-form-row single">'
-          + '      <label class="stu-field"><span class="stu-lbl">보호자 연락처</span>'
-          + '        <input id="newPhone" type="text" inputmode="tel" placeholder="010-0000-0000" oninput="onNewPhoneInput(this.value)" />'
-          + '      </label>'
-          + '    </div>'
-          + '    <div class="stu-plan-hint stu-reg-hint">반·띠·급수 추가·수정은 <b>월 회비·도복비</b> / <b>띠·줄넘기 급수</b>에서 할 수 있어요</div>'
+          + '    <div class="stu-plan-hint stu-reg-hint">출석번호는 연락처 뒷 4자리로 자동 지정돼요 · 반·띠·급수는 <b>월 회비</b> / <b>띠·줄넘기 급수</b></div>'
           + '    <button class="stu-add-btn" type="button" onclick="addStudent()">+ 수련생 추가</button>'
           + '  </div>'
           + '</div>';
@@ -10308,9 +10304,11 @@
       const belt = beltEl ? beltEl.value.trim() : '';
       const rope = ropeEl ? ropeEl.value.trim() : '';
       const phone = phoneEl.value.trim();
-      let digits = pinEl.value.replace(/\D/g, '');
+      /* Patch 1.0.118 · 출석번호 입력칸 없음 — 보호자 연락처 뒷 4자리로 자동 지정 (명단 행에서 나중에 바꿀 수 있음) */
+      let digits = pinEl ? pinEl.value.replace(/\D/g, '') : '';
       if (!digits && phone) digits = makeFourDigitFromPhone(phone);
-      if (!name || digits.length !== 4) { alert('이름과 숫자 4자리 번호를 입력해 주세요.'); return; }
+      if (!name) { alert('이름을 입력해 주세요.'); return; }
+      if (digits.length !== 4) { alert('보호자 연락처를 입력해 주세요 (뒷 4자리가 출석번호로 지정됩니다).'); return; }
       /* 같은 4자리 번호(형제·동일 뒷번호·0000 등)도 등록을 허용합니다. 키오스크는 번호가 같으면 후보를 모두 띄워 본인이 고릅니다. */
       const newSid = 'S' + Date.now();
       students.push({
@@ -10341,7 +10339,7 @@
       if (belt) extraMsg += ' · 띠 ' + belt;
       if (rope) extraMsg += ' · 줄넘기 ' + rope;
       saveAll();
-      nameEl.value = ''; gradeEl.value = ''; if (beltEl) beltEl.value = ''; if (ropeEl) ropeEl.value = ''; phoneEl.value = ''; pinEl.value = '';
+      nameEl.value = ''; gradeEl.value = ''; if (beltEl) beltEl.value = ''; if (ropeEl) ropeEl.value = ''; phoneEl.value = ''; if (pinEl) pinEl.value = '';
       if (planSel) planSel.value = '';
       renderStudentRowsOnly();
       showStudentToast('추가되었습니다' + planMsg + extraMsg);
@@ -21735,6 +21733,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=19" defer></script>
+  <script src="./tour.js?v=20" defer></script>
 </body>
 </html>
