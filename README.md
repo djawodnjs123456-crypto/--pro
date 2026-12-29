@@ -40,7 +40,9 @@
 | `icons/hometrain-180.png` · `-192.png` · `-512.png` | 수련 노트 앱 아이콘 — 네이비 바탕 + 흰 원형 차오름 로고 + `수련노트` 골드 배지(중앙 90% 안전영역) |
 | `vendor/qrcode.min.js` | 📷 수련 노트 QR 생성 라이브러리 (Kazuhiko Arase, MIT) |
 | `manifest.json` | PWA 매니페스트 (`태권체크 PRO`, `start_url: ./`, `scope: ./`) |
-| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v124'`) |
+| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v127'` · 가이드 포스터 4장 포함) |
+| `art/install/guide-sms-install.webp` · `guide-sms-step2.webp` · `guide-play-protect.webp` · `guide-sms-app-setup.webp` | 보호자 자동문자 `📖 1. 설치 방법` · `📖 2. 앱 연결 방법` 따라하기 포스터 4장 (도장용 — 파란 PRO 아이콘 · `taekwoncheck-pro.pages.dev` · 앱 첫 화면 도장 코드·비밀번호 `0000` 목업) |
+| `download/taekwoncheck-sms-relay.apk` | `태권체크 문자 발송기` APK v1.0.4 (209,194B · MD5 `b7b552a8…`) — `📥 문자 발송기 앱 받기` 다운로드 파일 |
 | `icon.svg`, `icon-192.png`, `icon-512.png` | 앱 아이콘 |
 
 ## 데이터
@@ -643,6 +645,8 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 
 ## 📲 문자 발송기 앱(APK) 큐 연동 · 문자 폰 상태 카드 (Patch 1.0.115 · v117 · 입구 1.0.69)
 
+> ⚠️ **Patch 1.0.125에서 기존 Automate 방식을 완전히 빼고 `문자 발송기 앱(APK)` 단독으로 통일했습니다.** 아래는 1.0.115 당시 기록입니다.
+
 태권체크 PRO의 보호자 자동문자에 **새 문자 발송 방식**을 붙였습니다 — 기존 Automate 대신 폰에 설치한 **`태권체크 문자 발송기` 앱**(별도 저장소 `djawodnjs123456-crypto/taekwoncheck-sms-apk`, v1.0.0)이 Firebase 문자 작업을 받아 실제 문자로 보내 줍니다.
 
 - **안전 — 기본값은 지금 그대로 `기존 Automate`**: `smsConfig.tkSmsMode`가 없거나 `'automate'`면 이전 코드와 **똑같이** Automate/MacroDroid 주소로 보냅니다. `보호자 자동문자` 화면 맨 위의 `📲 문자 발송 방식` 카드에서 `[문자 발송기 앱]`을 **누르기 전까지는 아무것도 바뀌지 않습니다.** 기존 Automate 주소는 지우지 않고 그대로 둡니다(연동이 끊겼을 때 대신 보내는 안전망).
@@ -827,3 +831,27 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 ### 검증
 - `verify_v1124_belt.py` (mocked Firebase · `local` / `live`) **local 37/37** · **live 41/41** — 콘솔 오류 0 · 390/360/1280 가로 넘침 0 · 안내·구분선·목록 찾기 배치/문구/동작(지후→2명 · 학년 필 교집합 · 미지정만 보기 · ✕ 초기화 · 위 이름 쭉 입력 → 바로 적용 그대로) · 체크리스트 즉시 열림 5명.
 - 라이브 MD5 일치(CF·GH·로컬: `index.html` `c7814c9bde9776a681550397617a0d3f` · `sw.js` `086074ff7d46d29ad509bbe477aed0e4`).
+
+## 📲 Automate 제거 · 문자 발송기 앱(APK) 단독 통일 (Patch 1.0.125 · v127 · 입구 1.0.70 · tour.js?v=25)
+
+사용자 확인(`"ㅇㅇ"` — 도장 폰 `SKT 5G`가 `태권체크 문자 발송기` APK로 잘 된다)으로 **도장용 `taekwoncheck-pro`에서도 Automate를 완전히 빼고**, 판매용 `taekwoncheck-pro-sales` Patch 1.0.85와 **같은 초심플 APK 단독 UX**로 통일했습니다. 판매용 저장소·`jump-pick`은 건드리지 않았습니다.
+
+- **보호자 자동문자 화면 (`index.html`) — 판매용 1.0.75/1.0.85와 같은 카드**:
+  - `📲 문자 발송기 앱` 제목 · 한 줄 부제 `유심 꽂힌 안드로이드 폰에 앱 1개만 깔면 끝나요.` · 큰 파란 버튼 **`📥 문자 발송기 앱 받기 (Android · 204KB)`** · 실시간 **문자 폰 상태 카드**(`🟢 문자 폰 연결됨 · 배터리 87%` / `⚠️ 배터리 15% 이하` / `🔴 연결 끊김` / `⚪ 확인 중…`) · **`[📖 1. 설치 방법]` | `[📖 2. 앱 연결 방법]`** 두 버튼 · 맨 아래 `도장 코드: 0000 · 비밀번호도 ☁️ 실시간 연동과 같아요 · 갤럭시(안드로이드) 유심 폰 전용 (아이폰 불가)`.
+  - `도장 코드`는 `☁️ 실시간 연동`의 도장 코드(`tkpSyncCfg().code`, 없으면 `0000`)를 그대로 보여 줍니다 — 비밀번호 칸은 ☁️ 실시간 연동과 같은 값입니다.
+  - **옛 `[기존 Automate | 문자 발송기 앱]` 토글 · `자동 문자 웹훅/API 주소` 입력칸 · Automate/MacroDroid 주소 코드를 전부 제거**했습니다. 예전에 저장된 `smsConfig.tkSmsMode: 'automate'`도 `normalizeSmsConfig()`가 `'apk'`로 정리하고, `tkSmsMode()`는 항상 `'apk'`, `tkSmsGateOpen() = tkSmsApkReady()`, `sendAutoSms()`·`testSmsConfig()`도 **sms_queue 하나로만** 보냅니다. 숨은 `autoSmsUrl` 값은 지우지 않고 그대로 보관합니다.
+  - **저장 경로 그대로** — `dojangs/{room}/sms_queue/{jobId}.json?print=silent` PUT `{ to, text, status:'pending', createdAt, nameHint, event, time }` · `room` 해시 계산 그대로(`0000` / `0000` → `0000_9f628p`). `등원 시에만 문자 발송` 체크 · 등원/하원 문구 · `[문자 설정 저장]` · `[등원 테스트]` · `[하원 테스트]` 모두 유지.
+- **다운로드 흐름 (판매용 1.0.80·1.0.83·1.0.85 이식)**:
+  - `📥 문자 발송기 앱 받기` → **`잠깐만요! 설치 전 확인하세요`** 모달(`guide-sms-step2.webp?v=1` · `[껐어요 · 앱 받기 →]`) → 진짜 APK(`태권체크_문자발송기_v1.0.4.apk` · 209,194B) 다운로드 → **`이제 설치만 하시면 돼요!`** 모달: ① 파일 열기 · 접힌 **`[다운로드가 안 돼요 ▾]`**(펼치면 Play 프로텍트 사진 `guide-play-protect.webp?v=1` · `확인` 말고 `세부정보 더보기 ⌄ → 무시하고 설치` · `[📥 파일 다시 받기]` 토스트) · ② **앱 열고 도장 코드·비밀번호 입력**(코드 칩 `0000` + `[📋 코드 복사]` → `✅ 복사됨!` · `비밀번호 칸에는 ☁️ 실시간 연동과 같은 비밀번호를 넣어요.` · `[앱 열고 나서 할 일 (사진으로 보기) →]` → 📖 2 모달) · `[확인 (닫기)]`.
+  - **`📖 1. 설치 방법`** 모달 — `guide-sms-install.webp?v=1`(1080×1930 · `📥 이미지 저장`) + 빨간 상자 안 `guide-play-protect.webp?v=1`(1280×918) + `세부정보 더보기 ⌄ → 무시하고 설치!` 한 줄.
+- **도장용 가이드 포스터 4장 (`art/install/`)** — 판매용 포스터를 그대로 쓰지 않고 도장용으로 다시 만들었습니다:
+  - `guide-sms-install.webp`(1080×1930 · 177,084B) · `guide-sms-step2.webp`(1080×1416 · 111,060B): 파란 PRO 앱 아이콘 · footer `taekwoncheck-pro.pages.dev` (판매용 도메인·금색 아이콘 제거).
+  - `guide-play-protect.webp`(1280×918 · 52,218B): Play 프로텍트 다이얼로그 목업 그대로.
+  - `guide-sms-app-setup.webp`(1080×1600 · 128,242B): 1단계를 도장용 첫 화면 목업(**도장 코드 `0000` + 비밀번호 `0000` + `[연결 / 저장]`** · `도장 코드·비밀번호는 ☁️ 실시간 연동과 같은 값`)으로, 4단계 배지를 `도장 0000 · 4초마다 확인`으로 바꿈. 2~3단계는 실제 갤럭시 화면 크롭 그대로.
+- **APK 호스팅** — `download/taekwoncheck-sms-relay.apk` (v1.0.4 · 209,194B · MD5 `b7b552a86ac2adc3e8ed0d5d6f8023d5` = `taekwoncheck-pro-sales/app/download/taekwoncheck-sms-relay.apk` · `downloads/태권체크_문자발송기_v1.0.4.apk` 와 바이트 동일).
+- **입구 `entry.html` Patch 1.0.70**: `entrySmsMode()` 항상 `'apk'` · `entrySmsGateOpen() = entrySmsApkReady()` · `sendAutoSms()`는 `entryEnqueueApk()` 하나만 — 서버 `smsConfig.tkSmsMode`가 옛 `'automate'`여도 번호 출석이 `dojangs/{room}/sms_queue` 로 갑니다. Automate/MacroDroid 코드 제거.
+- **📖 튜토리얼 (`tour.js?v=25`)**: 도장용 `💬 보호자 자동문자` 과정을 판매용과 같은 **4단계 `sm-hub → sm-app → sm-code → sm-test`** 로 바꿈(문자 발송기 앱 받기 → 도장 코드·비밀번호·`📖 1. 설치 방법`/`📖 2. 앱 연결 방법` → 등원 테스트). 첫 실행 `core` 과정의 문자 단계(`sms-tab`)도 `📥 문자 발송기 앱 받기`·`도장 코드·비밀번호` 문구로 교체. `기존 Automate`·`자동 문자 주소` 문구 0.
+- **`sw.js`** `CACHE_NAME = 'tkpro-v127'` (자산 `./tour.js?v=25` + 가이드 포스터 4장 추가) · **`index.html`** `Patch 1.0.125 🔄` · **`entry.html`** `Patch 1.0.70 🔄` · `tour.js?v=25`.
+- **검증**: `verify_v1125_apk_only.py` (mocked Firebase · 로컬 서버 · `TARGET=live` 로 같은 검증) **local 57/57** · **live 75/75** — 콘솔 오류 0 · 390×844·360×800·1280×800 가로 넘침 0 · 보이는 Automate/.flo/llamalab/macrodroid 0(화면·튜토리얼) · 옛 저장값(`tkSmsMode:'automate'` + `autoSmsUrl`)도 apk로 정리·`autoSmsUrl` 보존 · 카드(제목·204KB 버튼·🟢 87% · 📖 1·2 버튼 · 코드 0000 · 비밀번호 안내) · 📖 1 모달(1080×1930 + Play 프로텍트 1280×918) · 📖 2 모달(1080×1600) · 잠깐만요(1080×1416) → 실제 APK 다운로드 209,194B·MD5 일치 → 이제 설치만 모달(도움말 펼침·다시 받기·코드 복사) · 등원/하원 테스트·`sendAutoSms` → `dojangs/0000_9f628p/sms_queue/j….json` PUT(Automate 0건) · 과거 날짜 안전망 · 저장 후 문구 저장·`autoSmsUrl` 보존 · 문자 폰 상태 5가지 · sms 튜토리얼 4단계·core `sms-tab` 문구 · 입구 1.0.70 옛 `automate` 설정으로도 sms_queue PUT.
+- **라이브 MD5 일치(CF·GH·로컬)**: `index.html` `20b57c5828dfd6387b1f0881f5946705` (1,225,088B) · `entry.html` `e23635861ccb729e604fcae71c9140d6` (108,297B) · `tour.js` `92a67910dc14ccb961902e6a550aaf13` (75,868B) · `sw.js` `dce46d05c41f6206b6305996024ff97e` (9,621B) · APK `b7b552a86ac2adc3e8ed0d5d6f8023d5` · `guide-sms-install.webp` `d0cf363be7fea82950d942cdbbef42e0` · `guide-sms-step2.webp` `e637e26691b81d4add8b4fc80cd40db1` · `guide-play-protect.webp` `3e407584c1bd7653f5c23e31c36435d8` · `guide-sms-app-setup.webp` `0633e4d8a7d7a8e30c915a35a2a393ba`.
+- 미리보기: `downloads/tkdev_v125_apk_only_390.png` · `downloads/tkdev_v125_app_setup_preview.png` (도장용 📖 2 포스터 미리보기).
