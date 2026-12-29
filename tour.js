@@ -20,6 +20,7 @@
  *   Patch 1.0.111 · ③ 줄넘기 급수가 편집형 화살표 알약 흐름(×로 빼고 + 추가로 붙이기)으로 바뀌어 ② 단계 문구에 한 줄 추가
  *   Patch 1.0.112 · ③ 줄넘기 급수가 ② 품·단과 같은 화살표 알약 탭(주니어›마스터›어드벤처›+ 추가)으로 바뀌어 ② 단계 문구를 '품·단·줄넘기 모두 탭 눌러 급수 체크!'로 다듬음
  *   Patch 1.0.113 · ②③ 탭·안내를 쉬운 말로(품·단 탭 / 큰 단계 · 쓸 급수만 고르기) 다듬어 ② 단계 문구를 '탭을 누르고 쓸 급수만 고르세요!'로 맞춤
+ *   Patch 1.0.115 · 보호자 자동문자에 새 '📲 문자 발송 방식'(기존 Automate ↔ 문자 발송기 앱) 카드 안내 한 단계 추가(도장용)
  *   Patch 1.0.114 · 메뉴 첫 입장 자동 튜토리얼(tkp_tour_seen_v1_<메뉴> — 닫기·건너뛰기·완료하면 기억 · 다시는 안 묻기) · 배정 2단 선택에 맞춰
  *      🥋 2단계를 '줄넘기 빈 시작 → [+ 단계 추가] · 큰 단계 탭' / 3단계를 '단계 탭 먼저 누르고 급수 선택!'으로 다듬음
  *
@@ -602,7 +603,15 @@
           onTap: function () { next(); }
         },
         {
-          id: 'sm-test', num: 3,
+          id: 'sm-mode', num: 3,
+          target: function () { return document.getElementById('smsModeCard') || document.getElementById('smsUrlInput'); },
+          html: '새로 생긴 <b>📲 문자 발송 방식</b>이에요. 지금은 <b>기존 Automate</b> 그대로이고, 폰에 <b>문자 발송기 앱</b>을 설치하면 여기서 바꿀 수 있어요.',
+          hint: '화면을 터치하면 다음으로 넘어가요',
+          onEnter: function () { if (!document.getElementById('smsModeCard')) openSms(); },
+          onTap: function () { next(); }
+        },
+        {
+          id: 'sm-test', num: 4,
           target: function () { return document.getElementById('smsTestPhoneInput') || document.querySelector('.sms-test-btn-row') || document.getElementById('smsUrlInput'); },
           html: '맨 아래에서 <b>본인 번호</b>를 넣고 <b>[등원 테스트]</b>를 누르면 문자가 잘 가는지 바로 확인할 수 있어요!',
           hint: '화면을 터치하면 튜토리얼이 끝나요',

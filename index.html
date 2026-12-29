@@ -1339,6 +1339,19 @@
     .sms-device-note .sms-device-ico { font-size: 16px; line-height: 1.35; flex: 0 0 auto; }
     .sms-device-note b { font-weight: 900; color: #9a3412; }
     .sms-device-note .sms-device-ok { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 800; color: #92400e; }
+    /* Patch 1.0.115 · 📲 문자 발송 방식(기존 Automate ↔ 문자 발송기 앱) + 문자 폰 연결 상태(sms_device) */
+    .sms-mode-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; margin: 0 0 10px; }
+    .sms-mode-title { font-size: 13.5px; font-weight: 900; color: #0f172a; margin-bottom: 8px; }
+    .sms-mode-tabs { display: flex; gap: 6px; }
+    .sms-mode-tab { flex: 1 1 0; min-width: 0; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #475569; border-radius: 999px; padding: 9px 6px; font-size: 12.5px; font-weight: 900; cursor: pointer; line-height: 1.25; font-family: inherit; }
+    .sms-mode-tab.on { background: #2563EB; border-color: #2563EB; color: #ffffff; }
+    .sms-mode-desc { margin-top: 8px; font-size: 12px; line-height: 1.55; color: #475569; font-weight: 700; }
+    .sms-live-card { margin-top: 9px; padding: 10px 11px; border-radius: 11px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 13px; font-weight: 900; color: #334155; line-height: 1.45; }
+    .sms-live-card.ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .sms-live-card.warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .sms-live-card.off { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .sms-live-card .sms-live-sub { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 700; color: #64748b; }
+    .sms-mode-warn { margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: #92400e; font-weight: 800; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px 10px; }
     /* ---------- Patch 1.0.43 · 가로 화면(폰 가로·태블릿) 키패드를 화면 높이에 꽉 차게 ---------- */
     @media (orientation: landscape) and (max-height: 540px) {
       .app-container { padding: 3px 8px 4px 8px; }
@@ -4427,7 +4440,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.114 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.115 🔄</span>
           </div>
         </div>
       </div>
@@ -7793,7 +7806,7 @@
       const checkInOnly = smsConfig.checkInOnly !== false;
       const shouldSkipOut = checkInOnly && isCheckoutEvent;
       /* v55: 오늘 날짜일 때만 문자를 보냅니다. */
-      if (isToday && !shouldSkipOut && smsConfig.autoSmsUrl && smsConfig.autoSmsUrl.trim()) {
+      if (isToday && !shouldSkipOut && tkSmsGateOpen()) {
         /* v38: 실패는 출석 처리에 영향을 주지 않도록 여기서만 조용히 무시합니다. */
         sendAutoSms(smsConfig.autoSmsUrl.trim(), cleanPhone, smsName, isCheckoutEvent ? 'out' : 'in', timeStr, day, msg).catch(function () {});
       }
@@ -9517,6 +9530,7 @@
       if (activeTab === 'sms') {
         const isCheckInOnlyChecked = smsConfig.checkInOnly !== false ? 'checked' : '';
         body.innerHTML = ''
+          + tkSmsModeCardHtml()
           + '<div class="sms-device-note" role="note">'
           + '  <span class="sms-device-ico" aria-hidden="true">📌</span>'
           + '  <span>유심이 꽂힌 <b>안드로이드(갤럭시 등) 폰</b> 전용입니다. <b>아이폰</b>이나 <b>유심 없는 공기계</b>에서는 자동 문자 발송이 되지 않습니다.'
@@ -9528,12 +9542,15 @@
           + '<div class="form-row"><label style="width:100%;">등원 문자 문구</label><input id="smsInInput" value="' + esc(smsConfig.inTemplate) + '" placeholder="' + esc(SMS_DEFAULT_TEMPLATES.inTemplate) + '" /></div>'
           + '<div class="form-row"><label style="width:100%;">하원 문자 문구</label><input id="smsOutInput" value="' + esc(smsConfig.outTemplate) + '" placeholder="' + esc(SMS_DEFAULT_TEMPLATES.outTemplate) + '" /></div>'
           + '<button class="small-btn green" type="button" onclick="saveSmsConfig()">문자 설정 저장</button>'
-          + '<div class="info-card" style="margin-top:12px;"><strong>🧪 테스트 문자 보내기</strong><br/><span style="font-size:12px;color:#475569;">설정한 주소가 잘 작동하는지 본인 번호로 시험 발송합니다. 등원·하원 문구를 따로 확인할 수 있습니다.</span>'
+          + '<div class="info-card" style="margin-top:12px;"><strong>🧪 테스트 문자 보내기</strong><br/><span style="font-size:12px;color:#475569;">설정한 방식(기존 Automate 또는 문자 발송기 앱)으로 본인 번호에 시험 발송합니다. 등원·하원 문구를 따로 확인할 수 있습니다.</span>'
           + '<div class="form-row" style="margin-top:8px;margin-bottom:6px;"><input id="smsTestPhoneInput" type="tel" inputmode="numeric" placeholder="테스트 받을 번호 (예: 01012345678)" /></div>'
           + '<div class="sms-test-btn-row">'
           + '<button class="small-btn blue" type="button" onclick="testSmsConfig(\'in\')">등원 테스트</button>'
           + '<button class="small-btn green" type="button" onclick="testSmsConfig(\'out\')">하원 테스트</button>'
           + '</div></div>';
+        /* Patch 1.0.115 · 문자 발송 방식 카드 + 문자 폰(sms_device) 연결 상태 실시간 표시 */
+        tkSmsDeviceSubscribe();
+        tkSmsDevicePaint();
         return;
       }
 
@@ -9672,7 +9689,7 @@
       speak(tkpDisplayName(s) + ' 하원하였습니다');
       const checkInOnly = smsConfig.checkInOnly !== false;
       /* v55: 오늘 날짜일 때만 문자를 보냅니다. */
-      if (isToday && !checkInOnly && smsConfig.autoSmsUrl && smsConfig.autoSmsUrl.trim()) {
+      if (isToday && !checkInOnly && tkSmsGateOpen()) {
         /* 기록된 하원 시각(timeStr)을 그대로 AM/PM으로 바꿉니다 — 배지와 문자 시각이 어깋나지 않게(등원 문자와 같은 규칙). */
         const smsTimeStr = formatSmsTime(timeStr);
         const outTpl = smsConfig.outTemplate || SMS_DEFAULT_TEMPLATES.outTemplate;
@@ -10952,12 +10969,132 @@
       saveAll();
       renderStudentRowsOnly();
     }
+    /* =========================================================
+       📲 Patch 1.0.115 · 문자 발송기 앱(APK) 큐 연동 + 문자 폰 상태(sms_device)
+       ---------------------------------------------------------
+       · 기존 Automate/MacroDroid 방식이 기본값입니다 (tkSmsMode === 'apk' 일 때만 문자 발송기 앱 사용).
+       · apk 방식: dojangs/{room}/sms_queue/{jobId} 에 { to, text, status:'pending', createdAt, nameHint, event, time } 저장
+         → 폰의 '태권체크 문자 발송기' 앱이 주간 4초 / 야간(23~08시) 60초마다 확인해 실제 문자를 보내고,
+           보낸 작업은 앱이 스스로 큐에서 삭제합니다(DB 거의 0바이트 유지).
+       · 폰 상태: dojangs/{room}/sms_device { batteryPct, charging, online, lastSeen, appVer, model }
+       ========================================================= */
+    let smsDeviceState = { got: false, data: null };
+    let smsDeviceRef = null;
+    let smsDevicePaintAt = 0;
+
+    function tkSmsMode() { return (smsConfig && smsConfig.tkSmsMode === 'apk') ? 'apk' : 'automate'; }
+    function tkSmsApkReady() { const c = tkpSyncCfg(); return tkSmsMode() === 'apk' && !!(c && c.url && c.room); }
+    function tkSmsGateOpen() { return tkSmsApkReady() || !!(smsConfig && smsConfig.autoSmsUrl && smsConfig.autoSmsUrl.trim()); }
+    function tkSmsNameHint(name) {
+      const t = String(name == null ? '' : name).trim();
+      if (!t) return '';
+      if (t === '테스트') return t;
+      return t.slice(0, 1) + (t.length > 1 ? 'OO' : '');
+    }
+    function tkSmsIsNightNow() { const h = new Date().getHours(); return h >= 23 || h < 8; }
+    function tkSmsDeviceStaleMs() { return tkSmsIsNightNow() ? 11 * 60 * 1000 : 3 * 60 * 1000; }
+
+    function tkSmsEnqueueApk(cleanPhone, studentName, eventType, timeStr, dayStr, msg) {
+      const cfg = tkpSyncCfg();
+      if (!cfg || !cfg.url || !cfg.room) return Promise.resolve(false);
+      const jobId = 'j' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const base = String(cfg.url || '').replace(/\/+$/, '');
+      const url = base + '/dojangs/' + encodeURIComponent(cfg.room) + '/sms_queue/' + jobId + '.json?print=silent';
+      const job = {
+        to: String(cleanPhone || '').replace(/\D/g, ''),
+        text: String(msg || ''),
+        status: 'pending',
+        createdAt: Date.now(),
+        nameHint: tkSmsNameHint(studentName),
+        event: eventType === 'out' ? 'out' : 'in',
+        time: String(timeStr || '')
+      };
+      try {
+        return fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(job), keepalive: true })
+          .then(function (r) { return !!(r && (r.ok || r.type === 'opaque')); })
+          .catch(function () { return false; });
+      } catch (e) { return Promise.resolve(false); }
+    }
+
+    function tkSmsDeviceInfo() {
+      if (!tkpSyncActive()) return { key: '', text: '⚪ 문자 폰 연결 상태 확인 중…', sub: '☁️ 실시간 연동을 연결하면 문자 발송기 폰 상태가 여기에 보입니다.' };
+      const d = smsDeviceState.data;
+      if (!d || !d.lastSeen) return { key: '', text: '⚪ 문자 폰 연결 상태 확인 중…', sub: '문자 발송기 앱을 폰에서 실행하면 여기에 바로 표시됩니다.' };
+      const ago = Date.now() - Number(d.lastSeen || 0);
+      if (d.online === false || ago > tkSmsDeviceStaleMs()) {
+        const m = Math.max(1, Math.round(Math.max(0, ago) / 60000));
+        const when = m >= 60 ? Math.round(m / 60) + '시간' : m + '분';
+        return { key: 'off', text: '🔴 연결 끊김', sub: '마지막 확인 ' + when + ' 전 · 문자 발송기 앱을 폰에서 다시 실행해 주세요.' };
+      }
+      const bat = (typeof d.batteryPct === 'number') ? d.batteryPct : null;
+      if (bat != null && bat <= 15 && !d.charging) {
+        return { key: 'warn', text: '⚠️ 배터리 15% 이하 · 문자 폰을 충전해 주세요', sub: '지금 배터리 ' + bat + '% · 연결은 정상이에요.' };
+      }
+      return { key: 'ok', text: '🟢 문자 폰 연결됨 · 배터리 ' + (bat == null ? '?' : bat) + '%', sub: (d.charging ? '충전 중 · ' : '') + '태권체크 문자 발송기 v' + (d.appVer || '1.0.0') + ' · 방금 확인' };
+    }
+    function tkSmsDeviceSubscribe() {
+      try {
+        if (!tkpSyncActive() || !SYNC_STATE.db) { tkSmsDevicePaint(); return; }
+        if (smsDeviceRef === SYNC_STATE.db) return;
+        tkSmsDeviceUnsubscribe();
+        smsDeviceRef = SYNC_STATE.db;
+        SYNC_STATE.db.ref(tkpSyncBasePath() + '/sms_device').on('value', function (snap) {
+          smsDeviceState.got = true;
+          smsDeviceState.data = (snap && typeof snap.val === 'function') ? snap.val() : null;
+          tkSmsDevicePaint();
+        }, function () {});
+      } catch (e) { /* 연동 전에는 조용히 넘어감 */ }
+    }
+    function tkSmsDeviceUnsubscribe() {
+      try {
+        if (smsDeviceRef && SYNC_STATE && SYNC_STATE.db) SYNC_STATE.db.ref(tkpSyncBasePath() + '/sms_device').off();
+      } catch (e) {}
+      smsDeviceRef = null;
+      smsDeviceState = { got: false, data: null };
+    }
+    function tkSmsDevicePaint() {
+      const card = document.getElementById('smsLiveCard');
+      if (!card) return;
+      const s = tkSmsDeviceInfo();
+      card.className = 'sms-live-card' + (s.key ? ' ' + s.key : '');
+      card.innerHTML = '<span class="sms-live-main">' + esc(s.text) + '</span><span class="sms-live-sub">' + esc(s.sub) + '</span>';
+    }
+    function tkSmsModeCardHtml() {
+      const m = tkSmsMode();
+      const desc = m === 'apk'
+        ? '폰에 설치한 <b>태권체크 문자 발송기</b> 앱이 문자를 보냅니다. 앱에 ☁️ 실시간 연동과 <b>같은 도장 코드·비밀번호</b>를 넣어 주세요. (아래 기존 Automate 주소는 <b>비워 두지 말고 그대로</b> 두세요 — 연동이 끊기면 대신 보내 줍니다)'
+        : '지금 쓰고 있는 <b>기존 Automate 방식</b> 그대로입니다. 새 문자 발송기 앱으로 바꾸려면 오른쪽 버튼을 누르세요.';
+      return ''
+        + '<div class="sms-mode-card" id="smsModeCard">'
+        + '  <div class="sms-mode-title">📲 문자 발송 방식</div>'
+        + '  <div class="sms-mode-tabs">'
+        + '    <button type="button" class="sms-mode-tab' + (m === 'automate' ? ' on' : '') + '" id="smsModeTabAutomate" onclick="setSmsMode(\'automate\')">기존 Automate</button>'
+        + '    <button type="button" class="sms-mode-tab' + (m === 'apk' ? ' on' : '') + '" id="smsModeTabApk" onclick="setSmsMode(\'apk\')">문자 발송기 앱</button>'
+        + '  </div>'
+        + '  <div class="sms-mode-desc" id="smsModeDesc">' + desc + '</div>'
+        + '  <div class="sms-live-card" id="smsLiveCard"></div>'
+        + '  <div class="sms-mode-warn">⚠️ 실제 발송 확인 전까지는 기존 Automate 설정을 그대로 유지합니다. <b>문자 발송기 앱</b>으로 바꾸기 전에 [테스트 문자 보내기]로 먼저 확인해 주세요.</div>'
+        + '</div>';
+    }
+    function setSmsMode(mode) {
+      const next = mode === 'apk' ? 'apk' : 'automate';
+      smsConfig.tkSmsMode = next;
+      try { writeJSON(LS_KEYS.sms, smsConfig); } catch (e) {}
+      renderDrawer();
+      if (next === 'apk' && !tkpSyncActive()) toast('문자 발송기 앱 방식으로 바꿨어요 · ☁️ 실시간 연동을 먼저 연결해야 보낼 수 있어요');
+      else if (next === 'apk') toast('문자 발송기 앱 방식으로 바꿨어요 · 자동문자 설정은 그대로 둡니다');
+      else toast('기존 Automate 방식으로 되돌렸어요');
+    }
+
     function sendAutoSms(rawUrl, cleanPhone, studentName, eventType, timeStr, dayStr, msg) {
       const url = String(rawUrl || '').trim();
-      if (!url) return Promise.resolve();
       /* v55 안전망: 출석 날짜가 오늘이 아니면 어떤 경로에서 불려도 문자를 보내지 않습니다.
          (테스트 문자는 항상 todayKey()로 보내므로 그대로 동작합니다.) */
       if (String(dayStr || todayKey()) !== todayKey()) return Promise.resolve();
+      /* Patch 1.0.115 · 문자 발송기 앱(APK) 방식이면 기존 Automate 대신 Firebase sms_queue 에 넣습니다.
+         · 실시간 연동이 꺼져 있으면 아래 기존 Automate 주소가 있을 때만 그대로 대신 보냅니다(안전망). */
+      if (tkSmsApkReady()) return tkSmsEnqueueApk(cleanPhone, studentName, eventType, timeStr, dayStr, msg);
+      if (!url) return Promise.resolve();
       const isAutomate = /llamalab\.com\/automate\/cloud\/message/i.test(url);
       if (isAutomate) {
         let secret = '', recipient = '';
@@ -11030,7 +11167,11 @@
       const phoneEl = document.getElementById('smsTestPhoneInput');
       const url = (urlEl ? urlEl.value : smsConfig.autoSmsUrl || '').trim();
       const phone = (phoneEl ? phoneEl.value : '').replace(/\D/g, '');
-      if (!url) { toast('먼저 자동 문자 웹훅/API 주소를 입력해 주세요'); return; }
+      const useApk = tkSmsMode() === 'apk';
+      /* Patch 1.0.115 · 발송 방식에 따라 갈라집니다 — apk 면 문자 발송기 큐에, automate 면 기존 주소로 */
+      if (useApk) {
+        if (!tkSmsApkReady()) { toast('☁️ 실시간 연동을 먼저 연결해 주세요'); return; }
+      } else if (!url) { toast('먼저 자동 문자 웹훅/API 주소를 입력해 주세요'); return; }
       if (!phone) { toast('테스트 받을 휴대폰 번호를 입력해 주세요'); return; }
       const timeStr = (document.getElementById('clock') ? document.getElementById('clock').textContent.slice(0, 5) : '12:00');
       const smsTimeStr = formatSmsTime(timeStr); /* v41: 문자에는 AM/PM hh:mm */
@@ -11039,6 +11180,15 @@
       const defaultTpl = m === 'out' ? SMS_DEFAULT_TEMPLATES.outTemplate : SMS_DEFAULT_TEMPLATES.inTemplate;
       const tpl = ((tplEl ? tplEl.value.trim() : '') || savedTpl || defaultTpl || '').trim() || defaultTpl;
       const msg = tpl.replace(/\{\s*name\s*\}/gi, '테스트').replace(/\{\s*time\s*\}/gi, smsTimeStr);
+      if (useApk) {
+        tkSmsEnqueueApk(phone, '테스트', m, timeStr, todayKey(), msg).then(function (ok) {
+          if (ok === false) toast('테스트 문자를 넣지 못했습니다 · ☁️ 실시간 연동 연결을 확인해 주세요');
+          else toast('테스트 문자를 문자 발송기로 보냈습니다! 문자 도착을 확인해 주세요');
+        }).catch(function () {
+          toast('테스트 문자를 넣지 못했습니다 · ☁️ 실시간 연동 연결을 확인해 주세요');
+        });
+        return;
+      }
       sendAutoSms(url, phone, '테스트', m, timeStr, todayKey(), msg).then(function () {
         toast((m === 'out' ? '하원' : '등원') + ' 테스트 신호를 보냈습니다! 문자 도착을 확인해 주세요');
       }).catch(function () {
@@ -11051,6 +11201,7 @@
       smsConfig.checkInOnly = chkEl ? Boolean(chkEl.checked) : true;
       smsConfig.inTemplate = document.getElementById('smsInInput').value.trim() || SMS_DEFAULT_TEMPLATES.inTemplate;
       smsConfig.outTemplate = document.getElementById('smsOutInput').value.trim() || SMS_DEFAULT_TEMPLATES.outTemplate;
+      smsConfig.tkSmsMode = tkSmsMode(); /* Patch 1.0.115 · 발송 방식(automate 기본 / apk)도 함께 저장 */
       saveAll();
       toast('문자 설정을 저장했습니다');
     }
@@ -20852,6 +21003,7 @@
         await tkpSyncPushAll(true);
       }
       tkpSyncAttachListeners();
+      try { tkSmsDeviceSubscribe(); } catch (e) {}
       tkpSyncSetStatus('online');
       if (drawerLevelOpen && activeCategory === 'sync') renderSyncSection();
       try { surveySubscribe(); } catch (e) {}
@@ -20913,6 +21065,7 @@
       try { parentAbsUnsubscribe(); } catch (e) {}
       try { htUnsubscribe(); } catch (e) {}
       try { trUnsubscribe(); } catch (e) {}
+      try { tkSmsDeviceUnsubscribe(); } catch (e) {}
       try { tkpPaintHubBadges(); } catch (e) {}
       try { if (drawerLevelOpen && activeCategory === 'pickup' && pickupView === 'survey') renderSurveySection(); } catch (e) {}
     }
@@ -21203,6 +21356,11 @@
     setInterval(function () {
       updateClock();
       syncDateUI();
+      /* Patch 1.0.115 · 문자 화면이 열려 있으면 문자 폰(sms_device) 상태를 5초마다 다시 칠합니다(끊김 판정 갱신) */
+      if (drawerLevelOpen && activeCategory === 'attend' && activeTab === 'sms' && document.getElementById('smsLiveCard')) {
+        const smsTickNow = Date.now();
+        if (smsTickNow - smsDevicePaintAt > 5000) { smsDevicePaintAt = smsTickNow; tkSmsDevicePaint(); }
+      }
       if (gradePromoYear < new Date().getFullYear()) tkpGradePromoCheck('tick');
       const now = todayKey();
       if (now !== lastDay) {
@@ -21230,6 +21388,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=16" defer></script>
+  <script src="./tour.js?v=17" defer></script>
 </body>
 </html>
