@@ -698,4 +698,4 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - **반·띠·줄넘기 저장은 그대로**: `studentPlans[id]` · `students.belt` · `students.ropeLevel` (빈 급수 안내·`refreshNewStudentBeltRope` 포함).
 - **📖 튜토리얼 (`tour.js?v=20`)**: core 2단계 문구에 `출석번호는 보호자 연락처 뒷 4자리로 자동!` 추가 · 바꾸는 곳은 `월 회비` / `띠·줄넘기 급수`.
 - **`sw.js`** `CACHE_NAME = 'tkpro-v120'` · **`index.html`** `Patch 1.0.118 🔄` · **`tour.js?v=20`** (새 자산 없음 · `entry.html`·`install.html` 변경 없음). 판매용 `taekwoncheck-pro-sales` Patch 1.0.73 에도 같은 정리를 함께 넣었습니다.
-- 검증: `verify_v118_dev_reg_clean.py local` **26/26** · `live` **30/30** (CF·GH MD5 일치 · 390×844·360×800·1280×800 가로 넘침 0·콘솔 오류 0 · 3행 2열 · 숨김 newPin · 연락처 뒷 4자리 자동 d4 · 반·띠·줄넘기 저장 · 연락처 없이 등록 차단 · 튜토리얼 core 2단계). 미리보기 `downloads/tk_dev_reg_clean_390.png`.
+- 검증: `verify_v118_dev_reg_clean.py local` **26/26** · `live` **32/32** (CF·GH MD5 일치 · 390×844·360×800·1280×800 가로 넘침 0·콘솔 오류 0 · 3행 2열 · 숨김 newPin · 연락처 뒷 4자리 자동 d4 · 반·띠·줄넘기 저장 · 연락처 없이 등록 차단 · 튜토리얼 core 2단계). 미리보기 `downloads/tk_dev_reg_clean_390.png`.
