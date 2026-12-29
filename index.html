@@ -4485,7 +4485,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.120 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.121 🔄</span>
           </div>
         </div>
       </div>
@@ -8021,6 +8021,30 @@
       tkpShowHubDom();
       tkpOpenDrawerDom();
       tkpGo('hub');
+    }
+    /* Patch 1.0.121 · 첫 화면(홈) = 관리 메뉴(허브)
+       · 앱을 열면 키패드(기본 화면)가 아니라 바로 이 관리 메뉴(허브)가 첫 화면으로 뜹니다.
+       · #sync= 연결 링크처럼 주소로 들어온 경우는 링크 흐름을 먼저 존중합니다(부트에서 판단).
+       · 허브에서 [닫기 ✕]를 누르면 예전처럼 출석 키패드 화면이 나옵니다. */
+    let tkpHubBooted = false;
+    let tkpHomeHubTimer = null;
+    function tkpTryOpenHomeHub() {
+      if (tkpHubBooted) return;
+      if (tkpIsDrawerOpen()) { tkpHubBooted = true; return; }
+      if (tkpIsModalOpen()) { tkpScheduleHomeHub(120); return; }
+      if (window.TkProTour && typeof window.TkProTour.isActive === 'function' && window.TkProTour.isActive()) {
+        tkpScheduleHomeHub(600);
+        return;
+      }
+      tkpHubBooted = true;
+      updateFullscreenUi();
+      tkpOpenDrawerDom();
+      tkpShowHubDom();
+      tkpGo('hub');
+    }
+    function tkpScheduleHomeHub(delay) {
+      if (tkpHubBooted || tkpHomeHubTimer) return;
+      tkpHomeHubTimer = setTimeout(function () { tkpHomeHubTimer = null; tkpTryOpenHomeHub(); }, delay || 60);
     }
     function closeDrawer() {
       pickupFindQuery = '';
@@ -21682,7 +21706,232 @@
       if (drawer.classList.contains('open')) closeDrawer();
     });
 
+    /* =========================================================
+       🔄 자동 업데이트 (Patch 1.0.121)
+         · 새 패치가 배포되면 앱을 처음 열 때 · 화면으로 돌아올 때 · 인터넷이 돌아올 때
+           스스로 확인해서 최신 index.html 로 딱 한 번 새로고침합니다.
+         · 번호 입력 중 · 입력칸에 쓰는 중 · 모달/상세 메뉴 · 튜토리얼 중에는 방해하지 않고
+           조용해진 순간에 반영합니다.
+         · 지우는 것은 서비스워커 캐시(tkpro-*)뿐 — localStorage(tkp_*) · IndexedDB ·
+           Firebase 데이터는 그대로 둡니다.
+         · 무한 새로고침 방지: sessionStorage 기록으로 1분에 3번을 넘기면 멈추고,
+           같은 버전으로 방금 새로고침했으면 잠시 기다립니다.
+       ========================================================= */
+    const TKP_AU_GUARD = 'tkpro_auto_reload_v1';
+    let tkpAuPending = false;
+    let tkpAuPendingVersion = '';
+    let tkpAuTimer = null;
+    let tkpAuReg = null;
+    let tkpAuHadController = false;
+    let tkpAuPatchBusy = false;
+    let tkpAuPatchAt = 0;
+    const TKP_PATCH_VERSION = (function () {
+      const el = document.getElementById('patchRefresh');
+      const m = el && String(el.textContent || '').match(/Patch\s+(\d+)\.(\d+)\.(\d+)/);
+      return m ? ((+m[1]) + '.' + (+m[2]) + '.' + (+m[3])) : '';
+    })();
+    function tkpAuVersionOfPatch(text) {
+      /* 주석의 옛 'Patch 1.0.37' 같은 글자가 먼저 잡히지 않도록, 아래쪽 패치 배지(#patchRefresh)의 Patch X.Y.Z 를 먼저 찾습니다. */
+      const s = String(text || '');
+      let m = s.match(/id="patchRefresh"[^>]*>[\s\S]{0,160}?Patch\s+(\d+)\.(\d+)\.(\d+)/);
+      if (!m) m = s.match(/Patch\s+(\d+)\.(\d+)\.(\d+)\s*🔄/);
+      return m ? ((+m[1]) + '.' + (+m[2]) + '.' + (+m[3])) : '';
+    }
+    function tkpAuIsNewer(ver, cur) {
+      if (!ver || !cur) return false;
+      const a = ver.split('.'), b = cur.split('.');
+      for (let i = 0; i < 3; i++) {
+        const x = Number(a[i]) || 0, y = Number(b[i]) || 0;
+        if (x !== y) return x > y;
+      }
+      return false;
+    }
+    /* 지금 새로고침하면 수업·입력을 방해할 수 있는지 확인 */
+    function tkpAuBusy() {
+      try {
+        if (currentPin && currentPin.length > 0) return 'pin';
+        const kt = document.getElementById('krText');
+        if (kt && String(kt.textContent || '').replace(/\s+/g, '')) return 'kr';
+        if (tkpIsModalOpen()) return 'modal';
+        if (tkpIsDrawerOpen() && drawerLevelOpen) return 'drawer';
+        if (window.TkProTour && typeof window.TkProTour.isActive === 'function' && window.TkProTour.isActive()) return 'tour';
+        const ae = document.activeElement;
+        if (ae && ae.tagName && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return 'input';
+        if (ae && ae.isContentEditable) return 'edit';
+      } catch (e) {}
+      return '';
+    }
+    function tkpAuGuardRead() {
+      try {
+        const o = JSON.parse(sessionStorage.getItem(TKP_AU_GUARD) || 'null');
+        if (o && typeof o.t === 'number') return { t: o.t, n: o.n || 0, v: o.v || '' };
+      } catch (e) {}
+      return { t: 0, n: 0, v: '' };
+    }
+    function tkpAuGuardWrite(o) {
+      try { sessionStorage.setItem(TKP_AU_GUARD, JSON.stringify(o)); } catch (e) {}
+    }
+    function tkpAuReloadAllowed(target) {
+      const g = tkpAuGuardRead(), now = Date.now();
+      if (!g.t || now - g.t > 60000) return { ok: true, wait: 0 };
+      if (g.v === target && now - g.t < 8000) return { ok: false, wait: 8000 - (now - g.t) };
+      if (g.n >= 3) return { ok: false, wait: -1 };
+      return { ok: true, wait: 0 };
+    }
+    function tkpAuClearCaches() {
+      try {
+        if (!('caches' in window)) return Promise.resolve();
+        return caches.keys().then(function (ks) {
+          return Promise.all(ks.filter(function (k) { return k.indexOf('tkpro-') === 0; })
+            .map(function (k) { return caches.delete(k); }));
+        }).catch(function () {});
+      } catch (e) { return Promise.resolve(); }
+    }
+    function tkpAuReloadNow(target) {
+      const g0 = tkpAuGuardRead(), now = Date.now();
+      const g = (!g0.t || now - g0.t > 60000) ? { t: now, n: 1, v: target } : { t: g0.t, n: (g0.n || 0) + 1, v: target };
+      tkpAuGuardWrite(g);
+      tkpAuPending = false;
+      try { console.info('[tkpro] 새 버전 자동 새로고침 (' + target + ')'); } catch (e) {}
+      try { location.reload(); } catch (e) { try { location.href = location.href; } catch (e2) {} }
+    }
+    function tkpAuTick() {
+      tkpAuTimer = null;
+      if (!tkpAuPending) return;
+      if (tkpAuBusy()) { tkpAuSchedule(2000); return; }
+      const target = tkpAuPendingVersion || ('sw:' + TKP_PATCH_VERSION);
+      const r = tkpAuReloadAllowed(target);
+      if (!r.ok) {
+        if (r.wait < 0) {
+          tkpAuPending = false;
+          try { console.warn('[tkpro] 자동 새로고침이 너무 잦아 잠시 멈춥니다 · Patch 버튼으로 반영해 주세요'); } catch (e) {}
+          return;
+        }
+        tkpAuSchedule(Math.min(Math.max(r.wait, 500), 3000));
+        return;
+      }
+      Promise.resolve(tkpAuClearCaches()).then(function () { tkpAuReloadNow(target); });
+    }
+    function tkpAuSchedule(ms) {
+      if (tkpAuTimer) return;
+      tkpAuTimer = setTimeout(tkpAuTick, ms || 1200);
+    }
+    function tkpAuMarkPending(version, src) {
+      if (!version) return;
+      if (version !== 'sw' && !tkpAuIsNewer(version, TKP_PATCH_VERSION)) return;
+      if (!tkpAuPending) {
+        tkpAuPending = true;
+        tkpAuPendingVersion = (version === 'sw') ? ('sw:' + TKP_PATCH_VERSION) : version;
+        try { console.info('[tkpro] 새 패치 감지(' + src + ') · 조용한 순간에 자동 반영'); } catch (e) {}
+      }
+      tkpAuSchedule(1200);
+    }
+    /* ① 서비스워커(sw.js) 업데이트 확인 */
+    function tkpAuWatchReg(reg) {
+      tkpAuReg = reg;
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+        tkpAuMarkPending('sw', 'waiting');
+      }
+      try {
+        reg.addEventListener('updatefound', function () {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', function () {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              try { nw.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+              tkpAuMarkPending('sw', 'installed');
+            }
+          });
+        });
+      } catch (e) {}
+    }
+    function tkpAuCheckSw() {
+      try {
+        if (tkpAuReg && typeof tkpAuReg.update === 'function') {
+          const p = tkpAuReg.update();
+          if (p && p.catch) p.catch(function () {});
+          return;
+        }
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+          navigator.serviceWorker.getRegistration().then(function (r) {
+            if (r) { tkpAuWatchReg(r); tkpAuCheckSw(); }
+            else if (navigator.serviceWorker.register) tkpAuRegister();
+          }).catch(function () {});
+        }
+      } catch (e) {}
+    }
+    function tkpAuRegister() {
+      try {
+        if (!('serviceWorker' in navigator) || !navigator.serviceWorker || !navigator.serviceWorker.register) return;
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+          tkpAuWatchReg(reg);
+          tkpAuCheckSw();
+        }).catch(function () {});
+      } catch (e) {}
+    }
+    /* ② 서버에 새 index.html 패치가 올라왔는지 직접 확인 (서비스워커가 옛것이어도 놓치지 않게) */
+    function tkpAuCheckPatch(force) {
+      try {
+        if (navigator.onLine === false) return;
+        const now = Date.now();
+        if (tkpAuPatchBusy) return;
+        if (!force && now - tkpAuPatchAt < 15000) return;
+        tkpAuPatchBusy = true;
+        tkpAuPatchAt = now;
+        fetch('./index.html?patch=' + now, { cache: 'no-store', credentials: 'same-origin' })
+          .then(function (r) { return (r && r.ok) ? r.text() : ''; })
+          .then(function (txt) {
+            tkpAuPatchBusy = false;
+            if (!txt) return;
+            const v = tkpAuVersionOfPatch(txt);
+            if (v && tkpAuIsNewer(v, TKP_PATCH_VERSION)) tkpAuMarkPending(v, 'patch');
+          })
+          .catch(function () { tkpAuPatchBusy = false; });
+      } catch (e) { tkpAuPatchBusy = false; }
+    }
+    function tkpAutoUpdateBoot() {
+      if ('serviceWorker' in navigator && navigator.serviceWorker) {
+        tkpAuHadController = !!navigator.serviceWorker.controller;
+        try {
+          navigator.serviceWorker.addEventListener('controllerchange', function () {
+            /* 첫 설치(새 제어자 등장)는 새로고침하지 않습니다. */
+            if (!tkpAuHadController) { tkpAuHadController = true; return; }
+            tkpAuMarkPending('sw', 'controllerchange');
+          });
+        } catch (e) {}
+        tkpAuRegister();
+        setInterval(function () {
+          if (document.visibilityState === 'visible' && navigator.onLine !== false) tkpAuCheckSw();
+        }, 5 * 60 * 1000);
+      }
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState !== 'visible') return;
+        tkpAuCheckSw();
+        tkpAuCheckPatch(true);
+      });
+      window.addEventListener('online', function () {
+        tkpAuCheckSw();
+        tkpAuCheckPatch(true);
+      });
+      window.addEventListener('pageshow', function (ev) {
+        if (ev && ev.persisted) tkpAuCheckPatch(true);
+      });
+      /* 앱을 처음 열 때: 잠깐 뒤 서버 최신 패치와 비교 */
+      setTimeout(function () { tkpAuCheckPatch(true); }, 900);
+    }
+
     window.addEventListener('load', function () {
+      /* 수동 새로고침으로 붙었던 주소 표시(_r · _patch)는 깔끔하게 지웁니다. */
+      try {
+        const u0 = new URL(location.href);
+        if (u0.searchParams.has('_r') || u0.searchParams.has('_patch')) {
+          u0.searchParams.delete('_r');
+          u0.searchParams.delete('_patch');
+          history.replaceState(history.state, '', u0.pathname + (u0.search || '') + u0.hash);
+        }
+      } catch (e) {}
+
       setTimeout(function () {
         const sp = document.getElementById('splash-screen');
         if (sp) sp.classList.add('hide');
@@ -21691,11 +21940,10 @@
       if (screen && screen.orientation && typeof screen.orientation.lock === 'function') {
         try { screen.orientation.unlock(); } catch (e) {}
       }
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
-      }
+      /* 🔄 무인 자동 업데이트 시작 (등록 + 시작·복귀·온라인·5분마다 확인) */
+      tkpAutoUpdateBoot();
 
-      /* 🔄 패치 배지: 서비스 워커 캐시만 비우고 새로고침 (localStorage·Firebase 데이터는 그대로) */
+      /* 🔄 패치 배지: tkpro-* 서비스 워커 캐시를 모두 비우고 새로고침 (localStorage·IndexedDB·Firebase 데이터는 그대로) */
       const patchRefreshBtn = document.getElementById('patchRefresh');
       if (patchRefreshBtn) {
         const patchGo = function () {
@@ -21704,23 +21952,27 @@
           const finish = function () {
             if (done) return;
             done = true;
+            tkpAuPending = false;
+            try { sessionStorage.removeItem(TKP_AU_GUARD); } catch (e) {}
             const u = new URL(location.href);
             u.searchParams.set('_r', Date.now());
+            u.searchParams.delete('_patch');
             location.replace(u.toString());
           };
           const tasks = [];
           try {
             if ('caches' in window) tasks.push(caches.keys().then(function (ks) {
-              return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+              return Promise.all(ks.filter(function (k) { return k.indexOf('tkpro-') === 0; })
+                .map(function (k) { return caches.delete(k); }));
             }));
             if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) tasks.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
               return Promise.all(regs.map(function (r) { return r.update().catch(function () {}); }));
             }));
           } catch (e) {}
-          /* 안내 문구가 보이도록 최소 0.25초는 두고, 늦어도 0.9초 안에 새로고침 */
+          /* 안내 문구가 보이도록 최소 0.25초는 두고, 늦어도 1.2초 안에 새로고침 */
           const afterTasks = function () { setTimeout(finish, 250); };
           Promise.all(tasks).then(afterTasks, afterTasks);
-          setTimeout(finish, 900);
+          setTimeout(finish, 1200);
         };
         patchRefreshBtn.addEventListener('click', patchGo);
         patchRefreshBtn.addEventListener('keydown', function (ev) {
@@ -21730,7 +21982,12 @@
 
       /* ☁️ 실시간 연동: 주소에 #sync=... 링크가 있으면 확인 창, 없으면 저장된 설정으로 자동 연결 */
       tkpSyncRefreshBadge();
-      if (!tkpSyncHandleHash()) tkpSyncAutoStart();
+      const syncHashHandled = tkpSyncHandleHash();
+      if (!syncHashHandled) {
+        tkpSyncAutoStart();
+        /* Patch 1.0.121 · 첫 화면은 관리 메뉴(허브). (#sync= 연결 링크로 들어온 경우는 링크 흐름 먼저) */
+        tkpScheduleHomeHub(60);
+      }
     });
 
     setInterval(function () {
