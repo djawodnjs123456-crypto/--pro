@@ -1346,19 +1346,84 @@
     .sms-device-note .sms-device-ico { font-size: 16px; line-height: 1.35; flex: 0 0 auto; }
     .sms-device-note b { font-weight: 900; color: #9a3412; }
     .sms-device-note .sms-device-ok { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 800; color: #92400e; }
-    /* Patch 1.0.115 · 📲 문자 발송 방식(기존 Automate ↔ 문자 발송기 앱) + 문자 폰 연결 상태(sms_device) */
-    .sms-mode-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; margin: 0 0 10px; }
-    .sms-mode-title { font-size: 13.5px; font-weight: 900; color: #0f172a; margin-bottom: 8px; }
-    .sms-mode-tabs { display: flex; gap: 6px; }
-    .sms-mode-tab { flex: 1 1 0; min-width: 0; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #475569; border-radius: 999px; padding: 9px 6px; font-size: 12.5px; font-weight: 900; cursor: pointer; line-height: 1.25; font-family: inherit; }
-    .sms-mode-tab.on { background: #2563EB; border-color: #2563EB; color: #ffffff; }
-    .sms-mode-desc { margin-top: 8px; font-size: 12px; line-height: 1.55; color: #475569; font-weight: 700; }
-    .sms-live-card { margin-top: 9px; padding: 10px 11px; border-radius: 11px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 13px; font-weight: 900; color: #334155; line-height: 1.45; }
+    /* Patch 1.0.125 · 📲 문자 발송기 앱(APK) 단독 카드 (도장용도 Automate 제거 · 판매용 1.0.75/1.0.85와 같은 모양) + 문자 폰 연결 상태(sms_device) */
+    .sms-app-hero { background: #ffffff; border: 1.5px solid #93c5fd; border-radius: 16px; padding: 16px 14px 14px; margin: 0 0 10px; box-shadow: 0 2px 10px rgba(37, 99, 235, 0.08); }
+    .sms-app-hero-head { display: flex; align-items: center; gap: 8px; }
+    .sms-app-hero-ico { font-size: 22px; line-height: 1; }
+    .sms-app-hero-title { font-size: 18px; font-weight: 900; color: #0f172a; letter-spacing: -0.3px; }
+    .sms-app-hero-sub { margin: 7px 0 14px; font-size: 13.5px; line-height: 1.55; font-weight: 700; color: #334155; word-break: keep-all; }
+    .sms-app-dl { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 58px; padding: 14px 10px; border-radius: 14px; background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #ffffff; font-size: 17px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.25; text-decoration: none; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.32); box-sizing: border-box; text-align: center; -webkit-tap-highlight-color: transparent; word-break: keep-all; }
+    .sms-app-dl:active { transform: scale(0.985); background: #1e40af; }
+    .sms-app-code { display: inline-block; padding: 1px 6px; border-radius: 6px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-weight: 900; letter-spacing: 0.3px; }
+    .sms-app-foot { margin-top: 10px; font-size: 11.5px; line-height: 1.55; font-weight: 700; color: #64748b; text-align: center; word-break: keep-all; }
+    /* Patch 1.0.74 · 📖 문자 발송기 앱 설치 따라하기 포스터 모달 */
+    .sms-guide-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 48px; margin-top: 12px; padding: 11px 10px; border-radius: 12px; border: 1.5px solid #93c5fd; background: #eff6ff; color: #1d4ed8; font-size: 14.5px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.25; cursor: pointer; font-family: inherit; -webkit-tap-highlight-color: transparent; }
+    .sms-guide-btn:active { background: #dbeafe; }
+    .sms-guide-note { margin: 0; padding: 9px 11px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 12.5px; line-height: 1.55; font-weight: 800; word-break: keep-all; }
+    .sms-guide-poster { display: block; width: 100%; height: auto; border-radius: 14px; border: 1.5px solid #dbe4f0; background: #f1f5fb; }
+    .sms-guide-save { display: inline-flex; align-items: center; justify-content: center; padding: 9px 13px; border-radius: 9px; background: #475569; color: #ffffff; font-size: 12.5px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+    /* Patch 1.0.80 · 잠깐만요! 설치 전 확인 팝업 — 2단계(보안 위험 자동 차단 끄기) 한 장 사진 + 큰 [껐어요 · 앱 받기 →] */
+    .sms-pre-body { align-items: center; }
+    .sms-pre-poster { display: block; width: auto; max-width: 100%; height: auto; max-height: 56vh; object-fit: contain; border-radius: 14px; border: 1.5px solid #dbe4f0; background: #f1f5fb; }
+    #modalBox .sms-pre-actions { justify-content: stretch; gap: 0; padding-bottom: 2px; }
+    .sms-pre-go { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; padding: 12px 10px; border: none; border-radius: 14px; background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #ffffff; font-family: inherit; font-size: 17px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.25; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.32); cursor: pointer; -webkit-tap-highlight-color: transparent; word-break: keep-all; }
+    .sms-pre-go:active { transform: scale(0.985); background: #1e40af; }
+    /* Patch 1.0.83 · 다운로드 직후 '이제 설치만 하시면 돼요!' 3단계 안내 */
+    .sms-done-body { gap: 9px; }
+    .sms-done-step { border: 1.5px solid #dbe4f0; border-radius: 14px; background: #fbfdff; padding: 10px 11px 11px; display: flex; flex-direction: column; gap: 8px; }
+    .sms-done-step.hot { border-color: #fdba74; background: #fffaf4; }
+    .sms-done-head { display: flex; align-items: center; gap: 8px; }
+    .sms-done-no { flex: none; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #ffffff; font-size: 12.5px; font-weight: 900; display: flex; align-items: center; justify-content: center; line-height: 1; }
+    .sms-done-step.hot .sms-done-no { background: linear-gradient(180deg, #f87171, #dc2626); }
+    .sms-done-title { font-size: 14.5px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.3; color: #0f172a; }
+    .sms-done-text { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: -0.2px; line-height: 1.55; color: #334155; word-break: keep-all; }
+    .sms-done-text b { font-weight: 900; color: #0f172a; }
+    .sms-protect-call { display: block; padding: 9px 10px; border-radius: 11px; background: #fef2f2; border: 1.5px solid #fca5a5; font-size: 13px; font-weight: 900; line-height: 1.65; color: #991b1b; word-break: keep-all; }
+    .sms-protect-call .k { display: inline-block; padding: 1px 6px; border-radius: 6px; background: #ffffff; border: 1.5px solid #fca5a5; color: #b91c1c; font-weight: 900; white-space: nowrap; }
+    .sms-protect-call .k.no { border-color: #cbd5e1; color: #64748b; text-decoration: line-through; }
+    .sms-protect-call .arr { color: #dc2626; font-weight: 900; }
+    .sms-protect-img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1.5px solid #fecaca; background: #f1f5fb; }
+    .sms-code-row { display: flex; align-items: stretch; gap: 8px; }
+    .sms-code-val { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 6px 8px; border-radius: 12px; border: 2px dashed #93c5fd; background: #eff6ff; color: #1d4ed8; font-family: "Roboto", "Liberation Sans", "Noto Sans KR", "Malgun Gothic", -apple-system, sans-serif; font-size: 21px; font-weight: 900; letter-spacing: 1.2px; font-variant-numeric: tabular-nums; }
+    .sms-code-copy { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 108px; min-height: 46px; padding: 0 12px; border: none; border-radius: 12px; background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 900; letter-spacing: -0.3px; box-shadow: 0 3px 9px rgba(29, 78, 216, 0.28); cursor: pointer; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+    .sms-code-copy:active { transform: scale(0.985); background: #1e40af; }
+    .sms-code-copy.done { background: linear-gradient(180deg, #34d399, #059669); box-shadow: 0 3px 9px rgba(5, 150, 105, 0.28); }
+    .sms-done-ok { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; padding: 12px 10px; border: 1.5px solid #93c5fd; border-radius: 14px; background: #eff6ff; color: #1d4ed8; font-family: inherit; font-size: 16px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.25; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .sms-done-ok:active { background: #dbeafe; }
+    .sms-guide-note.hot { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    /* Patch 1.0.84 · 📖 설치 방법 모달 맨 아래 빨간 안내 상자 안에 Google Play 프로텍트 사진을 함께 — 작은 글씨만 지나치지 않게 */
+    .sms-guide-protect { display: flex; flex-direction: column; gap: 9px; padding: 10px; border-radius: 14px; background: #fef2f2; border: 2px solid #fca5a5; box-sizing: border-box; }
+    .sms-guide-protect .sms-guide-note.hot { padding: 1px 2px 0; border: 0; border-radius: 0; background: transparent; font-size: 13px; line-height: 1.5; }
+    .sms-guide-protect-img { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 11px; border: 1.5px solid #fecaca; background: #f1f5fb; box-sizing: border-box; }
+    /* Patch 1.0.85 · 📖 1. 설치 방법 | 📖 2. 앱 연결 방법 두 버튼(초록) + 다운로드가 안 돼요(접힌 도움말) + 앱 열고 나서 할 일 버튼 */
+    .sms-guide-row { display: flex; gap: 7px; margin-top: 12px; }
+    .sms-guide-row .sms-guide-btn { margin-top: 0; flex: 1 1 0; min-width: 0; padding: 11px 6px; font-size: 13.5px; white-space: nowrap; }
+    .sms-guide-btn.alt { border-color: #a7f3d0; background: #ecfdf5; color: #047857; }
+    .sms-guide-btn.alt:active { background: #d1fae5; }
+    .sms-dl-help-btn { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 58px; padding: 12px 12px; border-radius: 14px; border: 2px solid #fdba74; background: linear-gradient(180deg, #fff7ed, #ffedd5); color: #9a3412; font-family: inherit; font-size: 17px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.25; box-shadow: 0 4px 12px rgba(194, 65, 12, 0.14); cursor: pointer; -webkit-tap-highlight-color: transparent; word-break: keep-all; }
+    .sms-dl-help-btn .sms-dl-help-ar { display: inline-block; font-size: 15px; line-height: 1; transition: transform 0.15s; }
+    .sms-dl-help-btn.open .sms-dl-help-ar { transform: rotate(180deg); }
+    .sms-dl-help-btn:active { transform: scale(0.985); background: #ffedd5; }
+    .sms-dl-help-box { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 14px; background: #fff7ed; border: 2px solid #fdba74; box-sizing: border-box; }
+    .sms-dl-help-box[hidden] { display: none; }
+    .sms-dl-help-cap { margin: 0; font-size: 13.5px; font-weight: 900; line-height: 1.5; color: #b91c1c; word-break: keep-all; }
+    .sms-dl-help-cap .k { display: inline-block; padding: 1px 6px; border-radius: 6px; background: #ffffff; border: 1.5px solid #fca5a5; color: #b91c1c; font-weight: 900; white-space: nowrap; }
+    .sms-dl-help-chk { margin: 0; font-size: 13px; font-weight: 800; line-height: 1.5; color: #9a3412; word-break: keep-all; }
+    .sms-redl-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 10px 10px; border: none; border-radius: 12px; background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #ffffff; font-family: inherit; font-size: 15px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.25; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .sms-redl-btn:active { transform: scale(0.985); background: #1e40af; }
+    .sms-setup-go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 9px 8px; border-radius: 12px; border: 1.5px solid #a7f3d0; background: #ecfdf5; color: #047857; font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.3; cursor: pointer; -webkit-tap-highlight-color: transparent; word-break: keep-all; }
+    .sms-setup-go:active { background: #d1fae5; }
+    .sms-live-card { margin-top: 10px; padding: 10px 11px; border-radius: 11px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 13px; font-weight: 900; color: #334155; line-height: 1.45; }
     .sms-live-card.ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
     .sms-live-card.warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
     .sms-live-card.off { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
     .sms-live-card .sms-live-sub { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 700; color: #64748b; }
-    .sms-mode-warn { margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: #92400e; font-weight: 800; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px 10px; }
+    .sms-setting-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 13px 13px 14px; margin: 0 0 10px; }
+    .sms-setting-card > strong { display: block; font-size: 15.5px; font-weight: 900; color: #0f172a; }
+    .sms-setting-card .sms-only-in-row { margin-top: 10px; }
+    .sms-setting-card .sms-key-save { margin-top: 8px; }
+    .sms-setting-card .sms-test-card { border: 1.5px solid #cbd5e1; border-radius: 12px; background: #f8fafc; padding: 12px 12px 13px; }
+
     /* ---------- Patch 1.0.43 · 가로 화면(폰 가로·태블릿) 키패드를 화면 높이에 꽉 차게 ---------- */
     @media (orientation: landscape) and (max-height: 540px) {
       .app-container { padding: 3px 8px 4px 8px; }
@@ -4552,7 +4617,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.124 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.125 🔄</span>
           </div>
         </div>
       </div>
@@ -5152,6 +5217,7 @@
         const cur = typeof out[k] === 'string' ? out[k] : '';
         if (cur === SMS_LEGACY_DEFAULT_TEMPLATES[k] || !cur.trim()) out[k] = SMS_DEFAULT_TEMPLATES[k];
       });
+      out.tkSmsMode = 'apk'; /* Patch 1.0.125 · 문자 발송기 앱(APK) 단독 */
       return out;
     }
     let smsConfig = normalizeSmsConfig(Object.assign({
@@ -10503,29 +10569,27 @@
       if (activeTab === 'sms') {
         const isCheckInOnlyChecked = smsConfig.checkInOnly !== false ? 'checked' : '';
         body.innerHTML = ''
-          + tkSmsModeCardHtml()
-          + '<div class="sms-device-note" role="note">'
-          + '  <span class="sms-device-ico" aria-hidden="true">📌</span>'
-          + '  <span>유심이 꽂힌 <b>안드로이드(갤럭시 등) 폰</b> 전용입니다. <b>아이폰</b>이나 <b>유심 없는 공기계</b>에서는 자동 문자 발송이 되지 않습니다.'
-          + '    <span class="sms-device-ok">· 출석체크·차량·관리 앱은 아이폰/공기계/PC 모두 사용 가능</span></span>'
-          + '</div>'
-          + '<div class="info-card"><strong>📱 부모님 문자 연동 (등원 중심)</strong><br/><span style="font-size:12px;color:#475569;">Automate(<code>llamalab.com/automate/cloud/message?secret=...&amp;to=...</code>) 또는 MacroDroid(<code>trigger.macrodroid.com</code>) 주소를 넣으면 자동 발송됩니다. 비어 있으면 출석만 처리합니다.<br/>🔕 <b>오늘 날짜가 아닌 날</b>(과거·미래 날짜를 골라 놓은 경우)에 등·하원을 찍으면 문자는 보내지 않고 출석표에만 기록합니다.</span></div>'
-          + '<div class="form-row"><label style="width:100%;">자동 문자 웹훅/API 주소</label><input id="smsUrlInput" value="' + esc(smsConfig.autoSmsUrl || '') + '" placeholder="https://llamalab.com/automate/cloud/message?secret=...&amp;to=..." /></div>'
-          + '<div class="form-row"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:800;"><input type="checkbox" id="smsCheckInOnlyInput" ' + isCheckInOnlyChecked + ' /> 등원 시에만 문자 발송 (하원 문자는 CCTV 확인으로 생략)</label></div>'
-          + '<div class="form-row"><label style="width:100%;">등원 문자 문구</label><input id="smsInInput" value="' + esc(smsConfig.inTemplate) + '" placeholder="' + esc(SMS_DEFAULT_TEMPLATES.inTemplate) + '" /></div>'
-          + '<div class="form-row"><label style="width:100%;">하원 문자 문구</label><input id="smsOutInput" value="' + esc(smsConfig.outTemplate) + '" placeholder="' + esc(SMS_DEFAULT_TEMPLATES.outTemplate) + '" /></div>'
-          + '<button class="small-btn green" type="button" onclick="saveSmsConfig()">문자 설정 저장</button>'
-          + '<div class="info-card" style="margin-top:12px;"><strong>🧪 테스트 문자 보내기</strong><br/><span style="font-size:12px;color:#475569;">설정한 방식(기존 Automate 또는 문자 발송기 앱)으로 본인 번호에 시험 발송합니다. 등원·하원 문구를 따로 확인할 수 있습니다.</span>'
-          + '<div class="form-row" style="margin-top:8px;margin-bottom:6px;"><input id="smsTestPhoneInput" type="tel" inputmode="numeric" placeholder="테스트 받을 번호 (예: 01012345678)" /></div>'
-          + '<div class="sms-test-btn-row">'
-          + '<button class="small-btn blue" type="button" onclick="testSmsConfig(\'in\')">등원 테스트</button>'
-          + '<button class="small-btn green" type="button" onclick="testSmsConfig(\'out\')">하원 테스트</button>'
-          + '</div></div>';
-        /* Patch 1.0.115 · 문자 발송 방식 카드 + 문자 폰(sms_device) 연결 상태 실시간 표시 */
+          + tkSmsApkHeroHtml()
+          + '<div class="info-card sms-setting-card" id="smsSettingCard">'
+          + '  <strong>✉️ 문자 설정</strong>'
+          + '  <div class="form-row sms-only-in-row"><label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-weight:800;text-align:left;"><input type="checkbox" id="smsCheckInOnlyInput" style="flex:0 0 auto;min-width:0;width:18px;height:18px;padding:0;margin:0;accent-color:#2563eb;" ' + isCheckInOnlyChecked + ' onchange="saveSmsConfig()" /> <span>등원 시에만 문자 발송 (하원 문자는 CCTV 확인으로 생략)</span></label></div>'
+          + '  <div class="form-row"><label style="width:100%;font-weight:800;" for="smsInInput">등원 문자 문구</label><input id="smsInInput" value="' + esc(smsConfig.inTemplate || SMS_DEFAULT_TEMPLATES.inTemplate) + '" placeholder="' + esc(SMS_DEFAULT_TEMPLATES.inTemplate) + '" /></div>'
+          + '  <div class="form-row"><label style="width:100%;font-weight:800;" for="smsOutInput">하원 문자 문구</label><input id="smsOutInput" value="' + esc(smsConfig.outTemplate || SMS_DEFAULT_TEMPLATES.outTemplate) + '" placeholder="' + esc(SMS_DEFAULT_TEMPLATES.outTemplate) + '" /></div>'
+          + '  <button class="small-btn green sms-key-save" type="button" onclick="saveSmsConfig()">문자 설정 저장</button>'
+          + '  <div class="info-card sms-test-card"><strong>🧪 테스트 문자 보내기</strong>'
+          + '    <div class="form-row" style="margin-top:8px;margin-bottom:6px;"><input id="smsTestPhoneInput" type="tel" inputmode="numeric" placeholder="테스트 받을 번호 (예: 01012345678)" /></div>'
+          + '    <div class="sms-test-btn-row">'
+          + '      <button class="small-btn blue" type="button" onclick="testSmsConfig(\'in\')">등원 테스트</button>'
+          + '      <button class="small-btn green" type="button" onclick="testSmsConfig(\'out\')">하원 테스트</button>'
+          + '    </div>'
+          + '  </div>'
+          + '</div>';
+        /* Patch 1.0.125 · 문자 발송기 앱(APK) 단독 — 실시간 문자 폰(sms_device) 연결 상태 표시 */
         tkSmsDeviceSubscribe();
         tkSmsDevicePaint();
         return;
       }
+
 
       if (activeTab === 'absent') {
         const now = new Date();
@@ -12004,21 +12068,23 @@
       renderStudentRowsOnly();
     }
     /* =========================================================
-       📲 Patch 1.0.115 · 문자 발송기 앱(APK) 큐 연동 + 문자 폰 상태(sms_device)
+       📲 Patch 1.0.125 · 문자 발송기 앱(APK) 단독 — Automate 제거 (도장용도 판매용과 같은 원터치 카드)
        ---------------------------------------------------------
-       · 기존 Automate/MacroDroid 방식이 기본값입니다 (tkSmsMode === 'apk' 일 때만 문자 발송기 앱 사용).
-       · apk 방식: dojangs/{room}/sms_queue/{jobId} 에 { to, text, status:'pending', createdAt, nameHint, event, time } 저장
-         → 폰의 '태권체크 문자 발송기' 앱이 주간 4초 / 야간(23~08시) 60초마다 확인해 실제 문자를 보내고,
-           보낸 작업은 앱이 스스로 큐에서 삭제합니다(DB 거의 0바이트 유지).
+       · 이제 도장용도 문자 발송기 앱(sms_queue) 하나로만 보냅니다.
+       · 경로: {dbUrl}/dojangs/{room}/sms_queue/{jobId} 에
+         { to, text, status:'pending', createdAt, nameHint, event, time } 저장
+         → 폰의 '태권체크 문자 발송기' 앱이 주간 4초 / 야간(23~08시) 60초마다 확인해 실제 문자를 보냅니다.
+         · room = 도장 코드 + 비밀번호 해시 (예: 0000_9f628p) — 기존 ☁️ 실시간 연동 저장 공간 그대로.
        · 폰 상태: dojangs/{room}/sms_device { batteryPct, charging, online, lastSeen, appVer, model }
        ========================================================= */
     let smsDeviceState = { got: false, data: null };
     let smsDeviceRef = null;
     let smsDevicePaintAt = 0;
 
-    function tkSmsMode() { return (smsConfig && smsConfig.tkSmsMode === 'apk') ? 'apk' : 'automate'; }
-    function tkSmsApkReady() { const c = tkpSyncCfg(); return tkSmsMode() === 'apk' && !!(c && c.url && c.room); }
-    function tkSmsGateOpen() { return tkSmsApkReady() || !!(smsConfig && smsConfig.autoSmsUrl && smsConfig.autoSmsUrl.trim()); }
+    /* Patch 1.0.125 · 도장용도 문자 발송기 앱(APK) 하나만 — 방식 선택 없이 항상 sms_queue 로 보냅니다. */
+    function tkSmsMode() { return 'apk'; }
+    function tkSmsApkReady() { const c = tkpSyncCfg(); return !!(c && c.url && c.room); }
+    function tkSmsGateOpen() { return tkSmsApkReady(); }
     function tkSmsNameHint(name) {
       const t = String(name == null ? '' : name).trim();
       if (!t) return '';
@@ -12093,103 +12159,202 @@
       card.className = 'sms-live-card' + (s.key ? ' ' + s.key : '');
       card.innerHTML = '<span class="sms-live-main">' + esc(s.text) + '</span><span class="sms-live-sub">' + esc(s.sub) + '</span>';
     }
-    function tkSmsModeCardHtml() {
-      const m = tkSmsMode();
-      const desc = m === 'apk'
-        ? '폰에 설치한 <b>태권체크 문자 발송기</b> 앱이 문자를 보냅니다. 앱에 ☁️ 실시간 연동과 <b>같은 도장 코드·비밀번호</b>를 넣어 주세요. (아래 기존 Automate 주소는 <b>비워 두지 말고 그대로</b> 두세요 — 연동이 끊기면 대신 보내 줍니다)'
-        : '지금 쓰고 있는 <b>기존 Automate 방식</b> 그대로입니다. 새 문자 발송기 앱으로 바꾸려면 오른쪽 버튼을 누르세요.';
+    /* Patch 1.0.125 · 도장 코드 — ☁️ 실시간 연동의 도장 코드(예: 0000)를 그대로 보여 줍니다. */
+    function tkSmsCodeHint() {
+      try {
+        const c = tkpSyncCfg();
+        if (c && c.code) return String(c.code);
+      } catch (e) {}
+      return '0000';
+    }
+    /* Patch 1.0.125 · 📲 문자 발송기 앱 카드 — 판매용 1.0.75/1.0.85 와 같은 모양:
+       제목·한 줄 부제·받기 버튼·실시간 문자 폰 상태·📖 1. 설치 방법 | 📖 2. 앱 연결 방법·도장 코드 한 줄 */
+    function tkSmsApkHeroHtml() {
       return ''
-        + '<div class="sms-mode-card" id="smsModeCard">'
-        + '  <div class="sms-mode-title">📲 문자 발송 방식</div>'
-        + '  <div class="sms-mode-tabs">'
-        + '    <button type="button" class="sms-mode-tab' + (m === 'automate' ? ' on' : '') + '" id="smsModeTabAutomate" onclick="setSmsMode(\'automate\')">기존 Automate</button>'
-        + '    <button type="button" class="sms-mode-tab' + (m === 'apk' ? ' on' : '') + '" id="smsModeTabApk" onclick="setSmsMode(\'apk\')">문자 발송기 앱</button>'
-        + '  </div>'
-        + '  <div class="sms-mode-desc" id="smsModeDesc">' + desc + '</div>'
+        + '<div class="sms-app-hero" id="smsAppHero">'
+        + '  <div class="sms-app-hero-head"><span class="sms-app-hero-ico" aria-hidden="true">📲</span><span class="sms-app-hero-title">문자 발송기 앱</span></div>'
+        + '  <div class="sms-app-hero-sub">유심 꽂힌 안드로이드 폰에 앱 1개만 깔면 끝나요.</div>'
+        + '  <button class="sms-app-dl" id="smsApkDownloadBtn" type="button" onclick="openSmsPredownload()">📥 문자 발송기 앱 받기 (Android · 204KB)</button>'
         + '  <div class="sms-live-card" id="smsLiveCard"></div>'
-        + '  <div class="sms-mode-warn">⚠️ 실제 발송 확인 전까지는 기존 Automate 설정을 그대로 유지합니다. <b>문자 발송기 앱</b>으로 바꾸기 전에 [테스트 문자 보내기]로 먼저 확인해 주세요.</div>'
+        + '  <div class="sms-guide-row">'
+        + '    <button class="sms-guide-btn" id="smsGuideBtn" type="button" onclick="openSmsApkGuide()">📖 1. 설치 방법</button>'
+        + '    <button class="sms-guide-btn alt" id="smsAppSetupBtn" type="button" onclick="openSmsAppSetupGuide()">📖 2. 앱 연결 방법</button>'
+        + '  </div>'
+        + '  <div class="sms-app-foot">도장 코드: <b class="sms-app-code" id="smsAppCodeHint">' + esc(tkSmsCodeHint()) + '</b> · 비밀번호도 ☁️ 실시간 연동과 같아요 · 갤럭시(안드로이드) 유심 폰 전용 (아이폰 불가)</div>'
         + '</div>';
     }
-    function setSmsMode(mode) {
-      const next = mode === 'apk' ? 'apk' : 'automate';
-      smsConfig.tkSmsMode = next;
-      try { writeJSON(LS_KEYS.sms, smsConfig); } catch (e) {}
-      renderDrawer();
-      if (next === 'apk' && !tkpSyncActive()) toast('문자 발송기 앱 방식으로 바꿨어요 · ☁️ 실시간 연동을 먼저 연결해야 보낼 수 있어요');
-      else if (next === 'apk') toast('문자 발송기 앱 방식으로 바꿨어요 · 자동문자 설정은 그대로 둡니다');
-      else toast('기존 Automate 방식으로 되돌렸어요');
+    /* 📖 1. 설치 방법 포스터 모달 — guide-sms-install.webp + Google Play 프로텍트 사진 */
+    function openSmsApkGuide() {
+      openModal(''
+        + '<div class="modal-head"><strong>📖 문자 발송기 설치 방법 (사진)</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="설치 방법 닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '  <p class="sms-guide-note">설치가 안 되시나요? 아래 방법을 따라해 보세요!</p>'
+        + '  <img class="sms-guide-poster" id="smsApkGuidePoster" src="./art/install/guide-sms-install.webp?v=1" alt="태권체크 문자 발송기 설치 따라하기 (1·2 앱 설치)" width="1080" height="1930" decoding="async" />'
+        + '  <div class="sms-guide-protect" id="smsGuideProtectBox">'
+        + '    <p class="sms-guide-note hot">💡 설치할 때 <b>Google Play 프로텍트</b> 창이 뜨면 <b>세부정보 더보기 ⌄ → 무시하고 설치</b>!</p>'
+        + '    <img class="sms-guide-protect-img" id="smsGuideProtectImg" src="./art/install/guide-play-protect.webp?v=1" alt="Google Play 프로텍트 창 — 세부정보 더보기 → 무시하고 설치" width="1280" height="918" decoding="async" />'
+        + '  </div>'
+        + '</div>'
+        + '<div class="modal-actions">'
+        + '  <a class="sms-guide-save" href="./art/install/guide-sms-install.webp?v=1" download="태권체크_문자발송기_설치_따라하기.webp">📥 이미지 저장</a>'
+        + '  <button class="small-btn" type="button" onclick="closeModal()">닫기</button>'
+        + '</div>');
     }
 
+    /* 📖 2. 앱 연결 방법 포스터 모달 — 앱을 연 뒤 연결·권한 4단계 */
+    function openSmsAppSetupGuide() {
+      openModal(''
+        + '<div class="modal-head"><strong>📖 앱 열고 연결·권한 끝내기</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="앱 연결 방법 닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '  <p class="sms-guide-note">설치한 <b>태권체크 문자 발송기</b> 앱을 열고 이 4가지만 따라 하면 돼요!</p>'
+        + '  <img class="sms-guide-poster" id="smsAppSetupPoster" src="./art/install/guide-sms-app-setup.webp?v=1" alt="앱 열고 연결·권한 끝내기 — 태권체크 문자 발송기 4단계 사진 가이드" width="1080" height="1600" decoding="async" />'
+        + '</div>'
+        + '<div class="modal-actions">'
+        + '  <a class="sms-guide-save" href="./art/install/guide-sms-app-setup.webp?v=1" download="태권체크_문자발송기_앱연결_따라하기.webp">📥 이미지 저장</a>'
+        + '  <button class="small-btn" type="button" onclick="closeModal()">닫기</button>'
+        + '</div>');
+      try { const box = document.getElementById('modalBox'); if (box) box.scrollTop = 0; } catch (e) {}
+    }
+
+    /* 잠깐만요! 설치 전 확인 팝업 — guide-sms-step2.webp(보안 위험 자동 차단 끄기) →
+       맨 아래 큰 [껐어요 · 앱 받기 →]를 누르면 그 자리에서 진짜 APK 파일을 내려받습니다. */
+    function openSmsPredownload() {
+      openModal(''
+        + '<div class="modal-head"><strong>잠깐만요! 설치 전 확인하세요</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body sms-pre-body">'
+        + '  <img class="sms-pre-poster" id="smsPrePoster" src="./art/install/guide-sms-step2.webp?v=1" alt="잠깐! 먼저 이것부터 꺼 주세요 — 보안 위험 자동 차단 끄기" width="1080" height="1416" decoding="async" />'
+        + '</div>'
+        + '<div class="modal-actions sticky sms-pre-actions">'
+        + '  <button class="sms-pre-go" id="smsPreGo" type="button" onclick="smsPreDownload()">껐어요 · 앱 받기 →</button>'
+        + '</div>');
+      try { const box = document.getElementById('modalBox'); if (box) box.scrollTop = 0; } catch (e) {}
+    }
+    function smsPreDownload() {
+      let started = false;
+      try {
+        const a = document.createElement('a');
+        a.href = './download/taekwoncheck-sms-relay.apk?v=1.0.4';
+        a.download = '태권체크_문자발송기_v1.0.4.apk';
+        a.rel = 'noopener';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        started = true;
+        setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+      } catch (e) {}
+      if (started) {
+        try { openSmsPostDownload(); } catch (e) { try { closeModal(); } catch (e2) {} }
+      } else {
+        try { closeModal(); } catch (e) {}
+      }
+    }
+    let smsCopyTimer = null;
+    /* 다운로드 직후 '이제 설치만 하시면 돼요!' 안내 모달
+       ① 파일 열기 → [다운로드가 안 돼요](펼침: Play 프로텍트 사진 · 확인 문구 · 📥 파일 다시 받기)
+       → ② 앱 열고 도장 코드·비밀번호 입력 + [앱 열고 나서 할 일 (사진으로 보기) →] */
+    function openSmsPostDownload() {
+      const code = tkSmsCodeHint();
+      openModal(''
+        + '<div class="modal-head"><strong>이제 설치만 하시면 돼요!</strong>'
+        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body sms-done-body">'
+        + '  <div class="sms-done-step">'
+        + '    <div class="sms-done-head"><span class="sms-done-no">1</span><span class="sms-done-title">파일 열기</span></div>'
+        + '    <p class="sms-done-text">화면 위 <b>알림창</b>(또는 <b>내 파일 → 다운로드</b>)에서 방금 받은 파일 눌러 설치!</p>'
+        + '  </div>'
+        + '  <button class="sms-dl-help-btn" id="smsDlHelpBtn" type="button" aria-expanded="false" aria-controls="smsDlHelpBox" onclick="smsToggleDlHelp()"><span>다운로드가 안 돼요</span><span class="sms-dl-help-ar" aria-hidden="true">▾</span></button>'
+        + '  <div class="sms-dl-help-box" id="smsDlHelpBox" hidden>'
+        + '    <p class="sms-dl-help-cap"><span class="k">확인</span> 말고 <span class="k">세부정보 더보기 ⌄</span> → <span class="k">무시하고 설치</span>!</p>'
+        + '    <img class="sms-protect-img" id="smsProtectGuide" src="./art/install/guide-play-protect.webp?v=1" alt="Google Play 프로텍트 창 — 세부정보 더보기 → 무시하고 설치" width="1280" height="918" decoding="async" />'
+        + '    <p class="sms-dl-help-chk">보안 위험 자동 차단이 꺼져 있는지 확인해 주세요.</p>'
+        + '    <button class="sms-redl-btn" id="smsRedlBtn" type="button" onclick="smsRedownload()">📥 파일 다시 받기</button>'
+        + '  </div>'
+        + '  <div class="sms-done-step">'
+        + '    <div class="sms-done-head"><span class="sms-done-no">2</span><span class="sms-done-title">앱 열고 도장 코드·비밀번호 입력</span></div>'
+        + '    <div class="sms-code-row"><span class="sms-code-val" id="smsDoneCode">' + esc(code) + '</span><button class="sms-code-copy" id="smsDoneCopy" type="button" onclick="smsCopyDoneCode()">📋 코드 복사</button></div>'
+        + '    <p class="sms-done-text">비밀번호 칸에는 <b>☁️ 실시간 연동</b>과 같은 비밀번호를 넣어요.</p>'
+        + '    <button class="sms-setup-go" id="smsSetupGo" type="button" onclick="openSmsAppSetupGuide()">앱 열고 나서 할 일 (사진으로 보기) →</button>'
+        + '  </div>'
+        + '</div>'
+        + '<div class="modal-actions sticky sms-pre-actions">'
+        + '  <button class="sms-done-ok" id="smsDoneOk" type="button" onclick="closeModal()">확인 (닫기)</button>'
+        + '</div>');
+      try { const box = document.getElementById('modalBox'); if (box) box.scrollTop = 0; } catch (e) {}
+    }
+    /* [다운로드가 안 돼요] → 모달 안에서 바로 펼쳐지는 도움말 (기본은 접힘) */
+    function smsToggleDlHelp() {
+      const box = document.getElementById('smsDlHelpBox');
+      const btn = document.getElementById('smsDlHelpBtn');
+      if (!box) return;
+      const willOpen = box.hasAttribute('hidden');
+      if (willOpen) box.removeAttribute('hidden'); else box.setAttribute('hidden', '');
+      if (btn) { btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false'); btn.classList.toggle('open', willOpen); }
+      if (willOpen) { try { box.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+    }
+    /* [📥 파일 다시 받기] — 같은 APK(v1.0.4)를 다시 내려받고 토스트 */
+    function smsRedownload() {
+      try {
+        const a = document.createElement('a');
+        a.href = './download/taekwoncheck-sms-relay.apk?v=1.0.4';
+        a.download = '태권체크_문자발송기_v1.0.4.apk';
+        a.rel = 'noopener';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+      } catch (e) {}
+      toast('📥 다시 받고 있어요! 알림창을 확인해 주세요');
+    }
+    function smsCopyDoneCode() {
+      const code = tkSmsCodeHint();
+      const mark = function () {
+        toast('✅ 복사됨!');
+        try {
+          const btn = document.getElementById('smsDoneCopy');
+          if (btn) {
+            btn.classList.add('done');
+            btn.textContent = '✅ 복사됨!';
+            clearTimeout(smsCopyTimer);
+            smsCopyTimer = setTimeout(function () {
+              const b = document.getElementById('smsDoneCopy');
+              if (b) { b.classList.remove('done'); b.textContent = '📋 코드 복사'; }
+            }, 1800);
+          }
+        } catch (e) {}
+      };
+      const fallback = function () {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = code;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) { mark(); return; }
+        } catch (e) {}
+        toast('코드를 길게 눌러 복사해 주세요');
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(mark, fallback);
+          return;
+        }
+      } catch (e) {}
+      fallback();
+    }
     function sendAutoSms(rawUrl, cleanPhone, studentName, eventType, timeStr, dayStr, msg) {
-      const url = String(rawUrl || '').trim();
       /* v55 안전망: 출석 날짜가 오늘이 아니면 어떤 경로에서 불려도 문자를 보내지 않습니다.
          (테스트 문자는 항상 todayKey()로 보내므로 그대로 동작합니다.) */
-      if (String(dayStr || todayKey()) !== todayKey()) return Promise.resolve();
-      /* Patch 1.0.115 · 문자 발송기 앱(APK) 방식이면 기존 Automate 대신 Firebase sms_queue 에 넣습니다.
-         · 실시간 연동이 꺼져 있으면 아래 기존 Automate 주소가 있을 때만 그대로 대신 보냅니다(안전망). */
-      if (tkSmsApkReady()) return tkSmsEnqueueApk(cleanPhone, studentName, eventType, timeStr, dayStr, msg);
-      if (!url) return Promise.resolve();
-      const isAutomate = /llamalab\.com\/automate\/cloud\/message/i.test(url);
-      if (isAutomate) {
-        let secret = '', recipient = '';
-        try {
-          const u = new URL(url);
-          secret = u.searchParams.get('secret') || '';
-          recipient = u.searchParams.get('to') || '';
-        } catch (e) {}
-        const form = new URLSearchParams();
-        form.set('secret', secret);
-        form.set('to', recipient);
-        /* v43: 화면이 꺼진 도즈(Doze) 상태에서도 즉시 기기를 깨워 문자를 보내도록 'high'로 되돌립니다.
-           (v38에서 스로틀링 우려로 'normal'로 내렸던 것을 수업 현장 요구에 맞춰 복원) */
-        form.set('priority', 'high');
-        /* v40: Automate 클라우드 서버는 폼 본문을 ISO-8859-1로 디코딩하므로 UTF-8 한글을
-           그대로 넣으면 깨집니다(통신사 스팸차단). msg를 한 번 encodeURIComponent로 감싸면
-           폼 직렬화(%25ED%2583%259C) → 서버 1회 디코딩 뒤에도 '%ED%83%9C' ASCII 퍼센트
-           인코딩으로 남아 Automate의 urlDecode(split(msg,"|")[1])에서 원래 한글로 복원됩니다. */
-        form.set('payload', (cleanPhone || '') + '|' + encodeURIComponent(msg || ''));
-        /* v39: URLSearchParams를 body로 그대로 넘기면 크롬/안드로이드 WebView가
-           Content-Type에 ';charset=UTF-8'을 붙여 보내는데, Automate 클라우드 서버는
-           그 값을 400(content-type)으로 거절합니다. 문자열 본문 + 명시적 헤더로
-           정확히 'application/x-www-form-urlencoded'만 보냅니다(CORS-safelisted 헤더). */
-        return fetch('https://llamalab.com/automate/cloud/message', {
-          method: 'POST',
-          mode: 'no-cors',
-          keepalive: true,
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: form.toString()
-        });
-      }
-      const isMacroDroid = /trigger\.macrodroid\.com/i.test(url);
-      if (isMacroDroid) {
-        let target = url;
-        try {
-          const u = new URL(url);
-          u.searchParams.set('to', cleanPhone || '');
-          u.searchParams.set('message', msg || '');
-          u.searchParams.set('studentName', studentName || '');
-          u.searchParams.set('eventType', eventType || 'in');
-          u.searchParams.set('time', timeStr || '');
-          u.searchParams.set('date', dayStr || '');
-          target = u.toString();
-        } catch (e) {
-          const sep = url.indexOf('?') >= 0 ? '&' : '?';
-          target = url + sep + 'to=' + encodeURIComponent(cleanPhone || '') + '&message=' + encodeURIComponent(msg || '');
-        }
-        return fetch(target, { method: 'GET', mode: 'no-cors', keepalive: true });
-      }
-      return fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          to: cleanPhone || '',
-          studentName: studentName || '',
-          eventType: eventType || 'in',
-          time: timeStr || '',
-          date: dayStr || '',
-          message: msg || ''
-        })
-      });
+      if (String(dayStr || todayKey()) !== todayKey()) return Promise.resolve(false);
+      /* Patch 1.0.125 · 문자 발송기 앱(APK) 큐 하나로만 보냅니다.
+         → 이 도장 저장 공간 dojangs/{room}/sms_queue/{jobId} 에 넣습니다. */
+      if (!tkSmsApkReady()) return Promise.resolve(false);
+      return tkSmsEnqueueApk(cleanPhone, studentName, eventType, timeStr, dayStr, msg);
     }
     /* v42: 등원·하원 테스트를 따로 보냅니다.
        · mode 기본값은 'in' (예전 버튼과 호환)
@@ -12197,15 +12362,9 @@
        · '등원 시에만 문자 발송' 체크와 관계없이 직접 누르면 테스트 발송합니다(테스트는 설정 확인용). */
     function testSmsConfig(mode) {
       const m = (mode === 'out') ? 'out' : 'in';
-      const urlEl = document.getElementById('smsUrlInput');
       const phoneEl = document.getElementById('smsTestPhoneInput');
-      const url = (urlEl ? urlEl.value : smsConfig.autoSmsUrl || '').trim();
       const phone = (phoneEl ? phoneEl.value : '').replace(/\D/g, '');
-      const useApk = tkSmsMode() === 'apk';
-      /* Patch 1.0.115 · 발송 방식에 따라 갈라집니다 — apk 면 문자 발송기 큐에, automate 면 기존 주소로 */
-      if (useApk) {
-        if (!tkSmsApkReady()) { toast('☁️ 실시간 연동을 먼저 연결해 주세요'); return; }
-      } else if (!url) { toast('먼저 자동 문자 웹훅/API 주소를 입력해 주세요'); return; }
+      if (!tkSmsApkReady()) { toast('☁️ 실시간 연동을 먼저 연결해 주세요'); return; }
       if (!phone) { toast('테스트 받을 휴대폰 번호를 입력해 주세요'); return; }
       const timeStr = (document.getElementById('clock') ? document.getElementById('clock').textContent.slice(0, 5) : '12:00');
       const smsTimeStr = formatSmsTime(timeStr); /* v41: 문자에는 AM/PM hh:mm */
@@ -12214,31 +12373,25 @@
       const defaultTpl = m === 'out' ? SMS_DEFAULT_TEMPLATES.outTemplate : SMS_DEFAULT_TEMPLATES.inTemplate;
       const tpl = ((tplEl ? tplEl.value.trim() : '') || savedTpl || defaultTpl || '').trim() || defaultTpl;
       const msg = tpl.replace(/\{\s*name\s*\}/gi, '테스트').replace(/\{\s*time\s*\}/gi, smsTimeStr);
-      if (useApk) {
-        tkSmsEnqueueApk(phone, '테스트', m, timeStr, todayKey(), msg).then(function (ok) {
-          if (ok === false) toast('테스트 문자를 넣지 못했습니다 · ☁️ 실시간 연동 연결을 확인해 주세요');
-          else toast('테스트 문자를 문자 발송기로 보냈습니다! 문자 도착을 확인해 주세요');
-        }).catch(function () {
-          toast('테스트 문자를 넣지 못했습니다 · ☁️ 실시간 연동 연결을 확인해 주세요');
-        });
-        return;
-      }
-      sendAutoSms(url, phone, '테스트', m, timeStr, todayKey(), msg).then(function () {
-        toast((m === 'out' ? '하원' : '등원') + ' 테스트 신호를 보냈습니다! 문자 도착을 확인해 주세요');
+      tkSmsEnqueueApk(phone, '테스트', m, timeStr, todayKey(), msg).then(function (ok) {
+        if (ok === false) toast('테스트 문자를 넣지 못했습니다 · ☁️ 실시간 연동 연결을 확인해 주세요');
+        else toast('테스트 문자를 문자 발송기로 보냈습니다! 문자 도착을 확인해 주세요');
       }).catch(function () {
-        toast('테스트 신호 전송에 실패했습니다 (네트워크 확인)');
+        toast('테스트 문자를 넣지 못했습니다 · ☁️ 실시간 연동 연결을 확인해 주세요');
       });
     }
     function saveSmsConfig() {
-      smsConfig.autoSmsUrl = document.getElementById('smsUrlInput').value.trim();
+      /* Patch 1.0.125 · 예전 자동 문자 웹훅 주소(autoSmsUrl) 입력칸은 없어졌지만
+         저장돼 있던 값은 지우지 않고 그대로 보관합니다. */
       const chkEl = document.getElementById('smsCheckInOnlyInput');
-      smsConfig.checkInOnly = chkEl ? Boolean(chkEl.checked) : true;
+      smsConfig.checkInOnly = chkEl ? Boolean(chkEl.checked) : (smsConfig.checkInOnly !== false);
       smsConfig.inTemplate = document.getElementById('smsInInput').value.trim() || SMS_DEFAULT_TEMPLATES.inTemplate;
       smsConfig.outTemplate = document.getElementById('smsOutInput').value.trim() || SMS_DEFAULT_TEMPLATES.outTemplate;
-      smsConfig.tkSmsMode = tkSmsMode(); /* Patch 1.0.115 · 발송 방식(automate 기본 / apk)도 함께 저장 */
+      smsConfig.tkSmsMode = 'apk';
       saveAll();
       toast('문자 설정을 저장했습니다');
     }
+
 
     /* =========================================================
        🚌 차량·도보 픽업
@@ -22871,6 +23024,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=24" defer></script>
+  <script src="./tour.js?v=25" defer></script>
 </body>
 </html>

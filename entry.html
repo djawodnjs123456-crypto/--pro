@@ -776,7 +776,7 @@
         </section>
 
         <div class="patch-row">
-          <span class="patch-tag" id="patchTag" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="dot"></i>Patch 1.0.69 🔄</span>
+          <span class="patch-tag" id="patchTag" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="dot"></i>Patch 1.0.70 🔄</span>
         </div>
       </div>
     </div>
@@ -1746,7 +1746,7 @@
       }
 
       /* =========================================================
-         보호자 문자 (PRO와 같은 Automate 웹훅)
+         보호자 문자 (문자 발송기 앱 APK 큐 — Patch 1.0.70 Automate 제거)
          ========================================================= */
       function formatSmsTime(dateOrTs) {
         var d = null;
@@ -1771,7 +1771,7 @@
       }
       function sendSmsFor(st, kind, timeStr, day) {
         var cfg = state.sms || {};
-        /* Patch 1.0.69 · 문자 발송기 앱(APK) 방식이면 기존 주소가 없어도 큐로 보냅니다 */
+        /* Patch 1.0.70 · 문자 발송기 앱(APK) 큐 하나로만 보냅니다 */
         if (!entrySmsGateOpen(cfg)) return;
         if (kind === 'out' && cfg.checkInOnly !== false) return;
         var tpl = kind === 'out'
@@ -1783,10 +1783,10 @@
           .replace(/\{\s*time\s*\}/gi, formatSmsTime(timeStr));
         sendAutoSms(String(cfg.autoSmsUrl).trim(), String(st.phone || '').replace(/\D/g, ''), smsName, kind, timeStr, day, msg).catch(function () {});
       }
-      /* Patch 1.0.69 · 문자 발송기 앱(APK) 큐 헬퍼 — PRO 본앱(Patch 1.0.115)과 같은 경로 dojangs/{room}/sms_queue */
-      function entrySmsMode(cfg) { return (cfg && cfg.tkSmsMode === 'apk') ? 'apk' : 'automate'; }
-      function entrySmsApkReady(cfg) { return entrySmsMode(cfg) === 'apk' && !!(SYNC.cfg && SYNC.cfg.url && SYNC.cfg.room); }
-      function entrySmsGateOpen(cfg) { return entrySmsApkReady(cfg) || !!(cfg && cfg.autoSmsUrl && String(cfg.autoSmsUrl).trim()); }
+      /* Patch 1.0.70 · 문자 발송기 앱(APK) 큐 헬퍼 — PRO 본앱(Patch 1.0.125)과 같은 경로 dojangs/{room}/sms_queue (Automate 제거) */
+      function entrySmsMode(cfg) { return 'apk'; }
+      function entrySmsApkReady(cfg) { return !!(SYNC.cfg && SYNC.cfg.url && SYNC.cfg.room); }
+      function entrySmsGateOpen(cfg) { return entrySmsApkReady(cfg); }
       function entrySmsNameHint(name) {
         var t = String(name == null ? '' : name).trim();
         if (!t) return '';
@@ -1813,64 +1813,11 @@
         } catch (e) { return Promise.resolve(false); }
       }
       function sendAutoSms(rawUrl, cleanPhone, studentName, eventType, timeStr, dayStr, msg) {
-        var url = String(rawUrl || '').trim();
         /* v55 안전망: 출석 날짜가 오늘이 아니면 문자를 절대 보내지 않습니다. */
         if (String(dayStr || todayKey()) !== todayKey()) return Promise.resolve();
-        /* Patch 1.0.69 · 문자 발송기 앱(APK) 방식이면 기존 Automate 대신 Firebase sms_queue 에 넣습니다.
-           · 실시간 연동이 꺼져 있으면 기존 Automate 주소가 있을 때만 그대로 대신 보냅니다. */
-        if (entrySmsApkReady(state.sms || {})) return entryEnqueueApk(cleanPhone, studentName, eventType, timeStr, dayStr, msg);
-        if (!url) return Promise.resolve();
-        var isAutomate = /llamalab\.com\/automate\/cloud\/message/i.test(url);
-        if (isAutomate) {
-          var secret = '', recipient = '';
-          try {
-            var u = new URL(url);
-            secret = u.searchParams.get('secret') || '';
-            recipient = u.searchParams.get('to') || '';
-          } catch (e) {}
-          var form = new URLSearchParams();
-          form.set('secret', secret);
-          form.set('to', recipient);
-          form.set('priority', 'high');
-          form.set('payload', (cleanPhone || '') + '|' + encodeURIComponent(msg || ''));
-          return fetch('https://llamalab.com/automate/cloud/message', {
-            method: 'POST',
-            mode: 'no-cors',
-            keepalive: true,
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: form.toString()
-          });
-        }
-        var isMacroDroid = /trigger\.macrodroid\.com/i.test(url);
-        if (isMacroDroid) {
-          var target = url;
-          try {
-            var u2 = new URL(url);
-            u2.searchParams.set('to', cleanPhone || '');
-            u2.searchParams.set('message', msg || '');
-            u2.searchParams.set('studentName', studentName || '');
-            u2.searchParams.set('eventType', eventType || 'in');
-            u2.searchParams.set('time', timeStr || '');
-            u2.searchParams.set('date', dayStr || '');
-            target = u2.toString();
-          } catch (e) {
-            var sep = url.indexOf('?') >= 0 ? '&' : '?';
-            target = url + sep + 'to=' + encodeURIComponent(cleanPhone || '') + '&message=' + encodeURIComponent(msg || '');
-          }
-          return fetch(target, { method: 'GET', mode: 'no-cors', keepalive: true });
-        }
-        return fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            to: cleanPhone || '',
-            studentName: studentName || '',
-            eventType: eventType || 'in',
-            time: timeStr || '',
-            date: dayStr || '',
-            message: msg || ''
-          })
-        });
+        /* Patch 1.0.70 · 문자 발송기 앱(APK) 큐 하나로만 보냅니다. (Automate·MacroDroid 제거) */
+        if (!entrySmsApkReady(state.sms || {})) return Promise.resolve(false);
+        return entryEnqueueApk(cleanPhone, studentName, eventType, timeStr, dayStr, msg);
       }
 
       /* =========================================================

@@ -20,7 +20,8 @@
  *   Patch 1.0.111 · ③ 줄넘기 급수가 편집형 화살표 알약 흐름(×로 빼고 + 추가로 붙이기)으로 바뀌어 ② 단계 문구에 한 줄 추가
  *   Patch 1.0.112 · ③ 줄넘기 급수가 ② 품·단과 같은 화살표 알약 탭(주니어›마스터›어드벤처›+ 추가)으로 바뀌어 ② 단계 문구를 '품·단·줄넘기 모두 탭 눌러 급수 체크!'로 다듬음
  *   Patch 1.0.113 · ②③ 탭·안내를 쉬운 말로(품·단 탭 / 큰 단계 · 쓸 급수만 고르기) 다듬어 ② 단계 문구를 '탭을 누르고 쓸 급수만 고르세요!'로 맞춤
- *   Patch 1.0.115 · 보호자 자동문자에 새 '📲 문자 발송 방식'(기존 Automate ↔ 문자 발송기 앱) 카드 안내 한 단계 추가(도장용)
+ *   Patch 1.0.115 · 보호자 자동문자에 '📲 문자 발송 방식' 카드 안내 한 단계 추가(도장용 · Patch 1.0.125에서 제거)
+ *   Patch 1.0.125 · 보호자 자동문자 Automate 제거 · 문자 발송기 앱(APK) 단독 4단계(sm-hub → sm-app → sm-code → sm-test) — 판매용 1.0.73/1.0.85 와 같은 흐름(도장 코드·비밀번호)
  *   Patch 1.0.119 · 띠·줄넘기 급수 머리말 버튼 이름을 ⚙️ 다시 설정하기로 바꿈 — 튜토리얼 목록 문구도 맞춤
  *   Patch 1.0.120 · 배정 화면 검색줄 [바로 적용] — 이름을 쭉 적으면 한 번에 배정 (belt 2단계에 한 줄)
  *   Patch 1.0.122 · 수련생 등록·관리 core 2단계 문구에 '엑셀 명단' 한 줄 추가 (띠·줄넘기 급수까지 읽어요)
@@ -210,14 +211,13 @@
       {
         id: 'sms-tab', num: 4,
         target: function () {
-          return document.getElementById('smsUrlInput') || document.querySelector('#drawerBody .info-card');
+          return document.getElementById('smsAppHero') || document.getElementById('smsApkDownloadBtn')
+            || document.querySelector('#drawerBody .info-card');
         },
-        html: S
-          ? '여기가 <b>보호자 문자 연동</b> 메뉴예요! 안의 <b>3분 세팅</b>만 따라 하시면 부모님께 <b>등·하원 문자 발송 시스템</b>을 바로 만들 수 있어요.'
-          : '여기가 <b>보호자 자동문자</b> 메뉴예요! 사범님이 세팅해 둔 자동 문자 주소와 등·하원 문구를 여기서 확인하고, <b>[등원 테스트]</b>로 직접 보내 볼 수 있어요.',
+        html: '여기가 <b>보호자 자동문자</b> 메뉴예요! <b>📥 문자 발송기 앱 받기</b> 버튼으로 안드로이드 폰에 앱을 깔고, 도장 코드·비밀번호만 넣으면 끝나요!',
         hint: '화면을 터치하면 다음으로 넘어가요',
         onEnter: function () {
-          if (!document.getElementById('smsUrlInput')) openSmsScreen();
+          if (!document.getElementById('smsAppHero')) openSmsScreen();
         },
         onTap: function () { next(); }
       },
@@ -595,53 +595,12 @@
   /* ───────────────────────── 💬 보호자 자동문자 과정 (Patch 1.0.104) ─────────────────────────
    * 메인 메뉴의 💬 보호자 자동문자 카드에서 기존 '보호자 문자 연동' 화면으로 한 번에 들어갑니다. */
   function smsSteps() {
-    const S = isSales();
+    /* Patch 1.0.125 · 도장용도 Automate 제거 — 문자 발송기 앱(APK) 하나만 ·
+       판매용 1.0.85 와 같은 4단계(메뉴 → 앱 받기 → 도장 코드·비밀번호 → 테스트).
+       메인 메뉴의 💬 보호자 자동문자 카드에서 문자 화면으로 한 번에 들어갑니다. */
     const openSms = function () {
       if (typeof window.tkOpenSmsScreen === 'function') call('tkOpenSmsScreen');
       else call('openAttendTab', ['sms']);
-    };
-    if (!S) {
-      return [
-        {
-          id: 'sm-hub', num: 1,
-          target: function () { return hubCard('sms'); },
-          html: '여기가 <b>💬 보호자 자동문자</b> 메뉴예요! 눌러 보세요. 아이가 등원·하원할 때 부모님께 문자가 자동으로 나가요.',
-          hint: '강조된 버튼을 눌러 보세요',
-          onEnter: function () { goHub(); },
-          onTap: function () { openSms(); next(); }
-        },
-        {
-          id: 'sm-key', num: 2,
-          target: function () { return document.getElementById('smsUrlInput') || document.querySelector('#drawerBody .info-card'); },
-          html: '여기에 <b>자동 문자 주소</b>와 <b>등·하원 문구</b>를 확인하고, <b>[문자 설정 저장]</b>을 누르면 돼요.',
-          hint: '화면을 터치하면 다음으로 넘어가요',
-          onEnter: function () { if (!document.getElementById('smsUrlInput')) openSms(); },
-          onTap: function () { next(); }
-        },
-        {
-          id: 'sm-mode', num: 3,
-          target: function () { return document.getElementById('smsModeCard') || document.getElementById('smsUrlInput'); },
-          html: '새로 생긴 <b>📲 문자 발송 방식</b>이에요. 지금은 <b>기존 Automate</b> 그대로이고, 폰에 <b>문자 발송기 앱</b>을 설치하면 여기서 바꿀 수 있어요.',
-          hint: '화면을 터치하면 다음으로 넘어가요',
-          onEnter: function () { if (!document.getElementById('smsModeCard')) openSms(); },
-          onTap: function () { next(); }
-        },
-        {
-          id: 'sm-test', num: 4,
-          target: function () { return document.getElementById('smsTestPhoneInput') || document.querySelector('.sms-test-btn-row') || document.getElementById('smsUrlInput'); },
-          html: '맨 아래에서 <b>본인 번호</b>를 넣고 <b>[등원 테스트]</b>를 누르면 문자가 잘 가는지 바로 확인할 수 있어요!',
-          hint: '화면을 터치하면 튜토리얼이 끝나요',
-          onEnter: function () { if (!document.getElementById('smsUrlInput')) openSms(); },
-          onTap: function () { finishTour(); }
-        }
-      ];
-    }
-    const openSetup = function () {
-      openSms();
-      setTimeout(function () {
-        const det = document.getElementById('smsSetupDetails');
-        if (det) det.setAttribute('open', '');
-      }, 80);
     };
     return [
       {
@@ -653,29 +612,27 @@
         onTap: function () { openSms(); next(); }
       },
       {
-        id: 'sm-3min', num: 2,
-        target: function () { return document.querySelector('#smsSetupDetails > summary.sms-guide-head') || document.getElementById('smsSetupDetails'); },
-        html: '여기가 <b>📖 보호자 문자 연동 3분 세팅</b>이에요! 오른쪽 파란 <b>열기 ▾</b>를 누르면 따라하기 영상과 사진이 나와서 그대로만 따라 하면 돼요.',
+        id: 'sm-app', num: 2,
+        target: function () { return document.getElementById('smsApkDownloadBtn') || document.getElementById('smsAppHero'); },
+        html: '유심 꽂힌 <b>안드로이드 폰</b>에서 <b>📥 문자 발송기 앱 받기</b>를 누르면 <b>잠깐만요!</b> 설치 전 확인 창이 떠요. 사진대로 <b>[설정]</b> → <b>[🔍 검색]</b> → <b>보안 위험 자동 차단</b>을 끄고 <b>[껐어요 · 앱 받기 →]</b>를 누르면 바로 받아지고, <b>이제 설치만 하시면 돼요!</b> 창이 떠요. <b>① 파일 열기 → ② 앱 열고 도장 코드 복사</b>만 따라 하면 끝! 다운로드가 안 됐다면 <b>다운로드가 안 돼요</b>를 눌러 보세요.',
         hint: '화면을 터치하면 다음으로 넘어가요',
-        onEnter: function () {
-          openSms();
-          setTimeout(function () {
-            const det = document.getElementById('smsSetupDetails');
-            if (det && det.hasAttribute('open')) det.removeAttribute('open');
-          }, 40);
-        },
-        onTap: function () {
-          const det = document.getElementById('smsSetupDetails');
-          if (det) det.setAttribute('open', '');
-          next();
-        }
+        onEnter: function () { if (!document.getElementById('smsAppHero')) openSms(); },
+        onTap: function () { next(); }
       },
       {
-        id: 'sm-key', num: 3,
-        target: function () { return document.getElementById('smsUrlInput') || document.querySelector('#smsSetupDetails .sms-key-box') || document.getElementById('smsSetupDetails'); },
-        html: '여기에 <b>이메일</b>과 <b>🔑 문자 비밀키</b>를 넣고 <b>[문자 설정 저장]</b>을 누른 뒤, <b>[등원 테스트]</b>로 부모님께 문자가 잘 가는지 확인해요!',
+        id: 'sm-code', num: 3,
+        target: function () { return document.getElementById('smsGuideBtn') || document.getElementById('smsAppCodeHint') || document.getElementById('smsAppHero'); },
+        html: '카드 맨 아래 <b>도장 코드</b>와 <b>비밀번호</b>는 <b>☁️ 실시간 연동</b>과 같은 값을 앱에 넣고 <b>연결 / 저장</b> → <b>문자 보내기 허용</b> · <b>배터리 제한 끄기</b> 2개만 누르면 끝! 순서가 헷갈리면 <b>📖 1. 설치 방법</b> · <b>📖 2. 앱 연결 방법</b>을 눌러 사진으로 보세요.',
+        hint: '화면을 터치하면 다음으로 넘어가요',
+        onEnter: function () { if (!document.getElementById('smsAppHero')) openSms(); },
+        onTap: function () { next(); }
+      },
+      {
+        id: 'sm-test', num: 4,
+        target: function () { return document.querySelector('.sms-test-card') || document.getElementById('smsSettingCard'); },
+        html: '여기에 번호를 넣고 <b>[등원 테스트]</b>를 눌러 부모님 폰에 문자가 잘 도착하는지 확인해 보세요!',
         hint: '화면을 터치하면 튜토리얼이 끝나요',
-        onEnter: function () { openSetup(); },
+        onEnter: function () { if (!document.querySelector('.sms-test-card')) openSms(); },
         onTap: function () { finishTour(); }
       }
     ];
