@@ -40,7 +40,7 @@
 | `icons/hometrain-180.png` · `-192.png` · `-512.png` | 수련 노트 앱 아이콘 — 네이비 바탕 + 흰 원형 차오름 로고 + `수련노트` 골드 배지(중앙 90% 안전영역) |
 | `vendor/qrcode.min.js` | 📷 수련 노트 QR 생성 라이브러리 (Kazuhiko Arase, MIT) |
 | `manifest.json` | PWA 매니페스트 (`태권체크 PRO`, `start_url: ./`, `scope: ./`) |
-| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v111'`) |
+| `sw.js` | 오프라인 캐시 (`CACHE_NAME = 'tkpro-v121'`) |
 | `icon.svg`, `icon-192.png`, `icon-512.png` | 앱 아이콘 |
 
 ## 데이터
@@ -699,3 +699,18 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - **📖 튜토리얼 (`tour.js?v=20`)**: core 2단계 문구에 `출석번호는 보호자 연락처 뒷 4자리로 자동!` 추가 · 바꾸는 곳은 `월 회비` / `띠·줄넘기 급수`.
 - **`sw.js`** `CACHE_NAME = 'tkpro-v120'` · **`index.html`** `Patch 1.0.118 🔄` · **`tour.js?v=20`** (새 자산 없음 · `entry.html`·`install.html` 변경 없음). 판매용 `taekwoncheck-pro-sales` Patch 1.0.73 에도 같은 정리를 함께 넣었습니다.
 - 검증: `verify_v118_dev_reg_clean.py local` **26/26** · `live` **32/32** (CF·GH MD5 일치 · 390×844·360×800·1280×800 가로 넘침 0·콘솔 오류 0 · 3행 2열 · 숨김 newPin · 연락처 뒷 4자리 자동 d4 · 반·띠·줄넘기 저장 · 연락처 없이 등록 차단 · 튜토리얼 core 2단계). 미리보기 `downloads/tk_dev_reg_clean_390.png`.
+
+## ⚙️ 띠·줄넘기 급수 머리말 '다시 설정하기' · 설정 화면 숫자 요약 정리 (Patch 1.0.119 · v121 · tour.js?v=21)
+
+`🥋 띠·줄넘기 급수` 화면과 그 설정 화면의 글자·숫자 요약을 사용자 요청대로 가볍게 정리했습니다.
+
+- **머리말 버튼 이름**: `⚙️ 순서` → **`⚙️ 다시 설정하기`** (`#tkbOrderBtn`). 빈 급수 안내 문구도 `⚙️ 다시 설정하기`로 통일.
+  - 390px·1280px: 글자 12px · 높이 34px · 좌우 여백 10px 그대로 한 줄.
+  - 360px 이하(`max-width: 380px`): 버튼 높이 32px · 글자 11px · 좌우 여백 7px · 모서리 10px로 살짝 줄여 `← 전체 메뉴`·`🥋 띠 · 줄넘기 급수`와 나란히 한 줄에 들어갑니다(줄바꿈 0 · 제목 잘림 0 · 가로 넘침 0).
+- **`🥋 띠 · 줄넘기 급수 설정` 화면 요약 제거**:
+  - 색깔띠 미리보기 알약 아래 `+ 품·단 120개가 색깔띠 뒤에 이어져요 (총 132단계)` 줄 제거(`#tkbBeltSummary`·`tkbSetupSummaryHtml`·`.tkb-prev-sum` 삭제, `품·단을 체크하면…` 문구도 함께).
+  - `2 품·단 급수`·`3 줄넘기 급수` 카드 머리 오른쪽 **`총 N개`** 제거(`#tkbPoomCnt`·`#tkbRopeCnt`·`.tkb-cardcnt` 삭제).
+  - **그대로 유지**: 색깔띠 미리보기 알약, 품·단/줄넘기 화살표 탭과 급수 체크 알약, `N개 고름`, `안 써요`, `+ 단계 추가`, `이 순서로 시작하기`.
+- **📖 튜토리얼 (`tour.js?v=21`)**: 띠·줄넘기 과정 소개 문구 `순서 설정` → `다시 설정하기` (belt 단계에 `⚙️ 순서` 버튼을 직접 가리키는 문구는 없었음).
+- **`sw.js`** `CACHE_NAME = 'tkpro-v121'` · **`index.html`** `Patch 1.0.119 🔄` · **`tour.js?v=21`** (새 자산 없음 · `entry.html`·`install.html` 변경 없음 · 판매용 `taekwoncheck-pro-sales`·`taekwoncheck-sms-apk`는 건드리지 않음).
+- 검증: `verify_v119_reset_btn.py local` **29/29** · `live` **35/35** (CF·GH MD5 일치 · 390×844·360×800·1280×800 머리말 버튼/제목 한 줄·잘림 0·겹침 0·가로 넘침 0·콘솔 오류 0 · 설정 화면 `이어져요/총 N단계/총 N개` 0 · 알약 13/5/4·체크 알약 12/9·`N개 고름`·`안 써요` 2·`+ 단계 추가` 2 유지 · 알약 체크 → `N개 고름` 증가 · `안 써요` → `0개 고름` → 다시 누르면 복원 · `+ 단계 추가` 열림 · 튜토리얼 띠 과정 문구). 미리보기 `downloads/tkdev_v119_reset_btn_390.png`.
