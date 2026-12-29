@@ -3996,16 +3996,17 @@
     .tkb-none-pill { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 6px 13px; border-radius: 999px; background: #ffffff; border: 1.5px solid #CBD5E1; color: #334155; font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.15; white-space: nowrap; cursor: pointer; box-sizing: border-box; }
     .tkb-none-pill.on { background: #2563eb; border-color: #2563eb; color: #ffffff; font-weight: 700; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28); }
     .tkb-none-pill:active { transform: translateY(1px); }
-    .tkb-ptabs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 1px; margin-top: 9px; }
+    /* Patch 1.0.113 · 화살표를 굵고 또렷한 파란 → 로 · 비활성 탭도 누를 수 있는 알약 버튼으로 */
+    .tkb-ptabs { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 1px; margin-top: 9px; }
     .tkb-ptab-wrap { display: inline-flex; align-items: center; }
-    .tkb-ptab-wrap::after { content: '›'; display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 34px; font-size: 12px; font-weight: 900; color: #94a3b8; line-height: 1; }
-    .tkb-ptab { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 9px; border-radius: 999px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #334155; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.4px; white-space: nowrap; cursor: pointer; box-sizing: border-box; }
+    .tkb-ptab-wrap::after { content: '→'; display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 34px; font-size: 15px; font-weight: 800; color: #3B82F6; line-height: 1; }
+    .tkb-ptab { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 6px 11px; border-radius: 999px; background: #F8FAFC; border: 1.5px solid #CBD5E1; color: #1E293B; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.4px; white-space: nowrap; cursor: pointer; box-sizing: border-box; }
     .tkb-ptab .tkb-ptab-n { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #dbeafe; color: #1d4ed8; font-size: 9.5px; font-weight: 900; letter-spacing: 0; box-sizing: border-box; }
     .tkb-ptab .tkb-ptab-n.zero { background: #f1f5f9; color: #94a3b8; }
-    .tkb-ptab.on { background: #2563eb; border-color: #2563eb; color: #ffffff; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28); }
+    .tkb-ptab.on { background: #2563EB; border-color: #2563EB; color: #ffffff; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28); }
     .tkb-ptab.on .tkb-ptab-n { background: #ffffff; color: #1d4ed8; }
     .tkb-ptab:active { transform: translateY(1px); }
-    .tkb-ptab-add { border-style: dashed; border-color: #93c5fd; color: #1d4ed8; background: #eff6ff; padding: 0 10px; }
+    .tkb-ptab-add { border-style: dashed; border-color: #60A5FA; color: #1D4ED8; background: #EFF6FF; padding: 6px 11px; }
     .tkb-ptab-add.on { background: #1d4ed8; border-style: solid; border-color: #1d4ed8; color: #ffffff; }
     .tkb-poompanel { margin-top: 8px; }
     .tkb-del { color: #b91c1c; border-color: #fca5a5; background: #fff1f2; }
@@ -4029,8 +4030,8 @@
     .tkb-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 7px; }
     .tkb-quick .tkb-chip { height: 27px; padding: 0 8px; font-size: 11px; }
     .tkb-poomrow { display: flex; align-items: center; gap: 5px; min-height: 28px; }
-    .tkb-poomname { flex: 0 0 auto; font-size: 14px; font-weight: 900; color: #0f172a; letter-spacing: -0.4px; white-space: nowrap; }
-    .tkb-poomcnt { flex: 1 1 auto; min-width: 0; font-size: 10px; font-weight: 800; color: #5b6b82; letter-spacing: -0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tkb-poomname { flex: 0 1 auto; min-width: 0; font-size: 13.5px; font-weight: 900; color: #0f172a; letter-spacing: -0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tkb-poomcnt { flex: 0 0 auto; margin-left: auto; font-size: 11px; font-weight: 800; color: #5b6b82; letter-spacing: -0.1px; white-space: nowrap; }
     .tkb-dsep { display: inline-block; margin: 0 2px; color: #94a3b8; }
     .tkb-mini { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 2px; height: 25px; padding: 0 6px; border-radius: 8px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #475569; font-family: inherit; font-size: 10px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; cursor: pointer; }
     .tkb-mini.on { background: #dbeafe; border-color: #93c5fd; color: #1d4ed8; }
@@ -4116,8 +4117,9 @@
     .tkb-empty span { font-size: 12px; font-weight: 700; color: #94a3b8; }
     /* 화면 ③ 승급 */
     .tkb-ptoggle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; padding: 4px; background: #eef3f9; border: 1.5px solid #d5e0ee; border-radius: 12px; }
-    .tkb-ptab { display: flex; align-items: center; justify-content: center; min-height: 36px; padding: 6px 4px; border: none; border-radius: 9px; background: transparent; color: #475569; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.35px; white-space: nowrap; cursor: pointer; }
-    .tkb-ptab.on { background: #2563eb; color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28); }
+    /* Patch 1.0.113 · 승급 종류 토글(.tkb-ptoggle) 안에서만 적용 — 설정 화면의 알약 탭(.tkb-ptab)을 덮지 않도록 범위 한정 */
+    .tkb-ptoggle .tkb-ptab { display: flex; align-items: center; justify-content: center; min-height: 36px; padding: 6px 4px; border: none; border-radius: 9px; background: transparent; color: #475569; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.35px; white-space: nowrap; cursor: pointer; }
+    .tkb-ptoggle .tkb-ptab.on { background: #2563eb; color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28); }
     .tkb-ctrl { padding: 12px 12px 11px; display: flex; flex-direction: column; gap: 10px; }
     .tkb-ctrlrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 38px; }
     .tkb-ctrllbl-col { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
@@ -4157,13 +4159,17 @@
     @media (max-width: 380px) {
       .tkb-segtab { font-size: 13.5px; }
       .tkb-cardt { font-size: 14px; }
-      .tkb-poomcnt { font-size: 9.5px; }
+      .tkb-poomcnt { font-size: 10.5px; }
       .tkb-mini { padding: 0 5px; font-size: 9.5px; }
       .tkb-chk { font-size: 10.5px; }
-      .tkb-ptab { padding: 0 6px; font-size: 11.5px; gap: 3px; }
+      .tkb-ptab { padding: 6px 9px; font-size: 11.5px; gap: 3px; }
       .tkb-ptab .tkb-ptab-n { min-width: 15px; height: 15px; padding: 0 3px; font-size: 9px; }
-      .tkb-ptab-wrap::after { width: 9px; font-size: 11px; }
-      .tkb-ptab-add { padding: 0 7px; }
+      .tkb-ptab-wrap::after { width: 14px; font-size: 15px; }
+      .tkb-ptab-add { padding: 6px 9px; }
+      /* Patch 1.0.113 · 360 좁은 폰에서도 '몇 급부터? ~ 1급 · 전체 선택 · 전체 해제' 한 줄 유지 */
+      .tkb-startrow { gap: 4px; }
+      .tkb-startlbl { font-size: 11px; letter-spacing: -0.4px; }
+      .tkb-startsel { padding: 0 3px 0 6px; font-size: 11.5px; max-width: 78px; }
       .tkb-none-pill { padding: 6px 12px; font-size: 13px; }
       .tkb-sb { font-size: 12px; letter-spacing: -0.5px; }
       .tkb-pseg .tkb-p { padding: 0 10px; }
@@ -4407,7 +4413,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.112 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.113 🔄</span>
           </div>
         </div>
       </div>
@@ -5547,7 +5553,7 @@
           + esc(st.name) + '<span class="tkb-ptab-n' + (n > 0 ? '' : ' zero') + '" data-poom-tabcnt="' + esc(st.id) + '">' + n + '</span></button>'
           + '</span>';
       });
-      html += '<button type="button" class="tkb-ptab tkb-ptab-add' + (d.poomAddOpen ? ' on' : '') + '" id="tkbPoomAddBtn" aria-expanded="' + (d.poomAddOpen ? 'true' : 'false') + '" onclick="tkbPoomToggleAdd()">+ 추가</button>';
+      html += '<button type="button" class="tkb-ptab tkb-ptab-add' + (d.poomAddOpen ? ' on' : '') + '" id="tkbPoomAddBtn" aria-expanded="' + (d.poomAddOpen ? 'true' : 'false') + '" onclick="tkbPoomToggleAdd()">+ 단계 추가</button>';
       html += '</div>';
       return html;
     }
@@ -5560,20 +5566,17 @@
       let maxSel = '';
       if (gradeNums.length) maxSel = Math.max.apply(null, gradeNums);
       else if (st.custom && hasName && st.gridMax === 0) maxSel = 0;
-      /* 머리말 — '12급~1급 · 12개 선택됨' (1급부터 빈틈없이 이어질 때만 범위 표시) */
-      let rangeTxt = '';
-      if (st.custom && hasName && !gradeNums.length) rangeTxt = st.name;
-      else if (gradeNums.length && gradeNums.length === maxSel && Math.min.apply(null, gradeNums) === 1) rangeTxt = maxSel + '급~1급';
-      const cntTxt = (rangeTxt ? rangeTxt + ' · ' : '') + cnt + '개 선택됨';
+      /* Patch 1.0.113 · 쉬운 말 — 머리말은 '{이름}에 들어가는 급수' · '{N}개 고름' */
+      const cntTxt = cnt + '개 고름';
       let html = '<div class="tkb-poombox tkb-poompanel" data-poom-box="' + esc(st.id) + '">'
         + '<div class="tkb-poomrow">'
-        + '<span class="tkb-poomname">' + esc(st.name) + '</span>'
+        + '<span class="tkb-poomname">' + esc(st.name) + '에 들어가는 급수</span>'
         + '<span class="tkb-poomcnt" data-poom-cnt="' + esc(st.id) + '">' + esc(cntTxt) + '</span>'
         + (st.custom ? '<button type="button" class="tkb-mini tkb-del" data-poom-del="' + esc(st.id) + '" onclick="tkbPoomDeleteStage(this.dataset.poomDel)">× 삭제</button>' : '')
         + '</div>'
         + '<div class="tkb-startrow">'
-        + '<label class="tkb-startlbl" for="tkbPoomStart">시작 급수</label>'
-        + '<select id="tkbPoomStart" class="tkb-startsel" aria-label="' + esc(st.name) + ' 시작 급수" onchange="tkbPoomSetStart(this.value)">';
+        + '<label class="tkb-startlbl" for="tkbPoomStart">몇 급부터?</label>'
+        + '<select id="tkbPoomStart" class="tkb-startsel" aria-label="' + esc(st.name) + ' 몇 급부터?" onchange="tkbPoomSetStart(this.value)">';
       if (maxSel === '') html += '<option value="" disabled selected>고르기</option>';
       if (st.custom) html += '<option value="0"' + (maxSel === 0 ? ' selected' : '') + '>급수 없음</option>';
       for (let g = st.max; g >= 1; g--) html += '<option value="' + g + '"' + (maxSel === g ? ' selected' : '') + '>' + g + '급</option>';
@@ -5596,7 +5599,7 @@
         html += '</div>';
       }
       if (!cnt) {
-        html += '<div class="tkb-poomnote">아직 고른 급수가 없어요. 시작 급수를 고르면 ' + (st.custom ? esc(st.name) + ' ' : '') + '1급까지 자동으로 체크돼요!</div>';
+        html += '<div class="tkb-poomnote">아직 고른 급수가 없어요. 몇 급부터인지 고르면 ' + (st.custom ? esc(st.name) + ' ' : '') + '1급까지 자동으로 체크돼요!</div>';
       }
       html += '</div>';
       return html;
@@ -5606,7 +5609,7 @@
       let html = '<div class="tkb-addbox" id="tkbPoomAddBox">'
         + '<div class="tkb-addrow">'
         + '<input id="tkbAddName" class="tkb-addin" type="text" placeholder="이름 (예: 1단, 5품)" value="' + esc(d.poomAddName || '') + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="tkbPoomAddNameInput(this.value)" onkeydown="if(event.key===\'Enter\'){tkbPoomAddStage();}" />'
-        + '<input id="tkbAddStart" class="tkb-addnum" type="number" min="0" max="48" inputmode="numeric" value="' + esc(String(d.poomAddStart == null ? 10 : d.poomAddStart)) + '" aria-label="시작 급수" oninput="tkbPoomAddStartInput(this.value)" onkeydown="if(event.key===\'Enter\'){tkbPoomAddStage();}" />'
+        + '<input id="tkbAddStart" class="tkb-addnum" type="number" min="0" max="48" inputmode="numeric" value="' + esc(String(d.poomAddStart == null ? 10 : d.poomAddStart)) + '" aria-label="몇 급부터?" oninput="tkbPoomAddStartInput(this.value)" onkeydown="if(event.key===\'Enter\'){tkbPoomAddStage();}" />'
         + '<span class="tkb-addunit">급~1급</span>'
         + '<button type="button" class="tkb-findbtn tkb-addbtn" id="tkbPoomAddOk" onclick="tkbPoomAddStage()">추가</button>'
         + '</div>'
@@ -5773,7 +5776,7 @@
           + esc(st.name) + '<span class="tkb-ptab-n' + (n > 0 ? '' : ' zero') + '" data-rope-tabcnt="' + esc(st.id) + '">' + n + '</span></button>'
           + '</span>';
       });
-      html += '<button type="button" class="tkb-ptab tkb-ptab-add' + (d.ropeAddOpen ? ' on' : '') + '" id="tkbRopeAddBtn" aria-expanded="' + (d.ropeAddOpen ? 'true' : 'false') + '" onclick="tkbRopeToggleAdd()">+ 추가</button>';
+      html += '<button type="button" class="tkb-ptab tkb-ptab-add' + (d.ropeAddOpen ? ' on' : '') + '" id="tkbRopeAddBtn" aria-expanded="' + (d.ropeAddOpen ? 'true' : 'false') + '" onclick="tkbRopeToggleAdd()">+ 단계 추가</button>';
       html += '</div>';
       return html;
     }
@@ -5788,23 +5791,17 @@
       let maxSel = '';
       if (gradeNums.length) maxSel = Math.max.apply(null, gradeNums);
       else if (gridMax === 0) maxSel = 0;
-      /* 머리말 — '9급~1급 · 9개 선택됨' (급수 없이 이름만 쓰는 탭은 '이름만 사용') */
-      let cntTxt;
-      if (gridMax === 0) cntTxt = '이름만 사용' + (cnt ? ' · ' + cnt + '개 선택됨' : '');
-      else {
-        let rangeTxt = '';
-        if (gradeNums.length && gradeNums.length === maxSel && Math.min.apply(null, gradeNums) === 1) rangeTxt = maxSel + '급~1급';
-        cntTxt = (rangeTxt ? rangeTxt + ' · ' : '') + cnt + '개 선택됨';
-      }
+      /* Patch 1.0.113 · 쉬운 말 — 머리말은 '{이름}에 들어가는 급수' · '{N}개 고름' */
+      const cntTxt = cnt + '개 고름';
       let html = '<div class="tkb-poombox tkb-poompanel" data-rope-box="' + esc(st.id) + '">'
         + '<div class="tkb-poomrow">'
-        + '<span class="tkb-poomname">' + esc(st.name) + '</span>'
+        + '<span class="tkb-poomname">' + esc(st.name) + '에 들어가는 급수</span>'
         + '<span class="tkb-poomcnt" data-rope-cnt="' + esc(st.id) + '">' + esc(cntTxt) + '</span>'
         + '<button type="button" class="tkb-mini tkb-del" data-rope-delstage="' + esc(st.id) + '" onclick="tkbRopeDeleteStage(this.dataset.ropeDelstage)">× 삭제</button>'
         + '</div>'
         + '<div class="tkb-startrow">'
-        + '<label class="tkb-startlbl" for="tkbRopeStart">시작 급수</label>'
-        + '<select id="tkbRopeStart" class="tkb-startsel" aria-label="' + esc(st.name) + ' 시작 급수" onchange="tkbRopeSetStart(this.value)">';
+        + '<label class="tkb-startlbl" for="tkbRopeStart">몇 급부터?</label>'
+        + '<select id="tkbRopeStart" class="tkb-startsel" aria-label="' + esc(st.name) + ' 몇 급부터?" onchange="tkbRopeSetStart(this.value)">';
       if (maxSel === '') html += '<option value="" disabled selected>고르기</option>';
       html += '<option value="0"' + (maxSel === 0 ? ' selected' : '') + '>없음(이름만)</option>';
       for (let g = TKB_ROPE_MAX; g >= 1; g--) html += '<option value="' + g + '"' + (maxSel === g ? ' selected' : '') + '>' + g + '급</option>';
@@ -5827,8 +5824,8 @@
         html += '</div>';
       }
       if (!cnt) {
-        if (gridMax === 0) html += '<div class="tkb-poomnote">아직 고른 단계가 없어요. \'' + esc(st.name) + '\'를 체크하거나 시작 급수를 골라 보세요!</div>';
-        else html += '<div class="tkb-poomnote">아직 고른 급수가 없어요. 시작 급수를 고르면 ' + gridMax + '급까지 자동으로 체크돼요!</div>';
+        if (gridMax === 0) html += '<div class="tkb-poomnote">아직 고른 단계가 없어요. \'' + esc(st.name) + '\'를 체크하거나 몇 급부터인지 골라 보세요!</div>';
+        else html += '<div class="tkb-poomnote">아직 고른 급수가 없어요. 몇 급부터인지 고르면 ' + gridMax + '급까지 자동으로 체크돼요!</div>';
       }
       html += '</div>';
       return html;
@@ -5838,7 +5835,7 @@
       let html = '<div class="tkb-addbox" id="tkbRopeAddBox">'
         + '<div class="tkb-addrow">'
         + '<input id="tkbRopeAddName" class="tkb-addin" type="text" placeholder="이름 (예: 시니어, 1단, 기본)" value="' + esc(d.ropeAddName || '') + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="tkbRopeAddNameInput(this.value)" onkeydown="if(event.key===\'Enter\'){tkbRopeAddStage();}" />'
-        + '<input id="tkbRopeAddStart" class="tkb-addnum" type="number" min="0" max="15" inputmode="numeric" value="' + esc(String(d.ropeAddStart == null ? 9 : d.ropeAddStart)) + '" aria-label="시작 급수" oninput="tkbRopeAddStartInput(this.value)" onkeydown="if(event.key===\'Enter\'){tkbRopeAddStage();}" />'
+        + '<input id="tkbRopeAddStart" class="tkb-addnum" type="number" min="0" max="15" inputmode="numeric" value="' + esc(String(d.ropeAddStart == null ? 9 : d.ropeAddStart)) + '" aria-label="몇 급부터?" oninput="tkbRopeAddStartInput(this.value)" onkeydown="if(event.key===\'Enter\'){tkbRopeAddStage();}" />'
         + '<span class="tkb-addunit">급~1급</span>'
         + '<button type="button" class="tkb-findbtn tkb-addbtn" id="tkbRopeAddOk" onclick="tkbRopeAddStage()">추가</button>'
         + '</div>'
@@ -5852,7 +5849,7 @@
       const all = (d && d.ropeStages) || [];
       let html = tkbRopeTabsHtml(d);
       if (!all.length) {
-        html += '<div class="tkb-rope-empty" id="tkbRopeEmpty">단계가 없어요 · [+ 추가]로 줄넘기 단계를 만드세요</div>';
+        html += '<div class="tkb-rope-empty" id="tkbRopeEmpty">단계가 없어요 · [+ 단계 추가]로 줄넘기 단계를 만드세요</div>';
       } else {
         html += tkbRopePanelHtml(d);
       }
@@ -6024,7 +6021,7 @@
         tkbRepaintRope();
         toast('줄넘기 급수를 다시 채웠어요');
       } else {
-        toast('탭을 눌러 급수를 고르거나 + 추가로 단계를 넣어 주세요');
+        toast('탭을 눌러 급수를 고르거나 + 단계 추가로 단계를 넣어 주세요');
       }
     }
     function tkbRepaintRope() {
@@ -6034,7 +6031,7 @@
       if (wrap) wrap.innerHTML = tkbRopeUiHtml(d);
       const total = tkbDraftRopeRanks(d).length;
       const cnt = document.getElementById('tkbRopeCnt');
-      if (cnt) cnt.textContent = total + '단계';
+      if (cnt) cnt.textContent = '총 ' + total + '개';
       const pill = document.getElementById('tkbRopeNonePill');
       if (pill) {
         const on = total === 0;
@@ -6054,17 +6051,17 @@
         + '  <div class="tkb-prev-sum" id="tkbBeltSummary">' + tkbSetupSummaryHtml(d) + '</div>'
         + '</section>'
         + '<section class="tkb-card" id="tkbPoomCard">'
-        + '  <div class="tkb-cardh"><span class="tkb-step">2</span><span class="tkb-cardt">품·단 급수</span><span class="tkb-grow"></span><span class="tkb-cardcnt" id="tkbPoomCnt">' + tkbDraftPoomRanks(d).length + '개</span>'
+        + '  <div class="tkb-cardh"><span class="tkb-step">2</span><span class="tkb-cardt">품·단 급수</span><span class="tkb-grow"></span><span class="tkb-cardcnt" id="tkbPoomCnt">총 ' + tkbDraftPoomRanks(d).length + '개</span>'
         + '  <button type="button" class="tkb-none-pill' + (tkbDraftPoomRanks(d).length ? '' : ' on') + '" id="tkbPoomNonePill" aria-pressed="' + (tkbDraftPoomRanks(d).length ? 'false' : 'true') + '" onclick="tkbPoomSetNone()">안 써요</button></div>'
         + '  <div class="tkb-ques">우리 도장은 품 안에 몇 급부터 쓰시나요?</div>'
-        + '  <div class="tkb-ques-sub">탭을 눌러 시작 급수를 고르세요!</div>'
+        + '  <div class="tkb-ques-sub">품·단 탭을 누르고, 쓸 급수만 고르세요!</div>'
         + '  <div id="tkbPoomWrap">' + tkbPoomUiHtml(d) + '</div>'
         + '</section>'
         + '<section class="tkb-card" id="tkbRopeCard">'
-        + '  <div class="tkb-cardh"><span class="tkb-step">3</span><span class="tkb-cardt">줄넘기 급수</span><span class="tkb-grow"></span><span class="tkb-cardcnt" id="tkbRopeCnt">' + tkbDraftRopeRanks(d).length + '단계</span>'
+        + '  <div class="tkb-cardh"><span class="tkb-step">3</span><span class="tkb-cardt">줄넘기 급수</span><span class="tkb-grow"></span><span class="tkb-cardcnt" id="tkbRopeCnt">총 ' + tkbDraftRopeRanks(d).length + '개</span>'
         + '  <button type="button" class="tkb-none-pill' + (tkbDraftRopeRanks(d).length ? '' : ' on') + '" id="tkbRopeNonePill" aria-pressed="' + (tkbDraftRopeRanks(d).length ? 'false' : 'true') + '" onclick="tkbRopeToggleNone()">안 써요</button></div>'
         + '  <div class="tkb-ques">우리 도장 줄넘기 단계는 어떻게 되나요?</div>'
-        + '  <div class="tkb-ques-sub">탭을 눌러 9급~1급을 고르세요!</div>'
+        + '  <div class="tkb-ques-sub">큰 단계를 누르고, 쓸 급수만 고르세요!</div>'
         + '  <div id="tkbRopeWrap">' + tkbRopeUiHtml(d) + '</div>'
         + '</section>'
         + '</div>';
@@ -6078,7 +6075,7 @@
       const wrap = document.getElementById('tkbPoomWrap');
       if (wrap) wrap.innerHTML = tkbPoomUiHtml(d);
       const pcnt = document.getElementById('tkbPoomCnt');
-      if (pcnt) pcnt.textContent = tkbDraftPoomRanks(d).length + '개';
+      if (pcnt) pcnt.textContent = '총 ' + tkbDraftPoomRanks(d).length + '개';
       const pnone = document.getElementById('tkbPoomNonePill');
       if (pnone) {
         const on = tkbDraftPoomRanks(d).length === 0;
@@ -21135,6 +21132,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=14" defer></script>
+  <script src="./tour.js?v=15" defer></script>
 </body>
 </html>
