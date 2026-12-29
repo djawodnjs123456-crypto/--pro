@@ -21,6 +21,7 @@
  *   Patch 1.0.112 · ③ 줄넘기 급수가 ② 품·단과 같은 화살표 알약 탭(주니어›마스터›어드벤처›+ 추가)으로 바뀌어 ② 단계 문구를 '품·단·줄넘기 모두 탭 눌러 급수 체크!'로 다듬음
  *   Patch 1.0.113 · ②③ 탭·안내를 쉬운 말로(품·단 탭 / 큰 단계 · 쓸 급수만 고르기) 다듬어 ② 단계 문구를 '탭을 누르고 쓸 급수만 고르세요!'로 맞춤
  *   Patch 1.0.115 · 보호자 자동문자에 새 '📲 문자 발송 방식'(기존 Automate ↔ 문자 발송기 앱) 카드 안내 한 단계 추가(도장용)
+ *   Patch 1.0.116 · 월 회비 과정 — 반별 주 일수(주 N회) · 이번 달만 금액 변경(f-month) · 선납 총액 나눔/첫 달만 금액 변경
  *   Patch 1.0.114 · 메뉴 첫 입장 자동 튜토리얼(tkp_tour_seen_v1_<메뉴> — 닫기·건너뛰기·완료하면 기억 · 다시는 안 묻기) · 배정 2단 선택에 맞춰
  *      🥋 2단계를 '줄넘기 빈 시작 → [+ 단계 추가] · 큰 단계 탭' / 3단계를 '단계 탭 먼저 누르고 급수 선택!'으로 다듬음
  *
@@ -180,9 +181,10 @@
         target: function () {
           return document.getElementById('stuPanelManual') || tabBtn('students') || document.querySelector('#drawerBody .form-row');
         },
-        html: S
+        html: (S
           ? '여기서 <b>수련생을 등록·수정</b>하고, 엑셀 명단도 한 번에 불러올 수 있어요!'
-          : '여기서 <b>수련생을 등록·수정</b>하고, 폰 연락처로 명단을 한 번에 가져올 수 있어요!',
+          : '여기서 <b>수련생을 등록·수정</b>하고, 폰 연락처로 명단을 한 번에 가져올 수 있어요!')
+          + '<br><b>회비 반</b>은 <b>월 회비·도복비 → ⚙ 반별 회비 설정</b>에서 만들거나 바꿔요!',
         hint: '화면을 터치하면 다음으로 넘어가요',
         onEnter: function () {
           if (!isLevelOpenDom()) enterAttend();
@@ -473,16 +475,24 @@
         id: 'f-tools', num: 3,
         target: function () { return S ? document.querySelector('#tuitionCfgDetails > summary') : document.querySelector('#drawerBody .fee-tool-row'); },
         html: S
-          ? '여기를 열면 <b>반별 회비 설정</b>·<b>👨‍👧‍👦 형제 묶기</b>·<b>✅ 이름 일괄 납부</b>·엑셀 저장이 다 들어 있어요! 형제는 묶어 두면 한 명만 처리해도 함께 납부돼요.'
-          : '<b>⚙ 반별 회비 설정</b>으로 반 이름·금액을 바꾸고, <b>👨‍👧‍👦 형제 묶기</b>로 형제·자매를 묶어 두면 한 명만 처리해도 함께 납부돼요. <b>✅ 이름 일괄 납부</b>는 여러 명을 한 번에 처리해요!',
+          ? '여기를 열면 <b>반별 회비 설정</b>·<b>👨‍👧‍👦 형제 묶기</b>·<b>✅ 이름 일괄 납부</b>·엑셀 저장이 다 있어요! <b>반별 회비 설정</b>에서 반마다 <b>주 일수(주 N회)</b>도 적을 수 있어요.'
+          : '<b>⚙ 반별 회비 설정</b>에서 반 이름·금액·<b>주 일수(주 N회)</b>를 바꾸고, <b>👨‍👧‍👦 형제 묶기</b>로 묶으면 한 명만 처리해도 함께 납부돼요!',
         hint: '화면을 터치하면 다음으로 넘어가요',
         onEnter: function () {},
         onTap: function () { next(); }
       },
       {
-        id: 'f-prepay', num: 4,
+        id: 'f-month', num: 4,
+        target: function () { return document.querySelector('#tuitionList .fee-amt'); },
+        html: '학생 <b>금액</b>을 누르면 <b>이번 달만 금액 변경</b>을 할 수 있어요 (예: 1주일 일할). 다음 달부터는 원래 회비 그대로예요!',
+        hint: '화면을 터치하면 다음으로 넘어가요',
+        onEnter: function () { if (!document.querySelector('#tuitionList .fee-amt')) { call('switchFeeTab', ['tuition']); } },
+        onTap: function () { next(); }
+      },
+      {
+        id: 'f-prepay', num: 5,
         target: function () { return document.querySelector('#tuitionList .prepay-chip'); },
-        html: '이름 옆 <b>[1월 선납]</b>을 누르면 <b>1 · 2 · 3 · 6 · 12개월</b>을 한 번에 미리 선납할 수 있어요. 이미 낸 달은 건너뛰고 <b>다음 안 낸 달</b>부터 계산해요!',
+        html: '이름 옆 <b>[선납]</b>으로 1·2·3·6·12개월을 미리 내요. <b>총액을 나누거나 첫 달만 금액 변경</b>도 돼요!',
         hint: '화면을 터치하면 튜토리얼이 끝나요',
         onEnter: function () { if (!document.querySelector('#tuitionList .prepay-chip')) { call('switchFeeTab', ['tuition']); } },
         onTap: function () { finishTour(); }
