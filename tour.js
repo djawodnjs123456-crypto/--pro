@@ -22,6 +22,7 @@
  *   Patch 1.0.113 · ②③ 탭·안내를 쉬운 말로(품·단 탭 / 큰 단계 · 쓸 급수만 고르기) 다듬어 ② 단계 문구를 '탭을 누르고 쓸 급수만 고르세요!'로 맞춤
  *   Patch 1.0.115 · 보호자 자동문자에 새 '📲 문자 발송 방식'(기존 Automate ↔ 문자 발송기 앱) 카드 안내 한 단계 추가(도장용)
  *   Patch 1.0.119 · 띠·줄넘기 급수 머리말 버튼 이름을 ⚙️ 다시 설정하기로 바꿈 — 튜토리얼 목록 문구도 맞춤
+ *   Patch 1.0.120 · 배정 화면 검색줄 [바로 적용] — 이름을 쭉 적으면 한 번에 배정 (belt 2단계에 한 줄)
  *   Patch 1.0.116 · 월 회비 과정 — 반별 주 일수(주 N회) · 이번 달만 금액 변경(f-month) · 선납 총액 나눔/첫 달만 금액 변경
  *   Patch 1.0.117 · 수련생 등록 A안(2열) — core 2단계에 '등록 때 반·띠·줄넘기 급수도 고를 수 있어요' 한 줄 · 바꾸는 곳은 월 회비·도복비 / 띠·줄넘기 급수
  *   Patch 1.0.114 · 메뉴 첫 입장 자동 튜토리얼(tkp_tour_seen_v1_<메뉴> — 닫기·건너뛰기·완료하면 기억 · 다시는 안 묻기) · 배정 2단 선택에 맞춰
@@ -777,7 +778,7 @@
           if (document.getElementById('tkbBeltInput')) return document.getElementById('tkbBeltInput');
           return document.getElementById('tkbSearchInput') || document.querySelector('#drawerBody .tkb-seg');
         },
-        html: '<b>줄넘기</b>는 빈 상태로 시작! <b>[+ 단계 추가]</b>로 이름을 넣고, <b>큰 단계 탭</b>을 누르고 쓸 급수만 고르세요!',
+        html: '<b>줄넘기</b>는 빈 상태로 시작! <b>[+ 단계 추가]</b>로 이름을 넣고, <b>큰 단계 탭</b>을 누르고 쓸 급수만 고르세요!<br>이름을 쭉 적고 <b>[바로 적용]</b>을 누르면 한 번에 배정!',
         hint: '화면을 터치하면 다음으로 넘어가요',
         onEnter: function () {
           if (!document.querySelector('.hub-card.belt')) return;
