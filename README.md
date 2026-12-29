@@ -810,4 +810,4 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - 도움말·저장 선택·토스트: `엑셀을 받으면` · `엑셀 시트` · `엑셀 · 묶음마다 시트 1장` · `일주일 차량시간표 (엑셀)` · `엑셀로 저장했습니다` · `.xlsx는 엑셀에서…` → `엑셀 파일은 엑셀에서…`
 - **`tour.js?v=24`**: core 2단계 `엑셀 명단`, 월별 출석부 `📊 엑셀` (보이는 `.xlsx` 0).
 - **`sw.js`** `CACHE_NAME = 'tkpro-v125'` (자산 `./tour.js?v=24`) · **`index.html`** `Patch 1.0.123 🔄` · `entry.html`·`install.html` 변경 없음 · 판매용 `taekwoncheck-pro-sales` 는 별도 `Patch 1.0.79`.
-- 검증: `verify_dev_10123.py` (mocked Firebase) **local 18/18** — 콘솔 오류 0 · 허브·엑셀 패널·저장 선택에 보이는 `.xlsx` 0 · `sw` `tkpro-v125` · `tour.js?v=24` · 390/360/1280 가로 넘침 0.
+- 검증: `verify_dev_10123.py` (mocked Firebase · `TARGET=live` 로 같은 검증) **local 18/18** · **live 18/18** — 콘솔 오류 0 · 허브·엑셀 패널·저장 선택에 보이는 `.xlsx` 0 · `sw` `tkpro-v125` · `tour.js?v=24` · 390/360/1280 가로 넘침 0 · 라이브 MD5 일치(CF·GH·로컬: `index.html` `57dea298acb6a2680d88be448badb566` · `sw.js` `ca8ab6ea2970f5ceba2c7345eaf74641` · `tour.js` `9b571ecf4160f2f965cda3d472d5f37e`).
