@@ -4206,6 +4206,15 @@
     .tkb-search:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
     .tkb-findbtn { flex: 0 0 auto; height: 42px; padding: 0 11px; border: none; border-radius: 12px; background: #2563eb; color: #ffffff; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.35px; white-space: nowrap; cursor: pointer; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.22); }
     .tkb-findbtn:active { transform: translateY(1px); }
+    /* Patch 1.0.124 · ② 배정 — 위: 이름 쭉 입력 안내 한 줄 · 아래: '— 또는 아래에서 직접 체크 —' 구분선 + 목록 이름 찾기 */
+    .tkb-guide { display: flex; align-items: center; padding: 7px 10px; border-radius: 11px; background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1d4ed8; font-size: 11.5px; font-weight: 900; letter-spacing: -0.35px; line-height: 1.38; word-break: keep-all; }
+    .tkb-ordivider { display: flex; align-items: center; justify-content: center; margin: 1px 0 0; color: #94a3b8; font-size: 11px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.2; white-space: nowrap; }
+    .tkb-lfwrap { position: relative; display: flex; align-items: center; }
+    .tkb-lfinput { flex: 1 1 auto; min-width: 0; width: 100%; height: 38px; padding: 0 36px 0 12px; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 12px; color: #0f172a; font-family: inherit; font-size: 13px; font-weight: 800; letter-spacing: -0.3px; outline: none; box-sizing: border-box; text-overflow: ellipsis; }
+    .tkb-lfinput::placeholder { color: #8a99ad; font-size: 12.5px; font-weight: 800; letter-spacing: -0.3px; }
+    .tkb-lfinput:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .tkb-lfclear { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; padding: 0; border: none; border-radius: 9px; background: #eef2f7; color: #475569; font-family: inherit; font-size: 13px; font-weight: 900; line-height: 1; cursor: pointer; display: none; align-items: center; justify-content: center; }
+    .tkb-lfinput:not(:placeholder-shown) + .tkb-lfclear { display: inline-flex; }
     .tkb-findinfo { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 7px 34px 7px 9px; border-radius: 11px; background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1e40af; font-size: 11.5px; font-weight: 800; line-height: 1.4; letter-spacing: -0.25px; }
     .tkb-findinfo b { font-weight: 900; }
     .tkb-findinfo .tkb-fi-line { display: block; min-width: 0; overflow-wrap: anywhere; word-break: keep-all; }
@@ -4543,7 +4552,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.123 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.124 🔄</span>
           </div>
         </div>
       </div>
@@ -5438,6 +5447,7 @@
       gradeFilter: 'ALL',
       onlyUnassigned: true,
       search: '',
+      listFilter: '',           /* Patch 1.0.124 · 아래 직접 체크 목록 전용 이름 찾기 (위 이름 쭉 입력과 따로) */
       selection: {},
       matchReveal: {},
       findInfo: null,
@@ -5511,6 +5521,7 @@
       tkbUi.matchReveal = {};
       tkbUi.findInfo = null;
       tkbUi.search = '';
+      tkbUi.listFilter = '';
       tkbUi.gradeFilter = 'ALL';
       tkbUi.stripScroll = 0;
       tkbUi.promoteOverride = {};
@@ -6420,6 +6431,7 @@
       tkbUi.matchReveal = {};
       tkbUi.findInfo = null;
       tkbUi.search = '';
+      tkbUi.listFilter = '';
       tkbUi.gradeFilter = 'ALL';
       tkbUi.stripScroll = 0;
       tkbUi.promoteOverride = {};
@@ -6455,11 +6467,19 @@
       const onlyUn = !!tkbUi.onlyUnassigned;
       const gf = tkbUi.gradeFilter;
       const tokens = String(tkbUi.search || '').toLowerCase().split(/[,\n\r]+|\s+/).map(function (t) { return t.replace(/\s+/g, ''); }).filter(Boolean);
+      const lfTokens = String(tkbUi.listFilter || '').toLowerCase().split(/[,\n\r]+|\s+/).map(function (t) { return t.replace(/\s+/g, ''); }).filter(Boolean);
       return students.filter(function (s) {
         if (tkbUi.matchReveal[s.id]) return true;
         if (onlyUn && tkbMatchedLevel(s, tab)) return false;
         if (gf !== 'ALL') {
           if (tkgGradeBuckets(s).indexOf(gf) < 0) return false;
+        }
+        if (lfTokens.length) {
+          /* Patch 1.0.124 · 아래 직접 체크 목록 이름 찾기 — 이름(동명이인 A/B 표시 포함)으로만 거릅니다 */
+          const nmHay = (String(s.name || '') + ' ' + tkpDisplayName(s)).replace(/\s+/g, '').toLowerCase();
+          let lhit = false;
+          for (let i = 0; i < lfTokens.length; i++) if (nmHay.indexOf(lfTokens[i]) >= 0) { lhit = true; break; }
+          if (!lhit) return false;
         }
         if (tokens.length) {
           const hay = (String(s.name || '') + ' ' + tkpDisplayName(s) + ' ' + String(s.grade || '') + ' ' + tkgGradeText(s.grade) + ' ' + String(s.belt || '') + ' ' + String(s.ropeLevel || '')).replace(/\s+/g, '').toLowerCase();
@@ -6639,6 +6659,7 @@
         const un = tkbUnassignedCount(tab);
         let msg;
         if (tkbUi.onlyUnassigned && un === 0) msg = '🎉 미지정 학생이 없어요!<br><span>미지정만 보기를 끄면 전체 학생을 볼 수 있어요.</span>';
+        else if (String(tkbUi.listFilter || '').trim()) msg = '목록에서 찾는 이름이 없어요.';
         else if (String(tkbUi.search || '').trim()) msg = '검색 결과가 없어요.';
         else msg = '조건에 맞는 학생이 없어요.';
         html += '<div class="tkb-empty">' + msg + '</div>';
@@ -6660,14 +6681,35 @@
       }).join('') + '</div>';
       return html;
     }
+    /* Patch 1.0.124 · 아래 직접 체크 목록 전용 이름 찾기 입력칸 (위 [이름 쭉 입력]과 따로 동작) */
+    function tkbListFilterHtml() {
+      return '<div class="tkb-lfwrap">'
+        + '<input id="tkbListFilterInput" class="tkb-lfinput" type="text" placeholder="🔍 목록에서 이름 찾기" value="' + esc(tkbUi.listFilter || '') + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="tkbOnListFilterInput(this.value)" aria-label="목록에서 이름 찾기" />'
+        + '<button type="button" class="tkb-lfclear" id="tkbListFilterClear" onclick="tkbClearListFilter()" aria-label="목록 이름 찾기 지우기">✕</button>'
+        + '</div>';
+    }
+    function tkbOnListFilterInput(v) {
+      tkbUi.listFilter = String(v == null ? '' : v);
+      tkbRepaintListFoot();
+    }
+    function tkbClearListFilter() {
+      tkbUi.listFilter = '';
+      const el = document.getElementById('tkbListFilterInput');
+      if (el) el.value = '';
+      tkbRepaintListFoot();
+      if (el) { try { el.focus(); } catch (e) {} }
+    }
     function tkbAssignListHtml(tab) {
       return '<div class="tkb-assign-list">'
         + '<div id="tkbTierWrap">' + tkbStripHtml(tab) + '</div>'
+        + '<div class="tkb-guide" id="tkbAssignGuide">① 위에서 ' + (tab === 'rope' ? '급수' : '띠') + '를 고르고 → ② 아이 이름을 쭉 적어 주세요! (띄어쓰기·쉼표)</div>'
         + '<div class="tkb-searchrow">'
         + '<input id="tkbSearchInput" class="tkb-search" type="text" placeholder="이름 쭉 입력 (띄어쓰기·쉼표) 예: 김민준 김서윤 홍의성" value="' + esc(tkbUi.search || '') + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="tkbOnSearchInput(this.value)" title="여러 이름을 띄어쓰기·쉼표로 적고 [바로 적용]을 누르면 한 번에 배정돼요" />'
         + '<button type="button" class="tkb-findbtn" id="tkbFindCheckBtn" onclick="tkbQuickApply()">바로 적용</button>'
         + '</div>'
         + '<div id="tkbFindInfoWrap">' + tkbFindInfoHtml() + '</div>'
+        + '<div class="tkb-ordivider" role="separator"><span>— 또는 아래에서 직접 체크 —</span></div>'
+        + tkbListFilterHtml()
         + tkbGradeStripHtml()
         + '<div id="tkbListWrap">' + tkbListWrapHtml(tab) + '</div>'
         + '</div>';
@@ -6718,6 +6760,7 @@
       tkbUi.matchReveal = {};
       tkbUi.findInfo = null;
       tkbUi.search = '';
+      tkbUi.listFilter = '';
       tkbUi.gradeFilter = 'ALL';
       tkbUi.stripScroll = 0;
       if (tkbUi.assignTab === 'promote') {
