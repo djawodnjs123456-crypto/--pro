@@ -20,6 +20,8 @@
  *   Patch 1.0.111 · ③ 줄넘기 급수가 편집형 화살표 알약 흐름(×로 빼고 + 추가로 붙이기)으로 바뀌어 ② 단계 문구에 한 줄 추가
  *   Patch 1.0.112 · ③ 줄넘기 급수가 ② 품·단과 같은 화살표 알약 탭(주니어›마스터›어드벤처›+ 추가)으로 바뀌어 ② 단계 문구를 '품·단·줄넘기 모두 탭 눌러 급수 체크!'로 다듬음
  *   Patch 1.0.113 · ②③ 탭·안내를 쉬운 말로(품·단 탭 / 큰 단계 · 쓸 급수만 고르기) 다듬어 ② 단계 문구를 '탭을 누르고 쓸 급수만 고르세요!'로 맞춤
+ *   Patch 1.0.114 · 메뉴 첫 입장 자동 튜토리얼(tkp_tour_seen_v1_<메뉴> — 닫기·건너뛰기·완료하면 기억 · 다시는 안 묻기) · 배정 2단 선택에 맞춰
+ *      🥋 2단계를 '줄넘기 빈 시작 → [+ 단계 추가] · 큰 단계 탭' / 3단계를 '단계 탭 먼저 누르고 급수 선택!'으로 다듬음
  *
  *   과정(course)
  *     core     — 📋 수련생 등록 · 문자 연동 · 출석 (첫 실행 자동 시작 · 7단계)
@@ -37,6 +39,11 @@
  * ========================================================================== */
 (function () {
   const TOUR_DONE_KEY = 'tkp_tour_done';
+  /* Patch 1.0.114 · 메뉴별 '이미 봤음' 기록 — 메뉴에 처음 들어갈 때 딱 1번만 자동으로 안내합니다 */
+  const SEEN_KEY_PREFIX = 'tkp_tour_seen_v1_';
+  function seenKeyOf(kind) { return SEEN_KEY_PREFIX + String(kind || 'core'); }
+  function isTourSeen(kind) { try { return localStorage.getItem(seenKeyOf(kind)) === '1'; } catch (e) { return false; } }
+  function markTourSeen(kind) { try { localStorage.setItem(seenKeyOf(kind), '1'); } catch (e) {} }
   const HOLE_PAD = 5;    // 강조 영역 바깥 여유(px)
   const GAP = 14;        // 강조 영역 ↔ 말풍선 간격
   const VM = 10;         // 화면 가장자리 여유
@@ -58,6 +65,7 @@
     needSize: true,
     vpKey: '',
     lastKey: '',
+    autoKind: '',
     bubbleSize: { w: 320, h: 140 },
     missing: 0,
     retried: false,
@@ -747,7 +755,7 @@
           if (document.getElementById('tkbBeltInput')) return document.getElementById('tkbBeltInput');
           return document.getElementById('tkbSearchInput') || document.querySelector('#drawerBody .tkb-seg');
         },
-        html: '<b>색깔띠·품단·줄넘기</b>를 우리 도장대로 고른 뒤 <b>[이 순서로 시작하기]</b>만 누르세요!<br>품·단·줄넘기 모두 <b>탭을 누르고 쓸 급수만 고르세요!</b>',
+        html: '<b>줄넘기</b>는 빈 상태로 시작! <b>[+ 단계 추가]</b>로 이름을 넣고, <b>큰 단계 탭</b>을 누르고 쓸 급수만 고르세요!',
         hint: '화면을 터치하면 다음으로 넘어가요',
         onEnter: function () {
           if (!document.querySelector('.hub-card.belt')) return;
@@ -768,7 +776,7 @@
           if (document.getElementById('tkbStartBtn')) return document.getElementById('tkbStartBtn');
           return hubCard('belt');
         },
-        html: '급수를 고르고 아이들을 체크해 저장하세요. 승급은 <b>[↑ 승급]</b> 탭에서 한 번에!',
+        html: '배정은 <b>단계 탭 먼저 누르고 급수 선택!</b> 승급은 <b>[↑ 승급]</b> 탭에서 한 번에!',
         hint: '강조된 곳을 누르면 튜토리얼이 끝나요',
         onEnter: function () {
           if (!document.querySelector('.hub-card.belt')) return;
@@ -1137,7 +1145,7 @@
     T.retried = false;
   }
 
-  function startTour(kind) {
+  function startTour(kind, opts) {
     if (T.active) return;
     ensureOverlay();
     T.kind = kind || 'core';
@@ -1154,9 +1162,44 @@
     T.retried = false;
     T.root.hidden = false;
     T.root.dataset.kind = T.kind;
-    gotoStep(0);
+    /* Patch 1.0.114 · opts.startIndex — 메뉴에 들어가자마자 자동 시작할 때는 이미 보고 있는 화면 단계부터 시작 */
+    let startIdx = 0;
+    if (opts && opts.startIndex != null) startIdx = Number(opts.startIndex) || 0;
+    startIdx = Math.max(0, Math.min(T.total - 1, startIdx));
+    gotoStep(startIdx);
     cancelAnimationFrame(T.raf);
     T.raf = requestAnimationFrame(tick);
+  }
+
+  /* 메뉴에 처음 들어갔을 때 — 그 메뉴 안내를 아직 안 봤으면 화면에 보이는 단계부터 딱 1번 자동 시작.
+     닫기·건너뛰기·완료하면 cleanup 이 seen 을 '1' 로 기록해 두 번 다시 묻지 않습니다. */
+  function autoStartTour(kind, opts) {
+    kind = String(kind || '');
+    if (!kind || T.active || T.autoKind || isTourSeen(kind)) return false;
+    const delay = (opts && opts.delay != null) ? Math.max(0, Number(opts.delay) || 0) : 420;
+    T.autoKind = kind;
+    setTimeout(function () {
+      if (T.autoKind === kind) T.autoKind = '';
+      if (T.active || isTourSeen(kind)) return;
+      if (!isDrawerOpenDom() || !isLevelOpenDom()) return;
+      if (isModalOpenDom()) return;
+      if (document.getElementById('tkTourNotice')) return;
+      let steps = [];
+      try { steps = buildSteps(kind); } catch (e) { steps = []; }
+      let idx = -1;
+      /* 1단계(허브 카드 안내)는 이미 메뉴 안에 들어왔으니 건너뛰고, 지금 화면에 보이는 단계부터 */
+      for (let i = 1; i < steps.length; i++) {
+        let el = null;
+        try { el = steps[i].target && steps[i].target(); } catch (e) { el = null; }
+        if (el && el.getBoundingClientRect) {
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) { idx = i; break; }
+        }
+      }
+      if (idx < 1) return;
+      startTour(kind, { startIndex: idx });
+    }, delay);
+    return true;
   }
 
   function hideOverlay() {
@@ -1179,6 +1222,8 @@
     T.active = false;
     T.stepIndex = -1;
     T.busy = false;
+    /* Patch 1.0.114 · 닫기(건너뛰기)·완료 모두 이 메뉴 튜토리얼을 '본 것'으로 기억 — 다음부턴 자동으로 안 뜸 */
+    markTourSeen(T.kind);
     try { localStorage.setItem(TOUR_DONE_KEY, '1'); } catch (e) {}
     try { if (isDrawerOpenDom() && isLevelOpenDom() && typeof renderDrawer === 'function') call('renderDrawer'); } catch (e) {}
   }
@@ -1354,6 +1399,9 @@
   window.tkpTourOpenPicker = openTourPicker;
   window.TkProTour = {
     start: (kind) => startTour(kind || 'core'),
+    autoStart: (kind, opts) => autoStartTour(kind, opts),
+    isSeen: (kind) => isTourSeen(kind),
+    seenKey: (kind) => seenKeyOf(kind),
     skip: () => skipTour(),
     finish: () => finishTour(),
     isActive: () => T.active,
