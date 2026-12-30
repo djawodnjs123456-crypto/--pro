@@ -4697,7 +4697,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.127 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.128 🔄</span>
           </div>
         </div>
       </div>
@@ -7592,6 +7592,17 @@
        ========================================================= */
     const TKP_SESSION = 'tkp' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
+    /* 🔙 Patch 1.0.128 · 뒤로가기 가드
+     *   · 맨 앞(기본 화면) 위에 가드 항목을 하나 둠: 뒤로가기 1번 → '한 번 더 누르면 종료돼요'(2초) · 2번째 → 종료 허용
+     *   · 가드 위에 hub(관리 메뉴) → section(분류) → modal(창) → gradePick(학년 고르기) 순으로 쌓음 */
+    let tkpExitArmed = false, tkpExitTimer = null, tkpSkipPop = 0;
+    function tkpIsGuard() { const s = history.state; return !!(s && s.tkpToken === TKP_SESSION && s.tkpGuard === true); }
+    function tkpPushGuard() {
+      if (tkpIsGuard()) return;
+      try { history.pushState({ tkpLevel: 'root', tkpDepth: 0, tkpToken: TKP_SESSION, tkpGuard: true }, '', location.href); } catch (e) {}
+    }
+    function tkpDisarmExit() { tkpExitArmed = false; clearTimeout(tkpExitTimer); }
+
     function tkpLevelOf(st) {
       const lv = st && st.tkpLevel;
       if (lv === 'hub' || lv === 'section' || lv === 'modal') return lv;
@@ -7620,8 +7631,15 @@
       const cur = tkpCurrentDepth();
       const st = Object.assign({ tkpLevel: level, tkpDepth: target, tkpToken: TKP_SESSION }, extra || {});
       try {
-        if (target > cur) history.pushState(st, '', location.href);
-        else if (target === cur) history.replaceState(st, '', location.href);
+        if (target > cur) {
+          tkpDisarmExit();
+          if (cur === 0 && !tkpIsGuard()) tkpPushGuard();   /* 가드가 빠져 있으면 먼저 놓고 쌓음 */
+          history.pushState(st, '', location.href);
+        }
+        else if (target === cur) {
+          if (cur === 0 && tkpIsGuard() && level === 'root') st.tkpGuard = true;   /* 맨 앞 가드 표시 유지 */
+          history.replaceState(st, '', location.href);
+        }
         else history.go(target - cur);
       } catch (e) {}
     }
@@ -7735,17 +7753,64 @@
     function tkpEnsureRootState() {
       try {
         const st = history.state;
-        if (!st || st.tkpLevel !== 'root' || st.tkpToken !== TKP_SESSION) {
+        if (!st || st.tkpLevel !== 'root' || st.tkpToken !== TKP_SESSION || st.tkpGuard === true) {
           history.replaceState({ tkpLevel: 'root', tkpDepth: 0, tkpToken: TKP_SESSION }, '', location.href);
         }
       } catch (e) {}
+      tkpPushGuard();
     }
     window.addEventListener('popstate', function () {
+      if (tkpSkipPop > 0) { tkpSkipPop = Math.max(0, tkpSkipPop - 1); return; }
+      /* 📖 튜토리얼이 열려 있으면 → 뒤로가기는 튜토리얼만 닫고 화면은 그대로 유지 */
+      try {
+        if (window.TkProTour && typeof window.TkProTour.isActive === 'function' && window.TkProTour.isActive()) {
+          try { window.TkProTour.skip(); } catch (eT) {}
+          const lvNow = tkpIsModalOpen() ? 'modal' : (tkpIsDrawerOpen() ? (drawerLevelOpen ? 'section' : 'hub') : 'root');
+          if (lvNow === 'section') tkpGo('section', { section: activeCategory });
+          else if (lvNow === 'hub') tkpGo('hub');
+          else if (lvNow === 'modal') tkpGo('modal');
+          else if (!tkpIsGuard()) tkpPushGuard();
+          return;
+        }
+      } catch (e) {}
+      /* 🥋 띠·줄넘기 설정 전용 서브 화면 — 뒤로가기는 한 단계 안으로 (하위 → 설정 허브 → 묶음 배정) */
+      try {
+        if (tkpIsDrawerOpen() && drawerLevelOpen && activeCategory === 'belt' && typeof tkbUi !== 'undefined' && tkbUi && tkbUi.screen === 'setup') {
+          if (tkbUi.setupSub) {
+            tkbUi.setupSub = '';
+            tkbUi.setupMode = true;
+            if (typeof renderBeltSection === 'function') renderBeltSection();
+            tkpGo('section', { section: 'belt' });
+            return;
+          }
+          if (beltConfig && beltConfig.configured) {
+            tkbUi.setupMode = false;
+            tkbUi.screen = 'assign';
+            tkbUi.assignTab = 'belt';
+            if (typeof renderBeltSection === 'function') renderBeltSection();
+            tkpGo('section', { section: 'belt' });
+            return;
+          }
+        }
+      } catch (e) {}
       const st = history.state;
       if (!st || st.tkpToken !== TKP_SESSION) {
         try { history.replaceState({ tkpLevel: 'root', tkpDepth: 0, tkpToken: TKP_SESSION }, '', location.href); } catch (e) {}
       }
       tkpSyncToState();
+      /* 🔙 맨 앞(기본 화면)에서 뒤로가기 — 1번째는 종료 확인, 2초 안 2번째에 종료 허용 */
+      const st2 = history.state;
+      const atRoot = !tkpIsDrawerOpen() && !tkpIsModalOpen() && tkpLevelOf(st2) === 'root';
+      if (atRoot && !(st2 && st2.tkpGuard === true)) {
+        if (tkpExitArmed) { tkpDisarmExit(); return; }
+        tkpExitArmed = true;
+        toast('한 번 더 누르면 종료돼요', 2000);
+        clearTimeout(tkpExitTimer);
+        tkpExitTimer = setTimeout(function () {
+          tkpExitArmed = false;
+          if (!tkpIsDrawerOpen() && !tkpIsModalOpen()) tkpPushGuard();
+        }, 2000);
+      }
     });
 
     /* =========================================================
@@ -9677,6 +9742,17 @@
       back.hidden = false;
       back.classList.add('open');
       gradePickPaint();
+      /* 🔙 학년 고르기 창도 history 한 칸 — 뒤로가기 한 번에 이 창만 닫힘 (Patch 1.0.128) */
+      try { tkpGo('modal', { tkpGradePick: true }); } catch (e) {}
+    }
+    function tkpGradePickPop() {
+      try {
+        const st = history.state;
+        if (st && st.tkpToken === TKP_SESSION && st.tkpGradePick === true) {
+          tkpSkipPop = 1;
+          history.back();
+        }
+      } catch (e) { tkpSkipPop = 0; }
     }
     function gradePickValue() {
       var st = gradePickState;
@@ -9735,12 +9811,14 @@
       var val = gradePickValue();
       gradePickState = null;
       gradePickClose();
+      tkpGradePickPop();
       if (st && st.onDone) st.onDone(val);
     }
     /* \u2715 — 고른 것을 버리고 닫습니다. */
     function gradePickCancel() {
       gradePickState = null;
       gradePickClose();
+      tkpGradePickPop();
     }
     /* 신규 등록 줄의 [학년/부] 칸 */
     function gradePickForNew() {
