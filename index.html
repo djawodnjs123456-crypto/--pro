@@ -3100,6 +3100,40 @@
     }
     .modal-body { display: flex; flex-direction: column; gap: 9px; }
     .modal-actions { display: flex; gap: 7px; justify-content: flex-end; margin-top: 12px; }
+    /* Patch 1.0.86 · 명단 불러오기 완료! 빠진 설정 안내 모달 (2버튼: 나중에 할게요 / 지금 할게요) */
+    .ri-miss-box { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 10px 6px 4px; }
+    .ri-miss-ico { width: 54px; height: 54px; border-radius: 50%; background: #eff6ff; border: 1.5px solid #bfdbfe; display: flex; align-items: center; justify-content: center; font-size: 26px; line-height: 1; }
+    .ri-miss-main { font-size: 16px; font-weight: 900; color: #0f172a; letter-spacing: -0.4px; line-height: 1.45; word-break: keep-all; }
+    .ri-miss-main b { color: #1d4ed8; font-weight: 900; }
+    .ri-miss-sub { font-size: 12px; font-weight: 700; color: #64748b; letter-spacing: -0.25px; line-height: 1.45; word-break: keep-all; }
+    .ri-miss-acts { display: flex; flex-direction: column; gap: 7px; margin-top: 12px; }
+    .ri-miss-acts .ri-miss-bulk { width: 100%; padding: 13px 8px; font-size: 14px; font-weight: 900; letter-spacing: -0.3px; }
+    .ri-miss-acts .ri-miss-direct { width: 100%; padding: 11px 8px; font-size: 13.5px; font-weight: 800; }
+    .ri-miss-later { width: 100%; background: none; border: 0; padding: 9px 4px 2px; font-family: inherit; font-size: 12.5px; font-weight: 800; color: #64748b; cursor: pointer; letter-spacing: -0.2px; }
+    /* Patch 1.0.86 · 이름만 적어 주세요 — 메모장 textarea 입력 (반·띠·급수 배정 공통) */
+    .tkb-memo { display: flex; flex-direction: column; gap: 6px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 13px; padding: 9px 9px 8px; }
+    .tkb-memo-title { font-size: 13px; font-weight: 900; color: #1d4ed8; letter-spacing: -0.3px; }
+    .tkb-memo-ta { width: 100%; min-height: 86px; padding: 9px 10px; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; color: #0f172a; font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1.55; letter-spacing: -0.2px; resize: vertical; outline: none; box-sizing: border-box; }
+    .tkb-memo-ta:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+    .tkb-memo-btn { width: 100%; height: 42px; border: 0; border-radius: 11px; background: #2563eb; color: #ffffff; font-family: inherit; font-size: 14px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
+    .tkb-memo-btn:active { transform: translateY(1px); }
+    /* Patch 1.0.86 · 동명이인 선택 팝업 (누구인지 골라 주세요!) */
+    .nh-intro { font-size: 13px; font-weight: 800; color: #334155; letter-spacing: -0.3px; line-height: 1.45; word-break: keep-all; }
+    .nh-list { display: flex; flex-direction: column; gap: 7px; }
+    .nh-row { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; padding: 10px 11px; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 12px; font-family: inherit; cursor: pointer; box-sizing: border-box; }
+    .nh-row.on { background: #eff6ff; border-color: #2563eb; }
+    .nh-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+    .nh-nm { font-size: 14px; font-weight: 900; color: #0f172a; letter-spacing: -0.3px; }
+    .nh-sub { font-size: 11.5px; font-weight: 700; color: #64748b; letter-spacing: -0.2px; line-height: 1.35; word-break: keep-all; }
+    /* Patch 1.0.86 · 🏫 반 배정 (월 회비) — 띠·줄넘기 배정과 같은 모양 */
+    .tka-open-row { display: flex; margin: 8px 0 0; }
+    .tka-open-btn { flex: 1 1 auto; width: 100%; justify-content: center; padding: 10px 10px; font-size: 13px; font-weight: 900; letter-spacing: -0.3px; background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1d4ed8; }
+    .tka-head { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+    .tka-back { flex-shrink: 0; height: 34px; padding: 0 11px; border-radius: 10px; background: #f1f5f9; border: 1.5px solid #cbd5e1; color: #334155; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; white-space: nowrap; }
+    .tka-title { font-size: 15px; font-weight: 900; color: #0f172a; letter-spacing: -0.4px; white-space: nowrap; }
+    .tka-ctab.on .tkb-gcnt { background: #ffffff; color: #1d4ed8; }
+    .tka-make-btn { align-self: center; padding: 11px 18px; font-size: 13.5px; font-weight: 900; }
+    .tka-empty span { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; color: #94a3b8; }
     .stop-edit { border: 1.5px solid #dbe4f0; border-radius: 13px; padding: 9px; background: #fbfdff; display: flex; flex-direction: column; gap: 6px; }
     .stop-edit-list { display: flex; flex-direction: column; gap: 8px; margin-top: 7px; }
     .stop-edit-head { display: flex; justify-content: space-between; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 800; color: #334155; }
@@ -4617,7 +4651,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.125 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.126 🔄</span>
           </div>
         </div>
       </div>
@@ -6768,10 +6802,11 @@
     function tkbAssignListHtml(tab) {
       return '<div class="tkb-assign-list">'
         + '<div id="tkbTierWrap">' + tkbStripHtml(tab) + '</div>'
-        + '<div class="tkb-guide" id="tkbAssignGuide">① 위에서 ' + (tab === 'rope' ? '급수' : '띠') + '를 고르고 → ② 아이 이름을 쭉 적어 주세요! (띄어쓰기·쉼표)</div>'
-        + '<div class="tkb-searchrow">'
-        + '<input id="tkbSearchInput" class="tkb-search" type="text" placeholder="이름 쭉 입력 (띄어쓰기·쉼표) 예: 김민준 김서윤 홍의성" value="' + esc(tkbUi.search || '') + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="tkbOnSearchInput(this.value)" title="여러 이름을 띄어쓰기·쉼표로 적고 [바로 적용]을 누르면 한 번에 배정돼요" />'
-        + '<button type="button" class="tkb-findbtn" id="tkbFindCheckBtn" onclick="tkbQuickApply()">바로 적용</button>'
+        + '<div class="tkb-guide" id="tkbAssignGuide">① 위에서 ' + (tab === 'rope' ? '급수' : '띠') + '를 고르고 → ② 아래에 이름만 적고 [설정하기]를 눌러 주세요!</div>'
+        + '<div class="tkb-memo">'
+        + '  <div class="tkb-memo-title">이름만 적어 주세요</div>'
+        + '  <textarea id="tkbSearchInput" class="tkb-memo-ta" rows="3" placeholder="예) 김민준&#10;박지우&#10;이서연 (띄어쓰기·쉼표·엔터 모두 돼요)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="tkbOnSearchInput(this.value)" aria-label="이름만 적어 주세요" title="이름만 적고 [설정하기]를 누르면 한 번에 배정돼요">' + esc(tkbUi.search || '') + '</textarea>'
+        + '  <button type="button" class="tkb-memo-btn" id="tkbFindCheckBtn" onclick="tkbQuickApply()">설정하기</button>'
         + '</div>'
         + '<div id="tkbFindInfoWrap">' + tkbFindInfoHtml() + '</div>'
         + '<div class="tkb-ordivider" role="separator"><span>— 또는 아래에서 직접 체크 —</span></div>'
@@ -6926,56 +6961,139 @@
       if (exact.length) return exact;
       return pool.filter(function (s) { return tkbApplyKey(tkpBaseStudentName(s.name)) === k; });
     }
+    /* =========================================================
+       Patch 1.0.86 · '누구인지 골라 주세요!' — 동명이인 선택 팝업
+       · 이름만 적었을 때 명단에서 2명 이상(박지후A · 박지후B)이 맞으면
+         추측하지 않고 이 팝업에서 고른 친구에게만 정확히 넣습니다.
+       ========================================================= */
+    let nameHmState = null;
+    function nameHmInfoLine(s) {
+      const bits = [];
+      const g = (typeof tkgGradeText === 'function') ? tkgGradeText(s.grade) : '';
+      if (g) bits.push(g);
+      const d4 = String(s.d4 || '').trim();
+      if (d4) bits.push('보호자 번호 끝 ' + d4);
+      const pid = (typeof tkaStudentPlanId === 'function') ? tkaStudentPlanId(s) : '';
+      const pnm = (pid && typeof tkaPlanName === 'function') ? tkaPlanName(pid) : '';
+      if (pnm) bits.push('반 ' + pnm);
+      else if (typeof tuitionHasUserPlans === 'function' && tuitionHasUserPlans()) bits.push('반 미지정');
+      const bl = String(s.belt || '').trim();
+      if (bl) bits.push('띠 ' + bl);
+      const rp = String(s.ropeLevel || '').trim();
+      if (rp) bits.push('줄넘기 ' + rp);
+      return bits.join(' · ');
+    }
+    function nameHmOpen(opts) {
+      if (!opts || !opts.groups || !opts.groups.length) return;
+      const seen = {}, rows = [];
+      opts.groups.forEach(function (g) {
+        g.hits.forEach(function (s) {
+          if (seen[s.id]) return;
+          seen[s.id] = true;
+          rows.push(s);
+        });
+      });
+      nameHmState = { rows: rows, appliedIds: opts.appliedIds || [], targetLabel: opts.targetLabel || '', apply: opts.apply, cancel: opts.cancel, sel: {} };
+      nameHmRender();
+    }
+    function nameHmRender() {
+      const st = nameHmState;
+      if (!st) return;
+      const n = Object.keys(st.sel).filter(function (k) { return st.sel[k]; }).length;
+      openModal(''
+        + '<div class="modal-head"><strong>누구인지 골라 주세요!</strong>'
+        + '  <button class="modal-x" type="button" onclick="nameHmClose()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '  <div class="nh-intro">같은 이름이 <b>' + st.rows.length + '명</b> 있어요. <b>' + esc(st.targetLabel) + '</b>(으)로 넣을 친구를 골라 주세요.</div>'
+        + '  <div class="nh-list">' + st.rows.map(function (s) {
+            const on = !!st.sel[s.id];
+            const info = nameHmInfoLine(s);
+            return '<button type="button" class="nh-row' + (on ? ' on' : '') + '" data-sid="' + esc(s.id) + '" onclick="nameHmToggle(this.dataset.sid)" aria-pressed="' + (on ? 'true' : 'false') + '">'
+              + '<span class="tkb-cb' + (on ? ' on' : '') + '">✓</span>'
+              + '<span class="nh-info"><span class="nh-nm">' + esc(tkpDisplayName(s)) + '</span>'
+              + '<span class="nh-sub">' + esc(info || '정보 없음') + '</span></span>'
+              + '</button>';
+          }).join('') + '</div>'
+        + '</div>'
+        + '<div class="modal-actions">'
+        + '  <button class="pro-btn ghost" type="button" onclick="nameHmClose()">닫기</button>'
+        + '  <button class="pro-btn" type="button" id="nameHmApply" onclick="nameHmApply()"' + (n ? '' : ' disabled') + '>선택한 친구 적용</button>'
+        + '</div>');
+    }
+    function nameHmToggle(sid) {
+      if (!nameHmState || !sid) return;
+      if (nameHmState.sel[sid]) delete nameHmState.sel[sid]; else nameHmState.sel[sid] = true;
+      nameHmRender();
+    }
+    function nameHmClose() {
+      const st = nameHmState;
+      nameHmState = null;
+      closeModal();
+      if (st && typeof st.cancel === 'function') st.cancel();
+    }
+    function nameHmApply() {
+      const st = nameHmState;
+      if (!st) return;
+      const picked = st.rows.filter(function (s) { return !!st.sel[s.id]; }).map(function (s) { return s.id; });
+      if (!picked.length) { toast('넣을 친구를 먼저 골라 주세요'); return; }
+      nameHmState = null;
+      closeModal();
+      if (typeof st.apply === 'function') st.apply(picked, st.appliedIds);
+    }
     function tkbQuickApply() {
       if (tkbUi.assignTab === 'promote') return;
       const tab = tkbUi.assignTab;
       const input = document.getElementById('tkbSearchInput');
       const raw = input ? input.value : tkbUi.search;
       const tokens = tkbApplySplitNames(raw);
-      if (!tokens.length) { toast('적용할 이름을 먼저 적어 주세요'); return; }
+      if (!tokens.length) { toast('이름을 먼저 적어 주세요'); return; }
       const ladder = tkbLadder(tab);
       const target = tkbAssignLevelFor(tab);
       if (target === '' && !ladder.length) { toast('배정할 급수를 먼저 골라 주세요'); return; }
-      const appliedIds = [], missing = [], homonyms = [], homonymHits = [];
+      const appliedIds = [], missing = [], homonymGroups = [];
       tokens.forEach(function (tok) {
         const hits = tkbApplyFindMatches(tok);
         if (!hits.length) { if (missing.indexOf(tok) < 0) missing.push(tok); return; }
-        if (hits.length > 1) {
-          if (homonyms.indexOf(tok) < 0) homonyms.push(tok);
-          hits.forEach(function (s) { homonymHits.push(s); });
-          return;
-        }
+        if (hits.length > 1) { homonymGroups.push({ token: tok, hits: hits }); return; }
         if (appliedIds.indexOf(hits[0].id) < 0) appliedIds.push(hits[0].id);
       });
-      if (appliedIds.length) {
-        appliedIds.forEach(function (id) {
-          const s = tkbStudentById(id);
-          if (!s) return;
-          if (tab === 'rope') s.ropeLevel = target;
-          else s.belt = target;
+      const hmTokens = homonymGroups.map(function (g) { return g.token; });
+      const finalize = function (picked) {
+        const all = appliedIds.concat(picked || []);
+        if (all.length) {
+          all.forEach(function (id) {
+            const s = tkbStudentById(id);
+            if (!s) return;
+            if (tab === 'rope') s.ropeLevel = target; else s.belt = target;
+          });
+          writeJSON(LS_KEYS.students, students);
+        }
+        tkbUi.selection = {};
+        tkbUi.matchReveal = {};
+        tkbUi.search = (picked ? [] : hmTokens).concat(missing).join(' ');
+        tkbUi.findInfo = { applied: all.length, level: target, missing: missing, homonyms: picked ? [] : hmTokens };
+        renderBeltSection();
+        const nm = "'" + (target || '미지정') + "'";
+        if (all.length) {
+          let msg = '✅ ' + all.length + '명 ' + nm + ' 바로 적용 완료!';
+          if (missing.length) msg += ' · 없는 이름 ' + missing.length + '개';
+          if (hmTokens.length && !picked) msg += ' · 동명이인 ' + hmTokens.length + '명은 고르지 않았어요';
+          toast(msg);
+        } else if (missing.length) {
+          toast('없는 이름: ' + missing.join(', '));
+        }
+      };
+      if (homonymGroups.length) {
+        nameHmOpen({
+          groups: homonymGroups, appliedIds: appliedIds, targetLabel: (target || '미지정'),
+          apply: function (picked) { finalize(picked); },
+          cancel: function () { finalize(null); }
         });
-        writeJSON(LS_KEYS.students, students);
+        return;
       }
-      tkbUi.selection = {};
-      tkbUi.matchReveal = {};
-      homonymHits.forEach(function (s) { tkbUi.matchReveal[s.id] = true; });
-      /* 다 맞았으면 입력칸을 비우고, 못 맞춘 이름이 있으면 그 이름만 남겨 고치기 쉽게 합니다. */
-      const rest = homonyms.concat(missing);
-      tkbUi.search = rest.join(' ');
-      tkbUi.findInfo = { applied: appliedIds.length, level: target, missing: missing, homonyms: homonyms };
-      renderBeltSection();
-      const nm = "'" + (target || '미지정') + "'";
-      if (appliedIds.length) {
-        let msg = '✅ ' + appliedIds.length + '명 ' + nm + ' 바로 적용 완료!';
-        if (homonyms.length) msg += ' · 동명이인 확인 필요 ' + homonyms.length + '명';
-        if (missing.length) msg += ' · 없는 이름 ' + missing.length + '개';
-        toast(msg);
-      } else if (homonyms.length) {
-        toast('동명이인 확인 필요: ' + homonyms.join(', ') + ' (A/B 붙여서 입력)');
-      } else if (missing.length) {
-        toast('없는 이름: ' + missing.join(', '));
-      }
+      finalize(null);
     }
+    /* 예전 이름은 그대로 호출해도 바로 적용으로 동작합니다. */
     /* 예전 이름은 그대로 호출해도 바로 적용으로 동작합니다. */
     function tkbFindCheck() { tkbQuickApply(); }
     function tkbAssignApply() {
@@ -7441,13 +7559,13 @@
        토스트 · 모달
        ========================================================= */
     let toastTimer = null;
-    function toast(msg) {
+    function toast(msg, ms) {
       const t = document.getElementById('toast');
       if (!t) return;
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2300);
+      toastTimer = setTimeout(function () { t.classList.remove('show'); }, ms || 2300);
     }
     function openModal(html) {
       const box = document.getElementById('modalBox');
@@ -8112,6 +8230,7 @@
       const asks = st.ask || [];
       if (asks.filter(function (r) { return !r.ans; }).length) { xlHmSyncFoot(); return; }
       const stamp = Date.now();
+      const beforeCount = students.length;
       let seq = 0, added = 0, merged = 0, unchanged = 0, skipped = 0;
       st.rows.forEach(function (r) {
         let action = '';
@@ -8141,6 +8260,9 @@
       renderStudentRowsOnly();
       showStudentToast(done.join(' · ') + ' · 총 ' + students.length + '명');
       if (typeof toast === 'function') toast(done.join(' · '));
+      /* Patch 1.0.86 · 방금 불러온 수련생에게 빠진 설정(반·띠·급수·학년)이 있으면 [명단 불러오기 완료!] 안내 */
+      const importedStudents = students.slice(beforeCount);
+      if (importedStudents.length && typeof rosterImportCheckMissingDeferred === 'function') rosterImportCheckMissingDeferred(importedStudents);
     }
 
     /* ---------- 📥 예시 양식(.xlsx) 만들기 ---------- */
@@ -8983,6 +9105,8 @@
       });
     }
     function switchCategory(cat) {
+      /* Patch 1.0.86 · 월 회비 메뉴로 새로 들어오면 반 배정 화면은 닫고 월 회비 탭부터 보여 줍니다 */
+      try { if (cat === 'fees') classAssignOpen = false; } catch (e) {}
       tkpShowSectionDom(cat);
       tkpGo('section', { section: activeCategory });
     }
@@ -10398,18 +10522,18 @@
           + '        <input id="newPhone" type="text" inputmode="tel" placeholder="010-0000-0000" oninput="onNewPhoneInput(this.value)" />'
           + '      </label>'
           + '      <label class="stu-field"><span class="stu-lbl">반 선택</span>'
-          + '        <select id="newPlan" aria-label="반 선택 (선택 안 해도 됩니다)">' + newStudentPlanOptionsHtml() + '</select>'
+          + '        <select id="newPlan" aria-label="반 선택 (선택 안 해도 됩니다)" onchange="onNewStudentPickGo(this)">' + newStudentPlanOptionsHtml() + '</select>'
           + '      </label>'
           + '    </div>'
           + '    <div class="stu-form-row">'
           + '      <label class="stu-field"><span class="stu-lbl">띠 선택</span>'
-          + '        <select id="newBelt" aria-label="띠 선택 (선택 안 해도 됩니다)">' + newStudentBeltOptionsHtml() + '</select>'
+          + '        <select id="newBelt" aria-label="띠 선택 (선택 안 해도 됩니다)" onchange="onNewStudentPickGo(this)">' + newStudentBeltOptionsHtml() + '</select>'
           + '      </label>'
           + '      <label class="stu-field"><span class="stu-lbl">줄넘기 급수</span>'
-          + '        <select id="newRope" aria-label="줄넘기 급수 선택 (선택 안 해도 됩니다)">' + newStudentRopeOptionsHtml() + '</select>'
+          + '        <select id="newRope" aria-label="줄넘기 급수 선택 (선택 안 해도 됩니다)" onchange="onNewStudentPickGo(this)">' + newStudentRopeOptionsHtml() + '</select>'
           + '      </label>'
           + '    </div>'
-          + '    <div class="stu-plan-hint stu-reg-hint">출석번호는 연락처 뒷 4자리로 자동 지정돼요 · 반·띠·급수는 <b>월 회비</b> / <b>띠·줄넘기 급수</b></div>'
+          + '    <div class="stu-plan-hint stu-reg-hint">출석번호는 연락처 뒷 4자리로 자동 지정돼요 · 반·띠·급수는 <b>선택 목록 맨 아래</b>에서 바로 설정할 수 있어요</div>'
           + '    <button class="stu-add-btn" type="button" onclick="addStudent()">+ 수련생 추가</button>'
           + '  </div>'
           + '</div>';
@@ -11221,28 +11345,305 @@
       const s = students.find(function (x) { return x.id === id; });
       if (s) { s.d4 = digits; saveAll(); }
     }
-    /* 회비 반 선택 칸 — A안 2열 반폭에 맞춰 반 이름만 짧게 (기본/선택 안 함 · 금액·주 N회는 월 회비에서) */
-    function newStudentPlanOptionsHtml() {
-      let html = '<option value="">기본 반 (선택 안 함)</option>';
-      (tuitionCfg.plans || []).forEach(function (p) {
-        html += '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>';
-      });
+    /* 회비 반 선택 칸 — Patch 1.0.86 · 아직 직접 만든 반이 없으면(자동 기본반 1개뿐) 기본반 항목을 숨기고,
+       목록 맨 아래 [설정하러 가기] 항목으로 반별 회비 설정으로 바로 안내합니다.
+       (내부 저장 규칙은 그대로 — 반을 안 고르면 예전처럼 기본 반 금액이 적용됩니다) */
+    function tuitionHasUserPlans() {
+      const plans = tuitionCfg.plans || [];
+      if (plans.length > 1) return true;
+      if (plans.length === 1) return String(plans[0].name || '').trim() !== '기본반';
+      return false;
+    }
+    function newStudentPlanOptionsHtml(selectedId) {
+      const sel = String(selectedId == null ? '' : selectedId);
+      const hasUserPlans = tuitionHasUserPlans();
+      const opt = function (val, label) {
+        return '<option value="' + esc(val) + '"' + (sel !== '' && val === sel ? ' selected' : '') + '>' + label + '</option>';
+      };
+      let html = opt('', '반 없음 (선택 안 함)');
+      if (hasUserPlans) {
+        (tuitionCfg.plans || []).forEach(function (p) { html += opt(p.id, esc(p.name)); });
+        html += '<option value="__go_class_settings__">➕ 우리 도장 요일·반 설정하기 →</option>';
+      } else {
+        html += '<option value="__go_class_settings__">아직 반이 없어요 · 우리 도장 요일·반 설정하기 →</option>';
+      }
       return html;
     }
-    /* Patch 1.0.117 · A안 2열 등록 폼 — 띠·줄넘기 급수 선택 칸 (🥋 띠·줄넘기 급수와 같은 값 그대로) */
+    /* Patch 1.0.86 · 월 회비 명단의 반 선택도 등록 폼과 같은 규칙 — [설정하러 가기]를 고르면 값을 되돌리고 반별 회비 설정으로 */
+    function onStudentPlanSelect(el, sid) {
+      if (!el) return;
+      const v = String(el.value || '');
+      if (v === '__go_class_settings__') {
+        /* 고르기 전 반으로 되돌린 뒤 반별 회비 설정으로 이동 */
+        const cur = (typeof tuitionStudentPlan === 'function') ? tuitionStudentPlan(sid) : null;
+        el.value = (cur && tuitionPlanById(cur.id) && tuitionHasUserPlans()) ? String(cur.id) : '';
+        newStudentGoClassSettings();
+        return;
+      }
+      setStudentPlan(sid, v);
+    }
+    /* Patch 1.0.86 · 띠·줄넘기 급수 선택 칸 — 설정된 띠/급수가 없으면 [아직 없어요 · 설정하러 가기],
+       있으면 목록 맨 아래 [➕ 설정하러 가기] 항목으로 해당 설정 화면으로 바로 갑니다. */
     function newStudentBeltOptionsHtml() {
       const ladder = (typeof tkbLadder === 'function') ? tkbLadder('belt') : [];
-      if (!ladder.length) return '<option value="">띠 없음 · 설정 필요</option>';
+      if (!ladder.length) {
+        return '<option value="">띠 없음 (선택 안 함)</option>'
+          + '<option value="__go_belt_settings__">아직 띠가 없어요 · 우리 도장 띠 순서 설정하기 →</option>';
+      }
       let html = '<option value="">선택 안 함</option>';
       ladder.forEach(function (lv) { html += '<option value="' + esc(lv) + '">' + esc(lv) + '</option>'; });
+      html += '<option value="__go_belt_settings__">➕ 우리 도장 띠 순서 설정하기 →</option>';
       return html;
     }
     function newStudentRopeOptionsHtml() {
       const ladder = (typeof tkbLadder === 'function') ? tkbLadder('rope') : [];
-      if (!ladder.length) return '<option value="">급수 없음 · 설정 필요</option>';
+      if (!ladder.length) {
+        return '<option value="">급수 없음 (선택 안 함)</option>'
+          + '<option value="__go_rope_settings__">아직 급수가 없어요 · 우리 도장 급수 설정하기 →</option>';
+      }
       let html = '<option value="">선택 안 함</option>';
       ladder.forEach(function (lv) { html += '<option value="' + esc(lv) + '">' + esc(lv) + '</option>'; });
+      html += '<option value="__go_rope_settings__">➕ 우리 도장 급수 설정하기 →</option>';
       return html;
+    }
+    /* Patch 1.0.86 · 등록 폼 드롭다운 맨 아래 [설정하러 가기]를 고르면 고른 값을 바로 기본값으로 되돌리고
+       해당 설정 화면(반: 월 회비 → 반별 회비 설정 / 띠·줄넘기: 띠·줄넘기 급수)으로 이동합니다. */
+    function onNewStudentPickGo(el) {
+      if (!el) return;
+      const v = String(el.value || '');
+      if (v !== '__go_class_settings__' && v !== '__go_belt_settings__' && v !== '__go_rope_settings__') return;
+      el.value = '';
+      if (v === '__go_class_settings__') newStudentGoClassSettings();
+      else newStudentGoBeltSettings(v === '__go_rope_settings__' ? 'rope' : 'belt');
+    }
+    function newStudentGoClassSettings() {
+      if (typeof tkLockInstructorBlocked === 'function' && tkLockInstructorBlocked('fees')) { tkLockQuietGoHub(); return; }
+      feeTab = 'tuition';
+      switchCategory('fees');
+      if (activeCategory !== 'fees') return;
+      /* 월 회비 화면 위에 [반별 회비 설정] 창을 바로 띄워 반을 만들거나 고치게 합니다 */
+      if (typeof openTuitionPlanEditor === 'function') openTuitionPlanEditor();
+    }
+    function newStudentGoBeltSettings(which) {
+      if (typeof tkLockInstructorBlocked === 'function' && tkLockInstructorBlocked('belt')) { tkLockQuietGoHub(); return; }
+      switchCategory('belt');
+      if (activeCategory !== 'belt') return;
+      if (tkbUi && tkbUi.screen === 'assign') {
+        tkbSwitchAssignTab(which === 'rope' ? 'rope' : 'belt');
+      } else {
+        /* 아직 설정 전이면 한 화면에 ① 색깔띠 ② 품·단 ③ 줄넘기 급수 가 있어서 해당 칸으로 안내 */
+        const el = document.getElementById(which === 'rope' ? 'tkbRopeCard' : 'tkbBeltInput');
+        if (el) {
+          try { el.scrollIntoView({ block: 'start' }); } catch (e) {}
+          if (which !== 'rope' && typeof el.focus === 'function') { try { el.focus(); } catch (e) {} }
+        }
+      }
+    }
+    /* =========================================================
+       Patch 1.0.86 · 명단 불러오기(엑셀·연락처) 직후 — 빠진 설정 안내 모달
+       · 방금 불러온 수련생 중 반·띠·줄넘기 급수·학년에서 비어 있거나 아직 설정이 안 된 항목이 있으면
+         [명단 불러오기 완료!] 모달 + [나중에 할게요] / [지금 할게요] 두 버튼을 띄웁니다.
+       · 모두 채워져 있으면 모달을 띄우지 않습니다.
+       ========================================================= */
+    const ROSTER_MISS_LABEL = { class: '반', belt: '띠', rope: '줄넘기 급수', grade: '학년' };
+    let rosterMissKeys = [];
+    function rosterImportMissingKeys(list) {
+      const arr = (Array.isArray(list) ? list : []).filter(Boolean);
+      if (!arr.length) return [];
+      const beltLadder = (typeof tkbLadder === 'function') ? tkbLadder('belt') : [];
+      const ropeLadder = (typeof tkbLadder === 'function') ? tkbLadder('rope') : [];
+      const hasUserPlans = (typeof tuitionHasUserPlans === 'function') ? tuitionHasUserPlans() : true;
+      const inLadder = function (v, ladder) {
+        if (!ladder.length) return false;
+        const k = tkbKey(v);
+        for (let i = 0; i < ladder.length; i++) if (tkbKey(ladder[i]) === k) return true;
+        return false;
+      };
+      let noClass = !hasUserPlans;
+      let noBelt = !beltLadder.length || !(beltConfig && beltConfig.configured);
+      let noRope = !ropeLadder.length;
+      let noGrade = false;
+      arr.forEach(function (s) {
+        if (!String(s.grade || '').trim()) noGrade = true;
+        const bl = String(s.belt || '').trim();
+        if (!bl || (beltLadder.length && !inLadder(bl, beltLadder))) noBelt = true;
+        const rp = String(s.ropeLevel || '').trim();
+        if (!rp || (ropeLadder.length && !inLadder(rp, ropeLadder))) noRope = true;
+      });
+      const keys = [];
+      if (noClass) keys.push('class');
+      if (noBelt) keys.push('belt');
+      if (noRope) keys.push('rope');
+      if (noGrade) keys.push('grade');
+      return keys;
+    }
+    function rosterImportKoJosa(word) {
+      const s = String(word || '');
+      if (!s) return '가';
+      const c = s.charCodeAt(s.length - 1);
+      if (c < 0xAC00 || c > 0xD7A3) return '가';
+      return ((c - 0xAC00) % 28) ? '이' : '가';
+    }
+    function rosterMissLabelText(keys) {
+      return keys.map(function (k) { return ROSTER_MISS_LABEL[k] || k; }).join(', ');
+    }
+    function rosterMissJosa(keys) {
+      const labels = keys.map(function (k) { return ROSTER_MISS_LABEL[k] || k; });
+      return rosterImportKoJosa(labels[labels.length - 1]);
+    }
+    /* 방금 닫은 모달의 히스토리(popstate)가 끝난 뒤에 Step 1 모달을 띄웁니다 (모달이 바로 닫히는 경쟁 방지) */
+    function rosterImportCheckMissingDeferred(list) {
+      if (!list || !list.length) return;
+      const keys = rosterImportMissingKeys(list);
+      if (!keys.length) return;
+      rosterMissKeys = keys;
+      rosterImportAfterClose(function () { rosterImportCheckMissing(list); });
+    }
+    /* Step 1 · 명단 불러오기 완료! (버튼 2개: 지금 설정하기 / 나중에 하기) */
+    function rosterImportCheckMissing(list) {
+      const keys = rosterImportMissingKeys(list);
+      rosterMissKeys = keys;
+      if (!keys.length) return false;
+      const txt = rosterMissLabelText(keys);
+      const josa = rosterMissJosa(keys);
+      openModal(''
+        + '<div class="modal-head"><strong>명단 불러오기 완료!</strong>'
+        + '  <button class="modal-x" type="button" onclick="rosterImportLater()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '  <div class="ri-miss-box">'
+        + '    <div class="ri-miss-ico" aria-hidden="true">📋</div>'
+        + '    <div class="ri-miss-main">아직 <b>' + esc(txt) + '</b>' + josa + ' 설정되지 않았어요.</div>'
+        + '    <div class="ri-miss-sub">이미 들어 있던 정보는 자동으로 넣어 두었어요! 나중에 천천히 설정하셔도 출석체크·문자는 오늘부터 바로 돼요.</div>'
+        + '  </div>'
+        + '</div>'
+        + '<div class="ri-miss-acts">'
+        + '  <button class="pro-btn ri-miss-bulk" type="button" id="rosterMissNow" onclick="rosterImportStep2()">지금 설정하기</button>'
+        + '  <button class="pro-btn ghost ri-miss-direct" type="button" id="rosterMissLater" onclick="rosterImportLater()">나중에 하기</button>'
+        + '</div>');
+      return true;
+    }
+    /* 나중에 하기 → 모달 닫고 4초 동안 어디서 설정하는지 안내 */
+    function rosterImportLater() {
+      rosterMissKeys = [];
+      closeModal();
+      toast('나중에 [수련생 관리] · [월 회비] · [띠·줄넘기 급수] 메뉴에서 언제든 설정할 수 있어요!', 4000);
+    }
+    /* Step 2 · 지금 설정하기 — [✍️ 이름 적어서 한 번에 넣기] / [직접 설정하기] / 닫기 */
+    function rosterImportStep2() {
+      if (!rosterMissKeys.length) { closeModal(); return; }
+      const txt = rosterMissLabelText(rosterMissKeys);
+      const josa = rosterMissJosa(rosterMissKeys);
+      openModal(''
+        + '<div class="modal-head"><strong>지금 설정하기</strong>'
+        + '  <button class="modal-x" type="button" onclick="rosterImportLater()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '  <div class="ri-miss-box">'
+        + '    <div class="ri-miss-ico" aria-hidden="true">✍️</div>'
+        + '    <div class="ri-miss-main">아직 <b>' + esc(txt) + '</b>' + josa + ' 설정되지 않았어요.</div>'
+        + '    <div class="ri-miss-sub">이름을 적어서 한 번에 넣거나, 직접 하나씩 설정할 수 있어요.</div>'
+        + '  </div>'
+        + '</div>'
+        + '<div class="ri-miss-acts">'
+        + '  <button class="pro-btn ri-miss-bulk" type="button" id="rosterMissBulk" onclick="rosterImportGoBulk()">✍️ 이름 적어서 한 번에 넣기</button>'
+        + '  <button class="pro-btn ghost ri-miss-direct" type="button" id="rosterMissDirect" onclick="rosterImportGoDirect()">직접 설정하기</button>'
+        + '  <button class="ri-miss-later" type="button" id="rosterMissClose" onclick="rosterImportLater()">닫기</button>'
+        + '</div>');
+    }
+    /* 모달을 닫으면서 돌아가는 히스토리(popstate)가 끝난 뒤에 이동합니다 */
+    function rosterImportAfterClose(fn) {
+      let moved = false;
+      const go = function () {
+        if (moved) return;
+        moved = true;
+        try { window.removeEventListener('popstate', go); } catch (e) {}
+        fn();
+      };
+      window.addEventListener('popstate', go);
+      setTimeout(go, 200);
+    }
+    /* [✍️ 이름 적어서 한 번에 넣기] — 빠진 첫 항목의 일괄 배정 화면으로.
+       단, 그 항목이 아직 0개(반/띠/급수 미설정)면 "먼저 우리 도장 {반/띠/급수}부터 설정해야 해요!" 안내로 연결 */
+    function rosterImportGoBulk() {
+      const which = rosterMissKeys[0] || '';
+      if (!which) { closeModal(); return; }
+      if (which === 'class' && !tuitionHasUserPlans()) { rosterFirstSettingModal('class'); return; }
+      if (which === 'belt' && !(typeof tkbLadder === 'function' && tkbLadder('belt').length)) { rosterFirstSettingModal('belt'); return; }
+      if (which === 'rope' && !(typeof tkbLadder === 'function' && tkbLadder('rope').length)) { rosterFirstSettingModal('rope'); return; }
+      rosterMissKeys = [];
+      closeModal();
+      rosterImportAfterClose(function () { rosterImportGoToBulk(which); });
+    }
+    /* 직접 설정하기 → 수련생 등록·관리 명단 화면 (각 드롭다운에서 0개면 [설정하기] 안내가 보임) */
+    function rosterImportGoDirect() {
+      rosterMissKeys = [];
+      closeModal();
+      rosterImportAfterClose(function () { rosterImportGoToDirect(); });
+    }
+    function rosterImportGoToBulk(which) {
+      if (which === 'class') {
+        if (typeof tkLockInstructorBlocked === 'function' && tkLockInstructorBlocked('fees')) { tkLockQuietGoHub(); return; }
+        feeTab = 'tuition';
+        switchCategory('fees');
+        if (activeCategory !== 'fees') return;
+        if (typeof openClassAssign === 'function') openClassAssign();
+        return;
+      }
+      if (which === 'belt' || which === 'rope') {
+        if (typeof newStudentGoBeltSettings === 'function') newStudentGoBeltSettings(which);
+        return;
+      }
+      /* 학년만 빠짐 → 명단 화면으로 */
+      rosterImportGoToDirect();
+    }
+    function rosterImportGoToDirect() {
+      if (typeof tkLockInstructorBlocked === 'function' && (tkLockInstructorBlocked('attend') || tkLockInstructorBlocked('students'))) { tkLockQuietGoHub(); return; }
+      if (activeCategory === 'attend') { switchTab('students'); }
+      else { activeTab = 'students'; switchCategory('attend'); }
+      const sb = document.getElementById('searchBox');
+      if (sb) { try { sb.scrollIntoView({ block: 'start' }); } catch (e) {} }
+    }
+    /* Step 2.5 · 먼저 우리 도장 반/띠/급수부터 설정해야 해요! — 설정 버튼과 연결 */
+    function rosterFirstSettingModal(kind) {
+      const info = {
+        class: { say: '반', btn: '우리 도장 요일·반 설정하기', main: '우리 도장 반이 아직 없어요.', sub: '반을 먼저 만들면 아이 이름을 적어서 한 번에 넣을 수 있어요.' },
+        belt: { say: '띠', btn: '우리 도장 띠 순서 설정하기', main: '우리 도장 띠 순서가 아직 없어요.', sub: '띠 순서를 먼저 정하면 아이 이름을 적어서 한 번에 넣을 수 있어요.' },
+        rope: { say: '급수', btn: '우리 도장 급수 설정하기', main: '우리 도장 급수가 아직 없어요.', sub: '줄넘기 급수를 먼저 만들면 아이 이름을 적어서 한 번에 넣을 수 있어요.' }
+      }[kind];
+      if (!info) return;
+      openModal(''
+        + '<div class="modal-head"><strong>먼저 우리 도장 ' + info.say + '부터 설정해야 해요!</strong>'
+        + '  <button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '  <div class="ri-miss-box">'
+        + '    <div class="ri-miss-ico" aria-hidden="true">🛠️</div>'
+        + '    <div class="ri-miss-main">' + info.main + '</div>'
+        + '    <div class="ri-miss-sub">' + info.sub + '</div>'
+        + '  </div>'
+        + '</div>'
+        + '<div class="ri-miss-acts">'
+        + '  <button class="pro-btn ri-miss-bulk" type="button" id="rosterFirstBtn" onclick="rosterImportGoFirstSetting(\'' + kind + '\')">' + info.btn + '</button>'
+        + '  <button class="ri-miss-later" type="button" onclick="closeModal()">닫기</button>'
+        + '</div>');
+    }
+    function rosterImportGoFirstSetting(kind) {
+      closeModal();
+      rosterImportAfterClose(function () {
+        if (kind === 'class') {
+          if (typeof newStudentGoClassSettings === 'function') newStudentGoClassSettings();
+          return;
+        }
+        if (typeof tkLockInstructorBlocked === 'function' && tkLockInstructorBlocked('belt')) { tkLockQuietGoHub(); return; }
+        switchCategory('belt');
+        if (activeCategory !== 'belt') return;
+        if (kind === 'rope') {
+          if (tkbUi && tkbUi.screen === 'assign' && typeof tkbOpenSetup === 'function') tkbOpenSetup();
+          const el = document.getElementById('tkbRopeCard');
+          if (el) { try { el.scrollIntoView({ block: 'start' }); } catch (e) {} }
+        } else {
+          const el = document.getElementById('tkbBeltInput');
+          if (el) { try { el.scrollIntoView({ block: 'start' }); } catch (e) {} try { el.focus(); } catch (e) {} }
+        }
+      });
     }
     /* 🥋 띠·줄넘기 순서 설정·백업 복원·실시간 연동으로 beltConfig 가 바뀌면 등록 폼 셀렉트도 바로 새로 고쳐요. */
     function refreshNewStudentBeltRope() {
@@ -11611,6 +12012,7 @@
       });
       /* ② 새 수련생: 고른 학년으로 명단에 추가 */
       var stamp = Date.now();
+      var beforeCount = students.length;
       var num = students.length;
       rows.forEach(function (r, i) {
         num += 1;
@@ -11641,6 +12043,9 @@
       if (rows.length) done.push(rows.length + '명 등록 완료');
       showStudentToast(done.join(' · ') + ' · 총 ' + students.length + '명');
       toast(done.join(' · '));
+      /* Patch 1.0.86 · 방금 불러온 수련생에게 빠진 설정(반·띠·급수·학년)이 있으면 [명단 불러오기 완료!] 안내 */
+      var importedStudents = students.slice(beforeCount);
+      if (importedStudents.length && typeof rosterImportCheckMissingDeferred === 'function') rosterImportCheckMissingDeferred(importedStudents);
     }
     function ctConfirmApply() { ctConfirmRegister(); }
 
@@ -17915,9 +18320,8 @@
       const s = row.s;
       const plan = tuitionStudentPlan(s.id);
       const planId = plan ? plan.id : '';
-      const planOpts = (tuitionCfg.plans || []).map(function (p) {
-        return '<option value="' + esc(p.id) + '"' + (p.id === planId ? ' selected' : '') + '>' + esc(p.name) + '</option>';
-      }).join('');
+      /* Patch 1.0.86 · 월 회비 명단의 반 선택도 등록 폼과 같은 규칙 — 직접 만든 반이 없으면 기본반을 숨기고 [설정하러 가기] */
+      const planOpts = newStudentPlanOptionsHtml(planId);
       const meta = [];
       const gText = tkgGradeText(s.grade);
       if (gText) meta.push('<b class="fee-grade-t">' + esc(gText) + '</b>');
@@ -17965,7 +18369,7 @@
         + '<span class="hint">' + meta.join(' · ') + '</span>'
         + sibBadge + gearBadge + '</div>'
         + '<div class="fee-acts">'
-        + '<select class="plan-sel" aria-label="' + esc(tkpDisplayName(s)) + ' 반 선택" onchange="setStudentPlan(\'' + esc(s.id) + '\', this.value)">' + planOpts + '</select>'
+        + '<select class="plan-sel" aria-label="' + esc(tkpDisplayName(s)) + ' 반 선택" onchange="onStudentPlanSelect(this, \'' + esc(s.id) + '\')">' + planOpts + '</select>'
         + planDaysBadge
         + '<button class="fee-amt' + (hasTuitionOverride(s.id) ? ' override' : '') + (row.rec && row.rec.monthOnlyAmount ? ' monthly' : '') + '" type="button" onclick="openTuitionAmountEditor(\'' + esc(s.id) + '\')" aria-label="' + esc(tkpDisplayName(s)) + ' 회비 금액 변경 · 이번 달만 조정">' + won(row.amount) + '</button>'
         + '<button class="pro-btn sm ' + (row.paid ? 'ok' : 'warn') + '" type="button" aria-pressed="' + (row.paid ? 'true' : 'false') + '" onclick="toggleTuitionPaid(\'' + esc(s.id) + '\')">' + (row.paid ? '납부완료' : '미납') + '</button>'
@@ -18556,7 +18960,7 @@
         + '<div class="plan-head"><span>반 이름</span><span>주 일수</span><span>월 회비(원)</span><span></span></div>'
         + '<div id="planEditList" class="stack-list"></div>'
         + '<div><button class="pro-btn ghost sm" type="button" onclick="addPlanDraft()">+ 반 추가</button></div>'
-        + '<div class="hint">주 일수는 1주에 몇 번 오는 반인지 적는 칸이에요 (1~7, 비워 둬도 됩니다). 맨 위 반이 기본 반입니다.</div>'
+        + '<div class="hint">주 일수는 1주에 몇 번 오는 반인지 적는 칸이에요 (1~7, 비워 둬도 됩니다). 맨 위 반이 기본 반입니다.<br>반을 만든 뒤에는 [✍️ 이름 적어서 한 번에 넣기]에서 아이 이름을 쭉 적어 한 번에 넣을 수 있어요.</div>'
         + '</div>'
         + '<div class="modal-actions"><button class="pro-btn ghost" type="button" onclick="closeModal()">취소</button>'
         + '<button class="pro-btn" type="button" onclick="saveTuitionPlans()">저장</button></div>');
@@ -18906,12 +19310,363 @@
       toast(tkpDisplayName(s) + ' · ' + monthText(month) + ' 기본 금액 ' + won(eff) + '으로 되돌렸습니다');
     }
     /* Patch 1.0.104 · 판매용 1.0.44 · ⚙️ 회비 설정 · 일괄 납부 · 저장 아코디언 접기 상태 */
+    /* =========================================================
+       Patch 1.0.86 · 🏫 반 배정 — 띠·줄넘기 급수 배정과 똑같은 방식
+       · 반(예: 3일반)을 누르고 → 아이 이름을 쭉 적어 [바로 적용] 하거나
+         '— 또는 아래에서 직접 체크 —' 목록에서 체크해 [배정하기] 1탭!
+       · 저장 위치는 기존과 똑같이 tuitionCfg.studentPlans[수련생id] = 반id
+       ========================================================= */
+    let classAssignOpen = false;
+    let tkaUi = { tab: '', search: '', listFilter: '', gradeFilter: 'ALL', selection: {}, matchReveal: {}, findInfo: null, onlyUnassigned: false };
+    function tkaPlans() {
+      const plans = (tuitionCfg && Array.isArray(tuitionCfg.plans)) ? tuitionCfg.plans : [];
+      if (typeof tuitionHasUserPlans === 'function' && !tuitionHasUserPlans()) return [];
+      return plans.slice();
+    }
+    function tkaPlanById(id) {
+      const plans = tkaPlans();
+      for (let i = 0; i < plans.length; i++) if (String(plans[i].id) === String(id)) return plans[i];
+      return null;
+    }
+    function tkaCurrentPlanId() {
+      const plans = tkaPlans();
+      if (!plans.length) return '';
+      if (tkaUi.tab && plans.some(function (p) { return String(p.id) === String(tkaUi.tab); })) return String(tkaUi.tab);
+      tkaUi.tab = String(plans[0].id);
+      return tkaUi.tab;
+    }
+    function tkaStudentPlanId(s) {
+      return String((tuitionCfg && tuitionCfg.studentPlans && tuitionCfg.studentPlans[s.id]) || '');
+    }
+    function tkaPlanName(pid) {
+      const p = tkaPlanById(pid);
+      return p ? p.name : '';
+    }
+    function tkaCounts() {
+      const by = {}, plans = tkaPlans();
+      plans.forEach(function (p) { by[p.id] = 0; });
+      let un = 0;
+      (Array.isArray(students) ? students : []).forEach(function (s) {
+        const pid = tkaStudentPlanId(s);
+        if (pid && by[pid] !== undefined) by[pid] += 1; else un += 1;
+      });
+      return { by: by, unassigned: un };
+    }
+    function tkaSelectedIds() {
+      return Object.keys(tkaUi.selection).filter(function (id) {
+        return !!tkaUi.selection[id] && students.some(function (s) { return String(s.id) === String(id); });
+      });
+    }
+    function tkaVisible() {
+      const onlyUn = !!tkaUi.onlyUnassigned;
+      const gf = tkaUi.gradeFilter;
+      const tokens = String(tkaUi.search || '').toLowerCase().split(/[,\n\r]+|\s+/).map(function (t) { return t.replace(/\s+/g, ''); }).filter(Boolean);
+      const lfTokens = String(tkaUi.listFilter || '').toLowerCase().split(/[,\n\r]+|\s+/).map(function (t) { return t.replace(/\s+/g, ''); }).filter(Boolean);
+      return students.filter(function (s) {
+        if (tkaUi.matchReveal[s.id]) return true;
+        if (onlyUn && tkaStudentPlanId(s)) return false;
+        if (gf !== 'ALL') { if (tkgGradeBuckets(s).indexOf(gf) < 0) return false; }
+        if (lfTokens.length) {
+          const nmHay = (String(s.name || '') + ' ' + tkpDisplayName(s)).replace(/\s+/g, '').toLowerCase();
+          let lhit = false;
+          for (let i = 0; i < lfTokens.length; i++) if (nmHay.indexOf(lfTokens[i]) >= 0) { lhit = true; break; }
+          if (!lhit) return false;
+        }
+        if (tokens.length) {
+          const hay = (String(s.name || '') + ' ' + tkpDisplayName(s) + ' ' + String(s.grade || '') + ' ' + tkgGradeText(s.grade) + ' ' + tkaPlanName(tkaStudentPlanId(s))).replace(/\s+/g, '').toLowerCase();
+          let hit = false;
+          for (let i = 0; i < tokens.length; i++) if (hay.indexOf(tokens[i]) >= 0) { hit = true; break; }
+          if (!hit) return false;
+        }
+        return true;
+      });
+    }
+    function tkaTabsHtml() {
+      const plans = tkaPlans();
+      const counts = tkaCounts();
+      const cur = tkaCurrentPlanId();
+      let html = '<div class="tkb-tiers"><div class="tkb-gtabs tka-ctabs" role="tablist" aria-label="반 선택">';
+      html += plans.map(function (p) {
+        const on = String(p.id) === cur;
+        return '<button type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" class="tkb-gtab tka-ctab' + (on ? ' on' : '') + '" data-plan="' + esc(p.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="tkaPickPlan(this.dataset.plan)">' + esc(p.name) + '<span class="tkb-gcnt">' + (counts.by[p.id] || 0) + '</span></button>';
+      }).join('');
+      html += '</div></div>';
+      return html;
+    }
+    function tkaRowBadgeHtml(s) {
+      const nm = tkaPlanName(tkaStudentPlanId(s));
+      if (!nm) return '<span class="tkb-badge none">미지정</span>';
+      return '<span class="tkb-badge"><span>' + esc(nm) + '</span></span>';
+    }
+    function tkaFindInfoHtml() {
+      const fi = tkaUi.findInfo;
+      if (!fi) return '';
+      let parts = '';
+      if (fi.applied > 0) parts += '<div class="tkb-fi-line tkb-fi-ok"><b>✅ ' + fi.applied + '명 \'' + esc(fi.level || '') + '\' 바로 적용 완료!</b></div>';
+      if (fi.homonyms && fi.homonyms.length) parts += '<div class="tkb-fi-line tkb-fi-homo">동명이인 확인 필요: ' + esc(fi.homonyms.join(', ')) + ' (A/B 붙여서 입력)</div>';
+      if (fi.missing && fi.missing.length) parts += '<div class="tkb-fi-line tkb-fi-miss">없는 이름: ' + esc(fi.missing.join(', ')) + '</div>';
+      if (!parts) return '';
+      return '<div class="tkb-findinfo" id="tkaFindInfo" role="status">' + parts + '<button type="button" class="tkb-fi-x" onclick="tkaClearFindInfo()" aria-label="적용 결과 닫기">✕</button></div>';
+    }
+    function tkaGradeStripHtml() {
+      const data = tkbGradePillsData();
+      const gf = tkaUi.gradeFilter;
+      let html = '<div class="tkb-gradestrip" aria-label="학년 필터">';
+      html += '<button type="button" class="tkb-gpill' + (gf === 'ALL' ? ' on' : '') + '" data-grade="ALL" aria-pressed="' + (gf === 'ALL' ? 'true' : 'false') + '" onclick="tkaPickGrade(this.dataset.grade)">전체<span class="n">' + data.total + '</span></button>';
+      html += data.list.map(function (g) {
+        const on = gf === g.key;
+        return '<button type="button" class="tkb-gpill' + (on ? ' on' : '') + '" data-grade="' + esc(g.key) + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="tkaPickGrade(this.dataset.grade)">' + esc(g.label) + '<span class="n">' + g.count + '</span></button>';
+      }).join('');
+      html += '</div>';
+      return html;
+    }
+    function tkaListFilterHtml() {
+      return '<div class="tkb-lfwrap">'
+        + '<input id="tkaListFilterInput" class="tkb-lfinput" type="text" placeholder="🔍 목록에서 이름 찾기" value="' + esc(tkaUi.listFilter || '') + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="tkaOnListFilterInput(this.value)" aria-label="목록에서 이름 찾기" />'
+        + '<button type="button" class="tkb-lfclear" id="tkaListFilterClear" onclick="tkaClearListFilter()" aria-label="목록 이름 찾기 지우기">✕</button>'
+        + '</div>';
+    }
+    function tkaListWrapHtml() {
+      const vis = tkaVisible();
+      const selCnt = tkaSelectedIds().length;
+      const allOn = vis.length > 0 && vis.every(function (s) { return !!tkaUi.selection[s.id]; });
+      let html = '<div class="tkb-status">'
+        + '<span class="tkb-selcnt" id="tkaSelCount">' + selCnt + '명 선택됨</span>'
+        + '<span class="tkb-status-r">'
+        + '<button type="button" class="tkb-onlyunbtn' + (tkaUi.onlyUnassigned ? ' on' : '') + '" id="tkaOnlyUnBtn" onclick="tkaToggleOnlyUnassigned()" aria-pressed="' + (tkaUi.onlyUnassigned ? 'true' : 'false') + '"><span class="tkb-cb sm' + (tkaUi.onlyUnassigned ? ' on' : '') + '">✓</span>미지정만 보기</button>'
+        + '<button type="button" class="tkb-selallbtn" id="tkaSelAllBtn" onclick="tkaSelectAllVisible()">' + (allOn ? '해제' : '전체 선택') + '</button>'
+        + '</span>'
+        + '</div>';
+      if (!vis.length) {
+        let msg;
+        if (tkaUi.onlyUnassigned && tkaCounts().unassigned === 0) msg = '🎉 미지정 학생이 없어요!<br><span>미지정만 보기를 끄면 전체 학생을 볼 수 있어요.</span>';
+        else if (String(tkaUi.listFilter || '').trim()) msg = '목록에서 찾는 이름이 없어요.';
+        else if (String(tkaUi.search || '').trim()) msg = '검색 결과가 없어요.';
+        else msg = '조건에 맞는 학생이 없어요.';
+        html += '<div class="tkb-empty">' + msg + '</div>';
+        return html;
+      }
+      html += '<div class="tkb-list">' + vis.map(function (s) {
+        const on = !!tkaUi.selection[s.id];
+        const gtxt = tkgGradeText(s.grade);
+        const rev = tkaUi.matchReveal[s.id] ? ' rev' : '';
+        return '<button type="button" class="tkb-srow' + (on ? ' on' : '') + rev + '" data-sid="' + esc(s.id) + '" onclick="tkaAssignToggle(this.dataset.sid)" aria-pressed="' + (on ? 'true' : 'false') + '">'
+          + '<span class="tkb-cb' + (on ? ' on' : '') + '">✓</span>'
+          + '<span class="tkb-info"><span class="tkb-nmline"><span class="tkb-nm">' + esc(tkpDisplayName(s)) + '</span><span class="tkb-gd">' + esc(gtxt) + (isPausedStudent(s) ? ' · 휴관' : '') + '</span></span></span>'
+          + tkaRowBadgeHtml(s)
+          + '</button>';
+      }).join('') + '</div>';
+      return html;
+    }
+    function tkaFootHtml() {
+      const n = tkaSelectedIds().length;
+      const p = tkaPlanById(tkaCurrentPlanId());
+      const nm = p ? p.name : '';
+      return '<button type="button" class="tkb-cta" id="tkaApplyBtn" onclick="tkaAssignApply()"' + ((n && nm) ? '' : ' disabled') + '>선택한 ' + n + '명 → \'' + esc(nm || '반') + '\'에 넣기</button>';
+    }
+    function tkaRepaintFoot() {
+      const foot = document.getElementById('drawerFoot');
+      if (foot && classAssignOpen && feeTab === 'tuition') { foot.hidden = false; foot.innerHTML = tkaFootHtml(); }
+    }
+    function tkaRepaintListFoot() {
+      const w = document.getElementById('tkaListWrap');
+      if (w) w.innerHTML = tkaListWrapHtml();
+      const fi = document.getElementById('tkaFindInfoWrap');
+      if (fi) fi.innerHTML = tkaFindInfoHtml();
+      tkaRepaintFoot();
+    }
+    function renderClassAssign() {
+      const pane = document.getElementById('feePane');
+      if (!pane) return;
+      const plans = tkaPlans();
+      if (!plans.length) {
+        pane.innerHTML = '<div class="tka-root-wrap">'
+          + '<div class="tka-head"><button type="button" class="tka-back" onclick="closeClassAssign()">← 월 회비로</button><div class="tka-title">✍️ 이름 적어서 한 번에 넣기</div></div>'
+          + '<div class="tkb-root tkb-assign-root tka-root"><div class="tkb-empty tka-empty">아직 반이 없어요.<br><span>반을 먼저 만들면 이름을 쭉 적어 한 번에 배정할 수 있어요.</span></div>'
+          + '<button type="button" class="pro-btn tka-make-btn" onclick="openTuitionPlanEditor()">⚙ 반 만들기</button></div>'
+          + '</div>';
+        const foot0 = document.getElementById('drawerFoot');
+        if (foot0) { foot0.hidden = true; foot0.innerHTML = ''; }
+        return;
+      }
+      tkaCurrentPlanId();
+      pane.innerHTML = '<div class="tka-root-wrap">'
+        + '<div class="tka-head"><button type="button" class="tka-back" onclick="closeClassAssign()">← 월 회비로</button><div class="tka-title">✍️ 이름 적어서 한 번에 넣기</div></div>'
+        + '<div class="tkb-root tkb-assign-root tka-root">'
+        + '<div id="tkaTierWrap">' + tkaTabsHtml() + '</div>'
+        + '<div class="tkb-guide" id="tkaGuide">① 위에서 반을 고르고 → ② 아래에 이름만 적고 [설정하기]를 눌러 주세요!</div>'
+        + '<div class="tkb-memo">'
+        + '  <div class="tkb-memo-title">이름만 적어 주세요</div>'
+        + '  <textarea id="tkaSearchInput" class="tkb-memo-ta" rows="3" placeholder="예) 김민준&#10;박지우&#10;이서연 (띄어쓰기·쉼표·엔터 모두 돼요)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="tkaOnSearchInput(this.value)" aria-label="이름만 적어 주세요" title="이름만 적고 [설정하기]를 누르면 한 번에 배정돼요">' + esc(tkaUi.search || '') + '</textarea>'
+        + '  <button type="button" class="tkb-memo-btn" id="tkaFindCheckBtn" onclick="tkaQuickApply()">설정하기</button>'
+        + '</div>'
+        + '<div id="tkaFindInfoWrap">' + tkaFindInfoHtml() + '</div>'
+        + '<div class="tkb-ordivider" role="separator"><span>— 또는 아래에서 직접 체크 —</span></div>'
+        + tkaListFilterHtml()
+        + tkaGradeStripHtml()
+        + '<div id="tkaListWrap">' + tkaListWrapHtml() + '</div>'
+        + '</div></div>';
+      tkaRepaintFoot();
+    }
+    function openClassAssign() {
+      classAssignOpen = true;
+      feeTab = 'tuition';
+      tkaUi.tab = '';
+      tkaUi.search = '';
+      tkaUi.listFilter = '';
+      tkaUi.gradeFilter = 'ALL';
+      tkaUi.selection = {};
+      tkaUi.matchReveal = {};
+      tkaUi.findInfo = null;
+      tkaUi.onlyUnassigned = false;
+      renderClassAssign();
+      const body = document.getElementById('drawerBody');
+      if (body) body.scrollTop = 0;
+    }
+    function closeClassAssign() {
+      classAssignOpen = false;
+      const foot = document.getElementById('drawerFoot');
+      if (foot) { foot.hidden = true; foot.innerHTML = ''; }
+      renderFeesSection();
+    }
+    function tkaPickPlan(pid) {
+      const p = tkaPlanById(pid);
+      if (!p) return;
+      tkaUi.tab = String(p.id);
+      tkaUi.selection = {};
+      tkaUi.matchReveal = {};
+      tkaUi.findInfo = null;
+      renderClassAssign();
+      const body = document.getElementById('drawerBody');
+      if (body) body.scrollTop = 0;
+    }
+    function tkaPickGrade(g) {
+      tkaUi.gradeFilter = String(g || 'ALL') || 'ALL';
+      document.querySelectorAll('#feePane .tkb-gpill').forEach(function (b) {
+        const on = String(b.getAttribute('data-grade') || 'ALL') === tkaUi.gradeFilter;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      tkaRepaintListFoot();
+    }
+    function tkaToggleOnlyUnassigned() {
+      tkaUi.onlyUnassigned = !tkaUi.onlyUnassigned;
+      tkaRepaintListFoot();
+    }
+    function tkaAssignToggle(sid) {
+      if (!sid) return;
+      if (tkaUi.selection[sid]) delete tkaUi.selection[sid]; else tkaUi.selection[sid] = true;
+      tkaRepaintListFoot();
+    }
+    function tkaSelectAllVisible() {
+      const vis = tkaVisible();
+      const allOn = vis.length > 0 && vis.every(function (s) { return !!tkaUi.selection[s.id]; });
+      vis.forEach(function (s) {
+        if (allOn) delete tkaUi.selection[s.id]; else tkaUi.selection[s.id] = true;
+      });
+      tkaRepaintListFoot();
+    }
+    function tkaOnSearchInput(v) {
+      const nv = String(v == null ? '' : v);
+      if (nv === String(tkaUi.search || '')) return;
+      tkaUi.search = nv;
+      if ((tkaUi.matchReveal && Object.keys(tkaUi.matchReveal).length) || tkaUi.findInfo) {
+        tkaUi.matchReveal = {};
+        tkaUi.findInfo = null;
+        const fi = document.getElementById('tkaFindInfoWrap');
+        if (fi) fi.innerHTML = '';
+      }
+      tkaRepaintListFoot();
+    }
+    function tkaOnListFilterInput(v) {
+      tkaUi.listFilter = String(v == null ? '' : v);
+      tkaRepaintListFoot();
+    }
+    function tkaClearListFilter() {
+      tkaUi.listFilter = '';
+      const el = document.getElementById('tkaListFilterInput');
+      if (el) el.value = '';
+      tkaRepaintListFoot();
+      if (el) { try { el.focus(); } catch (e) {} }
+    }
+    function tkaClearFindInfo() {
+      tkaUi.findInfo = null;
+      tkaUi.matchReveal = {};
+      const fi = document.getElementById('tkaFindInfoWrap');
+      if (fi) fi.innerHTML = '';
+      tkaRepaintListFoot();
+    }
+    function tkaQuickApply() {
+      const pid = tkaCurrentPlanId();
+      const plan = tkaPlanById(pid);
+      if (!plan) { toast('배정할 반을 먼저 골라 주세요'); return; }
+      const input = document.getElementById('tkaSearchInput');
+      const raw = input ? input.value : tkaUi.search;
+      const tokens = tkbApplySplitNames(raw);
+      if (!tokens.length) { toast('이름을 먼저 적어 주세요'); return; }
+      const appliedIds = [], missing = [], homonymGroups = [];
+      tokens.forEach(function (tok) {
+        const hits = tkbApplyFindMatches(tok);
+        if (!hits.length) { if (missing.indexOf(tok) < 0) missing.push(tok); return; }
+        if (hits.length > 1) { homonymGroups.push({ token: tok, hits: hits }); return; }
+        if (appliedIds.indexOf(hits[0].id) < 0) appliedIds.push(hits[0].id);
+      });
+      const hmTokens = homonymGroups.map(function (g) { return g.token; });
+      const finalize = function (picked) {
+        const all = appliedIds.concat(picked || []);
+        if (all.length) {
+          if (!tuitionCfg.studentPlans || typeof tuitionCfg.studentPlans !== 'object') tuitionCfg.studentPlans = {};
+          all.forEach(function (id) { tuitionCfg.studentPlans[id] = plan.id; });
+          writeJSON(LS_KEYS.tuitionCfg, tuitionCfg);
+        }
+        tkaUi.selection = {};
+        tkaUi.matchReveal = {};
+        tkaUi.search = (picked ? [] : hmTokens).concat(missing).join(' ');
+        tkaUi.findInfo = { applied: all.length, level: plan.name, missing: missing, homonyms: picked ? [] : hmTokens };
+        renderClassAssign();
+        const nm = "'" + plan.name + "'";
+        if (all.length) {
+          let msg = '✅ ' + all.length + '명 ' + nm + ' 바로 적용 완료!';
+          if (missing.length) msg += ' · 없는 이름 ' + missing.length + '개';
+          if (hmTokens.length && !picked) msg += ' · 동명이인 ' + hmTokens.length + '명은 고르지 않았어요';
+          toast(msg);
+        } else if (missing.length) {
+          toast('없는 이름: ' + missing.join(', '));
+        }
+      };
+      if (homonymGroups.length) {
+        nameHmOpen({
+          groups: homonymGroups, appliedIds: appliedIds, targetLabel: plan.name,
+          apply: function (picked) { finalize(picked); },
+          cancel: function () { finalize(null); }
+        });
+        return;
+      }
+      finalize(null);
+    }
+    function tkaAssignApply() {
+      const pid = tkaCurrentPlanId();
+      const plan = tkaPlanById(pid);
+      if (!plan) { toast('배정할 반을 먼저 골라 주세요'); return; }
+      const ids = tkaSelectedIds();
+      if (!ids.length) { toast('배정할 학생을 먼저 체크해 주세요'); return; }
+      if (!tuitionCfg.studentPlans || typeof tuitionCfg.studentPlans !== 'object') tuitionCfg.studentPlans = {};
+      ids.forEach(function (id) { tuitionCfg.studentPlans[id] = plan.id; });
+      writeJSON(LS_KEYS.tuitionCfg, tuitionCfg);
+      tkaUi.selection = {};
+      tkaUi.matchReveal = {};
+      tkaUi.findInfo = null;
+      tkaUi.search = '';
+      renderClassAssign();
+      toast('✅ ' + ids.length + '명을 \'' + plan.name + '\'에 넣었습니다');
+    }
     function tuitionCfgToggle(el) {
       tuitionCfgOpen = !!(el && el.open);
     }
     function renderTuitionTab() {
       const pane = document.getElementById('feePane');
       if (!pane) return;
+      if (classAssignOpen) { renderClassAssign(); return; }
       const dplan = tuitionDefaultPlan();
       const activeCount = tuitionStats(tuitionMonth).total;
       if (!activeCount) { tuitionSearchKeyword = ''; tuitionFilter = 'ALL'; tuitionComposing = false; }
@@ -18920,6 +19675,7 @@
         + '<div class="month-info"><strong id="tuitionMonthLabel">' + monthText(tuitionMonth) + '</strong><span class="hint">월 회비 입금·미납 현황</span></div>'
         + '<button class="month-btn" type="button" onclick="shiftTuitionMonth(1)" aria-label="다음 달">›</button>'
         + '</div>'
+        + '<div class="tka-open-row"><button class="pro-btn ghost sm tka-open-btn" type="button" id="tkaOpenBtn" onclick="openClassAssign()">✍️ 이름 적어서 한 번에 넣기 (반 배정)</button></div>'
         + '<div class="fee-sum-bar" id="tuitionStatGrid" role="group" aria-label="월 회비 요약"></div>'
         + '<details class="fee-admin" id="tuitionCfgDetails"' + (tuitionCfgOpen ? ' open' : '') + ' ontoggle="tuitionCfgToggle(this)">'
         + '<summary><span>⚙️ 회비 설정 · 일괄 납부 · 저장</span><span class="fee-admin-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5.5 9 12 15.5 18.5 9"/></svg></span></summary>'
@@ -18951,6 +19707,8 @@
         + '<div class="fee-list mt8" id="tuitionList"></div>';
       bindTuitionSearch();
       paintTuitionView();
+      const footEl = document.getElementById('drawerFoot');
+      if (footEl) { footEl.hidden = true; footEl.innerHTML = ''; }
     }
 
     /* ---------- 도복·용품비 ---------- */
@@ -19498,6 +20256,7 @@
     /* ---------- 💳 월 회비·도복비 관리 (분류 화면) ---------- */
     function switchFeeTab(tab) {
       feeTab = (tab === 'gear' || tab === 'calc') ? tab : 'tuition';
+      classAssignOpen = false;
       const body = document.getElementById('drawerBody');
       if (body) body.scrollTop = 0;
       renderFeesSection();
@@ -23024,6 +23783,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=25" defer></script>
+  <script src="./tour.js?v=26" defer></script>
 </body>
 </html>
