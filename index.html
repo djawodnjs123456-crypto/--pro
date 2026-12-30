@@ -3765,6 +3765,8 @@
     .xl-man-prev td.xl-man-hrow { background: #fef9c3; }
     .xl-man-hint { margin-top: 6px; font-size: 11.5px; font-weight: 800; color: #b45309; }
     .xl-err-soft { color: #b45309; }
+    /* Patch 1.0.92 · 스마트 업로더 진단 한 줄 — 회색 작은 글씨(개수·오류 태그만) */
+    .xl-diag { font-size: 11px; font-weight: 600; color: #6b7280; line-height: 1.5; margin-top: 4px; word-break: break-word; }
     /* 🤔 같은 친구인가요? 확인 창 (390px 한 손 조작) */
     .xl-hm-intro { font-size: 12.5px; font-weight: 700; color: #475569; line-height: 1.55; margin: 0 0 9px; word-break: keep-all; }
     .xl-hm-intro b { color: #0f172a; }
@@ -4718,7 +4720,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.129 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.130 🔄</span>
           </div>
         </div>
       </div>
@@ -8075,50 +8077,298 @@
     }
 
     /* ---------- XLSX 모든 시트 (ZIP + XML) — 시트 이름과 함께 ---------- */
+    /* Patch 1.0.92 · 한셀·네임스페이스 접두어(<x:workbook> · <ns0:row> · <ss:c>) · 대소문자/역슬래시/
+       상대·절대 Target(../xl/..., /xl/..., %20) · BOM · XML 제어문자 · <rPh> 발음주석 까지 읽습니다.
+       실패 원인은 diag 에 태그만 남기고(셀 글자·이름·번호 없음) 미리보기 아래 진단 한 줄로 보여 줍니다. */
+    function xlDiag() { return { wbErr: '', xmlErr: '', entries: 0, shared: 0, sheets: 0, wbOk: false }; }
+    function xlLocalName(el) {
+      const n = String((el && (el.localName || el.nodeName)) || '');
+      const i = n.indexOf(':');
+      return (i >= 0 ? n.slice(i + 1) : n).toLowerCase();
+    }
+    function xlEls(root, local) {
+      /* getElementsByTagName 은 접두어(x:row · ns0:c · ss:si)가 붙으면 못 찾습니다 — localName 으로 찾습니다 */
+      const want = String(local || '').toLowerCase();
+      const out = [];
+      if (!root || !want) return out;
+      try {
+        const byNs = root.getElementsByTagNameNS ? root.getElementsByTagNameNS('*', local) : null;
+        if (byNs && byNs.length) {
+          for (let i = 0; i < byNs.length; i++) if (xlLocalName(byNs[i]) === want) out.push(byNs[i]);
+          if (out.length) return out;
+        }
+      } catch (e) {}
+      try {
+        const all = root.getElementsByTagName ? root.getElementsByTagName('*') : [];
+        for (let i = 0; i < all.length; i++) if (xlLocalName(all[i]) === want) out.push(all[i]);
+      } catch (e2) {}
+      return out;
+    }
+    function xlAttr(el, name) {
+      /* r:id · ns1:Id 처럼 접두어가 붙은 속성도 local 이름으로 찾습니다 */
+      if (!el) return '';
+      const want = String(name || '').toLowerCase();
+      try {
+        const v = el.getAttribute ? el.getAttribute(name) : null;
+        if (v != null && v !== '') return v;
+      } catch (e) {}
+      try {
+        const at = el.attributes;
+        if (at) {
+          for (let i = 0; i < at.length; i++) {
+            const a = at[i];
+            const nm = String(a.name || a.nodeName || '').toLowerCase();
+            const ln = String(a.localName || '').toLowerCase();
+            const tail = nm.indexOf(':') >= 0 ? nm.slice(nm.indexOf(':') + 1) : nm;
+            if (tail === want || ln === want || nm === want) return a.value == null ? '' : String(a.value);
+          }
+        }
+      } catch (e2) {}
+      return '';
+    }
+    function xlNormPath(p) {
+      let s = String(p == null ? '' : p).replace(/\\/g, '/');
+      s = s.replace(/^\.?\//, '');
+      while (s.indexOf('./') === 0) s = s.slice(2);
+      s = s.replace(/\/{2,}/g, '/');
+      return s;
+    }
+    function xlDecodeUri(s) {
+      const t = String(s == null ? '' : s);
+      try { return decodeURIComponent(t); } catch (e) { return t.replace(/%20/g, ' '); }
+    }
+    function xlZipName(bytes, utf8) {
+      try {
+        if (utf8) return new TextDecoder('utf-8').decode(bytes);
+        try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+        catch (e) { try { return new TextDecoder('euc-kr').decode(bytes); } catch (e2) { return new TextDecoder('utf-8').decode(bytes); } }
+      } catch (e3) { return ''; }
+    }
+    function xlFile(files, path) {
+      /* ZIP 안 경로 — 역슬래시·앞 ./ · / · 대소문자 차이를 무시하고 찾습니다 */
+      if (!files || !path) return null;
+      const n = xlNormPath(xlDecodeUri(path));
+      if (files[n] != null) return files[n];
+      const lw = n.toLowerCase();
+      const keys = Object.keys(files);
+      for (let i = 0; i < keys.length; i++) {
+        if (xlNormPath(keys[i]).toLowerCase() === lw) return files[keys[i]];
+      }
+      return null;
+    }
+    function xlResolveSheetTargets(target) {
+      /* workbook.xml.rels Target — 'worksheets/sheet1.xml'(xl 기준 상대) · '../xl/worksheets/sheet1.xml' ·
+         '/xl/worksheets/sheet1.xml' · './worksheets/sheet3.xml' · 'xl\worksheets\sheet1.xml' · '%20' 인코딩 */
+      const raw = xlDecodeUri(String(target == null ? '' : target)).replace(/\\/g, '/').trim();
+      if (!raw) return [];
+      const build = function (base, t) {
+        const parts = [];
+        (base || []).concat(t.split('/')).forEach(function (seg) {
+          if (!seg || seg === '.') return;
+          if (seg === '..') { parts.pop(); return; }
+          parts.push(seg);
+        });
+        return parts.join('/');
+      };
+      const stripped = raw.replace(/^\/+/, '');
+      const cands = [];
+      if (raw.charAt(0) === '/') cands.push(build([], stripped));
+      else { cands.push(build(['xl'], stripped)); cands.push(build([], stripped)); }
+      return cands;
+    }
+    function xlSheetBytesByTarget(files, target) {
+      const cands = xlResolveSheetTargets(target);
+      for (let k = 0; k < cands.length; k++) { const b = xlFile(files, cands[k]); if (b) return b; }
+      /* 경로가 어긋났을 때 — ZIP 안 worksheets 폴더에서 파일 이름만 같으면 찾아 줍니다 */
+      const base = xlNormPath(xlDecodeUri(String(target == null ? '' : target))).split('/').pop().toLowerCase();
+      if (base) {
+        const keys = Object.keys(files);
+        for (let i = 0; i < keys.length; i++) {
+          const np = xlNormPath(keys[i]);
+          if (/worksheets\//i.test(np) && np.split('/').pop().toLowerCase() === base) return files[keys[i]];
+        }
+      }
+      return null;
+    }
+    function xlCleanXmlText(s) {
+      let t = String(s == null ? '' : s);
+      if (t.charCodeAt(0) === 0xFEFF) t = t.slice(1);
+      /* 문자열로 이미 디코딩했으니 선언 인코딩은 UTF-8 로 — 파서가 EUC-KR·UTF-16 선언을 거부하지 않게 */
+      t = t.replace(/^(\s*<\?xml[^>]*?encoding\s*=\s*["'])[^"']+(["'])/i, '$1UTF-8$2');
+      /* XML 1.0 에서 못 쓰는 제어문자(0x00~0x08, 0x0B, 0x0C, 0x0E~0x1F) — 붙여넣은 글자에 섞이면 parsererror */
+      t = t.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+      return t;
+    }
+    function xlDecodeXml(bytes) {
+      /* UTF-8/UTF-16 BOM · encoding="euc-kr" 선언 · XML 1.0 금지 제어문자(\x0B 등)까지 정리 */
+      const b = bytes || new Uint8Array(0);
+      if (b.length >= 2 && b[0] === 0xFF && b[1] === 0xFE) {
+        try { return xlCleanXmlText(new TextDecoder('utf-16le').decode(b.subarray(2))); } catch (e) {}
+      }
+      if (b.length >= 2 && b[0] === 0xFE && b[1] === 0xFF) {
+        try { return xlCleanXmlText(new TextDecoder('utf-16be').decode(b.subarray(2))); } catch (e2) {}
+      }
+      let enc = '';
+      try { enc = (/<\?xml[^>]*encoding\s*=\s*["']([^"']+)["']/i.exec(new TextDecoder('utf-8').decode(b.subarray(0, 200))) || [])[1] || ''; } catch (e3) {}
+      let s = '';
+      if (enc && /euc-?kr|ks_?c_?5601|cp949|uhc/i.test(enc)) {
+        try { s = new TextDecoder('euc-kr').decode(b); } catch (e4) {}
+      }
+      if (!s) {
+        try { s = new TextDecoder('utf-8', { fatal: true }).decode(b); }
+        catch (e5) { try { s = new TextDecoder('euc-kr').decode(b); } catch (e6) { s = new TextDecoder('utf-8').decode(b); } }
+      }
+      return xlCleanXmlText(s);
+    }
+    function xlXmlDoc(bytes, diag) {
+      if (!bytes) return null;
+      const text = xlDecodeXml(bytes);
+      let doc = null;
+      try { doc = new DOMParser().parseFromString(text, 'application/xml'); }
+      catch (e) { if (diag && !diag.xmlErr) diag.xmlErr = 'parse:' + String((e && e.message) || 'fail').slice(0, 40); return null; }
+      if (!doc) { if (diag && !diag.xmlErr) diag.xmlErr = 'empty'; return null; }
+      try {
+        const peEls = doc.getElementsByTagName('parsererror');
+        const pe = (peEls && peEls.length) ? peEls[0] : ((doc.documentElement && xlLocalName(doc.documentElement) === 'parsererror') ? doc.documentElement : null);
+        if (pe && diag && !diag.xmlErr) {
+          const msg = String(pe.textContent || 'parsererror').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50);
+          diag.xmlErr = msg || 'parsererror';
+        }
+      } catch (e2) {}
+      return doc;
+    }
+    function xlXmlText(el) {
+      /* <x:t> 처럼 접두어가 붙어도 읽고, <rPh>(발음 주석) 안의 <t> 는 뺍니다 */
+      if (!el) return '';
+      if (xlLocalName(el) === 't') return String(el.textContent || '');
+      const ts = xlEls(el, 't');
+      let s = '';
+      for (let i = 0; i < ts.length; i++) {
+        let p = ts[i].parentNode, ruby = false;
+        while (p && p !== el) {
+          if (xlLocalName(p) === 'rph') { ruby = true; break; }
+          p = p.parentNode;
+        }
+        if (!ruby) s += (ts[i].textContent || '');
+      }
+      return s;
+    }
+    function xlSharedStrings(bytes, diag) {
+      const out = [];
+      if (!bytes) return out;
+      const doc = xlXmlDoc(bytes, diag);
+      if (!doc) return out;
+      const items = xlEls(doc, 'si');
+      for (let i = 0; i < items.length; i++) out.push(xlXmlText(items[i]));
+      return out;
+    }
+    function xlFindSharedStrings(files, diag) {
+      let b = xlFile(files, 'xl/sharedStrings.xml');
+      if (b) return b;
+      /* rels 에 sharedStrings 관계가 다른 경로로 적혀 있을 때 */
+      const rb = xlFile(files, 'xl/_rels/workbook.xml.rels');
+      if (!rb) return null;
+      try {
+        const rd = xlXmlDoc(rb, diag);
+        const rs = xlEls(rd, 'Relationship');
+        for (let i = 0; i < rs.length; i++) {
+          if (!/sharedStrings$/i.test(xlAttr(rs[i], 'Type') || '')) continue;
+          const cands = xlResolveSheetTargets(xlAttr(rs[i], 'Target'));
+          for (let k = 0; k < cands.length; k++) { b = xlFile(files, cands[k]); if (b) return b; }
+        }
+      } catch (e) {}
+      return null;
+    }
+    function xlWorkbookSheetsFromFiles(files, shared, opts, diag) {
+      const out = [];
+      try {
+        const wbBytes = xlFile(files, 'xl/workbook.xml');
+        const relsBytes = xlFile(files, 'xl/_rels/workbook.xml.rels');
+        const wb = wbBytes ? xlXmlDoc(wbBytes, diag) : null;
+        const rels = relsBytes ? xlXmlDoc(relsBytes, diag) : null;
+        const relMap = {};
+        if (rels) {
+          const rs = xlEls(rels, 'Relationship');
+          for (let i = 0; i < rs.length; i++) {
+            const id = xlAttr(rs[i], 'Id');
+            if (!id) continue;
+            relMap[id] = { target: xlAttr(rs[i], 'Target'), type: xlAttr(rs[i], 'Type') || '' };
+          }
+        }
+        if (wb) {
+          const shs = xlEls(wb, 'sheet');
+          if (diag && shs.length) diag.wbOk = true;
+          for (let i = 0; i < shs.length; i++) {
+            const shName = xlAttr(shs[i], 'name') || ('시트' + (i + 1));
+            let rid = '';
+            try {
+              rid = (shs[i].getAttributeNS ? shs[i].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') : '') || '';
+            } catch (e1) {}
+            if (!rid) rid = xlAttr(shs[i], 'id') || xlAttr(shs[i], 'r:id');
+            const rel = relMap[rid] || {};
+            const bytes = rel.target ? xlSheetBytesByTarget(files, rel.target) : null;
+            if (!bytes) continue;
+            let grid = [];
+            try { grid = xlSheetGrid(bytes, shared, opts, diag); }
+            catch (e2) { if (diag && !diag.wbErr) diag.wbErr = 'sheet:' + String((e2 && e2.message) || e2).replace(/\s+/g, ' ').slice(0, 40); }
+            out.push({ name: shName, grid: grid });
+          }
+          /* <sheet> 는 있는데 rels Target 경로로 하나도 못 찾았을 때 — rels 의 worksheet 관계를 차례로 */
+          if (!out.length) {
+            Object.keys(relMap).forEach(function (k) {
+              const r = relMap[k];
+              if (!/worksheet$/i.test(String(r.type || ''))) return;
+              const b = xlSheetBytesByTarget(files, r.target);
+              if (!b) return;
+              let g = [];
+              try { g = xlSheetGrid(b, shared, opts, diag); } catch (e3) {}
+              out.push({ name: '시트' + (out.length + 1), grid: g });
+            });
+          }
+        }
+      } catch (e) {
+        /* Patch 1.0.92 · 예전에는 이 catch 가 원인을 삼켰습니다 — 원인 태그만 남깁니다(셀 내용 없음) */
+        if (diag && !diag.wbErr) diag.wbErr = 'wb:' + String((e && e.message) || e).replace(/\s+/g, ' ').slice(0, 40);
+      }
+      if (!out.length) {
+        /* workbook.xml 이 없거나 깨졌을 때 — ZIP 안 worksheets/*.xml 을 이름순(숫자 있으면 숫자순)으로 */
+        const names = Object.keys(files).filter(function (n) {
+          const np = xlNormPath(n);
+          return /^(?:xl\/)?worksheets\/[^\/]+\.xml$/i.test(np);
+        }).sort(function (a, b) {
+          const fa = xlNormPath(a).split('/').pop(), fb = xlNormPath(b).split('/').pop();
+          const ma = /(\d+)(?=\.xml$)/i.exec(fa), mb = /(\d+)(?=\.xml$)/i.exec(fb);
+          if (ma && mb) return parseInt(ma[1], 10) - parseInt(mb[1], 10);
+          if (ma) return -1;
+          if (mb) return 1;
+          return fa.localeCompare(fb);
+        });
+        names.forEach(function (n) {
+          let grid = [];
+          try { grid = xlSheetGrid(files[n], shared, opts, diag); } catch (e4) {}
+          out.push({ name: xlNormPath(n).split('/').pop().replace(/\.xml$/i, ''), grid: grid });
+        });
+      }
+      return out;
+    }
     function xlParseXlsxSheets(buf) {
       if (typeof DecompressionStream === 'undefined') {
         return Promise.reject(new Error('이 브라우저에서는 엑셀 파일을 열 수 없어요. 엑셀에서 CSV로 저장해 불러와 주세요'));
       }
       return xlUnzip(new Uint8Array(buf)).then(function (files) {
-        const shared = files['xl/sharedStrings.xml'] ? xlSharedStrings(files['xl/sharedStrings.xml']) : [];
-        const out = [];
-        const seen = {};
-        try {
-          const wb = files['xl/workbook.xml'] ? xlXmlDoc(files['xl/workbook.xml']) : null;
-          const rels = files['xl/_rels/workbook.xml.rels'] ? xlXmlDoc(files['xl/_rels/workbook.xml.rels']) : null;
-          const relMap = {};
-          if (rels) {
-            const rs = rels.getElementsByTagName('Relationship');
-            for (let i = 0; i < rs.length; i++) relMap[rs[i].getAttribute('Id')] = rs[i].getAttribute('Target');
-          }
-          if (wb) {
-            const shs = wb.getElementsByTagName('sheet');
-            for (let i = 0; i < shs.length; i++) {
-              const shName = shs[i].getAttribute('name') || ('시트' + (i + 1));
-              const rid = shs[i].getAttribute('r:id') || shs[i].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || '';
-              let target = relMap[rid] || '';
-              if (target) {
-                target = target.replace(/^\/+/, '');
-                if (target.indexOf('xl/') !== 0) target = 'xl/' + target;
-                target = target.replace(/\/\.\//g, '/');
-              }
-              if (target && files[target] && !seen[target]) {
-                seen[target] = 1;
-                out.push({ name: shName, grid: xlSheetGrid(files[target], shared) });
-              }
-            }
-          }
-        } catch (e) {}
+        const diag = xlDiag();
+        diag.entries = Object.keys(files).length;
+        if (files.__zipErr && !diag.wbErr) diag.wbErr = 'zip:' + String(files.__zipErr).replace(/\s+/g, ' ').slice(0, 40);
+        const sstBytes = xlFindSharedStrings(files, diag);
+        const shared = sstBytes ? xlSharedStrings(sstBytes, diag) : [];
+        diag.shared = shared.length;
+        const out = xlWorkbookSheetsFromFiles(files, shared, null, diag);
+        diag.sheets = out.length;
         if (!out.length) {
-          const names = Object.keys(files).filter(function (n) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(n); })
-            .sort(function (a, b) {
-              const na = parseInt((a.match(/\d+/) || ['0'])[0], 10), nb = parseInt((b.match(/\d+/) || ['0'])[0], 10);
-              return na - nb;
-            });
-          names.forEach(function (n) { out.push({ name: n.split('/').pop().replace(/\.xml$/i, ''), grid: xlSheetGrid(files[n], shared) }); });
+          throw new Error('엑셀 안에서 시트를 찾지 못했습니다 (진단: 파일 항목 ' + diag.entries + '개 · wb: ' + (diag.wbOk ? 'OK' : '실패')
+            + ' · 문자열 ' + diag.shared + '개' + (diag.xmlErr ? (' · 오류: ' + diag.xmlErr) : '') + ')');
         }
-        if (!out.length) throw new Error('엑셀 안에서 시트를 찾지 못했습니다');
-        return { kind: 'xlsx', sheets: out };
+        return { kind: 'xlsx', sheets: out, diag: diag };
       });
     }
 
@@ -8266,14 +8516,11 @@
         return Promise.reject(new Error('이 브라우저에서는 엑셀 파일을 열 수 없어요. 엑셀에서 CSV로 저장해 불러와 주세요'));
       }
       return xlUnzip(new Uint8Array(buf)).then(function (files) {
-        const shared = files['xl/sharedStrings.xml'] ? xlSharedStrings(files['xl/sharedStrings.xml']) : [];
-        let sheet = 'xl/worksheets/sheet1.xml';
-        if (!files[sheet]) {
-          const cands = Object.keys(files).filter(function (n) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(n); }).sort();
-          if (!cands.length) throw new Error('엑셀 안에서 시트를 찾지 못했습니다');
-          sheet = cands[0];
-        }
-        return xlSheetGrid(files[sheet], shared);
+        const diag = xlDiag();
+        const shared = xlSharedStrings(xlFindSharedStrings(files, diag), diag);
+        const sheets = xlWorkbookSheetsFromFiles(files, shared, null, diag);
+        if (!sheets.length) throw new Error('엑셀 안에서 시트를 찾지 못했습니다');
+        return sheets[0].grid;
       });
     }
     function xlInflateRaw(bytes) {
@@ -8288,94 +8535,121 @@
         if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
       }
       if (eocd < 0) return Promise.reject(new Error('엑셀 파일이 아니거나 파일이 손상되었습니다'));
-      const count = dv.getUint16(eocd + 10, true);
+      let count = dv.getUint16(eocd + 10, true);
       let p = dv.getUint32(eocd + 16, true);
+      /* ZIP64 — 중앙 디렉터리 위치·개수가 32비트를 넘을 때 EOCD 앞의 ZIP64 locator 를 보고 다시 잡습니다 */
+      if (count === 0xFFFF || p === 0xFFFFFFFF) {
+        try {
+          for (let i = eocd - 20; i >= Math.max(0, eocd - 40); i--) {
+            if (dv.getUint32(i, true) === 0x07064b50) {
+              const z64 = Number(dv.getBigUint64 ? dv.getBigUint64(i + 8, true) : dv.getUint32(i + 8, true));
+              if (z64 + 56 <= bytes.length && dv.getUint32(z64, true) === 0x06064b50) {
+                count = Number(dv.getBigUint64 ? dv.getBigUint64(z64 + 32, true) : dv.getUint32(z64 + 32, true));
+                p = Number(dv.getBigUint64 ? dv.getBigUint64(z64 + 48, true) : dv.getUint32(z64 + 48, true));
+              }
+              break;
+            }
+          }
+        } catch (e0) {}
+      }
       const out = {};
-      const td = new TextDecoder('utf-8');
       const jobs = [];
+      let zipErr = '';
       for (let n = 0; n < count; n++) {
         if (p + 46 > bytes.length || dv.getUint32(p, true) !== 0x02014b50) break;
+        const flag = dv.getUint16(p + 8, true);
         const method = dv.getUint16(p + 10, true);
         const csize = dv.getUint32(p + 20, true);
         const nameLen = dv.getUint16(p + 28, true);
         const extraLen = dv.getUint16(p + 30, true);
         const cmtLen = dv.getUint16(p + 32, true);
         const lho = dv.getUint32(p + 42, true);
-        const name = td.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+        const name = xlZipName(bytes.subarray(p + 46, p + 46 + nameLen), !!(flag & 0x0800));
         p += 46 + nameLen + extraLen + cmtLen;
-        if (lho + 30 > bytes.length || dv.getUint32(lho, true) !== 0x04034b50) continue;
+        const norm = xlNormPath(name);
+        if (!norm) continue;
+        if (lho === 0xFFFFFFFF || lho + 30 > bytes.length || dv.getUint32(lho, true) !== 0x04034b50) { zipErr = zipErr || ('lho:' + norm); continue; }
+        if (csize === 0xFFFFFFFF) { zipErr = zipErr || ('csize:' + norm); continue; }
         const dataStart = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+        if (dataStart + csize > bytes.length) { zipErr = zipErr || ('size:' + norm); continue; }
         const comp = bytes.subarray(dataStart, dataStart + csize);
-        if (method === 0) out[name] = comp;
-        else if (method === 8) jobs.push({ name: name, comp: comp });
+        if (method === 0) out[norm] = comp;
+        else if (method === 8) jobs.push({ name: norm, comp: comp });
+        else { zipErr = zipErr || ('method' + method + ':' + norm); }
       }
       return Promise.all(jobs.map(function (j) {
-        return xlInflateRaw(j.comp).then(function (raw) { out[j.name] = raw; });
-      })).then(function () { return out; });
-    }
-    function xlXmlDoc(bytes) {
-      const text = new TextDecoder('utf-8').decode(bytes);
-      return new DOMParser().parseFromString(text, 'application/xml');
-    }
-    function xlXmlText(el) {
-      const ts = el.getElementsByTagName('t');
-      let s = '';
-      for (let i = 0; i < ts.length; i++) s += (ts[i].textContent || '');
-      return s;
-    }
-    function xlSharedStrings(bytes) {
-      const doc = xlXmlDoc(bytes);
-      const items = doc.getElementsByTagName('si');
-      const out = [];
-      for (let i = 0; i < items.length; i++) out.push(xlXmlText(items[i]));
-      return out;
+        return xlInflateRaw(j.comp).then(function (raw) { out[j.name] = raw; },
+          function (err) {
+            /* 한 항목이 풀리지 않아도 나머지는 살립니다 — 원인은 __zipErr 에만 남기고(셀 내용 없음) 진단에 넘김 */
+            out[j.name] = new Uint8Array(0);
+            zipErr = zipErr || ('inflate:' + j.name + (err && err.message ? (' ' + String(err.message).slice(0, 24)) : ''));
+          });
+      })).then(function () {
+        if (!Object.keys(out).length) throw new Error('엑셀 파일 안을 풀지 못했어요' + (zipErr ? (' (' + zipErr.slice(0, 40) + ')') : ''));
+        if (zipErr) { try { Object.defineProperty(out, '__zipErr', { value: zipErr, enumerable: false }); } catch (e) {} }
+        return out;
+      });
     }
     function xlColIndex(ref) {
-      const m = /^([A-Z]+)/.exec(String(ref || ''));
+      const m = /^([A-Z]+)/.exec(String(ref || '').toUpperCase());
       if (!m) return -1;
       let n = 0;
       for (let i = 0; i < m[1].length; i++) n = n * 26 + (m[1].charCodeAt(i) - 64);
       return n - 1;
     }
-    function xlSheetGrid(bytes, shared) {
-      const doc = xlXmlDoc(bytes);
-      const rowEls = doc.getElementsByTagName('row');
+    function xlSheetGrid(bytes, shared, opts, diag) {
+      const doc = xlXmlDoc(bytes, diag);
       const grid = [];
+      if (!doc) return grid;
+      const rowEls = xlEls(doc, 'row');
       for (let r = 0; r < rowEls.length; r++) {
-        const rAttr = rowEls[r].getAttribute('r');
+        const rAttr = xlAttr(rowEls[r], 'r');
         const ri = rAttr ? (parseInt(rAttr, 10) - 1) : r;
         if (!(ri >= 0)) continue;
         while (grid.length <= ri) grid.push([]);
         const row = grid[ri];
-        const cells = rowEls[r].getElementsByTagName('c');
+        const cells = xlEls(rowEls[r], 'c');
         let seqCol = 0;
         for (let c = 0; c < cells.length; c++) {
           const cell = cells[c];
-          const t = cell.getAttribute('t') || '';
+          const t = String(xlAttr(cell, 't') || '').trim().toLowerCase();
           let v = '';
-          if (t === 'inlineStr') {
-            v = xlXmlText(cell);
+          if (t === 'inlinestr') {
+            /* <c t="inlineStr"><is><t>…</t></is></c> — <r> 리치 텍스트·<rPh> 제외 포함 */
+            const isEl = xlEls(cell, 'is')[0] || null;
+            v = xlXmlText(isEl || cell);
+          } else if (t === 'e') {
+            v = ''; /* #REF! · #N/A 같은 오류값은 빈 칸으로 */
           } else {
-            const vEl = cell.getElementsByTagName('v')[0];
-            const raw = vEl ? (vEl.textContent || '') : '';
+            const vEl = xlEls(cell, 'v')[0];
+            let raw = vEl ? String(vEl.textContent == null ? '' : vEl.textContent) : '';
+            if (!vEl && (t === 's' || t === 'str' || t === '')) raw = xlXmlText(cell);
             if (t === 's') {
               const idx = parseInt(raw, 10);
-              v = (isFinite(idx) && shared[idx] != null) ? shared[idx] : '';
-            } else v = raw;
+              v = (isFinite(idx) && shared && shared[idx] != null) ? shared[idx] : '';
+            } else if (t === 'b') {
+              const bv = String(raw).trim().toLowerCase();
+              v = (bv === '1' || bv === 'true') ? 'TRUE' : ((bv === '0' || bv === 'false') ? 'FALSE' : '');
+            } else {
+              v = raw; /* 숫자·날짜(t 없음 · t="n") · t="str" 수식 결과 문자열 */
+            }
           }
-          const col = xlColIndex(cell.getAttribute('r'));
+          const col = xlColIndex(xlAttr(cell, 'r'));
           if (col >= 0) { row[col] = v; seqCol = col + 1; }
           else { row[seqCol] = v; seqCol++; }
         }
       }
-      /* Patch 1.0.91 · 병합된 셀(merges)을 펼칩니다 — 제목·머리글이 여러 칸에 걸쳐 있어도 열을 찾습니다 */
+      /* Patch 1.0.91 · 병합된 셀(merges)을 펼칩니다 — 제목·머리글이 여러 칸에 걸쳐 있어도 열을 찾습니다
+         (차량 시간표 불러오기는 opts.noMerge 로 예전 동작 그대로) */
       let mergeEls = [];
-      try {
-        mergeEls = doc.getElementsByTagName('mergeCell');
-        if (!mergeEls.length) mergeEls = doc.getElementsByTagName('mergeCells');
-      } catch (e) { mergeEls = []; }
+      if (!(opts && opts.noMerge)) {
+        try {
+          mergeEls = xlEls(doc, 'mergeCell');
+          if (!mergeEls.length) mergeEls = xlEls(doc, 'mergeCells');
+        } catch (e) { mergeEls = []; }
+      }
       for (let m = 0; m < mergeEls.length; m++) {
-        const ref = mergeEls[m].getAttribute ? (mergeEls[m].getAttribute('ref') || '') : '';
+        const ref = String(xlAttr(mergeEls[m], 'ref') || '').toUpperCase();
         const mm = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(ref);
         if (!mm) continue;
         const c1 = xlColIndex(mm[1]), r1 = parseInt(mm[2], 10) - 1, c2 = xlColIndex(mm[3]), r2 = parseInt(mm[4], 10) - 1;
@@ -8601,6 +8875,31 @@
       } catch (e) { hdr = null; rows = []; }
       return { name: String((sh && sh.name) || '시트'), grid: grid, hdr: hdr, rows: rows, guide: xlSheetIsGuide(sh && sh.name) };
     }
+    function xlGridHasText(grid) {
+      if (!grid || !grid.length) return false;
+      for (let r = 0; r < grid.length; r++) {
+        const row = grid[r] || [];
+        for (let c = 0; c < row.length; c++) {
+          if (String(row[c] == null ? '' : row[c]).replace(/\u00a0/g, ' ').trim()) return true;
+        }
+      }
+      return false;
+    }
+    function xlDiagLine(st) {
+      const d = st && st.diag;
+      if (!d) return '';
+      const sheets = st.sheets || [];
+      const s0 = sheets[0];
+      /* Patch 1.0.92 · 셀 글자·이름·번호는 절대 넣지 않습니다 — 개수와 오류 태그만 */
+      const firstRows = (s0 && s0.grid) ? s0.grid.length : 0;
+      const clean = function (x) { return String(x == null ? '' : x).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50); };
+      const errs = [];
+      if (d.wbErr) errs.push(clean(d.wbErr));
+      if (d.xmlErr) errs.push('xml ' + clean(d.xmlErr));
+      const errTxt = errs.length ? errs.join(' / ') : '없음';
+      return '<div class="xl-diag">(진단: 시트 ' + sheets.length + '개 · wb: ' + (d.wbOk ? 'OK' : '실패')
+        + ' · 문자열 ' + (d.shared || 0) + '개 · 첫 시트 ' + firstRows + '줄 · 오류: ' + esc(errTxt) + ')</div>';
+    }
     function xlBuildPreview(input, fileName) {
       /* 예전 호출(xlBuildPreview(2차원 배열, 이름))도 그대로 동작합니다 */
       let res = null;
@@ -8609,6 +8908,8 @@
       else if (input && Array.isArray(input.grid)) res = { kind: 'grid', sheets: [input] };
       if (!res || !res.sheets.length) return xlShowPreviewError('파일을 읽지 못했습니다');
       const sheets = res.sheets.map(xlAnalyzeSheet);
+      /* Patch 1.0.92 · 모든 시트에서 아무 글자도 못 읽었는지 (암호·형식 문제 안내용) */
+      const anyText = sheets.some(function (s) { return xlGridHasText(s && s.grid); });
       /* 기본 선택: 안내 시트는 빼고, 명단이 많고 연락처 열이 있는 시트 */
       let best = -1, bestScore = -1e9;
       sheets.forEach(function (s, i) {
@@ -8627,7 +8928,7 @@
       xlImportState = {
         file: String(fileName || ''), kind: res.kind || '',
         sheets: sheets, sel: best, manualMap: {}, showManual: false,
-        rows: [], ask: []
+        rows: [], ask: [], diag: res.diag || null, allEmpty: !anyText
       };
       xlApplySheetSel();
     }
@@ -8680,7 +8981,7 @@
       }
       st.rows = rows;
       st.ask = rows.length ? xlEvaluateRows(rows) : [];
-      if (sel !== '__all__' && !st.rows.length) st.showManual = true;
+      if (sel !== '__all__' && !st.rows.length && !st.allEmpty) st.showManual = true;
       xlRenderPreview();
     }
     function xlOnSheetSelect(val) {
@@ -8830,10 +9131,14 @@
       const candCount = st.sheets.filter(function (s) { return !s.guide && s.rows && s.rows.length; }).length;
       const titleName = isAll ? ('모든 명단 시트 합치기 (' + candCount + '개 시트)') : (curSheet ? curSheet.name : '');
 
-      if (!isAll && curSheet && !rows.length) {
+      if (st.allEmpty) {
+        html += '<div class="xl-err xl-err-soft">⚠️ 이 엑셀 파일의 시트 ' + st.sheets.length + '개에서 <b>아무 내용도</b> 읽지 못했어요. 파일에 암호가 걸려 있거나 알기 어려운 형식으로 저장됐을 수 있어요. 엑셀·한셀에서 <b>[다른 이름으로 저장 → .xlsx]</b> 또는 <b>.csv</b>로 다시 저장해서 올려 주세요.</div>';
+      } else if (!isAll && curSheet && !rows.length) {
         html += '<div class="xl-err xl-err-soft">⚠️ 이 시트에서 <b>이름 열</b>을 자동으로 찾지 못했어요. 아래 <b>✏️ 열 직접 고르기</b>에서 이름 열을 골라 주세요.</div>';
       }
-      if (!isAll && curSheet && (st.showManual || !rows.length)) {
+      /* Patch 1.0.92 · 모든 시트에서 명단 후보가 0일 때만 — 셀 글자 없이 개수·오류 태그만 한 줄 진단 */
+      if (!candCount) html += xlDiagLine(st);
+      if (!isAll && curSheet && !st.allEmpty && (st.showManual || !rows.length)) {
         html += xlManualHtml(st, curSheet);
       }
       if (!isAll && curSheet && rows.length && !st.showManual) {
