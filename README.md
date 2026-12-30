@@ -929,3 +929,20 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - 변경: `index.html` `Patch 1.0.130 🔄` · `sw.js` `tkpro-v132` (입구·관리자·홈트는 변경 없음).
 - **검증** (`verify_v1092_10130.py` — mocked Firebase · 실제 DB 쓰기 0 · 390×844 · `local`/`live`): **local 65/65** · **live 67/67**(HTTP 200·MD5 6건 + 앱 61건). 도장용: 접두어 xlsx → 2학년 5명/3학년 4명/유급순서 안내 시트 · 18개 빈 시트 → 진단 한 줄 · BOM·`\x0B` xlsx → 박보미 1명 · 기존 다중 시트·합치기·`.hwpx`·`.hwp`·열 직접 고르기 회귀 전부 통과. 요약 `downloads/tk_sales_v1092_local_check.txt` · `downloads/tk_sales_v1092_live_check.txt`.
 - **라이브**: https://taekwoncheck-pro.pages.dev/ · https://djawodnjs123456-crypto.github.io/--pro/ · 커밋 `c916dcb` · 라이브 HTTP 200 · MD5 일치(CF·GH·로컬): `index.html` `ee79727cca02ae29e57dd7fc99c74453` (1,342,710B) · `sw.js` `c657d091e1336677b7d4f2b3d6631793` (9,621B).
+
+
+---
+
+## 📜 미리보기 전체 내부 스크롤 · 실수로 창 닫힘 방지 · 반별 회비 설정 정리 (Patch 1.0.131 · sw tkpro-v133)
+
+- 판매용 `Patch 1.0.93`과 같은 수정을 도장용 앱에도 넣었습니다.
+- **미리보기 전체 스크롤** — 스마트 명단 업로더 미리보기가 6명만 자르고 `외 130명 더 있습니다`를 보여 주던 것을, 모든 줄을 `.xl-pv-wrap` 상자 안에서 위아래로 스크롤(`max-height: 290px; overflow-y: auto; overflow-x: auto; -webkit-overflow-scrolling: touch`)해 보여 줍니다. `thead th`는 `position: sticky; top: 0` + 불투명 배경으로 열 이름 고정. `확인하고 불러오기 (136명)` · `취소` 버튼은 상자 밖 바로 아래 그대로(390·1280에서 스크롤 전후 위치 0px 변화).
+- **실수로 창 닫힘 방지** — `명단 불러오기 완료!` · `지금 설정하기` · `먼저 우리 도장 반부터 설정해야 해요!` · `반별 회비 설정` 창은 바깥 클릭·ESC로 닫히지 않음(`openModal(html, {lockBackdrop:true})` → `tkModalBackdropTap()`, "아래 버튼을 눌러서 닫아 주세요" 안내만). 닫기는 `닫기`·`나중에 하기`·`취소`·`저장`·`✕` 또는 뒤로가기(popstate). 잠금 없는 일반 창은 예전처럼 바깥 클릭으로 닫힘.
+- **반별 회비 설정 → 지금 설정하기 복귀** — 명단 불러오기 `지금 설정하기` 흐름에서 `반별 회비 설정`을 닫거나 저장하면(뒤로가기로 닫아도) 남은 설정(띠·줄넘기 급수 등)을 `지금 설정하기` 창으로 다시 보여 주고, 다 채웠으면 `설정을 모두 마쳤어요!` 토스트. 월 회비 화면으로 끌고 가지 않음.
+- **보던 화면 그대로** — `newStudentGoClassSettings()`가 화면을 월 회비로 옮기지 않고 지금 화면 위에 창만 띄웁니다. 저장해도 `refreshAfterPlanEdit()`로 보던 화면(요일·반 설정 허브 · 수련생 등록 · 반 배정 · 월 회비 탭 · 도복·용품비 탭)만 다시 그리고 그 자리에 남습니다(도복·용품비 저장이 월 회비 내용으로 덮이던 문제도 수정).
+- **새 반 줄 빈 칸 + 예시** — `+ 반 추가` 새 줄은 `반 이름`·`주 일수`·`월 회비` 모두 `value=""`, 회색 placeholder `예: 2일반`·`예: 5`·`예: 180000`. 기존 5개 반(태권도 5일반·3일반, 줄넘기 5·3·2일반) 값은 그대로 채워짐.
+- **빈 칸 저장 막기** — `저장`을 누르면 한 칸이라도 적은 줄의 빈 칸에 빨간 테두리(`#dc2626`) + 빨간 글씨 `아직 여기 칸이 비워져 있어요! 값을 입력한 뒤 저장해 주세요.` + 첫 빈 칸으로 포커스. 글자를 적으면 그 칸 빨간 표시가 바로 지워지고, 다 채우면 안내도 사라짐. 통째로 빈 줄은 무시하고 저장, `월 회비 0` 직접 입력은 허용. 주 일수 1~7·같은 이름 기존 안내는 그대로.
+- 그대로 유지 — 스마트 명단 업로더 파서·병합·동명이인·`.hwpx`·열 직접 고르기·1.0.87 3버튼 허브·`popstate` 가드·`D-3`.
+- 변경: `index.html` `Patch 1.0.131 🔄` · `sw.js` `tkpro-v133` (입구·관리자·홈트는 변경 없음).
+- **검증** (`verify_v1093_10131.py` — mocked Firebase · 실제 DB 쓰기 0 · `local`/`live`): **local 123/123**(판매용+도장용) · **live 86/86**. 도장용: 136명 `.xlsx` 미리보기 tr=136 · `외 N명` 없음 · 상자 290px · sticky thead · 확인/취소 위치 그대로 · 확인하고 불러오기 136명 늘어남(기존 20명+136=156명). 창 잠금·복귀(저장/취소/뒤로가기)·보던 화면(허브·수련생·반 배정·월 회비·도복·용품비) 모두 판매용과 동일하게 통과. 기존 5개 반 유지 · 빈 월 회비만 빈 줄 막힘 · 주 일수 9 안내 · 0원 입력 저장. 요약 `downloads/tk_sales_v1093_local_check.txt` · `downloads/tk_sales_v1093_live_check.txt`.
+- **라이브**: https://taekwoncheck-pro.pages.dev/ · https://djawodnjs123456-crypto.github.io/--pro/ · 커밋 `81cf64d` · 라이브 HTTP 200 · MD5 일치(CF·GH·로컬): `index.html` `bf74b01c8934941c7fb1a4940e6f3203` (1,352,757B) · `sw.js` `7382474d3deadcb01e4828316505feab` (9,621B).
