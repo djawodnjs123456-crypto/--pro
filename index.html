@@ -3110,6 +3110,52 @@
     .ri-miss-acts .ri-miss-bulk { width: 100%; padding: 13px 8px; font-size: 14px; font-weight: 900; letter-spacing: -0.3px; }
     .ri-miss-acts .ri-miss-direct { width: 100%; padding: 11px 8px; font-size: 13.5px; font-weight: 800; }
     .ri-miss-later { width: 100%; background: none; border: 0; padding: 9px 4px 2px; font-family: inherit; font-size: 12.5px; font-weight: 800; color: #64748b; cursor: pointer; letter-spacing: -0.2px; }
+    /* ===== Patch 1.0.87 · 띠 설정 큰 버튼 허브 · 색깔띠 네모칸→화살표 · 보호자 연락처 마무리 · [+ 요일·반 추가] ===== */
+    .tkb-hub-root { gap: 10px; }
+    .tkb-hub-lead { padding: 2px 0; text-align: center; font-size: 13px; font-weight: 800; color: #475569; letter-spacing: -0.3px; line-height: 1.4; word-break: keep-all; }
+    .tkb-hub-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 74px; padding: 13px 13px; border: 1.8px solid #bfdbfe; border-radius: 18px; background: #ffffff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08); text-align: left; cursor: pointer; font-family: inherit; box-sizing: border-box; }
+    .tkb-hub-btn:active { transform: translateY(1px); background: #eff6ff; }
+    .tkb-hub-ico { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px; background: #eff6ff; border: 1.5px solid #bfdbfe; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; }
+    .tkb-hub-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+    .tkb-hub-label { font-size: 15.5px; font-weight: 900; color: #0f172a; letter-spacing: -0.45px; line-height: 1.3; word-break: keep-all; }
+    .tkb-hub-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 10.5px; font-weight: 900; letter-spacing: -0.2px; white-space: nowrap; }
+    .tkb-hub-badge.done { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .tkb-hub-badge.todo { background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; }
+    .tkb-hub-chev { flex: 0 0 auto; font-size: 18px; font-weight: 900; color: #94a3b8; line-height: 1; }
+    .tkb-bbelt-boxes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 3px; margin-top: 9px; }
+    .tkb-belt-item { display: inline-flex; align-items: center; gap: 1px; min-height: 40px; padding: 2px 3px 2px 5px; border-radius: 11px; background: #ffffff; border: 1.6px solid #93c5fd; box-shadow: 0 2px 5px rgba(37, 99, 235, 0.08); box-sizing: border-box; }
+    .tkb-belt-item input { height: 34px; min-width: 22px; padding: 0 2px; border: 0; outline: none; background: transparent; text-align: center; font-family: inherit; font-size: 15px; font-weight: 900; color: #0f172a; letter-spacing: -0.4px; box-sizing: border-box; }
+    .tkb-belt-item input::placeholder { color: #cbd5e1; font-weight: 700; }
+    .tkb-belt-x { flex: 0 0 auto; width: 24px; height: 24px; padding: 0; border: none; border-radius: 8px; background: #fff1f2; color: #dc2626; font-size: 13px; font-weight: 900; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .tkb-belt-arrow { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 34px; font-size: 14px; font-weight: 900; color: #3b82f6; line-height: 1; }
+    .tkb-belt-unit { display: inline-flex; align-items: center; gap: 3px; }
+    .tkb-belt-add { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-height: 40px; padding: 0 12px; border-radius: 11px; border: 1.6px dashed #60a5fa; background: #eff6ff; color: #1d4ed8; font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; cursor: pointer; box-sizing: border-box; }
+    .tkb-belt-add:active { transform: translateY(1px); background: #dbeafe; }
+    .ri-phone-box { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; margin: 0 0 10px; padding: 12px 12px 11px; border-radius: 14px; border: 2px solid #fb923c; background: #fff7ed; text-align: left; cursor: pointer; font-family: inherit; box-sizing: border-box; }
+    .ri-phone-box:active { transform: translateY(1px); background: #ffedd5; }
+    .ri-phone-t { font-size: 15px; font-weight: 900; color: #c2410c; letter-spacing: -0.4px; line-height: 1.35; word-break: keep-all; }
+    .ri-phone-s { font-size: 12px; font-weight: 800; color: #9a3412; letter-spacing: -0.25px; line-height: 1.4; word-break: keep-all; }
+    .ri-phone-tip { font-size: 11.5px; font-weight: 700; color: #b45309; letter-spacing: -0.2px; line-height: 1.4; word-break: keep-all; }
+    .ri-phone-go { align-self: flex-end; margin-top: 2px; font-size: 12px; font-weight: 900; color: #c2410c; letter-spacing: -0.2px; }
+    .tpf-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .tpf-top .small-btn { flex: 0 0 auto; }
+    .tpf-top-hint { font-size: 11.5px; font-weight: 800; color: #64748b; letter-spacing: -0.25px; }
+    .tpf-list { display: flex; flex-direction: column; gap: 7px; }
+    .tpf-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; border: 1.5px solid #dbe6f3; background: #f8fbff; }
+    .tpf-nm { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 900; color: #0f172a; letter-spacing: -0.35px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tpf-gr { font-size: 11.5px; font-weight: 800; color: #64748b; }
+    .tpf-in { flex: 0 0 132px; width: 132px; height: 38px; padding: 0 9px; border-radius: 10px; border: 1.6px solid #93c5fd; background: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; color: #0f172a; letter-spacing: -0.2px; outline: none; box-sizing: border-box; }
+    .tpf-in:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .tkb-gtab.tka-ctab-add { border-style: dashed; border-color: #60a5fa; background: #eff6ff; color: #1d4ed8; }
+    .tkb-gtab.tka-ctab-add:active { transform: translateY(1px); background: #dbeafe; }
+    .xl-multi-guide { margin: 0 0 9px; padding: 8px 10px; border-radius: 10px; background: #eff6ff; border: 1.5px solid #bfdbfe; font-size: 11.8px; font-weight: 800; color: #1e3a8a; letter-spacing: -0.25px; line-height: 1.5; word-break: keep-all; }
+    @media (max-width: 380px) {
+      .tkb-hub-btn { min-height: 68px; padding: 12px 11px; gap: 8px; }
+      .tkb-hub-ico { width: 38px; height: 38px; font-size: 19px; border-radius: 12px; }
+      .tkb-hub-label { font-size: 14.5px; }
+      .tpf-in { flex-basis: 116px; width: 116px; font-size: 12.5px; }
+      .tpf-row { padding: 7px 8px; gap: 6px; }
+    }
     /* Patch 1.0.86 · 이름만 적어 주세요 — 메모장 textarea 입력 (반·띠·급수 배정 공통) */
     .tkb-memo { display: flex; flex-direction: column; gap: 6px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 13px; padding: 9px 9px 8px; }
     .tkb-memo-title { font-size: 13px; font-weight: 900; color: #1d4ed8; letter-spacing: -0.3px; }
@@ -4651,7 +4697,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.126 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.127 🔄</span>
           </div>
         </div>
       </div>
@@ -5538,6 +5584,7 @@
       screen: 'setup',          /* 'setup' | 'assign' */
       setupMode: false,         /* ⚙️ 순서로 들어온 편집인지 */
       setupReturnTab: 'belt',
+      setupSub: '',             /* Patch 1.0.87 · 설정 서브 화면: '' 허브 · 'belt' 띠 순서 · 'rope' 급수 */
       draft: null,
       assignTab: 'belt',        /* 'belt' | 'rope' | 'promote' */
       assignLevelBelt: null,    /* null = 아직 안 고름(첫 급수) · '' = 미지정 */
@@ -5617,6 +5664,7 @@
     function tkbOnEnter() {
       tkbUi.setupMode = false;
       tkbUi.setupReturnTab = 'belt';
+      tkbUi.setupSub = '';
       tkbUi.selection = {};
       tkbUi.matchReveal = {};
       tkbUi.findInfo = null;
@@ -5653,9 +5701,31 @@
       tkbUi.setupMode = true;
       tkbUi.draft = tkbDraftFromConfig(beltConfig);
       tkbUi.screen = 'setup';
+      tkbUi.setupSub = '';
       renderBeltSection();
       const body = document.getElementById('drawerBody');
       if (body) body.scrollTop = 0;
+    }
+    /* Patch 1.0.87 · 다른 화면(등록 폼 드롭다운 · 명단 불러오기 안내)에서 띠/급수 설정 전용 서브 화면으로 바로 진입 */
+    function tkbOpenSetupSub(sub) {
+      if (activeCategory !== 'belt') {
+        switchCategory('belt');
+        if (activeCategory !== 'belt') return;
+      }
+      if (tkbUi.screen !== 'setup') {
+        tkbUi.setupReturnTab = (tkbUi.screen === 'assign') ? tkbUi.assignTab : 'belt';
+        tkbUi.setupMode = true;
+        tkbUi.draft = tkbDraftFromConfig(beltConfig);
+        tkbUi.screen = 'setup';
+      }
+      tkbUi.setupSub = (sub === 'rope') ? 'rope' : (sub === 'belt' ? 'belt' : '');
+      renderBeltSection();
+      const body = document.getElementById('drawerBody');
+      if (body) body.scrollTop = 0;
+      if (tkbUi.setupSub === 'belt') {
+        const el = document.getElementById('tkbBeltBox_0');
+        if (el && typeof el.focus === 'function') { try { el.focus(); } catch (e) {} }
+      }
     }
     function renderBeltSection() {
       const body = document.getElementById('drawerBody');
@@ -5664,7 +5734,8 @@
       const foot = document.getElementById('drawerFoot');
       if (tkbUi.screen === 'setup') {
         body.innerHTML = tkbSetupHtml();
-        if (foot) { foot.hidden = false; foot.innerHTML = tkbSetupFootHtml(); }
+        const sfh = tkbSetupFootHtml();
+        if (foot) { foot.hidden = !sfh; foot.innerHTML = sfh; }
       } else {
         body.innerHTML = tkbAssignHtml();
         if (foot) { foot.hidden = false; foot.innerHTML = tkbAssignFootHtml(); }
@@ -5681,6 +5752,7 @@
       const ropeSel = {};
       return {
         beltText: TKB_BELT_DEFAULT.join(', '),
+        beltBoxes: TKB_BELT_DEFAULT.slice(),
         ropeStages: [],
         ropeSel: ropeSel,
         ropeTab: '',
@@ -5707,6 +5779,7 @@
       const ropeRec = tkbDraftRopeFromConfig(cfg);
       return {
         beltText: (cfg.beltOrder || []).join(', '),
+        beltBoxes: (cfg.beltOrder || []).map(function (b) { return String(b == null ? '' : b); }),
         ropeStages: ropeRec.stages,
         ropeSel: ropeRec.sel,
         ropeTab: ropeRec.stages.length ? ropeRec.stages[0].id : '',
@@ -6289,34 +6362,157 @@
         pill.setAttribute('aria-pressed', on ? 'true' : 'false');
       }
     }
-    function tkbSetupHtml() {
-      const d = tkbUi.draft || tkbDefaultDraft();
-      return '<div class="tkb-root tkb-setup-root">'
-        + '<section class="tkb-card">'
+    /* Patch 1.0.87 · 설정 첫 화면 = 큰 버튼 3개만 있는 허브
+       · [📅 우리 도장 요일·반 설정하기] → 월 회비 반별 회비/요일 설정 모달
+       · [🥋 우리 도장 띠 순서 설정하기] → 색깔띠 순서(네모칸→화살표) + 품·단 급수 전용 서브 화면
+       · [🪢 우리 도장 급수 설정하기] → 줄넘기 급수 전용 서브 화면 */
+    function tkbHubBeltDone() {
+      return !!(beltConfig && beltConfig.configured && (((beltConfig.beltOrder || []).length) || ((beltConfig.poomRanks || []).length)));
+    }
+    function tkbHubRopeDone() {
+      return !!(beltConfig && beltConfig.configured && (beltConfig.ropeOrder || []).length);
+    }
+    function tkbHubClassDone() {
+      try { return (typeof tuitionHasUserPlans === 'function') ? tuitionHasUserPlans() : false; } catch (e) { return false; }
+    }
+    function tkbHubBtnHtml(id, ico, label, done, onclick) {
+      return '<button type="button" class="tkb-hub-btn" id="' + id + '" onclick="' + onclick + '">'
+        + '<span class="tkb-hub-ico" aria-hidden="true">' + ico + '</span>'
+        + '<span class="tkb-hub-txt"><span class="tkb-hub-label">' + label + '</span>'
+        + '<span class="tkb-hub-badge ' + (done ? 'done' : 'todo') + '">' + (done ? '설정 완료 ✓' : '아직 설정 안 됨') + '</span></span>'
+        + '<span class="tkb-hub-chev" aria-hidden="true">›</span>'
+        + '</button>';
+    }
+    function tkbSetupHubHtml() {
+      return '<div class="tkb-root tkb-setup-root tkb-hub-root" id="tkbSetupHub">'
+        + '<div class="tkb-hub-lead">무엇을 설정할까요? 버튼을 누르면 바로 그 설정만 열려요!</div>'
+        + tkbHubBtnHtml('tkbHubClassBtn', '📅', '우리 도장 요일·반 설정하기', tkbHubClassDone(), 'tkbHubGoClass()')
+        + tkbHubBtnHtml('tkbHubBeltBtn', '🥋', '우리 도장 띠 순서 설정하기', tkbHubBeltDone(), "tkbHubGoSub('belt')")
+        + tkbHubBtnHtml('tkbHubRopeBtn', '🪢', '우리 도장 급수 설정하기', tkbHubRopeDone(), "tkbHubGoSub('rope')")
+        + '</div>';
+    }
+    function tkbHubGoClass() {
+      if (typeof tkLockInstructorBlocked === 'function' && tkLockInstructorBlocked('fees')) { tkLockQuietGoHub(); return; }
+      tkbUi.setupSub = '';
+      if (typeof newStudentGoClassSettings === 'function') newStudentGoClassSettings();
+    }
+    function tkbHubGoSub(sub) {
+      tkbUi.setupSub = (sub === 'rope') ? 'rope' : 'belt';
+      renderBeltSection();
+      const body = document.getElementById('drawerBody');
+      if (body) body.scrollTop = 0;
+      if (tkbUi.setupSub === 'belt') {
+        const el = document.getElementById('tkbBeltBox_0');
+        if (el && typeof el.focus === 'function') { try { el.focus(); } catch (e) {} }
+      }
+    }
+    /* Patch 1.0.87 · 색깔띠 순서 — 네모칸(눌러서 바로 수정) → 화살표 → [+ 추가하기] · ×로 빼기 */
+    function tkbBeltBoxesOf(d) {
+      if (!Array.isArray(d.beltBoxes)) {
+        d.beltBoxes = (typeof tkbParseText === 'function') ? tkbParseText(d.beltText, 60) : [];
+      }
+      return d.beltBoxes;
+    }
+    function tkbSyncBeltText(d) {
+      d.beltText = tkbBeltBoxesOf(d).map(function (x) { return String(x == null ? '' : x).trim(); }).filter(Boolean).join(', ');
+    }
+    function tkbBeltBoxWidth(v) {
+      const n = Math.max(1, String(v == null ? '' : v).trim().length);
+      return Math.max(30, Math.min(96, 14 + n * 15)) + 'px';
+    }
+    function tkbBeltBoxesHtml(d) {
+      const boxes = tkbBeltBoxesOf(d);
+      let html = '';
+      boxes.forEach(function (v, i) {
+        const val = String(v == null ? '' : v);
+        /* Patch 1.0.87 · [띠 칸 →]을 한 덩어리(.tkb-belt-unit)로 묶어 줄바꿈이 칸 경계에서만 일어나게 */
+        html += '<span class="tkb-belt-unit">'
+          + '<span class="tkb-belt-item">'
+          + '<input class="tkb-belt-box" id="tkbBeltBox_' + i + '" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="띠" value="' + esc(val) + '" style="width:' + tkbBeltBoxWidth(val) + '" aria-label="' + (i + 1) + '번째 띠 이름" oninput="tkbBeltBoxInput(' + i + ', this.value)" />'
+          + '<button type="button" class="tkb-belt-x" onclick="tkbBeltBoxDelete(' + i + ')" aria-label="' + esc(val || ((i + 1) + '번째 띠')) + ' 칸 빼기">×</button>'
+          + '</span>'
+          + (i < boxes.length - 1 ? '<span class="tkb-belt-arrow" aria-hidden="true">→</span>' : '')
+          + '</span>';
+      });
+      html += '<button type="button" class="tkb-belt-add" id="tkbBeltAddBtn" onclick="tkbBeltBoxAdd()">+ 추가하기</button>';
+      return html;
+    }
+    function tkbRepaintBeltBoxes() {
+      const d = tkbUi.draft;
+      if (!d) return;
+      const w = document.getElementById('tkbBeltBoxes');
+      if (w) w.innerHTML = tkbBeltBoxesHtml(d);
+    }
+    function tkbBeltBoxInput(i, v) {
+      const d = tkbUi.draft;
+      if (!d) return;
+      const boxes = tkbBeltBoxesOf(d);
+      boxes[i] = String(v == null ? '' : v);
+      tkbSyncBeltText(d);
+      const el = document.getElementById('tkbBeltBox_' + i);
+      if (el) el.style.width = tkbBeltBoxWidth(boxes[i]);
+      const prev = document.getElementById('tkbBeltPreview');
+      if (prev) prev.innerHTML = tkbBeltPreviewHtml(d.beltText);
+    }
+    function tkbBeltBoxDelete(i) {
+      const d = tkbUi.draft;
+      if (!d) return;
+      const boxes = tkbBeltBoxesOf(d);
+      if (i < 0 || i >= boxes.length) return;
+      boxes.splice(i, 1);
+      tkbSyncBeltText(d);
+      tkbRepaintBeltBoxes();
+    }
+    function tkbBeltBoxAdd() {
+      const d = tkbUi.draft;
+      if (!d) return;
+      const boxes = tkbBeltBoxesOf(d);
+      if (boxes.length >= 60) { toast('띠는 60개까지 넣을 수 있어요'); return; }
+      boxes.push('');
+      tkbSyncBeltText(d);
+      tkbRepaintBeltBoxes();
+      const el = document.getElementById('tkbBeltBox_' + (boxes.length - 1));
+      if (el && typeof el.focus === 'function') { try { el.focus(); } catch (e) {} }
+    }
+    function tkbSetupBeltCardHtml(d) {
+      return '<section class="tkb-card" id="tkbBeltCard">'
         + '  <div class="tkb-cardh"><span class="tkb-step">1</span><span class="tkb-cardt">색깔띠 순서</span></div>'
-        + '  <div class="tkb-helper">쉼표(,)로 순서대로 적어 주세요 (5초면 끝!)</div>'
-        + '  <textarea id="tkbBeltInput" class="tkb-belt-input" rows="2" spellcheck="false" autocomplete="off" placeholder="예: 흰, 노, 초, 파1, 파2, 주1, 주2, 밤1, 밤2, 보1, 보2, 빨" oninput="tkbSetupBeltInput(this.value)">' + esc(d.beltText) + '</textarea>'
-        + '  <div class="tkb-prev-lbl">이렇게 순서가 잡혀요</div>'
-        + '  <div class="tkb-prev-wrap" id="tkbBeltPreview">' + tkbBeltPreviewHtml(d.beltText) + '</div>'
-        + '</section>'
-        + '<section class="tkb-card" id="tkbPoomCard">'
+        + '  <div class="tkb-ques">도장에서 사용하는 띠 순서를 적어 주세요!</div>'
+        + '  <div class="tkb-ques-sub">네모칸을 누르면 바로 고쳐지고, ×로 빼고, [+ 추가하기]로 더 넣어요.</div>'
+        + '  <div class="tkb-bbelt-boxes" id="tkbBeltBoxes">' + tkbBeltBoxesHtml(d) + '</div>'
+        + '</section>';
+    }
+    function tkbSetupPoomCardHtml(d) {
+      return '<section class="tkb-card" id="tkbPoomCard">'
         + '  <div class="tkb-cardh"><span class="tkb-step">2</span><span class="tkb-cardt">품·단 급수</span><span class="tkb-grow"></span>'
         + '  <button type="button" class="tkb-none-pill' + (tkbDraftPoomRanks(d).length ? '' : ' on') + '" id="tkbPoomNonePill" aria-pressed="' + (tkbDraftPoomRanks(d).length ? 'false' : 'true') + '" onclick="tkbPoomSetNone()">안 써요</button></div>'
         + '  <div class="tkb-ques">우리 도장은 품 안에 몇 급부터 쓰시나요?</div>'
         + '  <div class="tkb-ques-sub">품·단 탭을 누르고, 쓸 급수만 고르세요!</div>'
         + '  <div id="tkbPoomWrap">' + tkbPoomUiHtml(d) + '</div>'
-        + '</section>'
-        + '<section class="tkb-card" id="tkbRopeCard">'
-        + '  <div class="tkb-cardh"><span class="tkb-step">3</span><span class="tkb-cardt">줄넘기 급수</span><span class="tkb-grow"></span>'
+        + '</section>';
+    }
+    function tkbSetupRopeCardHtml(d) {
+      return '<section class="tkb-card" id="tkbRopeCard">'
+        + '  <div class="tkb-cardh"><span class="tkb-step">1</span><span class="tkb-cardt">줄넘기 급수</span><span class="tkb-grow"></span>'
         + '  <button type="button" class="tkb-none-pill' + (tkbDraftRopeRanks(d).length ? '' : ' on') + '" id="tkbRopeNonePill" aria-pressed="' + (tkbDraftRopeRanks(d).length ? 'false' : 'true') + '" onclick="tkbRopeToggleNone()">안 써요</button></div>'
         + '  <div class="tkb-ques">우리 도장 줄넘기 단계는 어떻게 되나요?</div>'
         + '  <div class="tkb-ques-sub">큰 단계를 누르고, 쓸 급수만 고르세요!</div>'
         + '  <div id="tkbRopeWrap">' + tkbRopeUiHtml(d) + '</div>'
-        + '</section>'
-        + '</div>';
+        + '</section>';
+    }
+    function tkbSetupHtml() {
+      const d = tkbUi.draft || tkbDefaultDraft();
+      if (tkbUi.setupSub === 'belt') {
+        return '<div class="tkb-root tkb-setup-root" id="tkbSetupBeltSub">' + tkbSetupBeltCardHtml(d) + tkbSetupPoomCardHtml(d) + '</div>';
+      }
+      if (tkbUi.setupSub === 'rope') {
+        return '<div class="tkb-root tkb-setup-root" id="tkbSetupRopeSub">' + tkbSetupRopeCardHtml(d) + '</div>';
+      }
+      return tkbSetupHubHtml();
     }
     function tkbSetupFootHtml() {
-      return '<button type="button" class="tkb-cta" id="tkbStartBtn" onclick="tkbSaveSetup()">이 순서로 시작하기</button>';
+      if (!tkbUi.setupSub) return '';
+      return '<button type="button" class="tkb-cta" id="tkbStartBtn" onclick="tkbSaveSetup()">저장하고 돌아가기</button>';
     }
     function tkbRepaintSetupBits() {
       const d = tkbUi.draft;
@@ -6335,6 +6531,7 @@
     function tkbSetupBeltInput(v) {
       if (!tkbUi.draft) tkbUi.draft = tkbDefaultDraft();
       tkbUi.draft.beltText = String(v == null ? '' : v);
+      tkbUi.draft.beltBoxes = tkbParseText(tkbUi.draft.beltText, 60);
       const prev = document.getElementById('tkbBeltPreview');
       if (prev) prev.innerHTML = tkbBeltPreviewHtml(tkbUi.draft.beltText);
     }
@@ -6509,9 +6706,9 @@
       const ropeOrder = tkbDraftRopeRanks(d);
       const ropeStages = (d.ropeStages || []).map(function (s) { return { id: s.id, name: s.name, start: Number(s.start) || 0 }; });
       const poomRanks = tkbDraftPoomRanks(d);
-      if (!beltOrder.length && !poomRanks.length) {
+      if (!beltOrder.length && !poomRanks.length && !ropeOrder.length) {
         toast('색깔띠 순서를 한 개 이상 적어 주세요');
-        const inp = document.getElementById('tkbBeltInput');
+        const inp = document.getElementById('tkbBeltBox_0') || document.getElementById('tkbBeltInput');
         if (inp) inp.focus();
         return;
       }
@@ -6521,22 +6718,10 @@
       writeJSON(TKB_CFG_KEY, cfg);
       try { refreshNewStudentBeltRope(); } catch (e) {}
       try { tkpNameTagSig = ''; } catch (e) {}   /* 띠 순서가 바뀌면 동명이인 A/B/C 순서를 다시 계산 */
-      const backTab = (tkbUi.setupMode && (tkbUi.setupReturnTab === 'promote' || tkbUi.setupReturnTab === 'rope')) ? tkbUi.setupReturnTab : 'belt';
-      tkbUi.screen = 'assign';
-      tkbUi.setupMode = false;
-      tkbUi.assignTab = backTab;
-      tkbUi.assignLevelBelt = null;
-      tkbUi.assignLevelRope = null;
-      tkbUi.selection = {};
-      tkbUi.matchReveal = {};
-      tkbUi.findInfo = null;
-      tkbUi.search = '';
-      tkbUi.listFilter = '';
-      tkbUi.gradeFilter = 'ALL';
-      tkbUi.stripScroll = 0;
-      tkbUi.promoteOverride = {};
-      tkbUi.promoteSplit = 'target';
-      if (backTab !== 'promote') tkbUi.onlyUnassigned = tkbUnassignedCount(backTab) > 0;
+      /* Patch 1.0.87 · [저장하고 돌아가기] → 큰 버튼 허브로 (배지가 '설정 완료 ✓'로 바뀜) */
+      tkbUi.screen = 'setup';
+      tkbUi.setupSub = '';
+      tkbUi.setupMode = true;
       renderBeltSection();
       const body = document.getElementById('drawerBody');
       if (body) body.scrollTop = 0;
@@ -6848,8 +7033,14 @@
     function tkbRepaintFootOnly() {
       const foot = document.getElementById('drawerFoot');
       if (!foot) return;
-      if (tkbUi.screen === 'setup') foot.innerHTML = tkbSetupFootHtml();
-      else foot.innerHTML = tkbAssignFootHtml();
+      if (tkbUi.screen === 'setup') {
+        const sfh = tkbSetupFootHtml();
+        foot.hidden = !sfh;
+        foot.innerHTML = sfh;
+      } else {
+        foot.hidden = false;
+        foot.innerHTML = tkbAssignFootHtml();
+      }
     }
     function tkbPaintFindInfo() {
       const w = document.getElementById('tkbFindInfoWrap');
@@ -7079,6 +7270,7 @@
           if (missing.length) msg += ' · 없는 이름 ' + missing.length + '개';
           if (hmTokens.length && !picked) msg += ' · 동명이인 ' + hmTokens.length + '명은 고르지 않았어요';
           toast(msg);
+          if (typeof rosterPhoneFinishAfterBulk === 'function') rosterPhoneFinishAfterBulk();
         } else if (missing.length) {
           toast('없는 이름: ' + missing.join(', '));
         }
@@ -7123,6 +7315,7 @@
       const nm = target ? ("'" + target + "'") : "'미지정'";
       const josa = target ? tkbRo(target) : '으로';
       toast('✅ ' + ids.length + '명을 ' + nm + josa + ' 배정했습니다');
+      if (typeof rosterPhoneFinishAfterBulk === 'function') rosterPhoneFinishAfterBulk();
     }
 
     /* ---------- 화면 ③ 원터치 승급 ---------- */
@@ -8008,6 +8201,24 @@
       if (d.length === 10 && d.indexOf('10') === 0) d = '0' + d;   /* 엑셀 숫자 칸은 맨 앞 0 이 사라져요 */
       return d;
     }
+    /* Patch 1.0.87 · 같은 이름 1명이면 새로 추가하지 않고 '비어 있던 칸'만 채워 합칩니다 */
+    function xlHasEmptyFieldFor(s, r) {
+      if (r.grade && !String(s.grade || '').trim()) return true;
+      if (r.belt && !String(s.belt || '').trim()) return true;
+      if (r.ropeLevel && !String(s.ropeLevel || '').trim()) return true;
+      if (r.pdigits && !String(s.phone || '').trim()) return true;
+      if (r.pin && !String(s.d4 || '').trim()) return true;
+      return false;
+    }
+    function xlAutoMergeInto(s, r) {
+      let changed = 0;
+      if (r.grade && !String(s.grade || '').trim()) { s.grade = r.grade; changed++; }
+      if (r.belt && !String(s.belt || '').trim()) { s.belt = r.belt; changed++; }
+      if (r.ropeLevel && !String(s.ropeLevel || '').trim()) { s.ropeLevel = r.ropeLevel; changed++; }
+      if (r.pdigits && !String(s.phone || '').trim()) { s.phone = ctFmtPhone(r.pdigits); changed++; }
+      if (r.pin && !String(s.d4 || '').trim()) { s.d4 = r.pin; changed++; }
+      return changed;
+    }
     function xlEvaluateRows(rows) {
       const byName = {};
       (Array.isArray(students) ? students : []).forEach(function (s) {
@@ -8035,6 +8246,15 @@
         if (same.length === 1) {                                          /* ① 전화번호가 같음 → 같은 사람 */
           r.state = 'merge'; r.targetId = same[0].id; seenFile[fk] = true; return;
         }
+        /* Patch 1.0.87 · 같은 이름이 기존에 딱 1명뿐이고 번호까지 서로 다르지 않으면
+           새로 만들지 않고 '비어 있던 칸'만 자동으로 채워 합칩니다 (출석부·연락처·띠표를 따로 여러 번 올리기) */
+        if (cands.length === 1) {
+          const ex1 = cands[0];
+          const exPhone = xlPhoneDigits(ex1.phone);
+          if (!(r.pdigits && exPhone && r.pdigits !== exPhone) && xlHasEmptyFieldFor(ex1, r)) {
+            r.state = 'automerge'; r.targetId = ex1.id; if (r.pdigits) seenFile[fk] = true; return;
+          }
+        }
         if (r.pdigits && !same.length && cands.every(function (s) { return xlPhoneDigits(s.phone) !== ''; })) {
           r.state = 'new';                                                /* ② 전화번호가 다름 → 다른 사람 (A/B/C) */
           seenFile[fk] = true; return;
@@ -8053,6 +8273,7 @@
 
     /* ---------- 미리보기 · 확인 ---------- */
     function xlRowStateLabel(r) {
+      if (r.state === 'automerge') return '빈 칸 자동 병합';
       if (r.state === 'merge') return '같은 사람 합치기';
       if (r.state === 'ask') return '확인 필요';
       if (r.state === 'dup') return '건너뜀';
@@ -8073,10 +8294,12 @@
       const rows = st.rows || [], ask = st.ask || [];
       const newN = rows.filter(function (r) { return r.state === 'new'; }).length;
       const mergeN = rows.filter(function (r) { return r.state === 'merge'; }).length;
+      const autoN = rows.filter(function (r) { return r.state === 'automerge'; }).length;
       const dupN = rows.filter(function (r) { return r.state === 'dup'; }).length;
       const askN = ask.length;
-      const canGo = (newN + mergeN + askN) > 0;
+      const canGo = (newN + mergeN + autoN + askN) > 0;
       let html = '<div class="xl-pv-head">총 <b>' + rows.length + '명</b> 읽음 <span>(새로 추가 <b>' + newN + '명</b>'
+        + (autoN ? ' / 빈 칸 자동 병합 ' + autoN + '명' : '')
         + (mergeN ? ' / 같은 사람 합치기 ' + mergeN + '명' : '')
         + (askN ? ' / <b class="xl-pv-ask">확인 필요 ' + askN + '명</b>' : '')
         + (dupN ? ' / 건너뜀 ' + dupN + '명' : '')
@@ -8095,7 +8318,7 @@
         + (askN
             ? '<button class="small-btn green" type="button" id="xlGoBtn" onclick="xlOpenHomonymModal()">🤔 같은 친구 확인하고 불러오기 (' + askN + '명)</button>'
             : '<button class="small-btn green" type="button" id="xlGoBtn" onclick="xlConfirmImport()"' + (canGo ? '' : ' disabled') + '>확인하고 불러오기'
-              + (newN + mergeN ? ' (' + (newN + mergeN) + '명)' : '') + '</button>')
+              + (newN + mergeN + autoN ? ' (' + (newN + mergeN + autoN) + '명)' : '') + '</button>')
         + '<button class="small-btn gray" type="button" onclick="xlCancelImport()">취소</button>'
         + '</div>';
       pv.innerHTML = html;
@@ -8231,25 +8454,28 @@
       if (asks.filter(function (r) { return !r.ans; }).length) { xlHmSyncFoot(); return; }
       const stamp = Date.now();
       const beforeCount = students.length;
-      let seq = 0, added = 0, merged = 0, unchanged = 0, skipped = 0;
+      let seq = 0, added = 0, merged = 0, autoMerged = 0, unchanged = 0, skipped = 0;
       st.rows.forEach(function (r) {
         let action = '';
         let target = null;
         if (r.state === 'new') action = 'add';
         else if (r.state === 'dup') action = 'skip';
         else if (r.state === 'merge') { action = 'merge'; target = students.filter(function (s) { return s.id === r.targetId; })[0] || null; }
+        else if (r.state === 'automerge') { action = 'automerge'; target = students.filter(function (s) { return s.id === r.targetId; })[0] || null; }
         else if (r.state === 'ask') {
           if (r.ans === 'same') { action = 'merge'; target = students.filter(function (s) { return s.id === r.existingId; })[0] || null; }
           else action = 'add';
         }
         if (action === 'add') { seq += 1; xlAddRow(r, stamp, seq); added++; }
         else if (action === 'merge' && target) { if (xlMergeInto(target, r)) merged++; else unchanged++; }
+        else if (action === 'automerge' && target) { if (xlAutoMergeInto(target, r)) autoMerged++; else unchanged++; }
         else skipped++;
       });
       saveAll();
       const done = [];
-      if (added) done.push('새로 추가 ' + added + '명');
-      if (merged) done.push('급수 합치기 ' + merged + '명');
+      if (autoMerged) done.push('기존 ' + autoMerged + '명 빈 칸 자동 병합');
+      if (added) done.push('신규 ' + added + '명 추가');
+      if (merged) done.push('같은 사람 합치기 ' + merged + '명');
       if (unchanged) done.push('이미 같음 ' + unchanged + '명');
       if (skipped) done.push('건너뜀 ' + skipped + '명');
       xlResetImportState();
@@ -10547,6 +10773,7 @@
         const excelPanel = ''
           + '<div class="stu-add-panel" id="stuPanelExcel">'
           + '  <div class="xl-card">'
+          + '    <div class="xl-multi-guide" id="xlMultiGuide">💡 출석부·연락처·띠 표가 따로 있어도 돼요! 하나씩 여러 번 올리면 같은 이름끼리 자동으로 합쳐져요.</div>'
           + '    <div class="xl-head">'
           + '      <span class="xl-ico" aria-hidden="true">📊</span>'
           + '      <div><b>엑셀 명단 한 번에 불러오기</b>'
@@ -10561,7 +10788,7 @@
           + '      <button class="small-btn gray" type="button" onclick="xlDownloadTemplate()">📥 예시 양식 받기 (엑셀)</button>'
           + '      <button class="small-btn" type="button" onclick="xlPickFile()">📊 엑셀 파일 고르기</button>'
           + '    </div>'
-          + '    <p class="xl-note">이름이 같은 기존 친구가 있으면 전화번호가 <b>같을 때</b>는 같은 사람(급수 합치기), <b>다를 때</b>는 다른 사람(A/B)으로 추가해요. 전화번호가 <b>비어 있으면</b> 같은 친구인지 물어봐요.</p>'
+          + '    <p class="xl-note">이름이 같은 기존 친구가 있으면 전화번호가 <b>같을 때</b>는 같은 사람(급수 합치기), <b>다를 때</b>는 다른 사람(A/B)으로 추가해요. 빈 칸이 있으면 새로 만들지 않고 <b>빈 칸만 자동으로 채워</b> 합쳐요.</p>'
           + '    <input type="file" id="xlFileInput" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden onchange="xlOnFileChange(this)" />'
           + '    <div class="xl-preview" id="xlPreview" hidden></div>'
           + '  </div>'
@@ -11414,7 +11641,7 @@
       if (v !== '__go_class_settings__' && v !== '__go_belt_settings__' && v !== '__go_rope_settings__') return;
       el.value = '';
       if (v === '__go_class_settings__') newStudentGoClassSettings();
-      else newStudentGoBeltSettings(v === '__go_rope_settings__' ? 'rope' : 'belt');
+      else newStudentGoBeltSetup(v === '__go_rope_settings__' ? 'rope' : 'belt');
     }
     function newStudentGoClassSettings() {
       if (typeof tkLockInstructorBlocked === 'function' && tkLockInstructorBlocked('fees')) { tkLockQuietGoHub(); return; }
@@ -11431,13 +11658,14 @@
       if (tkbUi && tkbUi.screen === 'assign') {
         tkbSwitchAssignTab(which === 'rope' ? 'rope' : 'belt');
       } else {
-        /* 아직 설정 전이면 한 화면에 ① 색깔띠 ② 품·단 ③ 줄넘기 급수 가 있어서 해당 칸으로 안내 */
-        const el = document.getElementById(which === 'rope' ? 'tkbRopeCard' : 'tkbBeltInput');
-        if (el) {
-          try { el.scrollIntoView({ block: 'start' }); } catch (e) {}
-          if (which !== 'rope' && typeof el.focus === 'function') { try { el.focus(); } catch (e) {} }
-        }
+        /* Patch 1.0.87 · 아직 설정 전이면 그 항목의 전용 서브 화면으로 바로 */
+        tkbOpenSetupSub(which === 'rope' ? 'rope' : 'belt');
       }
+    }
+    /* Patch 1.0.87 · 등록 폼 드롭다운 [우리 도장 띠 순서 / 급수 설정하기 →] — 각 전용 서브 화면으로 바로 진입 */
+    function newStudentGoBeltSetup(which) {
+      if (typeof tkLockInstructorBlocked === 'function' && tkLockInstructorBlocked('belt')) { tkLockQuietGoHub(); return; }
+      tkbOpenSetupSub(which === 'rope' ? 'rope' : 'belt');
     }
     /* =========================================================
        Patch 1.0.86 · 명단 불러오기(엑셀·연락처) 직후 — 빠진 설정 안내 모달
@@ -11491,33 +11719,137 @@
       const labels = keys.map(function (k) { return ROSTER_MISS_LABEL[k] || k; });
       return rosterImportKoJosa(labels[labels.length - 1]);
     }
+    /* Patch 1.0.87 · 보호자 연락처 없는 친구 — 목록 · 수 · 마무리 입력 화면 */
+    function rosterPhoneMissingList() {
+      return (Array.isArray(students) ? students : []).filter(function (s) {
+        return !!s && !String(s.phone || '').trim();
+      });
+    }
+    function rosterPhoneMissingCount() { return rosterPhoneMissingList().length; }
+    let rosterPhoneIds = null;
+    let rosterPhoneFinishPending = false;   /* [✍️ 이름 적어서 한 번에 넣기]로 들어와 배정을 마치면 연락처 마무리 화면을 띄웁니다 */
+    function rosterPhoneFillOpen() {
+      const list = rosterPhoneMissingList();
+      if (!list.length) { toast('보호자 연락처가 비어 있는 친구가 없어요'); return; }
+      rosterPhoneIds = list.map(function (s) { return String(s.id); });
+      const rowsHtml = list.map(function (s) {
+        const g = (typeof tkgGradeText === 'function') ? tkgGradeText(s.grade) : String(s.grade || '');
+        const nm = (typeof tkpDisplayName === 'function') ? tkpDisplayName(s) : String(s.name || '');
+        const sid = esc(String(s.id));
+        return '<div class="tpf-row" data-sid="' + sid + '">'
+          + '<label class="tpf-nm" for="tpfPhone_' + sid + '">' + esc(nm) + (g ? ' <span class="tpf-gr">(' + esc(g) + ')</span>' : '') + '</label>'
+          + '<input class="tpf-in" id="tpfPhone_' + sid + '" type="tel" inputmode="tel" autocomplete="off" placeholder="010-____-____" aria-label="' + esc(nm) + ' 보호자 연락처" />'
+          + '</div>';
+      }).join('');
+      openModal(''
+        + '<div class="modal-head"><strong>📱 보호자 연락처 채우기</strong>'
+        + '  <button class="modal-x" type="button" onclick="rosterPhoneFillClose()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '  <div class="tpf-top">'
+        + '    <button class="small-btn" type="button" id="tpfReimportBtn" onclick="rosterPhoneReimport()">📱 연락처 다시 불러오기</button>'
+        + '    <span class="tpf-top-hint">번호 없는 친구 ' + list.length + '명만 입력하면 돼요!</span>'
+        + '  </div>'
+        + '  <div class="tpf-list" id="tpfList">' + rowsHtml + '</div>'
+        + '</div>'
+        + '<div class="ri-miss-acts">'
+        + '  <button class="pro-btn ri-miss-bulk" type="button" id="tpfSaveBtn" onclick="rosterPhoneFillSave()">저장하기</button>'
+        + '</div>');
+    }
+    function rosterPhoneFillClose() {
+      rosterPhoneIds = null;
+      closeModal();
+    }
+    /* 📱 연락처 다시 불러오기 — 연락처 가져오기 창으로 (히스토리 정리가 끝난 뒤에 열기) */
+    function rosterPhoneReimport() {
+      rosterPhoneIds = null;
+      closeModal();
+      rosterImportAfterClose(function () {
+        if (typeof ctOpenImport === 'function') ctOpenImport();
+      });
+    }
+    /* 저장하기 — 입력한 번호를 넣고 출석번호(뒷 4자리)를 자동으로 만듭니다 */
+    function rosterPhoneFillSave() {
+      const ids = rosterPhoneIds || [];
+      if (!ids.length) { closeModal(); return; }
+      let saved = 0, bad = 0;
+      ids.forEach(function (id) {
+        const el = document.getElementById('tpfPhone_' + id);
+        if (!el) return;
+        const raw = String(el.value || '').trim();
+        if (!raw) return;
+        const digits = raw.replace(/\D/g, '');
+        if (digits.length < 9 || digits.length > 11) { bad++; return; }
+        const s = (Array.isArray(students) ? students : []).filter(function (x) { return String(x.id) === String(id); })[0];
+        if (!s) return;
+        s.phone = ctFmtPhone(digits);
+        if (!String(s.d4 || '').trim()) s.d4 = makeFourDigitFromPhone(digits);
+        saved++;
+      });
+      if (!saved) {
+        toast(bad ? '번호를 다시 확인해 주세요 (예: 010-1234-5678)' : '입력한 번호가 없어요');
+        return;
+      }
+      saveAll();
+      rosterPhoneIds = null;
+      closeModal();
+      searchKeyword = '';
+      const sb = document.getElementById('searchBox');
+      if (sb) sb.value = '';
+      if (typeof renderStudentRowsOnly === 'function') renderStudentRowsOnly();
+      const msg = '보호자 연락처 ' + saved + '명 저장 · 출석번호 자동 생성!' + (bad ? ' · 번호 확인 필요 ' + bad + '명' : '');
+      showStudentToast(msg);
+      toast(msg);
+    }
+    /* 모달/배정 화면이 닫힌 뒤(히스토리 popstate 뒤) 보호자 연락처 마무리 화면을 띄웁니다 */
+    function rosterPhoneFinishOpenDeferred() {
+      if (!rosterPhoneMissingCount()) return;
+      rosterImportAfterClose(function () { rosterPhoneFillOpen(); });
+    }
+    /* [✍️ 이름 적어서 한 번에 넣기] 배정이 끝났을 때 — 그 흐름으로 들어온 경우에만 연락처 마무리 화면으로 */
+    function rosterPhoneFinishAfterBulk() {
+      if (!rosterPhoneFinishPending) return;
+      rosterPhoneFinishPending = false;
+      if (!rosterPhoneMissingCount()) return;
+      rosterPhoneFinishOpenDeferred();
+    }
     /* 방금 닫은 모달의 히스토리(popstate)가 끝난 뒤에 Step 1 모달을 띄웁니다 (모달이 바로 닫히는 경쟁 방지) */
     function rosterImportCheckMissingDeferred(list) {
       if (!list || !list.length) return;
       const keys = rosterImportMissingKeys(list);
-      if (!keys.length) return;
+      if (!keys.length && !rosterPhoneMissingCount()) return;
       rosterMissKeys = keys;
       rosterImportAfterClose(function () { rosterImportCheckMissing(list); });
     }
-    /* Step 1 · 명단 불러오기 완료! (버튼 2개: 지금 설정하기 / 나중에 하기) */
+    /* Step 1 · 명단 불러오기 완료! — 맨 위 주황 강조 박스(⚠️ 보호자 연락처 없는 친구 N명) + 빠진 설정 안내 */
     function rosterImportCheckMissing(list) {
       const keys = rosterImportMissingKeys(list);
       rosterMissKeys = keys;
-      if (!keys.length) return false;
+      const phoneN = rosterPhoneMissingCount();
+      if (!keys.length && !phoneN) return false;
       const txt = rosterMissLabelText(keys);
       const josa = rosterMissJosa(keys);
-      openModal(''
-        + '<div class="modal-head"><strong>명단 불러오기 완료!</strong>'
-        + '  <button class="modal-x" type="button" onclick="rosterImportLater()" aria-label="닫기">✕</button></div>'
-        + '<div class="modal-body">'
+      const phoneBox = phoneN ? (''
+        + '  <button class="ri-phone-box" type="button" id="rosterPhoneBox" onclick="rosterPhoneFillOpen()">'
+        + '    <span class="ri-phone-t">⚠️ 보호자 연락처 없는 친구 ' + phoneN + '명</span>'
+        + '    <span class="ri-phone-s">출석번호(뒷 4자리)와 등·하원 문자를 보내려면 필요해요!</span>'
+        + '    <span class="ri-phone-tip">💡 연락처 파일이나 폰 연락처를 한 번 더 불러오면 빈 번호만 쏙 채워져요!</span>'
+        + '    <span class="ri-phone-go">번호 채우러 가기 →</span>'
+        + '  </button>') : '';
+      const missBox = keys.length ? (''
         + '  <div class="ri-miss-box">'
         + '    <div class="ri-miss-ico" aria-hidden="true">📋</div>'
         + '    <div class="ri-miss-main">아직 <b>' + esc(txt) + '</b>' + josa + ' 설정되지 않았어요.</div>'
         + '    <div class="ri-miss-sub">이미 들어 있던 정보는 자동으로 넣어 두었어요! 나중에 천천히 설정하셔도 출석체크·문자는 오늘부터 바로 돼요.</div>'
-        + '  </div>'
+        + '  </div>') : '';
+      openModal(''
+        + '<div class="modal-head"><strong>명단 불러오기 완료!</strong>'
+        + '  <button class="modal-x" type="button" onclick="rosterImportLater()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + phoneBox
+        + missBox
         + '</div>'
         + '<div class="ri-miss-acts">'
-        + '  <button class="pro-btn ri-miss-bulk" type="button" id="rosterMissNow" onclick="rosterImportStep2()">지금 설정하기</button>'
+        + (keys.length ? '  <button class="pro-btn ri-miss-bulk" type="button" id="rosterMissNow" onclick="rosterImportStep2()">지금 설정하기</button>' : '')
         + '  <button class="pro-btn ghost ri-miss-direct" type="button" id="rosterMissLater" onclick="rosterImportLater()">나중에 하기</button>'
         + '</div>');
       return true;
@@ -11525,6 +11857,7 @@
     /* 나중에 하기 → 모달 닫고 4초 동안 어디서 설정하는지 안내 */
     function rosterImportLater() {
       rosterMissKeys = [];
+      rosterPhoneFinishPending = false;
       closeModal();
       toast('나중에 [수련생 관리] · [월 회비] · [띠·줄넘기 급수] 메뉴에서 언제든 설정할 수 있어요!', 4000);
     }
@@ -11570,12 +11903,14 @@
       if (which === 'belt' && !(typeof tkbLadder === 'function' && tkbLadder('belt').length)) { rosterFirstSettingModal('belt'); return; }
       if (which === 'rope' && !(typeof tkbLadder === 'function' && tkbLadder('rope').length)) { rosterFirstSettingModal('rope'); return; }
       rosterMissKeys = [];
+      rosterPhoneFinishPending = true;   /* Patch 1.0.87 · 배정을 마치면 맨 마지막에 보호자 연락처 마무리로 */
       closeModal();
       rosterImportAfterClose(function () { rosterImportGoToBulk(which); });
     }
     /* 직접 설정하기 → 수련생 등록·관리 명단 화면 (각 드롭다운에서 0개면 [설정하기] 안내가 보임) */
     function rosterImportGoDirect() {
       rosterMissKeys = [];
+      rosterPhoneFinishPending = false;
       closeModal();
       rosterImportAfterClose(function () { rosterImportGoToDirect(); });
     }
@@ -11632,17 +11967,8 @@
           if (typeof newStudentGoClassSettings === 'function') newStudentGoClassSettings();
           return;
         }
-        if (typeof tkLockInstructorBlocked === 'function' && tkLockInstructorBlocked('belt')) { tkLockQuietGoHub(); return; }
-        switchCategory('belt');
-        if (activeCategory !== 'belt') return;
-        if (kind === 'rope') {
-          if (tkbUi && tkbUi.screen === 'assign' && typeof tkbOpenSetup === 'function') tkbOpenSetup();
-          const el = document.getElementById('tkbRopeCard');
-          if (el) { try { el.scrollIntoView({ block: 'start' }); } catch (e) {} }
-        } else {
-          const el = document.getElementById('tkbBeltInput');
-          if (el) { try { el.scrollIntoView({ block: 'start' }); } catch (e) {} try { el.focus(); } catch (e) {} }
-        }
+        /* Patch 1.0.87 · 띠/급수 전용 설정 서브 화면으로 바로 진입 */
+        newStudentGoBeltSetup(kind === 'rope' ? 'rope' : 'belt');
       });
     }
     /* 🥋 띠·줄넘기 순서 설정·백업 복원·실시간 연동으로 beltConfig 가 바뀌면 등록 폼 셀렉트도 바로 새로 고쳐요. */
@@ -11746,6 +12072,7 @@
         + '  <button class="modal-x" type="button" onclick="closeModal()">✕</button></div>'
         + '<div class="ct-head"><span>폰 연락처에서 아이 이름과 어머님·아버님 번호를 한 번에 명단으로 가져옵니다. '
         + '이름이 <b>홍길동 어머님</b>이면 어머님 번호, <b>홍길동 아버님</b>이면 아버님 번호로 들어가요. '
+        + '폰에 저장된 <b>학년</b>은 무시하고 이름·번호만 가져와요. '
         + '명단에 <b>이미 있는 아이</b>는 새로 넣지 않고 <b>비어 있던 번호만</b> 채웁니다. '
         + '<b>김하늘,바다어머니</b>처럼 형제가 함께 적혀 있으면 <b>김하늘·김바다</b>로 나눠요.</span></div>'
         + '<div class="ct-btnrow">'
@@ -12272,12 +12599,20 @@
            '김하늘,바다,하은어머니' → 김하늘 · 김바다 · 김하은.
        뒤 이름이 3글자 이상이면 성이 이미 붙은 것으로 보고 그대로 둡니다 (김하늘,박바다 → 박바다). */
     var CT_NAME_SEP = /[,，、·・\/／&＆]+/;
+    /* Patch 1.0.87 · 폰 연락처 이름에 옛날에 저장해 둔 학년("김민준 1학년 엄마")은 100% 무시합니다 —
+       이름에서 학년 글자만 떼어 내고 학년 값은 저장하지 않아요(엑셀 명단·직접 입력한 학년만 사용). */
+    var CT_GRADE_WORD = /(?:유치부|유치원|초등부|초등학교|초등|중등부|중등|고등부|고등|초|중|고)?\s*[1-6]\s*(?:학년생|학년|년)|유치부|유치원|초[1-6]|중[1-3]|고[1-3]/g;
+    function ctStripGradeWords(s) {
+      var t = String(s == null ? '' : s);
+      t = t.replace(CT_GRADE_WORD, ' ');
+      return t.replace(/\s+/g, ' ').trim();
+    }
     function ctSplitNames(rawName) {
       var parsed = ctSplitRole(ctCleanName(rawName));
-      var full = parsed.name || '';
+      var full = ctStripGradeWords(parsed.name || '');
       var role = parsed.role || 'self';
       if (!full) return [];
-      var parts = full.split(CT_NAME_SEP).map(function (p) { return ctTrimName(p); })
+      var parts = full.split(CT_NAME_SEP).map(function (p) { return ctTrimName(ctStripGradeWords(p)); })
         .filter(function (p) { return !!p; });
       if (parts.length <= 1) return [{ name: full, role: role }];
       /* 첫 번째 이름에서 성(姓) 추출 — 한글 3글자 이상이면 첫 글자(복성은 두 글자). */
@@ -12388,6 +12723,7 @@
           var key = nk + '|' + d4;
           if (seen[key]) { dup++; return; }
           seen[key] = true;
+          /* Patch 1.0.87 · 폰 연락처의 학년은 무시 — 학년은 비워 두고, 엑셀·직접 입력한 학년만 써요 */
           rows.push({ name: card.name, tel: tel, phone: ctFmtPhone(main), d4: d4, grade: '', on: true });
           return;
         }
@@ -19390,8 +19726,13 @@
         const on = String(p.id) === cur;
         return '<button type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" class="tkb-gtab tka-ctab' + (on ? ' on' : '') + '" data-plan="' + esc(p.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="tkaPickPlan(this.dataset.plan)">' + esc(p.name) + '<span class="tkb-gcnt">' + (counts.by[p.id] || 0) + '</span></button>';
       }).join('');
+      /* Patch 1.0.87 · 반 탭 맨 오른쪽 [+ 요일·반 추가] — 반별 회비/요일 설정 창을 열고, 저장하면 이 반 배정 화면으로 그대로 복귀 */
+      html += '<button type="button" class="tkb-gtab tka-ctab-add" id="tkaAddPlanBtn" onclick="tkaOpenPlanEditor()" aria-label="요일·반 추가">+ 요일·반 추가</button>';
       html += '</div></div>';
       return html;
+    }
+    function tkaOpenPlanEditor() {
+      if (typeof openTuitionPlanEditor === 'function') openTuitionPlanEditor();
     }
     function tkaRowBadgeHtml(s) {
       const nm = tkaPlanName(tkaStudentPlanId(s));
@@ -19630,6 +19971,7 @@
           if (missing.length) msg += ' · 없는 이름 ' + missing.length + '개';
           if (hmTokens.length && !picked) msg += ' · 동명이인 ' + hmTokens.length + '명은 고르지 않았어요';
           toast(msg);
+          if (typeof rosterPhoneFinishAfterBulk === 'function') rosterPhoneFinishAfterBulk();
         } else if (missing.length) {
           toast('없는 이름: ' + missing.join(', '));
         }
@@ -19659,6 +20001,7 @@
       tkaUi.search = '';
       renderClassAssign();
       toast('✅ ' + ids.length + '명을 \'' + plan.name + '\'에 넣었습니다');
+      if (typeof rosterPhoneFinishAfterBulk === 'function') rosterPhoneFinishAfterBulk();
     }
     function tuitionCfgToggle(el) {
       tuitionCfgOpen = !!(el && el.open);
@@ -23783,6 +24126,6 @@
     tkpGradePromoCheck('boot');
   </script>
   <!-- Patch 1.0.99 · 📖 게임식 스포트라이트 튜토리얼 -->
-  <script src="./tour.js?v=26" defer></script>
+  <script src="./tour.js?v=27" defer></script>
 </body>
 </html>

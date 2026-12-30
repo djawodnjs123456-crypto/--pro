@@ -192,7 +192,8 @@
           ? '여기서 <b>수련생을 등록·수정</b>하고, 엑셀 명단도 한 번에 불러올 수 있어요!'
             + '<br><b>회비 반</b>은 <b>월 회비·도복비 → ⚙ 반별 회비 설정</b>에서 만들거나 바꿔요!'
           : '여기서 <b>수련생을 등록·수정</b>하고, 폰 연락처나 <b>엑셀</b> 명단으로 한 번에 가져올 수 있어요!'
-            + '<br><b>출석번호</b>는 보호자 연락처 뒷 4자리로 자동! 등록할 때 <b>반·띠·줄넘기 급수</b>도 고를 수 있어요(선택). 목록 맨 아래 <b>우리 도장 … 설정하기</b>를 고르면 그 설정 화면으로 바로 이동해요.'),
+            + '<br><b>출석번호</b>는 보호자 연락처 뒷 4자리로 자동! 등록할 때 <b>반·띠·줄넘기 급수</b>도 고를 수 있어요(선택). 목록 맨 아래 <b>우리 도장 … 설정하기</b>를 고르면 그 설정 화면으로 바로 이동해요.'
+          + '<br>명단을 여러 번 올리면 <b>같은 이름은 빈 칸만 자동으로 합쳐지고</b>, 번호 없는 친구는 <b>보호자 연락처 채우기</b>로 마무리해요!'),
         hint: '화면을 터치하면 다음으로 넘어가요',
         onEnter: function () {
           if (!isLevelOpenDom()) enterAttend();
@@ -735,10 +736,12 @@
       {
         id: 'b-assign', num: 2,
         target: function () {
-          if (document.getElementById('tkbBeltInput')) return document.getElementById('tkbBeltInput');
-          return document.getElementById('tkbSearchInput') || document.querySelector('#drawerBody .tkb-seg');
+          if (document.getElementById('tkbBeltBox_0')) return document.getElementById('tkbBeltBox_0');
+          if (document.getElementById('tkbHubBeltBtn')) return document.getElementById('tkbHubBeltBtn');
+          if (document.getElementById('tkbSearchInput')) return document.getElementById('tkbSearchInput');
+          return document.querySelector('#drawerBody .tkb-seg');
         },
-        html: '<b>줄넘기</b>는 빈 상태로 시작! <b>[+ 단계 추가]</b>로 이름을 넣고, <b>큰 단계 탭</b>을 누르고 쓸 급수만 고르세요!<br>이름을 쭉 적고 <b>[바로 적용]</b>을 누르면 한 번에 배정!',
+        html: '첫 화면 큰 버튼에서 <b>🥋 우리 도장 띠 순서 설정하기</b>를 누르면 띠 네모칸(<b>+ 추가하기</b>·×)과 품·단 급수를, <b>🪢 우리 도장 급수 설정하기</b>를 누르면 줄넘기 급수를 정해요!',
         hint: '화면을 터치하면 다음으로 넘어가요',
         onEnter: function () {
           if (!document.querySelector('.hub-card.belt')) return;
