@@ -3137,6 +3137,31 @@
     .ri-phone-s { font-size: 12px; font-weight: 800; color: #9a3412; letter-spacing: -0.25px; line-height: 1.4; word-break: keep-all; }
     .ri-phone-tip { font-size: 11.5px; font-weight: 700; color: #b45309; letter-spacing: -0.2px; line-height: 1.4; word-break: keep-all; }
     .ri-phone-go { align-self: flex-end; margin-top: 2px; font-size: 12px; font-weight: 900; color: #c2410c; letter-spacing: -0.2px; }
+    /* Patch 1.0.94 · 명단 불러오기 → 차례대로 설정하기 마법사 (단계 배지 · 나중에 하기 안내 · 마무리 카드) */
+    .ri-phone-box.ri-phone-note { cursor: default; }
+    .ri-phone-box.ri-phone-note:active { transform: none; background: #fff7ed; }
+    .rw-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; width: 100%; margin: 0 0 2px; }
+    .rw-badge { display: inline-flex; align-items: center; height: 27px; padding: 0 10px; border-radius: 999px; background: #dbeafe; color: #1d4ed8; font-size: 12.5px; font-weight: 900; letter-spacing: -0.2px; white-space: nowrap; }
+    .rw-skip { margin-left: auto; height: 32px; padding: 0 11px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #475569; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.2px; cursor: pointer; white-space: nowrap; }
+    .rw-skip:active { transform: translateY(1px); background: #f1f5f9; }
+    .rw-hint { flex: 1 1 100%; font-size: 12px; font-weight: 800; color: #475569; letter-spacing: -0.25px; line-height: 1.45; word-break: keep-all; }
+    .rw-bar-drawer { margin: 0 0 10px; padding: 10px 11px; border-radius: 14px; border: 1.5px solid #334155; background: #0f172a; box-sizing: border-box; }
+    .rw-bar-drawer .rw-hint { color: #cbd5e1; }
+    .rw-bar-drawer .rw-skip { background: #1e293b; border-color: #475569; color: #e2e8f0; }
+    .rw-guide { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 10px 4px 4px; }
+    .rw-guide-ico { width: 52px; height: 52px; border-radius: 50%; background: #fff7ed; border: 1.5px solid #fdba74; display: flex; align-items: center; justify-content: center; font-size: 25px; line-height: 1; }
+    .rw-guide-main { font-size: 15.5px; font-weight: 900; color: #0f172a; letter-spacing: -0.4px; line-height: 1.55; word-break: keep-all; }
+    .rw-sum-list { display: flex; flex-direction: column; gap: 7px; }
+    .rw-sum-row { display: flex; flex-direction: column; gap: 4px; padding: 10px 11px; border-radius: 12px; border: 1.5px solid #bbf7d0; background: #f0fdf4; }
+    .rw-sum-row.skip { border-color: #fed7aa; background: #fff7ed; }
+    .rw-sum-top { display: flex; align-items: center; gap: 7px; }
+    .rw-sum-ico { flex: 0 0 auto; font-size: 15px; line-height: 1; }
+    .rw-sum-name { flex: 1 1 auto; font-size: 13.5px; font-weight: 900; color: #0f172a; letter-spacing: -0.3px; }
+    .rw-sum-state { flex: 0 0 auto; font-size: 11.5px; font-weight: 900; color: #15803d; }
+    .rw-sum-row.skip .rw-sum-state { color: #c2410c; }
+    .rw-sum-note { font-size: 12px; font-weight: 800; color: #9a3412; letter-spacing: -0.25px; line-height: 1.45; word-break: keep-all; }
+    .rw-sum-sub { margin-top: 2px; font-size: 12px; font-weight: 700; color: #64748b; text-align: center; line-height: 1.45; word-break: keep-all; }
+    body.modal-open #drawerFoot { visibility: hidden; }
     .tpf-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .tpf-top .small-btn { flex: 0 0 auto; }
     .tpf-top-hint { font-size: 11.5px; font-weight: 800; color: #64748b; letter-spacing: -0.25px; }
@@ -4727,7 +4752,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.131 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.132 🔄</span>
           </div>
         </div>
       </div>
@@ -6532,11 +6557,13 @@
     }
     function tkbSetupHtml() {
       const d = tkbUi.draft || tkbDefaultDraft();
+      /* Patch 1.0.94 · 차례대로 설정하기 마법사 — 띠·급수 서브 화면 맨 위에 단계 배지 + [나중에 하기] */
+      const wizBar = (typeof rosterWizSubBarHtml === 'function') ? rosterWizSubBarHtml(tkbUi.setupSub) : '';
       if (tkbUi.setupSub === 'belt') {
-        return '<div class="tkb-root tkb-setup-root" id="tkbSetupBeltSub">' + tkbSetupBeltCardHtml(d) + tkbSetupPoomCardHtml(d) + '</div>';
+        return '<div class="tkb-root tkb-setup-root" id="tkbSetupBeltSub">' + wizBar + tkbSetupBeltCardHtml(d) + tkbSetupPoomCardHtml(d) + '</div>';
       }
       if (tkbUi.setupSub === 'rope') {
-        return '<div class="tkb-root tkb-setup-root" id="tkbSetupRopeSub">' + tkbSetupRopeCardHtml(d) + '</div>';
+        return '<div class="tkb-root tkb-setup-root" id="tkbSetupRopeSub">' + wizBar + tkbSetupRopeCardHtml(d) + '</div>';
       }
       return tkbSetupHubHtml();
     }
@@ -6756,6 +6783,8 @@
       const body = document.getElementById('drawerBody');
       if (body) body.scrollTop = 0;
       toast('🥋 띠·줄넘기 순서를 저장했습니다');
+      /* Patch 1.0.94 · 차례대로 설정하기 마법사 — 저장하면 다음 단계로 */
+      if (typeof rosterWizAfterBeltSave === 'function') rosterWizAfterBeltSave();
     }
 
     /* ---------- 화면 ② 묶음 배정 ---------- */
@@ -7892,7 +7921,7 @@
       const __planHandled = planEditorHandled;
       planEditorOnboarding = false;
       planEditorHandled = false;
-      if (__planOnb && !__planHandled) setTimeout(function () { if (typeof rosterAfterClassSetup === 'function') rosterAfterClassSetup(); }, 40);
+      if (__planOnb && !__planHandled) setTimeout(function () { if (typeof rosterWizCancelStep === 'function') rosterWizCancelStep(); }, 40);
     }
     function closeModal() {
       const wasOpen = tkpIsModalOpen();
@@ -10164,6 +10193,8 @@
       tkpHomeHubTimer = setTimeout(function () { tkpHomeHubTimer = null; tkpTryOpenHomeHub(); }, delay || 60);
     }
     function closeDrawer() {
+      /* Patch 1.0.94 · 차례대로 설정하기 마법사 중에는 드로어 바깥 클릭으로 닫히지 않게 */
+      if (typeof rosterWizDrawerGuard === 'function' && rosterWizDrawerGuard()) return;
       pickupFindQuery = '';
       tkpCloseDrawerDom();
       tkpGo('root');
@@ -10172,6 +10203,8 @@
       pickupFindQuery = '';
       tkpShowHubDom();
       tkpGo('hub');
+      /* Patch 1.0.94 · 마법사 중 [← 전체 메뉴]로 나가면 안내를 남기고 마법사를 닫습니다 */
+      if (typeof rosterWizLeaveDrawer === 'function') rosterWizLeaveDrawer();
     }
     /* Patch 1.0.104 · 판매용 1.0.65 · 출석 4탭 직행 (오늘·월별·수련생·장기결석) */
     function openAttendTab(tab) {
@@ -12626,6 +12659,8 @@
       const list = rosterPhoneMissingList();
       if (!list.length) { toast('보호자 연락처가 비어 있는 친구가 없어요'); return; }
       rosterPhoneIds = list.map(function (s) { return String(s.id); });
+      /* Patch 1.0.94 · 차례대로 설정하기 마법사 — 4단계 배지 + [나중에 하기] */
+      const wizBar = (typeof rosterWizPhoneBarHtml === 'function') ? rosterWizPhoneBarHtml() : '';
       const rowsHtml = list.map(function (s) {
         const g = (typeof tkgGradeText === 'function') ? tkgGradeText(s.grade) : String(s.grade || '');
         const nm = (typeof tkpDisplayName === 'function') ? tkpDisplayName(s) : String(s.name || '');
@@ -12639,6 +12674,7 @@
         + '<div class="modal-head"><strong>📱 보호자 연락처 채우기</strong>'
         + '  <button class="modal-x" type="button" onclick="rosterPhoneFillClose()" aria-label="닫기">✕</button></div>'
         + '<div class="modal-body">'
+        + wizBar
         + '  <div class="tpf-top">'
         + '    <button class="small-btn" type="button" id="tpfReimportBtn" onclick="rosterPhoneReimport()">📱 연락처 다시 불러오기</button>'
         + '    <span class="tpf-top-hint">번호 없는 친구 ' + list.length + '명만 입력하면 돼요!</span>'
@@ -12647,10 +12683,12 @@
         + '</div>'
         + '<div class="ri-miss-acts">'
         + '  <button class="pro-btn ri-miss-bulk" type="button" id="tpfSaveBtn" onclick="rosterPhoneFillSave()">저장하기</button>'
-        + '</div>');
+        + '</div>', wizBar ? { lockBackdrop: true } : undefined);   /* Patch 1.0.94 · 마법사 4단계는 바깥 클릭 잠금 */
     }
     function rosterPhoneFillClose() {
       rosterPhoneIds = null;
+      /* Patch 1.0.94 · 차례대로 설정하기 마법사 도중 닫기·취소 → 나중에 하기 안내로 */
+      if (typeof rosterWizSkip === 'function' && rosterWiz && rosterWizCur() === 'phone') { rosterWizSkip(); return; }
       closeModal();
     }
     /* 📱 연락처 다시 불러오기 — 연락처 가져오기 창으로 (히스토리 정리가 끝난 뒤에 열기) */
@@ -12685,6 +12723,8 @@
       }
       saveAll();
       rosterPhoneIds = null;
+      /* Patch 1.0.94 · 차례대로 설정하기 마법사 — 번호 저장을 마치면 마무리 카드로 */
+      const wizPhone = !!(typeof rosterWiz !== 'undefined' && rosterWiz && rosterWizCur() === 'phone');
       closeModal();
       searchKeyword = '';
       const sb = document.getElementById('searchBox');
@@ -12693,6 +12733,7 @@
       const msg = '보호자 연락처 ' + saved + '명 저장 · 출석번호 자동 생성!' + (bad ? ' · 번호 확인 필요 ' + bad + '명' : '');
       showStudentToast(msg);
       toast(msg);
+      if (wizPhone) rosterImportAfterClose(function () { if (rosterWiz) rosterWizAdvance(); });
     }
     /* 모달/배정 화면이 닫힌 뒤(히스토리 popstate 뒤) 보호자 연락처 마무리 화면을 띄웁니다 */
     function rosterPhoneFinishOpenDeferred() {
@@ -12706,76 +12747,130 @@
       if (!rosterPhoneMissingCount()) return;
       rosterPhoneFinishOpenDeferred();
     }
-    /* 방금 닫은 모달의 히스토리(popstate)가 끝난 뒤에 Step 1 모달을 띄웁니다 (모달이 바로 닫히는 경쟁 방지) */
+    /* =========================================================
+       Patch 1.0.94 · 명단 불러오기 직후 — 차례대로 설정하기 마법사
+       · 명단 불러오기 완료! 창 하나: 빠진 항목을 한 줄로 모아 보여 주고 [차례대로 설정하기] 버튼 하나만
+       · 순서: ① 반 설정 → ② 띠 설정 → ③ 줄넘기 급수 설정 → ④ 보호자 번호 등록
+         (이미 되어 있는 항목은 건너뛰고, 실제로 빠진 항목만 차례대로)
+       · 각 단계 화면 맨 위 [1 / 4 · 반 설정] 단계 배지 + [나중에 하기] 버튼
+         [나중에 하기] → 어디서 다시 하는지 한 줄 안내 → [확인 · 다음 단계로 →] → 다음 단계
+       · 모든 단계는 실수로 닫히지 않게 lockBackdrop 잠금
+       ========================================================= */
+    const ROSTER_WIZ_ORDER = ['class', 'belt', 'rope', 'phone'];
+    const ROSTER_WIZ_LABEL = { class: '반 설정', belt: '띠 설정', rope: '줄넘기 급수 설정', phone: '보호자 번호 등록' };
+    const ROSTER_WIZ_SHORT = { class: '반', belt: '띠', rope: '줄넘기 급수', phone: '보호자 번호' };
+    const ROSTER_WIZ_LATER = {
+      class: '반 설정은 나중에 [월 회비·도복비 관리 → 반별 회비 설정]에서 하실 수 있어요!',
+      belt: '띠 설정은 나중에 [🥋 띠·줄넘기 급수 → 우리 도장 띠 순서]에서 하실 수 있어요!',
+      rope: '줄넘기 급수는 나중에 [🥋 띠·줄넘기 급수 → 우리 도장 줄넘기 급수]에서 하실 수 있어요!',
+      phone: '보호자 번호는 나중에 [수련생 등록·관리]에서 파일로 다시 올리거나 직접 넣으실 수 있어요!'
+    };
+    const ROSTER_WIZ_BELT_HINT = '우리 도장 띠 순서를 우리 도장에 맞게 고치고 [저장하고 돌아가기]를 눌러 주세요!';
+    const ROSTER_WIZ_ROPE_HINT = '큰 단계를 누르고 쓸 급수만 고른 뒤 [저장하고 돌아가기]를 눌러 주세요!';
+    let rosterWiz = null;            /* { order: ['class','belt','rope','phone'], pos: 0 } */
+    let rosterWizGradeMissing = false;
+    let rosterWizOpeningSub = false; /* 마법사가 띠·급수 서브 화면을 여는 중인지 */
+
+    /* 아직 안 된 항목인지 (실제 상태 기준) */
+    function rosterWizDone(k) {
+      if (k === 'class') return (typeof tuitionHasUserPlans === 'function') ? tuitionHasUserPlans() : false;
+      if (k === 'belt') return (typeof tkbHubBeltDone === 'function') ? tkbHubBeltDone() : false;
+      if (k === 'rope') return (typeof tkbHubRopeDone === 'function') ? tkbHubRopeDone() : false;
+      if (k === 'phone') return rosterPhoneMissingCount() === 0;
+      return true;
+    }
+    function rosterWizMissingList() {
+      const out = [];
+      ROSTER_WIZ_ORDER.forEach(function (k) { if (!rosterWizDone(k)) out.push(k); });
+      return out;
+    }
+    function rosterWizCur() {
+      return (rosterWiz && rosterWiz.order && rosterWiz.pos < rosterWiz.order.length) ? rosterWiz.order[rosterWiz.pos] : '';
+    }
+    function rosterWizBadge() {
+      const k = rosterWizCur();
+      return k ? ((rosterWiz.pos + 1) + ' / ' + rosterWiz.order.length + ' · ' + ROSTER_WIZ_LABEL[k]) : '';
+    }
+    /* 각 단계 화면 맨 위 공통 바 — [1 / 4 · 반 설정] 배지 + [나중에 하기] + 한 줄 안내 */
+    function rosterWizBarHtml(idPrefix, hint, dark) {
+      const k = rosterWizCur();
+      if (!k) return '';
+      return '<div class="rw-bar' + (dark ? ' rw-bar-drawer' : '') + '" id="' + idPrefix + 'Bar">'
+        + '<span class="rw-badge" id="' + idPrefix + 'Badge">' + esc(rosterWizBadge()) + '</span>'
+        + '<button type="button" class="rw-skip" id="' + idPrefix + 'SkipBtn" onclick="rosterWizSkip()">나중에 하기</button>'
+        + (hint ? '<div class="rw-hint">' + esc(hint) + '</div>' : '')
+        + '</div>';
+    }
+    function rosterWizClassBarHtml() {
+      if (!rosterWiz || rosterWizCur() !== 'class') return '';
+      return rosterWizBarHtml('rw', '우리 도장 반 이름과 월 회비를 적고 [저장]을 눌러 주세요!', false);
+    }
+    function rosterWizPhoneBarHtml() {
+      if (!rosterWiz || rosterWizCur() !== 'phone') return '';
+      const n = rosterPhoneMissingCount();
+      return rosterWizBarHtml('rw', '⚠️ 보호자 연락처 없는 친구 ' + n + '명 — 번호만 넣고 [저장하기]를 누르면 출석번호(뒷 4자리)도 자동으로 만들어져요!', false);
+    }
+    function rosterWizSubBarHtml(sub) {
+      const k = rosterWizCur();
+      if (!k || (k !== 'belt' && k !== 'rope') || sub !== k) return '';
+      return rosterWizBarHtml('rwSub', (k === 'belt') ? ROSTER_WIZ_BELT_HINT : ROSTER_WIZ_ROPE_HINT, true);
+    }
+
+    /* 방금 닫은 모달의 히스토리(popstate)가 끝난 뒤에 안내 모달을 띄웁니다 (모달이 바로 닫히는 경쟁 방지) */
     function rosterImportCheckMissingDeferred(list) {
       if (!list || !list.length) return;
-      const keys = rosterImportMissingKeys(list);
-      if (!keys.length && !rosterPhoneMissingCount()) return;
-      rosterMissKeys = keys;
       rosterImportAfterClose(function () { rosterImportCheckMissing(list); });
     }
-    /* Step 1 · 명단 불러오기 완료! — 맨 위 주황 강조 박스(⚠️ 보호자 연락처 없는 친구 N명) + 빠진 설정 안내 */
+    /* Step 1 · 명단 불러오기 완료! — 빠진 항목을 한 줄로 모아 보여 주고 [차례대로 설정하기] 버튼 하나만 */
     function rosterImportCheckMissing(list) {
       const keys = rosterImportMissingKeys(list);
-      rosterMissKeys = keys;
+      const gradeMissing = keys.indexOf('grade') >= 0;
+      const order = rosterWizMissingList();
       const phoneN = rosterPhoneMissingCount();
-      if (!keys.length && !phoneN) return false;
-      const txt = rosterMissLabelText(keys);
-      const josa = rosterMissJosa(keys);
+      if (!order.length && !gradeMissing) return false;
+      rosterMissKeys = order;
+      rosterWizGradeMissing = gradeMissing;
+      const labels = [];
+      if (order.indexOf('class') >= 0) labels.push('반');
+      if (order.indexOf('belt') >= 0) labels.push('띠');
+      if (order.indexOf('rope') >= 0) labels.push('줄넘기 급수');
+      if (gradeMissing) labels.push('학년');
+      if (order.indexOf('phone') >= 0) labels.push('보호자 번호');
+      const txt = labels.join(' · ');
+      const josa = rosterImportKoJosa(labels[labels.length - 1] || '');
       const phoneBox = phoneN ? (''
-        + '  <button class="ri-phone-box" type="button" id="rosterPhoneBox" onclick="rosterPhoneFillOpen()">'
+        + '  <div class="ri-phone-box ri-phone-note" id="rosterPhoneNote">'
         + '    <span class="ri-phone-t">⚠️ 보호자 연락처 없는 친구 ' + phoneN + '명</span>'
-        + '    <span class="ri-phone-s">출석번호(뒷 4자리)와 등·하원 문자를 보내려면 필요해요!</span>'
-        + '    <span class="ri-phone-tip">💡 연락처 파일이나 폰 연락처를 한 번 더 불러오면 빈 번호만 쏙 채워져요!</span>'
-        + '    <span class="ri-phone-go">번호 채우러 가기 →</span>'
-        + '  </button>') : '';
-      const missBox = keys.length ? (''
-        + '  <div class="ri-miss-box">'
-        + '    <div class="ri-miss-ico" aria-hidden="true">📋</div>'
-        + '    <div class="ri-miss-main">아직 <b>' + esc(txt) + '</b>' + josa + ' 설정되지 않았어요.</div>'
-        + '    <div class="ri-miss-sub">이미 들어 있던 정보는 자동으로 넣어 두었어요! 나중에 천천히 설정하셔도 출석체크·문자는 오늘부터 바로 돼요.</div>'
+        + '    <span class="ri-phone-s">번호 등록도 [차례대로 설정하기] 마지막 단계에서 할 수 있어요!</span>'
         + '  </div>') : '';
       openModal(''
         + '<div class="modal-head"><strong>명단 불러오기 완료!</strong>'
         + '  <button class="modal-x" type="button" onclick="rosterImportLater()" aria-label="닫기">✕</button></div>'
         + '<div class="modal-body">'
         + phoneBox
-        + missBox
-        + '</div>'
-        + '<div class="ri-miss-acts">'
-        + (keys.length ? '  <button class="pro-btn ri-miss-bulk" type="button" id="rosterMissNow" onclick="rosterImportStep2()">지금 설정하기</button>' : '')
-        + '  <button class="pro-btn ghost ri-miss-direct" type="button" id="rosterMissLater" onclick="rosterImportLater()">나중에 하기</button>'
-        + '</div>', { lockBackdrop: true });   /* Patch 1.0.93 · 바깥 클릭으로 닫히지 않음 */
-      return true;
-    }
-    /* 나중에 하기 → 모달 닫고 4초 동안 어디서 설정하는지 안내 */
-    function rosterImportLater() {
-      rosterMissKeys = [];
-      rosterOnboardingActive = false;
-      rosterPhoneFinishPending = false;
-      closeModal();
-      toast('나중에 [수련생 관리] · [월 회비] · [띠·줄넘기 급수] 메뉴에서 언제든 설정할 수 있어요!', 4000);
-    }
-    /* Step 2 · 지금 설정하기 — [✍️ 이름 적어서 한 번에 넣기] / [직접 설정하기] / 닫기 */
-    function rosterImportStep2() {
-      if (!rosterMissKeys.length) { closeModal(); return; }
-      const txt = rosterMissLabelText(rosterMissKeys);
-      const josa = rosterMissJosa(rosterMissKeys);
-      openModal(''
-        + '<div class="modal-head"><strong>지금 설정하기</strong>'
-        + '  <button class="modal-x" type="button" onclick="rosterImportLater()" aria-label="닫기">✕</button></div>'
-        + '<div class="modal-body">'
         + '  <div class="ri-miss-box">'
-        + '    <div class="ri-miss-ico" aria-hidden="true">✍️</div>'
-        + '    <div class="ri-miss-main">아직 <b>' + esc(txt) + '</b>' + josa + ' 설정되지 않았어요.</div>'
-        + '    <div class="ri-miss-sub">이름을 적어서 한 번에 넣거나, 직접 하나씩 설정할 수 있어요.</div>'
+        + '    <div class="ri-miss-ico" aria-hidden="true">📋</div>'
+        + '    <div class="ri-miss-main" id="rosterMissHeadline">아직 <b>' + esc(txt) + '</b>' + josa + ' 설정되지 않았어요.</div>'
+        + '    <div class="ri-miss-sub">이미 들어 있던 정보는 자동으로 넣어 두었어요! [차례대로 설정하기]로 하나씩 하면 돼요.</div>'
         + '  </div>'
         + '</div>'
         + '<div class="ri-miss-acts">'
-        + '  <button class="pro-btn ri-miss-bulk" type="button" id="rosterMissBulk" onclick="rosterImportGoBulk()">✍️ 이름 적어서 한 번에 넣기</button>'
-        + '  <button class="pro-btn ghost ri-miss-direct" type="button" id="rosterMissDirect" onclick="rosterImportGoDirect()">직접 설정하기</button>'
-        + '  <button class="ri-miss-later" type="button" id="rosterMissClose" onclick="rosterImportLater()">닫기</button>'
-        + '</div>', { lockBackdrop: true });   /* Patch 1.0.93 */
+        + (order.length
+          ? '  <button class="pro-btn ri-miss-bulk" type="button" id="rosterWizStart" onclick="rosterWizStart()">차례대로 설정하기</button>'
+          : '  <button class="pro-btn ri-miss-bulk" type="button" id="rosterWizGradeGo" onclick="rosterImportGoDirect()">수련생 등록·관리로 가기</button>')
+        + '  <button class="pro-btn ghost ri-miss-direct" type="button" id="rosterMissLater" onclick="rosterImportLater()">나중에 하기</button>'
+        + '</div>', { lockBackdrop: true });
+      return true;
+    }
+    /* 나중에 하기 → 모달 닫고 어디서 언제든 하는지 한 줄 요약 */
+    function rosterImportLater() {
+      rosterMissKeys = [];
+      rosterWiz = null;
+      rosterWizGradeMissing = false;
+      rosterOnboardingActive = false;
+      rosterPhoneFinishPending = false;
+      closeModal();
+      toast('나중에 [월 회비·도복비 관리 → 반별 회비 설정] · [🥋 띠·줄넘기 급수] · [수련생 등록·관리]에서 언제든 하실 수 있어요!', 4500);
     }
     /* 모달을 닫으면서 돌아가는 히스토리(popstate)가 끝난 뒤에 이동합니다 */
     function rosterImportAfterClose(fn) {
@@ -12789,43 +12884,13 @@
       window.addEventListener('popstate', go);
       setTimeout(go, 200);
     }
-    /* [✍️ 이름 적어서 한 번에 넣기] — 빠진 첫 항목의 일괄 배정 화면으로.
-       단, 그 항목이 아직 0개(반/띠/급수 미설정)면 "먼저 우리 도장 {반/띠/급수}부터 설정해야 해요!" 안내로 연결 */
-    function rosterImportGoBulk() {
-      const which = rosterMissKeys[0] || '';
-      if (!which) { closeModal(); return; }
-      if (which === 'class' && !tuitionHasUserPlans()) { rosterFirstSettingModal('class'); return; }
-      if (which === 'belt' && !(typeof tkbLadder === 'function' && tkbLadder('belt').length)) { rosterFirstSettingModal('belt'); return; }
-      if (which === 'rope' && !(typeof tkbLadder === 'function' && tkbLadder('rope').length)) { rosterFirstSettingModal('rope'); return; }
-      rosterMissKeys = [];
-      rosterOnboardingActive = false;
-      rosterPhoneFinishPending = true;   /* Patch 1.0.87 · 배정을 마치면 맨 마지막에 보호자 연락처 마무리로 */
-      closeModal();
-      rosterImportAfterClose(function () { rosterImportGoToBulk(which); });
-    }
-    /* 직접 설정하기 → 수련생 등록·관리 명단 화면 (각 드롭다운에서 0개면 [설정하기] 안내가 보임) */
+    /* 수련생 등록·관리 명단 화면으로 (학년만 빠진 경우 등) */
     function rosterImportGoDirect() {
       rosterMissKeys = [];
       rosterOnboardingActive = false;
       rosterPhoneFinishPending = false;
       closeModal();
       rosterImportAfterClose(function () { rosterImportGoToDirect(); });
-    }
-    function rosterImportGoToBulk(which) {
-      if (which === 'class') {
-        if (typeof tkLockInstructorBlocked === 'function' && tkLockInstructorBlocked('fees')) { tkLockQuietGoHub(); return; }
-        feeTab = 'tuition';
-        switchCategory('fees');
-        if (activeCategory !== 'fees') return;
-        if (typeof openClassAssign === 'function') openClassAssign();
-        return;
-      }
-      if (which === 'belt' || which === 'rope') {
-        if (typeof newStudentGoBeltSettings === 'function') newStudentGoBeltSettings(which);
-        return;
-      }
-      /* 학년만 빠짐 → 명단 화면으로 */
-      rosterImportGoToDirect();
     }
     function rosterImportGoToDirect() {
       if (typeof tkLockInstructorBlocked === 'function' && (tkLockInstructorBlocked('attend') || tkLockInstructorBlocked('students'))) { tkLockQuietGoHub(); return; }
@@ -12834,57 +12899,194 @@
       const sb = document.getElementById('searchBox');
       if (sb) { try { sb.scrollIntoView({ block: 'start' }); } catch (e) {} }
     }
-    /* Step 2.5 · 먼저 우리 도장 반/띠/급수부터 설정해야 해요! — 설정 버튼과 연결 */
-    function rosterFirstSettingModal(kind) {
-      const info = {
-        class: { say: '반', btn: '우리 도장 요일·반 설정하기', main: '우리 도장 반이 아직 없어요.', sub: '반을 먼저 만들면 아이 이름을 적어서 한 번에 넣을 수 있어요.' },
-        belt: { say: '띠', btn: '우리 도장 띠 순서 설정하기', main: '우리 도장 띠 순서가 아직 없어요.', sub: '띠 순서를 먼저 정하면 아이 이름을 적어서 한 번에 넣을 수 있어요.' },
-        rope: { say: '급수', btn: '우리 도장 급수 설정하기', main: '우리 도장 급수가 아직 없어요.', sub: '줄넘기 급수를 먼저 만들면 아이 이름을 적어서 한 번에 넣을 수 있어요.' }
-      }[kind];
-      if (!info) return;
+
+    /* ===== 차례대로 설정하기 마법사 동작 ===== */
+    function rosterWizStart() {
+      const order = rosterWizMissingList();
+      rosterMissKeys = order;
+      if (!order.length) { rosterWizFinish(order); return; }
+      rosterWiz = { order: order, pos: 0 };
+      rosterWizOpen(order[0]);
+    }
+    /* 지금 단계의 실제 화면 열기 — 반: 반별 회비 설정 모달 · 띠/급수: 설정 서브 화면 · 번호: 연락처 채우기 */
+    function rosterWizOpen(k) {
+      if (!k) return;
+      if (k === 'class') {
+        rosterOnboardingActive = true;
+        if (typeof newStudentGoClassSettings === 'function') newStudentGoClassSettings();
+        return;
+      }
+      if (k === 'belt' || k === 'rope') {
+        if (typeof tkpIsModalOpen === 'function' && tkpIsModalOpen()) {
+          closeModal();
+          rosterImportAfterClose(function () { rosterWizOpenSub(k); });
+        } else {
+          rosterWizOpenSub(k);
+        }
+        return;
+      }
+      if (k === 'phone') {
+        if (rosterPhoneMissingCount() === 0) { rosterWizAdvance(); return; }
+        rosterWizRefreshBeltBg();
+        rosterPhoneFillOpen();
+        return;
+      }
+    }
+    function rosterWizOpenSub(k) {
+      if (!rosterWiz) return;
+      rosterWizOpeningSub = true;
+      try { if (typeof newStudentGoBeltSetup === 'function') newStudentGoBeltSetup(k === 'rope' ? 'rope' : 'belt'); }
+      finally { rosterWizOpeningSub = false; }
+    }
+    /* 저장을 마치면 다음 남은 단계로 (이미 된 항목은 건너뜀) / 다 끝났으면 마무리 카드 */
+    function rosterWizNextIdx(from) {
+      let i = from;
+      while (rosterWiz && i < rosterWiz.order.length && rosterWizDone(rosterWiz.order[i])) i++;
+      return i;
+    }
+    function rosterWizAdvance() {
+      if (!rosterWiz) return;
+      const i = rosterWizNextIdx(rosterWiz.pos + 1);
+      if (i >= rosterWiz.order.length) { rosterWizFinish(); return; }
+      rosterWiz.pos = i;
+      rosterWizOpen(rosterWiz.order[i]);
+    }
+    /* 나중에 하기 — 이 항목은 어디서 다시 하는지 한 줄 안내 + [확인 · 다음 단계로 →] */
+    function rosterWizSkip() {
+      if (!rosterWiz) return;
+      const k = rosterWizCur();
+      if (!k) return;
+      if (k === 'class') { planEditorOnboarding = false; planEditorHandled = true; planDraft = null; planEditorErrs = null; }
+      if (k === 'phone') rosterPhoneIds = null;
+      rosterOnboardingActive = false;
       openModal(''
-        + '<div class="modal-head"><strong>먼저 우리 도장 ' + info.say + '부터 설정해야 해요!</strong>'
-        + '  <button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-head"><strong>⏭️ 나중에 하기</strong>'
+        + '  <button class="modal-x" type="button" onclick="rosterWizBackToStep()" aria-label="이전 단계로 돌아가기">✕</button></div>'
         + '<div class="modal-body">'
-        + '  <div class="ri-miss-box">'
-        + '    <div class="ri-miss-ico" aria-hidden="true">🛠️</div>'
-        + '    <div class="ri-miss-main">' + info.main + '</div>'
-        + '    <div class="ri-miss-sub">' + info.sub + '</div>'
+        + '  <div class="rw-bar"><span class="rw-badge" id="rwBadge">' + esc(rosterWizBadge()) + '</span></div>'
+        + '  <div class="rw-guide">'
+        + '    <div class="rw-guide-ico" aria-hidden="true">⏭️</div>'
+        + '    <div class="rw-guide-main" id="rwGuideMsg">' + esc(ROSTER_WIZ_LATER[k]) + '</div>'
         + '  </div>'
         + '</div>'
         + '<div class="ri-miss-acts">'
-        + '  <button class="pro-btn ri-miss-bulk" type="button" id="rosterFirstBtn" onclick="rosterImportGoFirstSetting(\'' + kind + '\')">' + info.btn + '</button>'
-        + '  <button class="ri-miss-later" type="button" onclick="closeModal()">닫기</button>'
-        + '</div>', { lockBackdrop: true });   /* Patch 1.0.93 */
+        + '  <button class="pro-btn ri-miss-bulk" type="button" id="rwSkipNext" onclick="rosterWizSkipNext()">확인 · 다음 단계로 →</button>'
+        + '</div>', { lockBackdrop: true });
     }
-    function rosterImportGoFirstSetting(kind) {
-      /* Patch 1.0.93 · 반 설정을 닫거나 저장하면 [지금 설정하기]로 이어서 돌아옵니다 */
-      rosterOnboardingActive = (kind === 'class');
-      closeModal();
-      rosterImportAfterClose(function () {
-        if (kind === 'class') {
-          if (typeof newStudentGoClassSettings === 'function') newStudentGoClassSettings();
-          return;
-        }
-        /* Patch 1.0.87 · 띠/급수 전용 설정 서브 화면으로 바로 진입 */
-        newStudentGoBeltSetup(kind === 'rope' ? 'rope' : 'belt');
-      });
+    function rosterWizSkipNext() {
+      if (!rosterWiz) { closeModal(); return; }
+      const i = rosterWizNextIdx(rosterWiz.pos + 1);
+      if (i >= rosterWiz.order.length) { rosterWizFinish(); return; }
+      rosterWiz.pos = i;
+      rosterWizOpen(rosterWiz.order[i]);
     }
-    /* Patch 1.0.93 · [반별 회비 설정]을 닫거나 저장한 뒤 — 아직 안 된 설정이 남았으면 [지금 설정하기]로 돌아가 이어서 설정 */
+    function rosterWizBackToStep() {
+      if (!rosterWiz) { closeModal(); return; }
+      rosterWizOpen(rosterWizCur());
+    }
+    /* 반별 회비 설정 취소·뒤로가기 = 이 단계 나중에 하기 안내로 */
+    function rosterWizCancelStep() {
+      if (!rosterWiz) return;
+      rosterWizSkip();
+    }
+    /* 반별 회비 설정에서 저장을 마쳤을 때 (기존 저장 흐름에서 호출) */
     function rosterAfterClassSetup() {
-      if (!rosterOnboardingActive) return;
       rosterOnboardingActive = false;
-      const rem = rosterMissKeys.filter(function (k) {
-        return !(k === 'class' && typeof tuitionHasUserPlans === 'function' && tuitionHasUserPlans());
-      });
-      rosterMissKeys = rem;
-      if (!rem.length) {
-        rosterPhoneFinishPending = false;
-        toast('설정을 모두 마쳤어요!', 2600);
-        return;
-      }
-      rosterImportStep2();
+      if (!rosterWiz) return;
+      rosterWizAdvance();
     }
+    /* 띠·급수 서브 화면 [저장하고 돌아가기]를 눌렀을 때 */
+    function rosterWizAfterBeltSave() {
+      if (!rosterWiz) return;
+      const k = rosterWizCur();
+      if (k !== 'belt' && k !== 'rope') return;
+      if (rosterWizDone(k)) { rosterWizAdvance(); return; }
+      toast('아직 ' + ROSTER_WIZ_SHORT[k] + '가 비어 있어요. 하나 이상 고르거나 [나중에 하기]를 눌러 주세요.', 3200);
+    }
+    /* 연락처 다시 불러오기로 들어온 경우 — 다 불러온 뒤 번호 단계로 복귀 */
+    function rosterWizResumeAfterContacts() {
+      if (!rosterWiz || rosterWizCur() !== 'phone') return false;
+      rosterImportAfterClose(function () {
+        if (!rosterWiz) return;
+        if (rosterPhoneMissingCount() === 0) rosterWizAdvance();
+        else rosterWizOpen('phone');
+      });
+      return true;
+    }
+    /* 마법사 도중 드로어 바깥 클릭 잠금 · [← 전체 메뉴]로 나갈 때 */
+    function rosterWizDrawerGuard() {
+      if (!rosterWiz) return false;
+      const k = rosterWizCur();
+      if ((k === 'belt' || k === 'rope') && activeCategory === 'belt') {
+        toast('아래 [저장하고 돌아가기] 또는 [나중에 하기]를 눌러 주세요', 2000);
+        return true;
+      }
+      return false;
+    }
+    function rosterWizLeaveDrawer() {
+      if (!rosterWiz) return;
+      const k = rosterWizCur();
+      if (k !== 'belt' && k !== 'rope') return;
+      rosterWiz = null;
+      rosterMissKeys = [];
+      toast(ROSTER_WIZ_LATER[k], 4500);
+    }
+    /* 마법사가 모달로 넘어가면 뒤에 남은 띠·급수 서브 화면의 단계 배지를 새 상태로 다시 그립니다 */
+    function rosterWizRefreshBeltBg() {
+      try { if (activeCategory === 'belt' && typeof renderBeltSection === 'function') renderBeltSection(); } catch (e) {}
+    }
+    /* 마무리 카드 — 완료 / 나중에 항목 요약 + 어디서 다시 하는지 한 줄씩 */
+    function rosterWizFinish(orderOverride) {
+      const order = (rosterWiz && rosterWiz.order) ? rosterWiz.order.slice() : (Array.isArray(orderOverride) ? orderOverride.slice() : []);
+      const grade = !!rosterWizGradeMissing;
+      let allDone = true;
+      let rows = '';
+      order.forEach(function (k) {
+        const done = rosterWizDone(k);
+        if (!done) allDone = false;
+        rows += '<div class="rw-sum-row ' + (done ? 'ok' : 'skip') + '" data-k="' + k + '">'
+          + '<div class="rw-sum-top"><span class="rw-sum-ico" aria-hidden="true">' + (done ? '✅' : '⏭️') + '</span>'
+          + '<span class="rw-sum-name">' + esc(ROSTER_WIZ_LABEL[k]) + '</span>'
+          + '<span class="rw-sum-state">' + (done ? '완료' : '나중에') + '</span></div>'
+          + (done ? '' : '<div class="rw-sum-note">' + esc(ROSTER_WIZ_LATER[k]) + '</div>')
+          + '</div>';
+      });
+      if (grade) {
+        rows += '<div class="rw-sum-row skip" data-k="grade">'
+          + '<div class="rw-sum-top"><span class="rw-sum-ico" aria-hidden="true">⏭️</span>'
+          + '<span class="rw-sum-name">학년</span><span class="rw-sum-state">나중에</span></div>'
+          + '<div class="rw-sum-note">학년은 나중에 [수련생 등록·관리]에서 직접 적으실 수 있어요!</div></div>';
+      }
+      if (!rows) {
+        rows = '<div class="rw-sum-row ok"><div class="rw-sum-top"><span class="rw-sum-ico" aria-hidden="true">✅</span>'
+          + '<span class="rw-sum-name">설정</span><span class="rw-sum-state">완료</span></div></div>';
+      }
+      const wasAll = allDone && !grade;
+      const title = wasAll ? '설정을 모두 마쳤어요!' : '오늘 설정은 여기까지!';
+      const sub = wasAll
+        ? '이제 출석체크·문자를 바로 쓰실 수 있어요!'
+        : '나중에 할 항목은 위 안내대로 언제든 하실 수 있어요. 출석체크·문자는 오늘부터 바로 돼요!';
+      rosterWiz = null;
+      rosterMissKeys = [];
+      rosterWizGradeMissing = false;
+      rosterOnboardingActive = false;
+      rosterPhoneFinishPending = false;
+      planEditorOnboarding = false;
+      planEditorHandled = false;
+      rosterWizRefreshBeltBg();
+      openModal(''
+        + '<div class="modal-head"><strong>' + esc(title) + '</strong>'
+        + '  <button class="modal-x" type="button" onclick="rosterWizDoneClick()" aria-label="닫기">✕</button></div>'
+        + '<div class="modal-body">'
+        + '  <div class="rw-sum-list" id="rwSumList">' + rows + '</div>'
+        + '  <div class="rw-sum-sub">' + esc(sub) + '</div>'
+        + '</div>'
+        + '<div class="ri-miss-acts">'
+        + '  <button class="pro-btn ri-miss-bulk" type="button" id="rwDoneBtn" onclick="rosterWizDoneClick()">확인</button>'
+        + '</div>', { lockBackdrop: true });
+      if (wasAll) toast('설정을 모두 마쳤어요!', 2600);
+    }
+    function rosterWizDoneClick() { closeModal(); }
     /* 🥋 띠·줄넘기 순서 설정·백업 복원·실시간 연동으로 beltConfig 가 바뀌면 등록 폼 셀렉트도 바로 새로 고쳐요. */
     function refreshNewStudentBeltRope() {
       const bs = document.getElementById('newBelt');
@@ -13285,6 +13487,8 @@
       showStudentToast(done.join(' · ') + ' · 총 ' + students.length + '명');
       toast(done.join(' · '));
       /* Patch 1.0.86 · 방금 불러온 수련생에게 빠진 설정(반·띠·급수·학년)이 있으면 [명단 불러오기 완료!] 안내 */
+      /* Patch 1.0.94 · 차례대로 설정하기(보호자 번호 단계)에서 [연락처 다시 불러오기]로 들어온 경우 → 번호 단계로 복귀 */
+      if (typeof rosterWizResumeAfterContacts === 'function' && rosterWizResumeAfterContacts()) return;
       var importedStudents = students.slice(beforeCount);
       if (importedStudents.length && typeof rosterImportCheckMissingDeferred === 'function') rosterImportCheckMissingDeferred(importedStudents);
     }
@@ -20220,9 +20424,12 @@
       /* Patch 1.0.93 · 처음 사용자에게 자동으로 있던 '기본반'은 진짜 반이 아니므로 이름 칸을 비워 두고 직접 적게 합니다 */
       const autoDefault = planEditorAutoDefaultOnly() && planDraft.length === 1;
       if (autoDefault) planDraft[0].name = '';
+      /* Patch 1.0.94 · 차례대로 설정하기 마법사 — 1단계 배지 + [나중에 하기] */
+      const wizBar = (planEditorOnboarding && typeof rosterWizClassBarHtml === 'function') ? rosterWizClassBarHtml() : '';
       openModal('<div class="modal-head"><strong>반별 회비 설정</strong>'
         + '<button class="modal-x" type="button" onclick="closeTuitionPlanEditor()" aria-label="닫기">✕</button></div>'
         + '<div class="modal-body">'
+        + wizBar
         + (autoDefault ? '<div class="hint plan-first-hint">아직 만든 반이 없어서 <b>기본반</b>으로 임시로 계산하고 있었어요. 첫 줄에 <b>우리 도장 반 이름</b>(예: 2일반)을 적고 [저장]을 눌러 주세요.</div>' : '')
         + '<div class="hint">수련생마다 반을 지정하면 그 반 금액으로 이번 달 회비·미납이 자동 계산됩니다. 금액을 바꾸면 그 반 수련생의 미납 금액도 바로 바뀝니다.</div>'
         + '<div class="plan-head"><span>반 이름</span><span>주 일수</span><span>월 회비(원)</span><span></span></div>'
@@ -20241,8 +20448,15 @@
       planEditorHandled = true;
       planDraft = null;
       planEditorErrs = null;
+      /* Patch 1.0.94 · 차례대로 설정하기 마법사 도중 [취소]·[✕] → 나중에 하기 안내로 */
+      if (wasOnb && typeof rosterWiz !== 'undefined' && rosterWiz) {
+        planEditorOnboarding = false;
+        rosterOnboardingActive = false;
+        rosterWizSkip();
+        return;
+      }
       closeModal();
-      if (wasOnb) rosterImportAfterClose(rosterAfterClassSetup);
+      if (wasOnb) rosterImportAfterClose(function () { if (typeof rosterWizCancelStep === 'function') rosterWizCancelStep(); });
     }
     /* Patch 1.0.93 · 반별 회비를 저장한 뒤 — 보던 화면 그대로 새 값만 다시 그립니다 (다른 탭으로 옮기지 않음) */
     function refreshAfterPlanEdit() {
