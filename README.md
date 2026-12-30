@@ -918,3 +918,14 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - 변경: `index.html` `Patch 1.0.129 🔄` · `sw.js` `tkpro-v131` (입구·관리자·홈트는 변경 없음).
 - **검증** (`verify_v1091_10129.py` — mocked Firebase · 실제 DB 쓰기 0 · 390×844 · `local`/`live`): **local 39/39** · **live 42/42**(HTTP 200·MD5 6건 + 앱 36건). 도장용: 다중 시트 xlsx 기본 2학년 5명 → 합치기 9명(유예서 출석번호 0101) → `.hwpx` 3명 → `.hwp` 안내 → 헤더 없는 xlsx 열 직접 고르기 3명. 회귀 `verify_v1087_10127.py local` **96/98**(실패 2건은 패치 배지 옛 번호 표기뿐). 요약 `downloads/tk_sales_v1091_local_check.txt` · `downloads/tk_sales_v1091_live_check.txt`.
 - **라이브**: https://taekwoncheck-pro.pages.dev/ · https://djawodnjs123456-crypto.github.io/--pro/ · 커밋 `0572065` · 라이브 HTTP 200 · MD5 일치(CF·GH·로컬): `index.html` `9237b6e07974130ceb9db0a574e0034d` (1,326,357B) · `sw.js` `3112476fe57f3ac1e48a5b3fc9aaf9a0` (9,621B).
+
+---
+
+## 📊 스마트 명단 업로더 .xlsx 파서 — 한셀·네임스페이스·실제 Excel 특이케이스 (Patch 1.0.130 · sw tkpro-v132)
+
+- 판매용 `Patch 1.0.92` 와 같은 수정을 도장용 앱에도 넣었습니다. 실제 Microsoft Excel 18시트 파일이 `sheet1 · 명단 없음` … `sheet18 · 명단 없음` 으로만 나오던 문제(네임스페이스 접두어 `<x:workbook>`·`<ns1:Relationship>`·`<ss:si>`·`<x:row>`·`<x:mergeCell>`, ZIP 경로 대소문자·`../xl/...`·`/xl/...`·`./worksheets/...`·URL 인코딩, BOM·금지 제어문자 `\x0B`, `<rPh>` 발음 주석, `t` 없는 숫자/`str`/`b`/`e`/`inlineStr`, workbook try/catch 원인 삼킴) 해결.
+- 모든 시트에서 명단 후보가 0개일 때만 경고 아래 회색 진단 한 줄 `(진단: 시트 N개 · wb: OK/실패 · 문자열 N개 · 첫 시트 N줄 · 오류: 태그)` — 셀 글자·이름·전화번호 없이 개수와 오류 태그만. 전 시트가 비면 암호/형식 안내 배너.
+- 그대로 유지 — 다중 시트 드롭다운·`📚 모든 명단 시트 한 번에 합치기`·병합 셀 펼침·같은 이름 빈 칸 자동 병합·동명이인·`.hwpx`·옛날 `.hwp` 안내·`✏️ 열 직접 고르기`·Step 1 주황 박스·1.0.87 3버튼 허브·`popstate` · `D-3`.
+- 변경: `index.html` `Patch 1.0.130 🔄` · `sw.js` `tkpro-v132` (입구·관리자·홈트는 변경 없음).
+- **검증** (`verify_v1092_10130.py` — mocked Firebase · 실제 DB 쓰기 0 · 390×844 · `local`/`live`): **local 65/65** · **live 67/67**(HTTP 200·MD5 6건 + 앱 61건). 도장용: 접두어 xlsx → 2학년 5명/3학년 4명/유급순서 안내 시트 · 18개 빈 시트 → 진단 한 줄 · BOM·`\x0B` xlsx → 박보미 1명 · 기존 다중 시트·합치기·`.hwpx`·`.hwp`·열 직접 고르기 회귀 전부 통과. 요약 `downloads/tk_sales_v1092_local_check.txt` · `downloads/tk_sales_v1092_live_check.txt`.
+- **라이브**: https://taekwoncheck-pro.pages.dev/ · https://djawodnjs123456-crypto.github.io/--pro/ · 커밋 `c916dcb` · 라이브 HTTP 200 · MD5 일치(CF·GH·로컬): `index.html` `ee79727cca02ae29e57dd7fc99c74453` (1,342,710B) · `sw.js` `c657d091e1336677b7d4f2b3d6631793` (9,621B).
