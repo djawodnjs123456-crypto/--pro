@@ -3730,15 +3730,16 @@
     .xl-pv-head span { font-weight: 700; color: #475569; }
     .xl-pv-head .xl-pv-ask { color: #b45309; }
     .xl-pv-src { margin-top: 2px; font-size: 11px; font-weight: 700; color: #64748b; word-break: break-all; }
-    .xl-pv-wrap { margin-top: 7px; overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; }
-    .xl-pv-table { border-collapse: collapse; width: 100%; font-size: 11.5px; }
+    /* Patch 1.0.93 · 미리보기 표는 전부(136명 등)를 상자 안에서 위아래로 스크롤 · 머리글은 위에 고정 */
+    .xl-pv-wrap { margin-top: 7px; max-height: 290px; overflow-y: auto; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; }
+    .xl-pv-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 11.5px; }
     .xl-pv-table th, .xl-pv-table td { padding: 5px 7px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
+    .xl-pv-table thead th { position: sticky; top: 0; z-index: 2; background: #eff6ff; color: #1e3a8a; font-weight: 900; box-shadow: 0 1px 0 #cbd5e1; }
     .xl-pv-table th { background: #eff6ff; color: #1e3a8a; font-weight: 900; }
     .xl-pv-table th:last-child, .xl-pv-table td:last-child { white-space: normal; line-height: 1.3; min-width: 46px; }
     .xl-pv-table tr:last-child td { border-bottom: 0; }
     .xl-pv-table tr.xl-pv-ask td:last-child { color: #b45309; font-weight: 900; }
     .xl-pv-table tr.xl-pv-dup td { color: #94a3b8; }
-    .xl-pv-more { padding: 5px 8px; font-size: 11px; font-weight: 700; color: #64748b; }
     .xl-pv-actions { display: flex; gap: 6px; margin-top: 9px; }
     .xl-pv-actions .small-btn { flex: 1 1 0; padding: 9px 8px; font-size: 13px; }
     .xl-pv-actions .small-btn:disabled { opacity: 0.5; }
@@ -3767,6 +3768,12 @@
     .xl-err-soft { color: #b45309; }
     /* Patch 1.0.92 · 스마트 업로더 진단 한 줄 — 회색 작은 글씨(개수·오류 태그만) */
     .xl-diag { font-size: 11px; font-weight: 600; color: #6b7280; line-height: 1.5; margin-top: 4px; word-break: break-word; }
+    /* Patch 1.0.93 · 반별 회비 설정 — 빈 칸 저장 안내(빨간 테두리·빨간 글씨) */
+    .plan-err { color: #dc2626; font-size: 12.5px; font-weight: 800; line-height: 1.45; margin-top: 8px; word-break: keep-all; }
+    .plan-err[hidden] { display: none; }
+    .plan-row .pk-input.plan-in-err { border-color: #dc2626; background: #fef2f2; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12); }
+    .plan-row .pk-input.plan-in-err:focus { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22); }
+    .plan-first-hint { color: #1d4ed8; font-weight: 800; }
     /* 🤔 같은 친구인가요? 확인 창 (390px 한 손 조작) */
     .xl-hm-intro { font-size: 12.5px; font-weight: 700; color: #475569; line-height: 1.55; margin: 0 0 9px; word-break: keep-all; }
     .xl-hm-intro b { color: #0f172a; }
@@ -4720,7 +4727,7 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.130 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.131 🔄</span>
           </div>
         </div>
       </div>
@@ -4746,7 +4753,7 @@
       </div>
     </div>
   </div>
-  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) tkModalBackdropTap()">
     <div class="modal" id="modalBox" role="dialog" aria-modal="true"></div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -7848,7 +7855,16 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(function () { t.classList.remove('show'); }, ms || 2300);
     }
-    function openModal(html) {
+    /* Patch 1.0.93 · 실수로 바깥을 눌러 창이 닫히지 않게 잠그는 창(명단 불러오기 완료·지금 설정하기·먼저 설정·반별 회비 설정) */
+    let modalLockBackdrop = false;
+    let planEditorOnboarding = false;   /* 반별 회비 설정이 명단 불러오기 [지금 설정하기] 흐름에서 열렸는지 */
+    let planEditorHandled = false;      /* 닫기·저장으로 이미 처리했는지(뒤로가기 닫기와 구분) */
+    function tkModalBackdropTap() {
+      if (modalLockBackdrop) { toast('아래 버튼을 눌러서 닫아 주세요', 1800); return; }
+      closeModal();
+    }
+    function openModal(html, opts) {
+      modalLockBackdrop = !!(opts && opts.lockBackdrop);
       const box = document.getElementById('modalBox');
       const back = document.getElementById('modalBackdrop');
       const wasOpen = !!(back && back.classList.contains('open'));
@@ -7870,6 +7886,13 @@
       eventDraft = null;
       studentDraft = null;
       stuPickDraft = null;
+      modalLockBackdrop = false;
+      /* Patch 1.0.93 · 뒤로가기로 [반별 회비 설정]을 닫았을 때도 명단 불러오기 설정 흐름이면 [지금 설정하기]로 돌아갑니다 */
+      const __planOnb = planEditorOnboarding;
+      const __planHandled = planEditorHandled;
+      planEditorOnboarding = false;
+      planEditorHandled = false;
+      if (__planOnb && !__planHandled) setTimeout(function () { if (typeof rosterAfterClassSetup === 'function') rosterAfterClassSetup(); }, 40);
     }
     function closeModal() {
       const wasOpen = tkpIsModalOpen();
@@ -9161,13 +9184,12 @@
           + '<div class="xl-pv-src">📄 ' + esc(st.file || '파일') + (multi ? (' · 시트: ' + esc(titleName)) : '') + '</div>';
         html += '<div class="xl-pv-wrap"><table class="xl-pv-table"><thead><tr>'
           + '<th>이름</th><th>학년</th><th>띠</th><th>줄넘기 급수</th><th>보호자 연락처</th><th>처리</th></tr></thead><tbody>'
-          + rows.slice(0, 6).map(function (r) {
+          /* Patch 1.0.93 · 6명만 잘라 보여 주지 않고 전체를 상자 안 스크롤로 보여 줍니다 */
+          + rows.map(function (r) {
               return '<tr class="xl-pv-' + r.state + '"><td>' + esc(r.name) + '</td><td>' + esc(r.grade || '-') + '</td><td>' + esc(r.belt || '-')
                 + '</td><td>' + esc(r.ropeLevel || '-') + '</td><td>' + esc(r.pdigits ? ctFmtPhone(r.pdigits) : (r.phone || '-')) + '</td><td>' + xlRowStateLabel(r) + '</td></tr>';
             }).join('')
-          + '</tbody></table>'
-          + (rows.length > 6 ? '<div class="xl-pv-more">외 ' + (rows.length - 6) + '명 더 있습니다</div>' : '')
-          + '</div>';
+          + '</tbody></table></div>';
         html += '<div class="xl-pv-actions">'
           + (askN
               ? '<button class="small-btn green" type="button" id="xlGoBtn" onclick="xlOpenHomonymModal()">🤔 같은 친구 확인하고 불러오기 (' + askN + '명)</button>'
@@ -12518,11 +12540,9 @@
     }
     function newStudentGoClassSettings() {
       if (typeof tkLockInstructorBlocked === 'function' && tkLockInstructorBlocked('fees')) { tkLockQuietGoHub(); return; }
-      feeTab = 'tuition';
-      switchCategory('fees');
-      if (activeCategory !== 'fees') return;
-      /* 월 회비 화면 위에 [반별 회비 설정] 창을 바로 띄워 반을 만들거나 고치게 합니다 */
-      if (typeof openTuitionPlanEditor === 'function') openTuitionPlanEditor();
+      /* Patch 1.0.93 · 보던 화면(수련생 등록·반 배정·요일·반 설정 허브·월 회비/도복 탭)을 그대로 둔 채
+         [반별 회비 설정] 창만 띄웁니다. 저장·취소해도 원래 보던 화면 그대로 돌아옵니다. */
+      if (typeof openTuitionPlanEditor === 'function') openTuitionPlanEditor({ onboarding: rosterOnboardingActive });
     }
     function newStudentGoBeltSettings(which) {
       if (typeof tkLockInstructorBlocked === 'function' && tkLockInstructorBlocked('belt')) { tkLockQuietGoHub(); return; }
@@ -12548,6 +12568,7 @@
        ========================================================= */
     const ROSTER_MISS_LABEL = { class: '반', belt: '띠', rope: '줄넘기 급수', grade: '학년' };
     let rosterMissKeys = [];
+    let rosterOnboardingActive = false;   /* Patch 1.0.93 · 명단 불러오기 → [지금 설정하기] → 반 설정 흐름 진행 중 */
     function rosterImportMissingKeys(list) {
       const arr = (Array.isArray(list) ? list : []).filter(Boolean);
       if (!arr.length) return [];
@@ -12724,12 +12745,13 @@
         + '<div class="ri-miss-acts">'
         + (keys.length ? '  <button class="pro-btn ri-miss-bulk" type="button" id="rosterMissNow" onclick="rosterImportStep2()">지금 설정하기</button>' : '')
         + '  <button class="pro-btn ghost ri-miss-direct" type="button" id="rosterMissLater" onclick="rosterImportLater()">나중에 하기</button>'
-        + '</div>');
+        + '</div>', { lockBackdrop: true });   /* Patch 1.0.93 · 바깥 클릭으로 닫히지 않음 */
       return true;
     }
     /* 나중에 하기 → 모달 닫고 4초 동안 어디서 설정하는지 안내 */
     function rosterImportLater() {
       rosterMissKeys = [];
+      rosterOnboardingActive = false;
       rosterPhoneFinishPending = false;
       closeModal();
       toast('나중에 [수련생 관리] · [월 회비] · [띠·줄넘기 급수] 메뉴에서 언제든 설정할 수 있어요!', 4000);
@@ -12753,7 +12775,7 @@
         + '  <button class="pro-btn ri-miss-bulk" type="button" id="rosterMissBulk" onclick="rosterImportGoBulk()">✍️ 이름 적어서 한 번에 넣기</button>'
         + '  <button class="pro-btn ghost ri-miss-direct" type="button" id="rosterMissDirect" onclick="rosterImportGoDirect()">직접 설정하기</button>'
         + '  <button class="ri-miss-later" type="button" id="rosterMissClose" onclick="rosterImportLater()">닫기</button>'
-        + '</div>');
+        + '</div>', { lockBackdrop: true });   /* Patch 1.0.93 */
     }
     /* 모달을 닫으면서 돌아가는 히스토리(popstate)가 끝난 뒤에 이동합니다 */
     function rosterImportAfterClose(fn) {
@@ -12776,6 +12798,7 @@
       if (which === 'belt' && !(typeof tkbLadder === 'function' && tkbLadder('belt').length)) { rosterFirstSettingModal('belt'); return; }
       if (which === 'rope' && !(typeof tkbLadder === 'function' && tkbLadder('rope').length)) { rosterFirstSettingModal('rope'); return; }
       rosterMissKeys = [];
+      rosterOnboardingActive = false;
       rosterPhoneFinishPending = true;   /* Patch 1.0.87 · 배정을 마치면 맨 마지막에 보호자 연락처 마무리로 */
       closeModal();
       rosterImportAfterClose(function () { rosterImportGoToBulk(which); });
@@ -12783,6 +12806,7 @@
     /* 직접 설정하기 → 수련생 등록·관리 명단 화면 (각 드롭다운에서 0개면 [설정하기] 안내가 보임) */
     function rosterImportGoDirect() {
       rosterMissKeys = [];
+      rosterOnboardingActive = false;
       rosterPhoneFinishPending = false;
       closeModal();
       rosterImportAfterClose(function () { rosterImportGoToDirect(); });
@@ -12831,9 +12855,11 @@
         + '<div class="ri-miss-acts">'
         + '  <button class="pro-btn ri-miss-bulk" type="button" id="rosterFirstBtn" onclick="rosterImportGoFirstSetting(\'' + kind + '\')">' + info.btn + '</button>'
         + '  <button class="ri-miss-later" type="button" onclick="closeModal()">닫기</button>'
-        + '</div>');
+        + '</div>', { lockBackdrop: true });   /* Patch 1.0.93 */
     }
     function rosterImportGoFirstSetting(kind) {
+      /* Patch 1.0.93 · 반 설정을 닫거나 저장하면 [지금 설정하기]로 이어서 돌아옵니다 */
+      rosterOnboardingActive = (kind === 'class');
       closeModal();
       rosterImportAfterClose(function () {
         if (kind === 'class') {
@@ -12843,6 +12869,21 @@
         /* Patch 1.0.87 · 띠/급수 전용 설정 서브 화면으로 바로 진입 */
         newStudentGoBeltSetup(kind === 'rope' ? 'rope' : 'belt');
       });
+    }
+    /* Patch 1.0.93 · [반별 회비 설정]을 닫거나 저장한 뒤 — 아직 안 된 설정이 남았으면 [지금 설정하기]로 돌아가 이어서 설정 */
+    function rosterAfterClassSetup() {
+      if (!rosterOnboardingActive) return;
+      rosterOnboardingActive = false;
+      const rem = rosterMissKeys.filter(function (k) {
+        return !(k === 'class' && typeof tuitionHasUserPlans === 'function' && tuitionHasUserPlans());
+      });
+      rosterMissKeys = rem;
+      if (!rem.length) {
+        rosterPhoneFinishPending = false;
+        toast('설정을 모두 마쳤어요!', 2600);
+        return;
+      }
+      rosterImportStep2();
     }
     /* 🥋 띠·줄넘기 순서 설정·백업 복원·실시간 연동으로 beltConfig 가 바뀌면 등록 폼 셀렉트도 바로 새로 고쳐요. */
     function refreshNewStudentBeltRope() {
@@ -20159,34 +20200,93 @@
     }
 
     /* ---------- 반별 회비 설정 (반 추가·이름·금액·삭제) ---------- */
-    function openTuitionPlanEditor() {
-      planDraft = (tuitionCfg.plans || []).map(function (p) { return { id: p.id, name: p.name, price: p.price, daysPerWeek: (typeof p.daysPerWeek === 'number' ? p.daysPerWeek : null) }; });
-      if (!planDraft.length) planDraft = [{ id: '', name: '', price: 0, daysPerWeek: null }];
+    let planEditorErrs = null;   /* Patch 1.0.93 · 저장을 눌렀을 때 비어 있던 칸 표시 */
+    function planEditorAutoDefaultOnly() {
+      const plans = tuitionCfg.plans || [];
+      return plans.length === 1 && String(plans[0].id || '') === 'P1'
+        && String(plans[0].name || '').trim() === '기본반'
+        && (typeof tuitionHasUserPlans === 'function' ? !tuitionHasUserPlans() : false);
+    }
+    function openTuitionPlanEditor(opts) {
+      planEditorOnboarding = !!(opts && opts.onboarding);   /* Patch 1.0.93 · 명단 불러오기 [지금 설정하기] 흐름에서 열림 */
+      planEditorHandled = false;
+      planEditorErrs = null;
+      planDraft = (tuitionCfg.plans || []).map(function (p) {
+        return { id: p.id, name: p.name,
+                 price: (p.price === null || p.price === undefined ? '' : p.price),
+                 daysPerWeek: (typeof p.daysPerWeek === 'number' ? p.daysPerWeek : '') };
+      });
+      if (!planDraft.length) planDraft = [{ id: '', name: '', price: '', daysPerWeek: '' }];
+      /* Patch 1.0.93 · 처음 사용자에게 자동으로 있던 '기본반'은 진짜 반이 아니므로 이름 칸을 비워 두고 직접 적게 합니다 */
+      const autoDefault = planEditorAutoDefaultOnly() && planDraft.length === 1;
+      if (autoDefault) planDraft[0].name = '';
       openModal('<div class="modal-head"><strong>반별 회비 설정</strong>'
-        + '<button class="modal-x" type="button" onclick="closeModal()" aria-label="닫기">✕</button></div>'
+        + '<button class="modal-x" type="button" onclick="closeTuitionPlanEditor()" aria-label="닫기">✕</button></div>'
         + '<div class="modal-body">'
+        + (autoDefault ? '<div class="hint plan-first-hint">아직 만든 반이 없어서 <b>기본반</b>으로 임시로 계산하고 있었어요. 첫 줄에 <b>우리 도장 반 이름</b>(예: 2일반)을 적고 [저장]을 눌러 주세요.</div>' : '')
         + '<div class="hint">수련생마다 반을 지정하면 그 반 금액으로 이번 달 회비·미납이 자동 계산됩니다. 금액을 바꾸면 그 반 수련생의 미납 금액도 바로 바뀝니다.</div>'
         + '<div class="plan-head"><span>반 이름</span><span>주 일수</span><span>월 회비(원)</span><span></span></div>'
         + '<div id="planEditList" class="stack-list"></div>'
         + '<div><button class="pro-btn ghost sm" type="button" onclick="addPlanDraft()">+ 반 추가</button></div>'
-        + '<div class="hint">주 일수는 1주에 몇 번 오는 반인지 적는 칸이에요 (1~7, 비워 둬도 됩니다). 맨 위 반이 기본 반입니다.<br>반을 만든 뒤에는 [✍️ 이름 적어서 한 번에 넣기]에서 아이 이름을 쭉 적어 한 번에 넣을 수 있어요.</div>'
+        + '<div class="hint">주 일수는 1주에 몇 번 오는 반인지 적는 칸이에요 (1~7). 맨 위 반이 기본 반입니다.<br>반을 만든 뒤에는 [✍️ 이름 적어서 한 번에 넣기]에서 아이 이름을 쭉 적어 한 번에 넣을 수 있어요.</div>'
         + '</div>'
-        + '<div class="modal-actions"><button class="pro-btn ghost" type="button" onclick="closeModal()">취소</button>'
-        + '<button class="pro-btn" type="button" onclick="saveTuitionPlans()">저장</button></div>');
+        + '<div class="plan-err" id="planEditErr" role="alert" hidden>아직 여기 칸이 비워져 있어요! 값을 입력한 뒤 저장해 주세요.</div>'
+        + '<div class="modal-actions"><button class="pro-btn ghost" type="button" onclick="closeTuitionPlanEditor()">취소</button>'
+        + '<button class="pro-btn" type="button" onclick="saveTuitionPlans()">저장</button></div>', { lockBackdrop: true });
       paintPlanEditList();
+    }
+    /* Patch 1.0.93 · 반별 회비 설정 닫기 — 명단 불러오기 설정 흐름이면 [지금 설정하기]로 이어서 돌아갑니다 */
+    function closeTuitionPlanEditor() {
+      const wasOnb = planEditorOnboarding;
+      planEditorHandled = true;
+      planDraft = null;
+      planEditorErrs = null;
+      closeModal();
+      if (wasOnb) rosterImportAfterClose(rosterAfterClassSetup);
+    }
+    /* Patch 1.0.93 · 반별 회비를 저장한 뒤 — 보던 화면 그대로 새 값만 다시 그립니다 (다른 탭으로 옮기지 않음) */
+    function refreshAfterPlanEdit() {
+      if (activeCategory === 'fees') {
+        if (classAssignOpen) { if (typeof renderClassAssign === 'function') renderClassAssign(); }
+        else if (typeof renderFeesSection === 'function') renderFeesSection();
+      } else if (activeCategory === 'belt') {
+        try { if (typeof renderBeltSection === 'function') renderBeltSection(); } catch (e) {}
+      }
+      try {
+        const np = document.getElementById('newPlan');
+        if (np && np.tagName === 'SELECT') {
+          const cur = String(np.value || '');
+          np.innerHTML = newStudentPlanOptionsHtml();
+          np.value = cur;
+          if (np.selectedIndex < 0 || np.value !== cur) np.value = '';
+        }
+      } catch (e) {}
     }
     function paintPlanEditList() {
       const box = document.getElementById('planEditList');
       if (!box || !planDraft) return;
       box.innerHTML = planDraft.map(function (p, i) {
-        const dp = (p.daysPerWeek === null || p.daysPerWeek === undefined || p.daysPerWeek === '') ? '' : p.daysPerWeek;
+        const dp = (p.daysPerWeek === null || p.daysPerWeek === undefined || p.daysPerWeek === '') ? '' : String(p.daysPerWeek);
+        const pr = (p.price === null || p.price === undefined || String(p.price).trim() === '') ? '' : String(Math.round(Number(p.price) || 0));
+        const e = planEditorErrs && planEditorErrs[i] ? planEditorErrs[i] : {};
         return '<div class="plan-row">'
-          + '<input class="pk-input plan-name" data-idx="' + i + '" maxlength="12" value="' + esc(p.name) + '" placeholder="예: 2일반" aria-label="' + (i + 1) + '번째 반 이름" />'
-          + '<input class="pk-input plan-days-in" data-idx="' + i + '" type="number" min="1" max="7" step="1" inputmode="numeric" value="' + esc(String(dp)) + '" placeholder="5" aria-label="' + (i + 1) + '번째 반 주 일수 1~7" />'
-          + '<input class="pk-input plan-price" data-idx="' + i + '" type="number" min="0" step="1000" inputmode="numeric" value="' + (Math.round(Number(p.price) || 0)) + '" aria-label="' + (i + 1) + '번째 반 월 회비" />'
+          + '<input class="pk-input plan-name' + (e.name ? ' plan-in-err' : '') + '" data-idx="' + i + '" maxlength="12" value="' + esc(p.name == null ? '' : String(p.name)) + '" placeholder="예: 2일반" aria-label="' + (i + 1) + '번째 반 이름" oninput="planInputTyped(this)" />'
+          + '<input class="pk-input plan-days-in' + (e.days ? ' plan-in-err' : '') + '" data-idx="' + i + '" type="number" min="1" max="7" step="1" inputmode="numeric" value="' + esc(dp) + '" placeholder="예: 5" aria-label="' + (i + 1) + '번째 반 주 일수 1~7" oninput="planInputTyped(this)" />'
+          + '<input class="pk-input plan-price' + (e.price ? ' plan-in-err' : '') + '" data-idx="' + i + '" type="number" min="0" step="1000" inputmode="numeric" value="' + esc(pr) + '" placeholder="예: 180000" aria-label="' + (i + 1) + '번째 반 월 회비" oninput="planInputTyped(this)" />'
           + '<button class="pro-btn danger sm" type="button" onclick="removePlanDraft(' + i + ')" aria-label="' + (i + 1) + '번째 반 삭제">✕</button>'
           + '</div>';
       }).join('');
+    }
+    /* Patch 1.0.93 · 빨간 테두리가 된 칸에 글자를 적기 시작하면 바로 그 표시를 지웁니다 */
+    function planInputTyped(el) {
+      if (!el) return;
+      el.classList.remove('plan-in-err');
+      const left = document.querySelectorAll('#planEditList .plan-in-err').length;
+      if (!left) {
+        planEditorErrs = null;
+        const msg = document.getElementById('planEditErr');
+        if (msg) msg.hidden = true;
+      }
     }
     function syncPlanDraftFromDom() {
       if (!planDraft) return;
@@ -20204,7 +20304,10 @@
     function addPlanDraft() {
       syncPlanDraftFromDom();
       if (planDraft.length >= 8) { toast('반은 최대 8개까지 만들 수 있습니다'); return; }
-      planDraft.push({ id: '', name: '', price: 0, daysPerWeek: null });
+      /* Patch 1.0.93 · 새 줄은 비운 채로 추가 — 예시 숫자(5·0)를 값처럼 채워 두지 않습니다 */
+      planDraft.push({ id: '', name: '', price: '', daysPerWeek: '' });
+      planEditorErrs = null;
+      const msg0 = document.getElementById('planEditErr'); if (msg0) msg0.hidden = true;
       paintPlanEditList();
       const names = document.querySelectorAll('#planEditList .plan-name');
       const last = names[names.length - 1];
@@ -20214,19 +20317,55 @@
       syncPlanDraftFromDom();
       if (planDraft.length <= 1) { toast('반을 하나 이상 남겨 주세요'); return; }
       planDraft.splice(i, 1);
+      planEditorErrs = null;
+      const msg0 = document.getElementById('planEditErr'); if (msg0) msg0.hidden = true;
       paintPlanEditList();
     }
+    /* Patch 1.0.93 · 저장 전 빈 칸 검사 — 통째로 빈 줄은 무시, 한 칸이라도 적은 줄에 빈 칸이 있으면 빨간 테두리·빨간 안내 */
+    function planDraftCheckBlank() {
+      syncPlanDraftFromDom();
+      const errs = {};
+      let firstIdx = -1, firstKey = '';
+      for (let i = 0; i < planDraft.length; i++) {
+        const nm = String(planDraft[i].name == null ? '' : planDraft[i].name).trim();
+        const dp = String(planDraft[i].daysPerWeek == null ? '' : planDraft[i].daysPerWeek).trim();
+        const pr = String(planDraft[i].price == null ? '' : planDraft[i].price).trim();
+        if (!nm && !dp && !pr) continue;   /* 통째로 빈 줄(실수로 추가한 줄)은 그냥 건너뜁니다 */
+        const e = {};
+        if (!nm) e.name = true;
+        if (!dp) e.days = true;
+        if (!pr) e.price = true;
+        if (e.name || e.days || e.price) {
+          errs[i] = e;
+          if (firstIdx < 0) { firstIdx = i; firstKey = e.name ? 'name' : (e.days ? 'days' : 'price'); }
+        }
+      }
+      if (firstIdx < 0) {
+        planEditorErrs = null;
+        const msg0 = document.getElementById('planEditErr'); if (msg0) msg0.hidden = true;
+        return true;
+      }
+      planEditorErrs = errs;
+      paintPlanEditList();
+      const msg = document.getElementById('planEditErr'); if (msg) msg.hidden = false;
+      const cls = firstKey === 'days' ? 'plan-days-in' : (firstKey === 'price' ? 'plan-price' : 'plan-name');
+      const el = document.querySelector('#planEditList .' + cls + '[data-idx="' + firstIdx + '"]');
+      if (el && typeof el.focus === 'function') { try { el.focus(); if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+      return false;
+    }
     function saveTuitionPlans() {
+      if (!planDraftCheckBlank()) return;
       syncPlanDraftFromDom();
       const clean = [];
       const seen = {};
       for (let i = 0; i < planDraft.length; i++) {
-        const nm = String(planDraft[i].name || '').trim();
-        const price = Math.round(Number(planDraft[i].price));
-        if (!nm) { toast((i + 1) + '번째 반 이름을 입력해 주세요'); return; }
+        const nm = String(planDraft[i].name == null ? '' : planDraft[i].name).trim();
+        const dpwRaw = String(planDraft[i].daysPerWeek == null ? '' : planDraft[i].daysPerWeek).trim();
+        const prRaw = String(planDraft[i].price == null ? '' : planDraft[i].price).trim();
+        if (!nm && !dpwRaw && !prRaw) continue;   /* 통째로 빈 줄은 저장하지 않습니다 */
+        const price = Math.round(Number(prRaw));
         if (!isFinite(price) || price < 0) { toast(nm + ' 반 회비를 숫자로 입력해 주세요'); return; }
         if (seen[nm]) { toast('같은 이름의 반이 있습니다: ' + nm); return; }
-        const dpwRaw = String(planDraft[i].daysPerWeek == null ? '' : planDraft[i].daysPerWeek).trim();
         let dpw = null;
         if (dpwRaw !== '') {
           const dd = Math.round(Number(dpwRaw));
@@ -20236,6 +20375,7 @@
         seen[nm] = true;
         clean.push({ id: planDraft[i].id || uid('P'), name: nm, price: price, daysPerWeek: dpw });
       }
+      if (!clean.length) { toast('반을 하나 이상 만들어 주세요'); return; }
       const ids = clean.map(function (p) { return p.id; });
       tuitionCfg.plans = clean;
       if (ids.indexOf(tuitionCfg.defaultPlanId) < 0) tuitionCfg.defaultPlanId = clean[0].id;
@@ -20246,10 +20386,15 @@
         if (ids.indexOf(tuitionCfg.studentPlans[k]) < 0) delete tuitionCfg.studentPlans[k];
       });
       writeJSON(LS_KEYS.tuitionCfg, tuitionCfg);
+      const wasOnb = planEditorOnboarding;
+      planEditorHandled = true;
       planDraft = null;
+      planEditorErrs = null;
       closeModal();
-      renderTuitionTab();
+      refreshAfterPlanEdit();
       toast('반별 회비를 저장했습니다 (' + clean.length + '개 반)');
+      /* Patch 1.0.93 · 명단 불러오기 설정 흐름에서 저장했으면 남은 설정을 이어서 할 수 있게 [지금 설정하기]로 */
+      if (wasOnb) rosterImportAfterClose(rosterAfterClassSetup);
     }
     /* ---------- 👨‍👧‍👦 형제 묶기 (묶음 목록 · 새 묶음 고르기) ---------- */
     function openSiblingGroupEditor() {
@@ -24675,7 +24820,11 @@
     document.addEventListener('keydown', function (event) {
       if (event.key !== 'Escape') return;
       const back = document.getElementById('modalBackdrop');
-      if (back.classList.contains('open')) { closeModal(); return; }
+      if (back.classList.contains('open')) {
+        /* Patch 1.0.93 · 잠긴 안내 창은 ESC 로도 닫히지 않습니다 */
+        if (modalLockBackdrop) { toast('아래 버튼을 눌러서 닫아 주세요', 1800); return; }
+        closeModal(); return;
+      }
       const drawer = document.getElementById('drawerBackdrop');
       if (drawer.classList.contains('open')) closeDrawer();
     });
