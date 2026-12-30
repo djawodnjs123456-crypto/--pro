@@ -902,3 +902,19 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
   - 도장용 엑셀 A(이름·학년 2명) + B(번호 3명) → `빈 칸 자동 병합 2명` · `새로 추가 1명` → 기존 학년 유지 + 번호·출석번호 자동 · 연락처 `한지민 2학년 어머니` → 이름 한지민 · 학년 빈 값 · d4 9999 · 반 배정 `[+ 요일·반 추가]` → `품새반`(130000) 저장 → 새 탭 6번째 `품새반 0`.
 - **라이브**: https://taekwoncheck-pro.pages.dev/ · https://djawodnjs123456-crypto.github.io/--pro/ · 커밋 `6f14e7d` · 라이브 HTTP 200 · MD5 일치(CF·GH·로컬): `index.html` `375bdee788f43aa064b9cd1eacbb4f9d` (1,294,725B) · `tour.js?v=27` `c01e26f8af40f839d48e650c272f2978` (76,426B) · `sw.js` `9d1378fee35568c5061b52b0097bc2d7` (9,621B).
 - **미리보기**: `downloads/tk_sales_v1087_setup_hub_390.png` · `downloads/tk_sales_v1087_belt_boxes_390.png` · `downloads/tk_sales_v1087_import_step1_390.png` · `downloads/tk_sales_v1087_phone_fill_390.png` (공통 흐름 · 판매용 390px) · `scratch/sales_v1087_class_add_btn_390.png` · `scratch/dev_v1127_belt_sub_360.png` (도장용 360).
+
+---
+
+## 📊 스마트 명단 업로더 — 쓰던 출석부·명단 파일(.xlsx · .csv · .hwpx)을 그대로 올리기 (Patch 1.0.129 · sw tkpro-v131)
+
+- 판매용 `Patch 1.0.91`과 같은 변경을 도장용 앱에도 넣었습니다.
+- **여러 시트 자동 탐색 + `시트 선택` 드롭다운 + `📚 모든 명단 시트 한 번에 합치기`** — 첫 시트가 달력형 출석부(1~31일)여도 `2학년 · 3학년 · …` 명단 시트를 찾아 기본 선택(명단이 많고 보호자 연락처·학년·띠 열이 있는 시트). `사용방법·승급순서·유급순서·집계·통계` 같은 안내/요약 시트는 자동 제외·후순위.
+- **1~15행 헤더 자동 탐지 · 병합 셀(`<mergeCells>`) 펼침 · `<row r>` 행 번호 반영**.
+- **별칭 사전 확장** — 이름(`이름·성명·성함·학생명·수련생·원생·관원·회원명`), 보호자 연락처(`보호자연락처·보호자·부모연락처·학부모·연락처·전화번호·휴대폰·핸드폰·전화·HP·TEL`), 학년/부(`학년·부·부서·학교·구분`), 띠/품/단(`띠·현재띠·급수·품단·품·단·태권도급수`), 줄넘기(`줄넘기급수·줄급수·로프`). **`번호`는 4자리 숫자일 때만 출석번호**.
+- **한글 `.hwpx` 브라우저 직접 파싱** — `Contents/section*.xml` 의 `<hp:tbl>` 표를 2D 배열로 뽑아 같은 파이프라인에 태움. `<input accept=".xlsx,.xls,.csv,.hwpx,.hwp">`, 옛날 `.hwp`는 `옛날 한글(.hwp) 파일은 브라우저에서 바로 읽기 어려워요. 한컴오피스에서 [다른 이름으로 저장 → .hwpx 또는 .xlsx]로 바꿔 올려 주세요!` 안내.
+- **`✏️ 열 직접 고르기`** — 머리글을 못 찾아도 미리보기 표를 보며 `머리글 행`·`이름 열 *`·`보호자 연락처`·`학년/부`·`띠/품/단`·`줄넘기 급수`·`출석번호`를 골라 바로 불러오기.
+- **업로드 카드 문구** — `스마트 명단 업로더` / `쓰시던 엑셀(.xlsx·.csv) · 한글(.hwpx) 파일을 그대로 올리세요` · 버튼 `📥 예시 양식 받기 (엑셀)` · `📂 파일 고르기`.
+- **그대로 유지** — 같은 이름 빈 칸 자동 병합 · 동명이인 · 🤔 같은 친구인가요? · Step 1 주황 박스 · 1.0.87 3버튼 허브 · `popstate` 뒤로가기 가드 · `D-3` 붉은 표시 · `tour.js` 무변경.
+- 변경: `index.html` `Patch 1.0.129 🔄` · `sw.js` `tkpro-v131` (입구·관리자·홈트는 변경 없음).
+- **검증** (`verify_v1091_10129.py` — mocked Firebase · 실제 DB 쓰기 0 · 390×844 · `local`/`live`): **local 39/39** · **live 42/42**(HTTP 200·MD5 6건 + 앱 36건). 도장용: 다중 시트 xlsx 기본 2학년 5명 → 합치기 9명(유예서 출석번호 0101) → `.hwpx` 3명 → `.hwp` 안내 → 헤더 없는 xlsx 열 직접 고르기 3명. 회귀 `verify_v1087_10127.py local` **96/98**(실패 2건은 패치 배지 옛 번호 표기뿐). 요약 `downloads/tk_sales_v1091_local_check.txt` · `downloads/tk_sales_v1091_live_check.txt`.
+- **라이브**: https://taekwoncheck-pro.pages.dev/ · https://djawodnjs123456-crypto.github.io/--pro/ · 커밋 `0572065` · 라이브 HTTP 200 · MD5 일치(CF·GH·로컬): `index.html` `9237b6e07974130ceb9db0a574e0034d` (1,326,357B) · `sw.js` `3112476fe57f3ac1e48a5b3fc9aaf9a0` (9,621B).
