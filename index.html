@@ -156,6 +156,9 @@
       box-shadow: -8px 0 28px rgba(0,0,0,0.5);
     }
     .drawer-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #334155; }
+    /* Patch 1.0.133 · 관리 메뉴 상단 오른쪽 [출석 화면으로] — 360px에서도 제목이 줄바꿈되거나 버튼과 겹치지 않게 */
+    .drawer-header > strong { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .drawer-header .drawer-home-btn { flex: 0 0 auto; white-space: nowrap; }
     .drawer-tabs { display: flex; gap: 6px; margin: 10px 0; flex-wrap: wrap; }
     .tab-btn { padding: 7px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #cbd5e1; font-size: 13px; font-weight: 800; cursor: pointer; }
     .tab-btn.active { background: #2563eb; color: #fff; border-color: #60a5fa; }
@@ -4620,7 +4623,7 @@
       <div class="drawer-view" id="drawerHub">
         <div class="drawer-header">
           <strong style="font-size:17px;">태권체크<span class="pro-badge">PRO</span> 관리 메뉴</strong>
-          <button class="small-btn gray" type="button" onclick="closeDrawer()">닫기 ✕</button>
+          <button class="small-btn gray drawer-home-btn" type="button" aria-label="출석 화면으로" onclick="closeDrawer()">출석 화면으로</button>
         </div>
         <div class="drawer-body hub-body" id="drawerHubBody">
           <div class="hub-sections">
@@ -4752,14 +4755,14 @@
           </button>
           <p class="hub-hint">메뉴를 고르면 상세 화면이 열립니다. [← 전체 메뉴]로 언제든 돌아올 수 있습니다.</p>
           <div class="patch-row">
-            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.132 🔄</span>
+            <span class="patch-tag" id="patchRefresh" role="button" tabindex="0" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.133 🔄</span>
           </div>
         </div>
       </div>
       <!-- 2단계: 선택한 분류의 상세 -->
       <div class="drawer-view" id="drawerLevel" hidden>
         <div class="drawer-header level-header">
-          <!-- Patch 1.0.104 · 판매용 1.0.40처럼 닫기 ✕는 메인 관리 메뉴(허브)에만 -->
+          <!-- Patch 1.0.104 · 판매용 1.0.40처럼 [출석 화면으로] 버튼은 메인 관리 메뉴(허브)에만 -->
           <button class="back-btn" type="button" onclick="goDrawerHub()">← 전체 메뉴</button>
           <strong class="level-title" id="drawerLevelTitle">📋 출석체크</strong>
           <span class="level-right" id="drawerLevelRight"></span>
@@ -10171,7 +10174,7 @@
     /* Patch 1.0.121 · 첫 화면(홈) = 관리 메뉴(허브)
        · 앱을 열면 키패드(기본 화면)가 아니라 바로 이 관리 메뉴(허브)가 첫 화면으로 뜹니다.
        · #sync= 연결 링크처럼 주소로 들어온 경우는 링크 흐름을 먼저 존중합니다(부트에서 판단).
-       · 허브에서 [닫기 ✕]를 누르면 예전처럼 출석 키패드 화면이 나옵니다. */
+       · 허브에서 [출석 화면으로]를 누르면 예전처럼 출석 키패드 화면이 나옵니다. */
     let tkpHubBooted = false;
     let tkpHomeHubTimer = null;
     function tkpTryOpenHomeHub() {
@@ -24602,9 +24605,23 @@
       await tkpSyncLoadScript(SYNC_SDK_DB);
       if (!window.firebase || typeof firebase.initializeApp !== 'function') throw new Error('SDK');
       if (SYNC_STATE.app) {
+        /* 🔧 Patch 1.0.133 · 판매용 1.0.90 과 같은 수정 — 이미 연결된 뒤 다시 연결할 때(역할 선택 직후 · [연결 다시 확인] · 코드 변경):
+           firebase-app-compat 의 app.delete() 는 이름을 다음 마이크로태스크에야 비웁니다.
+           기다리지 않고 같은 이름('tkpdojang')으로 곧바로 initializeApp 하면 방금 지운 앱이 그대로
+           돌아와, db.ref() 가 'Cannot call ref on a deleted database' 로 실패해
+           인터넷이 멀쩡해도 '⚠️ 서버에 연결하지 못했습니다' 창이 떴습니다.
+           옛 구독을 먼저 떼고, 삭제가 끝난 뒤 새 앱을 만듭니다.
+           · delete() 가 응답하지 않아도 재연결이 영원히 멈추지 않게 1.5초 상한을 둡니다. */
+        try { surveyUnsubscribe(); } catch (e) {}
+        try { parentAbsUnsubscribe(); } catch (e) {}
+        try { tkSmsDeviceUnsubscribe(); } catch (e) {}
+        SYNC_STATE.listenersOn = false;
         try {
           const p = SYNC_STATE.app.delete();
           if (p && p.catch) p.catch(function () {});
+          if (p && typeof p.then === 'function') {
+            await Promise.race([p, new Promise(function (res) { setTimeout(res, 1500); })]);
+          }
         } catch (e) {}
         SYNC_STATE.app = null;
         SYNC_STATE.db = null;
