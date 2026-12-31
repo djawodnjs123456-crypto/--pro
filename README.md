@@ -963,3 +963,16 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/ (ro
 - 변경: `index.html` `Patch 1.0.132 🔄` · `sw.js` `tkpro-v134` (입구·관리자·홈트는 변경 없음).
 - **검증** (`verify_v1094_10132.py` — mocked Firebase · 실제 DB 쓰기 0 · `local`/`live`): **local 156/156**(판매용+도장용) · **live 66/66**. 도장용: 완료 창 버튼 2개·4개 머리말 → 4단계 [나중에 하기] → 한 줄 안내 → 마무리 카드 · 저장 흐름(2일반/5일/180,000 → 띠 → 주니어 8급~1급 → 156명 번호 → `설정을 모두 마쳤어요!`) · 1280 드로어 바깥 클릭 잠금 · 학년만 빠짐 · 이미 된 항목 빼기. 요약 `downloads/tk_sales_v1094_local_check.txt` · `downloads/tk_sales_v1094_live_check.txt`. 스크린샷 `downloads/tk_sales_v1094_import_done_390.png` · `downloads/tk_sales_v1094_step_skip_390.png` (판매용 390px 공통 흐름).
 - **라이브**: https://taekwoncheck-pro.pages.dev/ · https://djawodnjs123456-crypto.github.io/--pro/ · 커밋 `b844d65` · 라이브 HTTP 200 · MD5 일치(CF·GH·로컬): `index.html` `ac90be13f120708e03608c3df0340f38` (1,366,057B) · `sw.js` `ab923e0d087bb970bb01a5f30530e9db` (9,621B).
+
+
+---
+
+## 🔘 관리 메뉴 [닫기 ✕] → [출석 화면으로] · 재연결 app.delete() await 이식 (Patch 1.0.133 · sw tkpro-v135)
+
+- 판매용 `Patch 1.0.99`와 같은 버튼 변경 + 판매용 `Patch 1.0.90`의 재연결 버그 수정을 도장용 앱에도 넣었습니다.
+- **버튼 이름** — 관리 메뉴(허브) 상단 오른쪽 `닫기 ✕` → **`출석 화면으로`**. 누르면 그대로 `closeDrawer()` → 출석 키패드 화면(root). `aria-label="출석 화면으로"` · 다크 회색 알약(`.small-btn.gray`) 그대로.
+- **한 줄 고정** — `.drawer-home-btn`(`flex: 0 0 auto; white-space: nowrap`) + `.drawer-header > strong`(`min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis`) — 360px에서도 제목 `태권체크 PRO 관리 메뉴` 한 줄 · 버튼과 간격 48px · 가로 넘침 0.
+- **`tkpSyncOpenDb` 재연결 수정 이식** (판매용 1.0.90) — `SYNC_STATE.app.delete()`를 기다리지 않고 같은 이름 `tkpdojang`으로 `initializeApp`을 부르면 `Cannot call ref on a deleted database`로 실패하던 것. 옛 구독 해제(`surveyUnsubscribe` · `parentAbsUnsubscribe` · `tkSmsDeviceUnsubscribe`) + `listenersOn = false` → `await` delete 완료 → 새 앱. `delete()`가 응답하지 않아도 재연결이 멈추지 않게 **1.5초 상한**(`Promise.race`)을 둠.
+- 변경: `index.html` `Patch 1.0.133 🔄` · `sw.js` `tkpro-v135` (입구·관리자·홈트는 변경 없음).
+- **검증** (`verify_v1099_10133.py` — mocked Firebase · 실제 DB 쓰기 0 · 360×800 · 390×844 · `local`/`live`): **local 84/84** · **live 96/96**. 두 앱 모두 360·390: 버튼 `출석 화면으로` 한 줄 · 제목과 겹침 0 · 가로 넘침 0 · 콘솔 에러 0 → 클릭 시 드로어 닫힘·root 복귀 · 다시 열면 그대로. `tkpSyncOpenDb`: `delete-called → delete-resolved → init`(300ms 지연을 실제로 기다림) · delete가 멈춰도 1500ms 후 재연결. 스크린샷 `downloads/tkdev_drawer_btn_390.png` · `downloads/tksales_drawer_btn_390.png`. 요약 `downloads/tk_v1099_10133_local_check.txt` · `downloads/tk_v1099_10133_live_check.txt`.
+- **라이브**: https://taekwoncheck-pro.pages.dev/ · https://djawodnjs123456-crypto.github.io/--pro/ · 커밋 `1bbbf32` · 라이브 HTTP 200 · MD5 일치(CF·GH·로컬): `index.html` `2c0a95f41795c65379fdcaa4b5f3f8f7` (1,367,673B) · `sw.js` `e3a3374288eec92facbfa583d8ecda02` (9,621B).
